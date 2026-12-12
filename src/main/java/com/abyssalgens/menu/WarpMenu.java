@@ -18,7 +18,7 @@ public final class WarpMenu extends Menu {
     @Override
     protected void draw() {
         warp(10, "spawn", Material.HEART_OF_THE_SEA, "<gradient:#7DF0C4:#1E9A68><bold>Spawn", List.of(
-                "<gray>The reef canyon: warp pads", "<gray>and the island portal.", "", "<dark_gray>/warp spawn"));
+                "<gray>The reef canyon: warp pads", "<gray>and the domain portal.", "", "<dark_gray>/warp spawn"));
         warp(12, "mine", Material.DIAMOND_PICKAXE, "<gradient:#7DF0C4:#F2C14E><bold>⛏ The Mine", List.of(
                 "<gray>Mine ores for <#4FC3F7>Tokens<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
         warp(14, "farm", Material.GOLDEN_HOE, "<gradient:#3DDC84:#2FBF8A><bold>🌾 The Farm", List.of(
@@ -48,8 +48,8 @@ public final class WarpMenu extends Menu {
             plugin.warps().warp(viewer, "case");
         });
         var island = plugin.islands().islandOf(viewer.getUniqueId());
-        set(22, Items.icon(Material.GRASS_BLOCK, "<gradient:#B388FF:#7C4DFF><bold>Your Island", List.of(
-                island == null ? "<gray>You don't have an island yet." : "<gray>Go home to your generators.",
+        set(22, Items.icon(Material.GRASS_BLOCK, "<gradient:#B388FF:#7C4DFF><bold>Your Domain", List.of(
+                island == null ? "<gray>You don't have a domain yet." : "<gray>Go home to your generators.",
                 "",
                 island == null ? "<dark_gray>/is create <name>" : "<yellow>➜ Click to go")), e -> {
             if (island == null) {

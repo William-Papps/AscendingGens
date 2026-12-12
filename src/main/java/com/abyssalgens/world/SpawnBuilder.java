@@ -1231,7 +1231,7 @@ public final class SpawnBuilder {
         labels();
         plugin.ambience().setCenter(new Location(world, 0.5, 122, 0.5));
         for (org.bukkit.entity.Player p : world.getPlayers()) plugin.views().refresh(p);
-        Text.send(plugin, sender, "<green><bold>Spawn finished!</bold> <gray>Mine, Farm and Lake regions, NPCs, the Pet Egg and the island portal are set up in <white><world></white>.",
+        Text.send(plugin, sender, "<green><bold>Spawn finished!</bold> <gray>Mine, Farm and Lake regions, NPCs, the Pet Egg and the domain portal are set up in <white><world></white>.",
                 Text.ph("world", name));
         // the AFK pads live inside the Mine and the Farm
         plugin.afkZone().build(sender);
@@ -1242,7 +1242,7 @@ public final class SpawnBuilder {
         for (TextDisplay old : world.getEntitiesByClass(TextDisplay.class)) {
             if (old.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) old.remove();
         }
-        label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>ISLAND PORTAL</bold></gradient><newline><gray>Step on the pad to go to your island");
+        label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>DOMAIN PORTAL</bold></gradient><newline><gray>Step on the pad to go to your domain");
         label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
         label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
         label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");

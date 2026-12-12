@@ -52,7 +52,7 @@ public final class MenuCompass implements Listener {
                 "<gray>Every feature and command",
                 "<gray>on the server, in one place.",
                 "",
-                "<#5EE6B0>▍ <gray>Getting Around  <#3DDC84>▍ <gray>Your Island",
+                "<#5EE6B0>▍ <gray>Getting Around  <#3DDC84>▍ <gray>Your Domain",
                 "<#B388FF>▍ <gray>Your Tool  <#FFC83D>▍ <gray>Progress",
                 "<#FF8A3D>▍ <gray>Shops & Money  <#FF6FB0>▍ <gray>Style & Tops",
                 "<#90A4AE>▍ <gray>Help & Settings",

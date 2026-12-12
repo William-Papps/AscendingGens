@@ -40,7 +40,7 @@ public final class ShopToolsMenu extends Menu {
         item.editMeta(meta -> {
             meta.setUnbreakable(true);
             meta.lore(List.of(Text.item("<gray>Breaks blocks instantly."),
-                    Text.item("<dark_gray>For building on your island.")));
+                    Text.item("<dark_gray>For building on your domain.")));
         });
         return item;
     }

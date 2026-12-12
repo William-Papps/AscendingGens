@@ -118,6 +118,10 @@ commands:
     description: "Collection Log: everything you have collected, and its milestones."
     usage: /collection
     aliases: [collections, clog]
+  agadmin:
+    description: "AscendingGens staff tools: inspect, reset a system, restore a profile, stats."
+    usage: /agadmin <inspect|reset|restore|stats>
+    permission: abyssalgens.admin
   showroom:
     description: "Developer showroom: preview every technique, realm, interface and animation."
     usage: /showroom [category] [entry] [args]
@@ -179,7 +183,7 @@ commands:
   island:
     permission: abyssalgens.command.island
     description: Create and manage your island, its team and its upgrades.
-    aliases: [is, islands]
+    aliases: [is, islands, domain, domains, d]
   gens:
     permission: abyssalgens.command.gens
     description: Generator shop.
@@ -342,7 +346,7 @@ commands:
     aliases: [fishminigame, fg]
   genmenu:
     permission: abyssalgens.command.genmenu
-    description: "Every generator on your island - upgrade all or pick them all up."
+    description: "Every generator on your domain - upgrade all or pick them all up."
     aliases: [gensmenu, mygens, genlist]
   boosterbackpack:
     permission: abyssalgens.command.boosterbackpack
@@ -379,7 +383,7 @@ commands:
     description: Open a crafting table anywhere (rank perk).
     aliases: [workbench, wb, crafting]
   pwarp:
-    description: "Public player warps - /pwarp <name>, /pwarp set <name> (on your island), /pwarp delete <name>, /pwarp list."
+    description: "Public player warps - /pwarp <name>, /pwarp set <name> (on your domain), /pwarp delete <name>, /pwarp list."
     usage: /pwarp [name | set <name> | delete <name> | list]
     aliases: [playerwarp]
     permission: abyssalgens.command.pwarp

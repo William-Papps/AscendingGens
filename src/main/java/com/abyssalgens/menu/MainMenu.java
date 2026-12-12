@@ -28,7 +28,7 @@ public final class MainMenu extends Menu {
     private record Category(String id, String color, String name, Material glass, String about) {}
 
     private static final Category TRAVEL = new Category("travel", "#5EE6B0", "Getting Around", Material.LIGHT_BLUE_STAINED_GLASS_PANE, "Warps to every part of the server.");
-    private static final Category ISLAND = new Category("island", "#3DDC84", "Your Island", Material.LIME_STAINED_GLASS_PANE, "Generators, selling and your team.");
+    private static final Category ISLAND = new Category("island", "#3DDC84", "Your Domain", Material.LIME_STAINED_GLASS_PANE, "Generators, selling and your team.");
     private static final Category TOOL = new Category("tool", "#B388FF", "Your Tool", Material.PURPLE_STAINED_GLASS_PANE, "Omnitool, enchants, pets and armor.");
     private static final Category PROGRESS = new Category("progress", "#FFC83D", "Progress", Material.YELLOW_STAINED_GLASS_PANE, "Levels, prestige, multis and crates.");
     private static final Category SHOP = new Category("shop", "#FF8A3D", "Shops & Money", Material.ORANGE_STAINED_GLASS_PANE, "Spend, pay and store your stuff.");
@@ -42,21 +42,21 @@ public final class MainMenu extends Menu {
     private static final List<List<Button>> PAGES = List.of(
             List.of(
                     // ---- getting around ----
-                    new Button(10, "warps", Material.COMPASS, "Warps", TRAVEL, "warps", "Spawn, the Mine, Farm, Lake,", "AFK zones and your island."),
+                    new Button(10, "warps", Material.COMPASS, "Warps", TRAVEL, "warps", "Spawn, the Mine, Farm, Lake,", "AFK zones and your domain."),
                     new Button(11, "spawn", Material.LODESTONE, "Spawn", TRAVEL, "warp spawn", "Back to the main hub."),
                     new Button(12, "mine", Material.DIAMOND_PICKAXE, "The Mine", TRAVEL, "mine", "Mine ores for <#4FC3F7>⛃ Tokens<gray>", "and <#FF5C8A>❖ Shards<gray>."),
                     new Button(13, "farm", Material.WHEAT, "The Farm", TRAVEL, "farm", "Harvest crops for <#9CF250>XP<gray>", "and some <#4FC3F7>⛃ Tokens<gray>."),
                     new Button(14, "lake", Material.TROPICAL_FISH, "The Lake", TRAVEL, "lake", "Fish for <#C77DFF>◉ Pearls<gray>."),
                     new Button(15, "afk", Material.RED_CARPET, "AFK Zones", TRAVEL, "afk", "Stand on the red carpet and", "earn while you're away."),
-                    new Button(16, "island", Material.GRASS_BLOCK, "Your Island", TRAVEL, "is", "Where your generators live.", "<dark_gray>/is help for every island command."),
+                    new Button(16, "island", Material.GRASS_BLOCK, "Your Domain", TRAVEL, "is", "Where your generators live.", "<dark_gray>/is help for every domain command."),
                     // ---- your island ----
-                    new Button(19, "island_upgrades", Material.HEART_OF_THE_SEA, "Island Upgrades", ISLAND, "is upgrades", "The Pearl skill tree: more Money,", "Tokens, Pearls and Gen Speed."),
-                    new Button(20, "gen_shop", Material.HOPPER, "Generator Shop", ISLAND, "gens", "Buy generators for your island."),
+                    new Button(19, "island_upgrades", Material.HEART_OF_THE_SEA, "Domain Upgrades", ISLAND, "is upgrades", "The Pearl skill tree: more Money,", "Tokens, Pearls and Gen Speed."),
+                    new Button(20, "gen_shop", Material.HOPPER, "Generator Shop", ISLAND, "gens", "Buy generators for your domain."),
                     new Button(21, "my_gens", Material.BEACON, "Your Generators", ISLAND, "genmenu", "Every generator on your island:", "catch up the lowest or pick them all up."),
                     new Button(22, "collector", Material.CHEST, "Collector", ISLAND, "collector", "Your generator drops, ready to sell."),
                     new Button(23, "sell", Material.GOLD_INGOT, "Sell All", ISLAND, "sell", "Sells the drops in your inventory", "and your Collector at once."),
                     new Button(24, "gen_slots", Material.STONE_BRICKS, "Gen Slots", ISLAND, "genslots", "How many generators you can place."),
-                    new Button(25, "team", Material.PLAYER_HEAD, "Island Team", ISLAND, "is team", "Your island's team.", "<dark_gray>Invite with /is invite \\<player>."),
+                    new Button(25, "team", Material.PLAYER_HEAD, "Domain Team", ISLAND, "is team", "Your domain's team.", "<dark_gray>Invite with /is invite \\<player>."),
                     // ---- your tool ----
                     new Button(28, "omnitool", Material.NETHERITE_PICKAXE, "Omnitool", TOOL, "omnitool", "Your tool: skins, upgrades,", "perks and modes."),
                     new Button(29, "enchants", Material.ENCHANTED_BOOK, "Enchants", TOOL, "enchants", "Upgrade your Omnitool's enchants", "for <#4FC3F7>⛃ Tokens<gray>."),
@@ -87,13 +87,13 @@ public final class MainMenu extends Menu {
                     new Button(21, "cosmetic_ah", Material.ANVIL, "Cosmetic AH", STYLE, "ah", "Buy and sell cosmetic sets", "for <#FFD54F>✦ Credits<gray>."),
                     new Button(22, "case", Material.RED_SHULKER_BOX, "Christmas Case", STYLE, "case", "Go to the Christmas Case", "and win a cosmetic set."),
                     new Button(23, "leaderboards", Material.TOTEM_OF_UNDYING, "Leaderboards", STYLE, "leaderboards", "The top 10 of every board,", "and your place."),
-                    new Button(24, "island_top", Material.GOLD_BLOCK, "Island Top", STYLE, "istop", "Islands ranked by the Money,", "Tokens and Pearls their team earned."),
+                    new Button(24, "island_top", Material.GOLD_BLOCK, "Domain Top", STYLE, "istop", "Domains ranked by the Money,", "Tokens and Pearls their team earned."),
                     // ---- help & settings ----
                     new Button(29, "tutorial", Material.OAK_SIGN, "Tutorial", HELP, "tutorial", "A quick tour of the server.", "<dark_gray>/tutorial skip to stop it."),
                     new Button(30, "toggles", Material.LEVER, "Settings", HELP, "toggles", "Turn messages, sounds, pets, the", "summary and the sidebar on or off."),
                     new Button(31, "fish_game", Material.FISHING_ROD, "Fishing Minigame", HELP, "fishgame info", "Sometimes, while fishing, you're", "offered a minigame for a big reward."),
                     new Button(32, "commands", Material.BOOK, "All Commands", HELP, "commands", "Every command, in chat."),
-                    new Button(33, "is_help", Material.KNOWLEDGE_BOOK, "Island Help", HELP, "is help", "Every /is command: home, invite,", "kick, upgrades and more."),
+                    new Button(33, "is_help", Material.KNOWLEDGE_BOOK, "Domain Help", HELP, "is help", "Every /is command: home, invite,", "kick, upgrades and more."),
                     // ---- 25B rings ----
                     new Button(39, "rings", Material.GOLD_NUGGET, "Your Rings", RINGS, "rings", "Equip the rings you find", "while mining, and upgrade the Ring Finder."),
                     new Button(40, "ring_zones", Material.ENDER_EYE, "Ring Zones", RINGS, "ringzones", "Pick the zone your rings", "come from. More unlock with prestige."),
@@ -212,7 +212,7 @@ public final class MainMenu extends Menu {
         List<String> out = new ArrayList<>();
         Island island = plugin.islands() == null ? null : plugin.islands().islandOf(viewer.getUniqueId());
         switch (id) {
-            case "island" -> out.add(island == null ? "<yellow>You don't have an island yet: <white>click to make one!"
+            case "island" -> out.add(island == null ? "<yellow>You don't have a domain yet: <white>click to make one!"
                     : "<gray>Island: <white>" + island.name());
             case "my_gens" -> { if (island != null) out.add("<gray>Placed: <white>" + Format.full(island.totalGenerators()) + " <gray>generators"); }
             case "gen_slots" -> {

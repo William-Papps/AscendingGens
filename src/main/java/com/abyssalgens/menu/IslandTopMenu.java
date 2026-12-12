@@ -43,7 +43,7 @@ public final class IslandTopMenu extends Menu {
     }
 
     public IslandTopMenu(AbyssalGens plugin, Player viewer, Currency tab) {
-        super(plugin, viewer, 6, Text.parse(tab == null ? "Island Top" : "Island Top - " + stat(tab)));
+        super(plugin, viewer, 6, Text.parse(tab == null ? "Domain Top" : "Domain Top - " + stat(tab)));
         this.tab = tab;
     }
 
@@ -74,7 +74,7 @@ public final class IslandTopMenu extends Menu {
         }
         if (empty) {
             set(13, Items.icon(Material.BARRIER, "<gray>Nobody on the board yet", List.of(
-                    "<gray>Earn on your island to get in!"), false));
+                    "<gray>Earn on your domain to get in!"), false));
         }
 
         // ---- tabs
@@ -85,10 +85,10 @@ public final class IslandTopMenu extends Menu {
             List<String> lore = new ArrayList<>();
             lore.add(LINE);
             if (c == null) {
-                lore.add("<gray>Islands by Total Points.");
+                lore.add("<gray>Domains by Total Points.");
                 lore.add("<gray>Most possible: <white>" + IslandTrophies.MAX + " Points");
             } else {
-                lore.add("<gray>Islands by " + c.displayName() + " earned.");
+                lore.add("<gray>Domains by " + c.displayName() + " earned.");
                 lore.add("<gray>1st gets <white>" + IslandTrophies.GOALS + " Points<gray>, 2nd <white>"
                         + (IslandTrophies.GOALS - 1) + "<gray> ...");
             }
@@ -104,7 +104,7 @@ public final class IslandTopMenu extends Menu {
 
         // ---- how it works
         set(45, model(Items.icon(Material.BOOK, HEAD + "How Points Work", List.of(LINE,
-                "<gray>Islands race in three stats, earned",
+                "<gray>Domains race in three stats, earned",
                 "<gray>by the whole team:",
                 " <gray>- " + Currency.MONEY.tag() + stat(Currency.MONEY),
                 " <gray>- " + Currency.TOKENS.tag() + stat(Currency.TOKENS),
@@ -116,7 +116,7 @@ public final class IslandTopMenu extends Menu {
                         + (IslandTrophies.GOALS - 2) + "<gray> ...",
                 " <gray>- <white>" + ordinal(IslandTrophies.GOALS) + " <gray>gets <white>1 Point",
                 "",
-                "<gray>Islands are ranked by <white>Total Points<gray>.",
+                "<gray>Domains are ranked by <white>Total Points<gray>.",
                 "<gray>Most possible: <white>" + IslandTrophies.MAX + " Points <gray>(1st in all three).",
                 LINE), false), "istop_info"));
 
@@ -185,8 +185,8 @@ public final class IslandTopMenu extends Menu {
     /** Your own island: its card, plus what it takes to move up. */
     private ItemStack yourIsland(IslandTrophies trophies, Island mine) {
         if (mine == null) {
-            ItemStack head = Items.icon(Material.PLAYER_HEAD, HEAD + "[!] Your Island", List.of(LINE,
-                    "<gray>You don't have an island yet.",
+            ItemStack head = Items.icon(Material.PLAYER_HEAD, HEAD + "[!] Your Domain", List.of(LINE,
+                    "<gray>You don't have a domain yet.",
                     "<gray>Make one: <white>/is create <name>",
                     LINE), false);
             head.editMeta(SkullMeta.class, m -> m.setOwningPlayer(viewer));

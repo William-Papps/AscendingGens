@@ -87,7 +87,7 @@ public final class SellWands {
         lore.add("");
         lore.add("<#2FBF8A>Right-click <gray>the air to sell");
         lore.add("<gray>  the drops in your <white>inventory <gray>and <white>Collector<gray>.");
-        lore.add("<#2FBF8A>Right-click <gray>a <white>chest <gray>on your island");
+        lore.add("<#2FBF8A>Right-click <gray>a <white>chest <gray>on your domain");
         lore.add("<gray>  to sell the generator drops inside.");
         lore.add("");
         lore.add("<gray>Uses left: <white>" + uses + "<dark_gray>/" + USES);
@@ -110,7 +110,7 @@ public final class SellWands {
         if (block != null && block.getState() instanceof Container container) {
             Island island = islands.islandAt(block);
             if (island == null || !island.isMember(player.getUniqueId())) {
-                player.sendActionBar(Text.parse("<red>Use Sell Wands on chests on your own island."));
+                player.sendActionBar(Text.parse("<red>Use Sell Wands on chests on your own domain."));
                 return;
             }
             money = sellContainer(island, data, container, multi);

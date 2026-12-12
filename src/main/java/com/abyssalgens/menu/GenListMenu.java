@@ -108,7 +108,7 @@ public final class GenListMenu extends Menu {
         }
         if (stacks.isEmpty()) {
             set(22, Items.icon(Material.BARRIER, "<gray>No generators placed", List.of(
-                    "<gray>Buy some in <white>/gens <gray>and place them", "<gray>on your island <dark_gray>(/is)")));
+                    "<gray>Buy some in <white>/gens <gray>and place them", "<gray>on your domain <dark_gray>(/is)")));
         }
         if (page > 0) set(45, Items.icon(Material.ARROW, "<white>Previous page", List.of("<gray>Page " + page + "/" + pages)), e -> { page--; click(); redraw(); });
         if (page < pages - 1) set(53, Items.icon(Material.ARROW, "<white>Next page", List.of("<gray>Page " + (page + 2) + "/" + pages)), e -> { page++; click(); redraw(); });
@@ -144,7 +144,7 @@ public final class GenListMenu extends Menu {
         boolean confirming = System.currentTimeMillis() < confirmPickup;
         List<String> pick = new ArrayList<>();
         pick.add(LINE);
-        pick.add("<gray>Every generator on your island back");
+        pick.add("<gray>Every generator on your domain back");
         pick.add("<gray>into your inventory, and frees the Gen Slots.");
         pick.add("<gray>64 or fewer of a tier: a normal stack.");
         pick.add("<gray>More: bundles of up to <white>" + islands().maxBundle() + "<gray>, then the rest");

@@ -89,6 +89,12 @@ public final class ProfileStore {
         for (UUID id : List.copyOf(loaded.keySet())) save(id);
     }
 
+    /** Forgets a player's in-memory state without saving (after a restore, the file is read again on next use). */
+    public void wipeMemory(UUID id) {
+        loaded.remove(id);
+        dirty.remove(id);
+    }
+
     /** Forgets a player's in-memory state without saving (admin reset); the file is deleted too. */
     public void wipe(UUID id) {
         loaded.remove(id);

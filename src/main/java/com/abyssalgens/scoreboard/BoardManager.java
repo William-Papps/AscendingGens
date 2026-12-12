@@ -309,7 +309,7 @@ public final class BoardManager {
                 int trophies = plugin.trophies().total(island);
                 if (name.equals("istop_trophies")) return String.valueOf(trophies);
                 int place = plugin.trophies().place(island);
-                return island == null ? "No island" : trophies > 0 && place > 0 ? "#" + place : "Unranked";
+                return island == null ? "No domain" : trophies > 0 && place > 0 ? "#" + place : "Unranked";
             }
             default:
                 for (Currency c : Currency.values()) {

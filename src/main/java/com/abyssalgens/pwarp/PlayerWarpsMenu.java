@@ -50,12 +50,12 @@ public final class PlayerWarpsMenu extends Menu {
             boolean deletable = pw.canDelete(viewer, w);
             List<String> lore = new ArrayList<>();
             lore.add("<gray>By <white><owner>");
-            lore.add("<gray>Island: <white><island>");
+            lore.add("<gray>Island: <white><domain>");
             lore.add("<gray>Visits: <white>" + Format.full(w.visits()));
             lore.add("<dark_gray>Set " + date.format(new Date(w.created())));
             lore.add("");
             lore.add("<yellow>➜ Click to warp");
-            if (deletable) lore.add("<red>Shift + right-click to delete" + (mine ? "" : admin ? " <dark_gray>(admin)" : " <dark_gray>(your island)"));
+            if (deletable) lore.add("<red>Shift + right-click to delete" + (mine ? "" : admin ? " <dark_gray>(admin)" : " <dark_gray>(your domain)"));
             ItemStack icon = Items.icon(ICONS[Math.floorMod(w.id().hashCode(), ICONS.length)], (mine ? "<green>" : "<#5EE6B0>") + "<bold><warp>",
                     lore, mine, Text.ph("warp", w.name()), Text.ph("owner", w.ownerName()),
                     Text.ph("island", island == null ? "?" : island.name() == null ? island.ownerName() : island.name()));
@@ -81,7 +81,7 @@ public final class PlayerWarpsMenu extends Menu {
         }
         if (shown.isEmpty()) {
             set(22, Items.icon(Material.BARRIER, onlyMine ? "<gray><bold>You have no warps" : "<gray><bold>No player warps yet", List.of(
-                    "<gray>Stand on your island and use",
+                    "<gray>Stand on your domain and use",
                     "<white>/pwarp set <name> <gray>to make one.",
                     "<dark_gray>Player warps come with store ranks.")));
         }
@@ -96,7 +96,7 @@ public final class PlayerWarpsMenu extends Menu {
         set(49, Items.icon(Material.LODESTONE, "<gradient:#5EE6B0:#7C4DFF><bold>Your Warps", List.of(
                 "<gray>You have <white>" + have + "<dark_gray>/" + limit + " <gray>player warps.",
                 "",
-                "<white>/pwarp set <name> <gray>on your island",
+                "<white>/pwarp set <name> <gray>on your domain",
                 "<white>/pwarp delete <name>",
                 "<white>/pwarp <name> <gray>to visit one",
                 "",

@@ -31,7 +31,7 @@ public final class IslandUpgradeMenu extends Menu {
     private final Island island;
 
     public IslandUpgradeMenu(AbyssalGens plugin, Player viewer, Island island) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#C77DFF:#5EE6B0><bold>Island Upgrades"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#C77DFF:#5EE6B0><bold>Domain Upgrades"));
         this.island = island;
     }
 
@@ -81,7 +81,7 @@ public final class IslandUpgradeMenu extends Menu {
         info.add("<gray>the node below it. Costs go from");
         info.add("<#C77DFF>◉" + Format.compact(IslandUpgrades.FIRST_COST) + " <gray>to <#C77DFF>◉" + Format.compact(IslandUpgrades.LAST_COST) + "<gray>.");
         info.add("<gray>Anyone on the team can buy.");
-        set(4, Items.icon(Material.HEART_OF_THE_SEA, "<gradient:#C77DFF:#5EE6B0><bold>Island Upgrades", info, true));
+        set(4, Items.icon(Material.HEART_OF_THE_SEA, "<gradient:#C77DFF:#5EE6B0><bold>Domain Upgrades", info, true));
         for (int row = 1; row < 5; row++) set(row * 9 + 4, Items.icon(Material.PURPLE_STAINED_GLASS_PANE, " ", List.of()));
         set(49, Items.icon(Material.BARRIER, "<red><bold>Close", List.of()), e -> viewer.closeInventory());
         fill(Material.BLACK_STAINED_GLASS_PANE);
@@ -140,7 +140,7 @@ public final class IslandUpgradeMenu extends Menu {
         for (UUID id : team) {
             Player p = Bukkit.getPlayer(id);
             if (p == null) continue;
-            Text.send(plugin, p, "<#5EE6B0><who> <gray>unlocked <" + branch.color() + "><name></" + branch.color() + "> <gray>for the island! <dark_gray>(<now>)",
+            Text.send(plugin, p, "<#5EE6B0><who> <gray>unlocked <" + branch.color() + "><name></" + branch.color() + "> <gray>for the domain! <dark_gray>(<now>)",
                     Text.ph("who", viewer.getName()), Text.ph("name", branch.name() + " " + ROMAN[n]),
                     Text.ph("now", branch.describe(n)));
         }

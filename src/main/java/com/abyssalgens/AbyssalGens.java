@@ -473,6 +473,7 @@ public final class AbyssalGens extends JavaPlugin {
         collectionLog.start();
         register("collection", collectionLog.command());
         collectionLog.registerShowroom(showroom);
+        register("agadmin", new com.ascendinggens.devtools.AdminCommand(this));
         // AscendingGens: developer profiles (/showroom profile apply early|mid|end|reset)
         devProfiles = new com.ascendinggens.devtools.DevProfiles(this);
         devProfiles.registerShowroom(showroom);

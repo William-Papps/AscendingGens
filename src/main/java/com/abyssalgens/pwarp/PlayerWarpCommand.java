@@ -35,7 +35,7 @@ public final class PlayerWarpCommand implements TabExecutor {
                     return true;
                 }
                 if (args.length < 2) {
-                    Text.send(plugin, p, "<gray>Use <white>/pwarp set <name> <gray>while standing on your island.");
+                    Text.send(plugin, p, "<gray>Use <white>/pwarp set <name> <gray>while standing on your domain.");
                     return true;
                 }
                 String problem = pw.set(p, args[1]);
@@ -75,7 +75,7 @@ public final class PlayerWarpCommand implements TabExecutor {
                 int limit = pw.limit(p);
                 if (mine.isEmpty()) {
                     Text.send(plugin, p, "<gray>You have no player warps <dark_gray>(0/" + limit + ")<gray>."
-                            + (limit > 0 ? " Stand on your island and use <white>/pwarp set <name><gray>." : " They come with store ranks <dark_gray>(/store)<gray>."));
+                            + (limit > 0 ? " Stand on your domain and use <white>/pwarp set <name><gray>." : " They come with store ranks <dark_gray>(/store)<gray>."));
                     return true;
                 }
                 Text.send(plugin, p, "<gray>Your player warps <dark_gray>(" + mine.size() + "/" + limit + ")<gray>:");
@@ -118,7 +118,7 @@ public final class PlayerWarpCommand implements TabExecutor {
         Text.send(plugin, sender, "<gradient:#5EE6B0:#7C4DFF><bold>Player Warps</bold></gradient>");
         Text.send(plugin, sender, " <white>/pwarps <gray>browse every warp");
         Text.send(plugin, sender, " <white>/pwarp <name> <gray>visit a warp");
-        Text.send(plugin, sender, " <white>/pwarp set <name> <gray>set one where you stand (your island only)");
+        Text.send(plugin, sender, " <white>/pwarp set <name> <gray>set one where you stand (your domain only)");
         Text.send(plugin, sender, " <white>/pwarp delete <name> <gray>delete one of yours");
         Text.send(plugin, sender, " <white>/pwarp list <gray>your warps");
     }

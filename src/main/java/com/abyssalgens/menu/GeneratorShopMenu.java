@@ -123,7 +123,7 @@ public final class GeneratorShopMenu extends Menu {
         info.add("<gray>Money Multi: <#3DDC84>x" + Format.compact(mult));
         info.add("<gray>Gen Slots: <#5EE6B0>" + data.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + data.genSlotsTotal());
         info.add("");
-        info.add(island == null ? "<red>You need an island first: <white>/is create <name>"
+        info.add(island == null ? "<red>You need a domain first: <white>/is create <name>"
                 : "<gray>Drops go straight into your Collector.");
         if (island != null) info.add("<gray>Right-click a generator to upgrade it.");
         set(4, Items.icon(Material.HOPPER, "<gradient:#7DF0C4:#F2C14E><bold>" + s.pageName(page), info, true));

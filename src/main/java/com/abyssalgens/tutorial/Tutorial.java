@@ -43,13 +43,13 @@ public final class Tutorial implements Listener {
     private interface Target extends BiFunction<Tutorial, Player, Location> { }
 
     private enum Step {
-        ISLAND("Create your island", "<gray>Your island is where your generators make Money.",
+        ISLAND("Create your domain", "<gray>Your domain is where your generators make Money.",
                 "<gray>Click <click:run_command:'/is'><#5EE6B0><u>/is</u></#5EE6B0></click><gray> and create one, then go there.", "/is", null),
         SHOP("Look at the Shop", "<gray>The Shop sells generators, blocks and Sell Wands.",
                 "<gray>Click <click:run_command:'/shop'><#5EE6B0><u>/shop</u></#5EE6B0></click><gray> to open it.", "/shop", null),
         BUY_GEN("Buy a generator", "<gray>Generators make drops worth Money, all the time.",
                 "<gray>In <click:run_command:'/gens'><#5EE6B0><u>/gens</u></#5EE6B0></click><gray> buy the first generator.", "/gens", null),
-        PLACE_GEN("Place your generator", "<gray>Place the generator anywhere on your island.",
+        PLACE_GEN("Place your generator", "<gray>Place the generator anywhere on your domain.",
                 "<gray>It drops items on top: walk over them, then <white>/sell<gray>.", "/is", (t, p) -> t.islandHome(p)),
         STACK_GEN("Stack your generators", "<gray>Generators of the same tier stack into one block.",
                 "<gray>Buy another one and right-click your generator with it.", "/gens", (t, p) -> t.firstGen(p)),
@@ -225,7 +225,7 @@ public final class Tutorial implements Listener {
         }
         player.sendMessage(Text.parse(""));
         player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ Welcome to AscendingGens! ✦"));
-        player.sendMessage(Text.parse(" <gray>New here? A quick tutorial shows you around: your island, the shop, the worlds, prestige and pets."));
+        player.sendMessage(Text.parse(" <gray>New here? A quick tutorial shows you around: your domain, the shop, the worlds, prestige and pets."));
         player.sendMessage(Text.parse(" <click:run_command:'/tutorial start'><hover:show_text:'<gray>Start the tutorial'><green><bold>[Start Tutorial]</bold></green></hover></click>"
                 + "   <click:run_command:'/tutorial skip'><hover:show_text:'<gray>You can start it later with /tutorial'><red>[Skip]</red></hover></click>"));
     }

@@ -175,7 +175,7 @@ public final class GeneratorMenu extends Menu {
         PlayerData slots = islands().ownerData(island);
         if (slots == null) {
             deny();
-            Text.send(plugin, viewer, "<red>The island owner has to be online to add generators (they use their Gen Slots).");
+            Text.send(plugin, viewer, "<red>The domain owner has to be online to add generators (they use their Gen Slots).");
             return;
         }
         int room = islands().room(slots, island, stack);

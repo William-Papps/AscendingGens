@@ -49,7 +49,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Spirit Companions | **done (functional, checked in-game)** | `companions.yml`: 7 companions, 1 active slot (2 from Immortal), levels 1–60 with 5 evolution stages, follower item display beside the player (stage models `companion.<key>.s<n>`), abilities: strike (Spirit Serpent), burst (Phoenix), sale (Jade Qilin), find (Void Spirit), stat companions (Fox, Tiger, Tortoise). Abilities grant fixed shares of the triggering action / sale directly (no loops). |
 | Divine Artefacts | **done (functional, checked in-game)** | `artefacts.yml`: 7 artefacts found as rare drops (duplicates refine to level 10), 2/3/4 slots at Immortal/Sovereign/Divinity; Mirror of Souls (`mirror_chance`, max 50%, repeats the biggest proc once, never itself), Primordial Core (`mutation_chance`), Book of Fate (`rune_energy`), Eye of Heaven (`rune_luck`), Hourglass (`generator_value`), Emperor's Seal (money), Lotus of Eternity (active ability: +100% rewards 60 s, 15 min cooldown, group `lotus`). |
 | Evolving techniques | **done (functional)** | Technique mastery (activations per player, profile `technique_mastery`), stages I–IV at 100/1,000/10,000 (`techniques.yml mastery-stages`), evolution title, stage passed to choreographies (Dragon's Descent grows segments/size/colour per stage; data-driven models +15% per stage), stage model variants `<asset>.s<stage>`. `/techniques` mastery menu. |
-| More rune families / collection milestones | partial | 6 families; collection milestones not yet |
+| Collection Log | **done (checked in-game)** | `collection.yml`: one score over distinct runes, mutations, companions, bloodlines, artefacts, evolved techniques; 7 milestones with one-time essence / rune rolls and permanent stat bonuses (group `collection`). `/collection`. |
 
 ## Phase 4 — Advanced Progression and Presentation
 
@@ -58,12 +58,21 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Heavenly Constellations | **done (functional, checked in-game)** | `constellations.yml`, `com.ascendinggens.constellation`: 7 paths × 5 stars, star points derived from prestige after Celestial Sovereign (1 + 1 per 50,000), completion bonuses, free hourly reset, star-tree menu (columns rising upward). 5 unit tests. |
 | Cultivation Realms | **done** | see Phase 1 |
 | /ascend hub | **done** | every system with its lock status (`ui/Hub`) |
-| World design / Domains | not started | functional placeholders only (owner: visual workflow) |
+| World design / Domains | **functional placeholders** | Player-facing text calls personal plots **Domains** (140 strings; `/domain` alias of `/is`); internal names, worlds (`island_<id>`), permissions and configs keep "island". Spawn/mine/farm/lake builds are the inherited functional `SpawnBuilder`; final environments belong to the visual workflow. |
 | Visual presentation | handed to the visual workflow | |
 
 ## Phase 5 — Launch Preparation
 
-Not started.
+| Item | Status | Notes |
+|---|---|---|
+| Admin tooling | **done** | `/agadmin inspect|reset <system|all>|restore|stats` (backups in profiles/backups), `/runes give`, `/dao set`, showroom tools, developer profiles |
+| Persistence and recovery | **done** | profile store: atomic writes, .bak, corrupt-file quarantine, autosave, shutdown save; admin restore; legacy data-folder migration |
+| Exploit prevention | **reviewed** | no system calls the reward pipeline (no loops); stat groups capped; Mirror ≤ 50% and never itself; star points / collection bonuses derived, not stored; rune rolls capped per click and bank-capped; essence/obtain/claim/buy check-and-take on the main thread; AFK pads reduced or excluded everywhere; teleports don't count for Phantom Step; devour never loses on idle |
+| Performance | **done (first pass)** | FX budgets/quality (inherited framework), one technique animation per action, per-player 10-tick stat cache, companion followers move every 2 ticks with client interpolation, data-driven animations built per cast |
+| Player onboarding | **done (first pass)** | breakthrough announces the systems it opens (clickable), `/ascend` hub with lock states, locked menus explain where they open; the inherited tutorial is unchanged |
+| Deployment documentation | **done** | `docs/DEPLOYMENT.md` |
+| Economy simulation of the new systems | **partial** | the simulator models every enchant mechanic; runes, Dao, collections, constellations, companions, artefacts are not simulated yet (their bonuses are capped per group) |
+| Comprehensive gameplay testing | **partial** | unit tests + dev-client checks per system; not yet tested: mutations on a real Domain with generators, energy/Dao from real mining (the dev world has no mine region), multiplayer witness blessings |
 
 ## Shared foundations
 

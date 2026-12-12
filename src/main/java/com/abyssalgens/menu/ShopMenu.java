@@ -32,12 +32,12 @@ public final class ShopMenu extends Menu {
                 "<gray>Pearls: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS))), true));
 
         set(20, Items.icon(Material.HOPPER, "<gradient:#7DF0C4:#F2C14E><bold>Generators", List.of(
-                "<gray>Buy generators for your island.", "", "<yellow>➜ Click to open"), false), e -> {
+                "<gray>Buy generators for your domain.", "", "<yellow>➜ Click to open"), false), e -> {
             click();
             new GeneratorShopMenu(plugin, viewer).open();
         });
         set(22, Items.icon(Material.GRASS_BLOCK, "<#3DDC84><bold>Blocks", List.of(
-                "<gray>Building blocks for your island.", "<gray>Paid with <#3DDC84>Money<gray>.", "", "<yellow>➜ Click to open"), false), e -> {
+                "<gray>Building blocks for your domain.", "<gray>Paid with <#3DDC84>Money<gray>.", "", "<yellow>➜ Click to open"), false), e -> {
             click();
             new ShopCategoryMenu(plugin, viewer, ShopCategoryMenu.Category.BLOCKS).open();
         });

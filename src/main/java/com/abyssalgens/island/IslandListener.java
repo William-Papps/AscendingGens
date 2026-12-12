@@ -128,7 +128,7 @@ public final class IslandListener implements Listener {
         if (target == null && !legacy) return;
         if (legacy && player.hasPermission("abyssalgens.admin")) return;
         event.setCancelled(true);
-        Text.send(plugin, player, "<red>You can't teleport to other players' islands.");
+        Text.send(plugin, player, "<red>You can't teleport to other players' domains.");
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -204,7 +204,7 @@ public final class IslandListener implements Listener {
 
         if (islandWorld && !islands.canBuild(player, block)) {
             event.setCancelled(true);
-            denyBar(player, "<red>You can only build on your own island.");
+            denyBar(player, "<red>You can only build on your own domain.");
             return;
         }
         if (islands.isCollectorItem(hand)) {
@@ -216,13 +216,13 @@ public final class IslandListener implements Listener {
         Island island = islandWorld ? islands.islandAt(block) : null;
         if (island == null || !island.isMember(player.getUniqueId())) {
             event.setCancelled(true);
-            denyBar(player, "<red>Generators can only be placed on your own island. <gray>(/is)");
+            denyBar(player, "<red>Generators can only be placed on your own domain. <gray>(/is)");
             return;
         }
         PlayerData data = islands.ownerData(island); // Gen Slots are the owner's
         if (data == null) {
             event.setCancelled(true);
-            denyBar(player, "<red>The island owner has to be online to add generators (they use their Gen Slots).");
+            denyBar(player, "<red>The domain owner has to be online to add generators (they use their Gen Slots).");
             return;
         }
         GenTier genTier = islands.settings().tier(tier);
@@ -230,7 +230,7 @@ public final class IslandListener implements Listener {
         if (data.prestige() < genTier.prestige()) {
             event.setCancelled(true);
             denyBar(player, "<red>" + genTier.name() + " needs Prestige " + com.abyssalgens.util.Format.full(genTier.prestige())
-                    + " (the island owner's).");
+                    + " (the domain owner's).");
             return;
         }
 
@@ -350,7 +350,7 @@ public final class IslandListener implements Listener {
         }
         if (!islands.canBuild(player, block)) {
             event.setCancelled(true);
-            denyBar(player, "<red>You can only build on your own island.");
+            denyBar(player, "<red>You can only build on your own domain.");
         }
     }
 
@@ -383,7 +383,7 @@ public final class IslandListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
 
         if (!island.isMember(player.getUniqueId())) {
-            player.sendActionBar(Text.parse("<gray>This belongs to <#5EE6B0><owner><gray>'s island.",
+            player.sendActionBar(Text.parse("<gray>This belongs to <#5EE6B0><owner><gray>'s domain.",
                     Text.ph("owner", island.ownerName())));
             return;
         }
@@ -398,7 +398,7 @@ public final class IslandListener implements Listener {
         if (islands.tierOf(hand) == stack.tier()) {
             PlayerData data = islands.ownerData(island);
             if (data == null) {
-                denyBar(player, "<red>The island owner has to be online to add generators (they use their Gen Slots).");
+                denyBar(player, "<red>The domain owner has to be online to add generators (they use their Gen Slots).");
                 return;
             }
             // 24D: one item (a bundle = all it holds), or sneak for everything in your hand

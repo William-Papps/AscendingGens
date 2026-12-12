@@ -264,9 +264,9 @@ public final class PlayerWarps {
         IslandManager islands = plugin.islands();
         Island island = islands == null ? null : islands.islandAt(p.getLocation());
         if (island == null || !island.isMember(p.getUniqueId())) {
-            return "You can only set a player warp on your own island. <gray>(Not in spawn, the Mine, the Farm or the Lake.)";
+            return "You can only set a player warp on your own domain. <gray>(Not in spawn, the Mine, the Farm or the Lake.)";
         }
-        if (islands.isBusy(island)) return "Your island is busy right now. Try again in a moment.";
+        if (islands.isBusy(island)) return "Your domain is busy right now. Try again in a moment.";
         int limit = limit(p);
         if (limit <= 0) return "Player warps are a rank perk. <gray>See <white>/store<gray>.";
         List<Warp> mine = owned(p.getUniqueId());
@@ -326,7 +326,7 @@ public final class PlayerWarps {
         }
         IslandManager islands = plugin.islands();
         Location home = islands.home(island); // loads the world and keeps it loaded for a moment
-        if (home == null) return "That island is busy right now. Try again in a moment.";
+        if (home == null) return "That domain is busy right now. Try again in a moment.";
         World world = home.getWorld();
         Location to = new Location(world, w.x, w.y, w.z, w.yaw, w.pitch);
         if (islands.islandAt(to) != island) {
@@ -349,7 +349,7 @@ public final class PlayerWarps {
         p.setFallDistance(0);
         Teleports.send(plugin, p, to);
         p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.2f);
-        Text.send(plugin, p, "<gray>Warping to <#5EE6B0><warp><gray> on <white><island><gray>'s island"
+        Text.send(plugin, p, "<gray>Warping to <#5EE6B0><warp><gray> on <white><domain><gray>'s domain"
                         + (member ? "." : ". <dark_gray>(Visitors can look around but not build.)"),
                 Text.ph("warp", w.name), Text.ph("island", island.ownerName()));
         return null;

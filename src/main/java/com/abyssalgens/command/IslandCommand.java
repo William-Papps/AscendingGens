@@ -78,7 +78,7 @@ public final class IslandCommand implements TabExecutor {
             }
             case "create" -> create(player, island, args);
             case "home", "go", "tp" -> {
-                if (island == null) Text.send(plugin, player, "<red>You don't have an island yet. <gray>/<label> create <name>", Text.ph("label", label));
+                if (island == null) Text.send(plugin, player, "<red>You don't have a domain yet. <gray>/<label> create <name>", Text.ph("label", label));
                 else home(player, island);
             }
             case "sethome" -> setHome(player, own);
@@ -89,11 +89,11 @@ public final class IslandCommand implements TabExecutor {
             case "kick", "remove" -> kick(player, own, args);
             case "leave" -> leave(player, own, island);
             case "upgrades", "upgrade", "skills", "tree" -> {
-                if (island == null) Text.send(plugin, player, "<red>You need an island first: <white>/is create <name>");
+                if (island == null) Text.send(plugin, player, "<red>You need a domain first: <white>/is create <name>");
                 else new com.abyssalgens.menu.IslandUpgradeMenu(plugin, player, island).open();
             }
             case "top", "leaderboard", "lb" -> new com.abyssalgens.menu.IslandTopMenu(plugin, player).open();
-            case "visit", "warp" -> Text.send(plugin, player, "<red>Islands are private: only an island's team can go there.");
+            case "visit", "warp" -> Text.send(plugin, player, "<red>Domains are private: only a domain's team can go there.");
             case "rename", "name" -> rename(player, own, args);
             case "delete" -> delete(player, own, island, args, label);
             default -> help(player, label);
@@ -102,20 +102,20 @@ public final class IslandCommand implements TabExecutor {
     }
 
     private void help(Player player, String label) {
-        Text.send(plugin, player, "<gradient:#7DF0C4:#F2C14E><bold>Islands</bold></gradient>");
+        Text.send(plugin, player, "<gradient:#7DF0C4:#F2C14E><bold>Domains</bold></gradient>");
         String[][] lines = {
-                {"create <name>", "Make your island (its own world)"},
-                {"home", "Teleport to your island"},
-                {"sethome", "Set your island spawn point"},
+                {"create <name>", "Make your domain (its own world)"},
+                {"home", "Teleport to your domain"},
+                {"sethome", "Set your domain spawn point"},
                 {"team", "Your team (max " + islands().maxTeam() + " players)"},
                 {"invite <player>", "Invite someone to your team"},
                 {"accept / deny", "Answer an invite"},
                 {"kick <player> / leave", "Remove a member / leave a team"},
                 {"upgrades", "Pearl skill tree: Money, Tokens, Pearls, Gen Speed"},
-                {"top", "Islands ranked by Money / Tokens / Pearls earned"},
-                {"info [player]", "Island stats"},
-                {"rename <name>", "Rename your island"},
-                {"delete", "Delete your island"},
+                {"top", "Domains ranked by Money / Tokens / Pearls earned"},
+                {"info [player]", "Domain stats"},
+                {"rename <name>", "Rename your domain"},
+                {"delete", "Delete your domain"},
         };
         for (String[] line : lines) {
             player.sendMessage(Text.parse("<dark_gray> ▪ <#5EE6B0>/" + label + " <cmd> <dark_gray>- <gray><desc>",
@@ -128,7 +128,7 @@ public final class IslandCommand implements TabExecutor {
         String name = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
         int min = islands().settings().nameMin, max = islands().settings().nameMax;
         if (name.length() < min || name.length() > max || !NAME.matcher(name).matches()) {
-            Text.send(plugin, player, "<red>Island names must be <min>-<max> characters: letters, numbers, spaces and _ ' - !",
+            Text.send(plugin, player, "<red>Domain names must be <min>-<max> characters: letters, numbers, spaces and _ ' - !",
                     Text.ph("min", min), Text.ph("max", max));
             return null;
         }
@@ -151,7 +151,7 @@ public final class IslandCommand implements TabExecutor {
         invites.remove(player.getUniqueId());
         Island created = islands().create(player, name);
         if (created == null) {
-            Text.send(plugin, player, "<red>Your island world couldn't be made. Tell an admin to check the console.");
+            Text.send(plugin, player, "<red>Your domain world couldn't be made. Tell an admin to check the console.");
             return;
         }
         Text.send(plugin, player, "<gray>Building <#5EE6B0><name><gray> in its own world... you'll be teleported in a moment.",
@@ -161,7 +161,7 @@ public final class IslandCommand implements TabExecutor {
     private void home(Player player, Island island) {
         Location home = islands().home(island);
         if (home == null) {
-            Text.send(plugin, player, "<gray>Your island is still being set up, one moment...");
+            Text.send(plugin, player, "<gray>Your domain is still being set up, one moment...");
             return;
         }
         com.abyssalgens.util.Teleports.send(plugin, player, home);
@@ -170,18 +170,18 @@ public final class IslandCommand implements TabExecutor {
 
     private void setHome(Player player, Island own) {
         if (own == null || islands().islandAt(player.getLocation()) != own) {
-            Text.send(plugin, player, "<red>Only the island owner can set its home, standing on the island.");
+            Text.send(plugin, player, "<red>Only the domain owner can set its home, standing on the domain.");
             return;
         }
         islands().setHome(own, player.getLocation());
-        Text.send(plugin, player, "<#5EE6B0>Island home set.");
+        Text.send(plugin, player, "<#5EE6B0>Domain home set.");
     }
 
     // ================================================================= team
 
     private void team(Player player, Island island) {
         if (island == null) {
-            Text.send(plugin, player, "<red>You're not on an island team. <gray>Make an island or ask for an invite.");
+            Text.send(plugin, player, "<red>You're not on a domain team. <gray>Make a domain or ask for an invite.");
             return;
         }
         Text.send(plugin, player, "<gradient:#7DF0C4:#F2C14E><bold><name></bold></gradient> <gray>team <dark_gray>(<size>/<max>)",
@@ -204,7 +204,7 @@ public final class IslandCommand implements TabExecutor {
 
     private void invite(Player player, Island own, String[] args) {
         if (own == null) {
-            Text.send(plugin, player, "<red>Only an island owner can invite players.");
+            Text.send(plugin, player, "<red>Only a domain owner can invite players.");
             return;
         }
         if (args.length < 2) {
@@ -227,13 +227,13 @@ public final class IslandCommand implements TabExecutor {
         Island theirs = islands().islandOf(target.getUniqueId());
         if (theirs != null) {
             Text.send(plugin, player, theirs == own ? "<red><name> is already on your team."
-                    : "<red><name> already has an island or is on a team.", Text.ph("name", target.getName()));
+                    : "<red><name> already has a domain or is on a team.", Text.ph("name", target.getName()));
             return;
         }
         invites.put(target.getUniqueId(), new Invite(player.getUniqueId(), System.currentTimeMillis()));
         Text.send(plugin, player, "<gray>Invited <white><name></white> to your team. The invite lasts 60 seconds.",
                 Text.ph("name", target.getName()));
-        Text.send(plugin, target, "<#5EE6B0><owner> <gray>invited you to join their island <#5EE6B0><island><gray>!",
+        Text.send(plugin, target, "<#5EE6B0><owner> <gray>invited you to join their domain <#5EE6B0><domain><gray>!",
                 Text.ph("owner", player.getName()), Text.ph("island", own.name()));
         target.sendMessage(Text.parse("<green><bold>[Accept]</bold></green>").clickEvent(ClickEvent.runCommand("/is accept"))
                 .append(Component.text("  "))
@@ -245,16 +245,16 @@ public final class IslandCommand implements TabExecutor {
     private void accept(Player player, String[] args) {
         Invite invite = invites.remove(player.getUniqueId());
         if (invite == null || System.currentTimeMillis() - invite.at() > INVITE_MS) {
-            Text.send(plugin, player, "<red>You don't have an island invite (they last 60 seconds).");
+            Text.send(plugin, player, "<red>You don't have a domain invite (they last 60 seconds).");
             return;
         }
         if (islands().islandOf(player.getUniqueId()) != null) {
-            Text.send(plugin, player, "<red>You already have an island or are on a team.");
+            Text.send(plugin, player, "<red>You already have a domain or are on a team.");
             return;
         }
         Island island = islands().island(invite.owner());
         if (island == null) {
-            Text.send(plugin, player, "<red>That island doesn't exist anymore.");
+            Text.send(plugin, player, "<red>That domain doesn't exist anymore.");
             return;
         }
         if (island.teamSize() >= islands().maxTeam()) {
@@ -262,8 +262,8 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().addMember(island, player.getUniqueId(), player.getName());
-        tellTeam(island, "<#5EE6B0><name> <gray>joined the island team!", player.getName());
-        Text.send(plugin, player, "<gray>You joined <#5EE6B0><island><gray>! <dark_gray>/is home · /is team",
+        tellTeam(island, "<#5EE6B0><name> <gray>joined the domain team!", player.getName());
+        Text.send(plugin, player, "<gray>You joined <#5EE6B0><domain><gray>! <dark_gray>/is home · /is team",
                 Text.ph("island", island.name()));
         Location home = islands().home(island);
         if (home != null) com.abyssalgens.util.Teleports.send(plugin, player, home);
@@ -272,17 +272,17 @@ public final class IslandCommand implements TabExecutor {
     private void deny(Player player) {
         Invite invite = invites.remove(player.getUniqueId());
         if (invite == null) {
-            Text.send(plugin, player, "<red>You don't have an island invite.");
+            Text.send(plugin, player, "<red>You don't have a domain invite.");
             return;
         }
         Text.send(plugin, player, "<gray>Invite declined.");
         Player owner = Bukkit.getPlayer(invite.owner());
-        if (owner != null) Text.send(plugin, owner, "<white><name> <gray>declined your island invite.", Text.ph("name", player.getName()));
+        if (owner != null) Text.send(plugin, owner, "<white><name> <gray>declined your domain invite.", Text.ph("name", player.getName()));
     }
 
     private void kick(Player player, Island own, String[] args) {
         if (own == null) {
-            Text.send(plugin, player, "<red>Only an island owner can kick members.");
+            Text.send(plugin, player, "<red>Only a domain owner can kick members.");
             return;
         }
         if (args.length < 2) {
@@ -302,23 +302,23 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().removeMember(own, target);
-        tellTeam(own, "<white><name> <gray>was removed from the island team.", name);
+        tellTeam(own, "<white><name> <gray>was removed from the domain team.", name);
         Player kicked = Bukkit.getPlayer(target);
-        if (kicked != null) Text.send(plugin, kicked, "<red>You were removed from <white><island></white>'s team.", Text.ph("island", own.name()));
+        if (kicked != null) Text.send(plugin, kicked, "<red>You were removed from <white><domain></white>'s team.", Text.ph("island", own.name()));
     }
 
     private void leave(Player player, Island own, Island island) {
         if (own != null) {
-            Text.send(plugin, player, "<red>You own this island. Kick your members or delete it instead.");
+            Text.send(plugin, player, "<red>You own this domain. Kick your members or delete it instead.");
             return;
         }
         if (island == null) {
-            Text.send(plugin, player, "<red>You're not on an island team.");
+            Text.send(plugin, player, "<red>You're not on a domain team.");
             return;
         }
         islands().removeMember(island, player.getUniqueId());
-        Text.send(plugin, player, "<gray>You left <#5EE6B0><island><gray>.", Text.ph("island", island.name()));
-        tellTeam(island, "<white><name> <gray>left the island team.", player.getName());
+        Text.send(plugin, player, "<gray>You left <#5EE6B0><domain><gray>.", Text.ph("island", island.name()));
+        tellTeam(island, "<white><name> <gray>left the domain team.", player.getName());
     }
 
     private void tellTeam(Island island, String message, String name) {
@@ -334,7 +334,7 @@ public final class IslandCommand implements TabExecutor {
 
     private void rename(Player player, Island own, String[] args) {
         if (own == null) {
-            Text.send(plugin, player, "<red>Only the island owner can rename it.");
+            Text.send(plugin, player, "<red>Only the domain owner can rename it.");
             return;
         }
         if (args.length < 2) {
@@ -344,17 +344,17 @@ public final class IslandCommand implements TabExecutor {
         String name = name(player, args);
         if (name == null) return;
         own.name(name);
-        Text.send(plugin, player, "<gray>Your island is now called <#5EE6B0><name><gray>.", Text.ph("name", name));
+        Text.send(plugin, player, "<gray>Your domain is now called <#5EE6B0><name><gray>.", Text.ph("name", name));
     }
 
     private void delete(Player player, Island own, Island island, String[] args, String label) {
         if (own == null) {
-            Text.send(plugin, player, island != null ? "<red>Only the island owner can delete it. <gray>(/is leave to leave the team)"
-                    : "<red>You don't have an island.");
+            Text.send(plugin, player, island != null ? "<red>Only the domain owner can delete it. <gray>(/is leave to leave the team)"
+                    : "<red>You don't have a domain.");
             return;
         }
         if (islands().isBusy(own)) {
-            Text.send(plugin, player, "<red>Your island is still being set up.");
+            Text.send(plugin, player, "<red>Your domain is still being set up.");
             return;
         }
         Long asked = pendingDelete.get(player.getUniqueId());
@@ -362,7 +362,7 @@ public final class IslandCommand implements TabExecutor {
                 && asked != null && System.currentTimeMillis() - asked < CONFIRM_MS;
         if (!confirmed) {
             pendingDelete.put(player.getUniqueId(), System.currentTimeMillis());
-            Text.send(plugin, player, "<red><bold>Are you sure?</bold> <gray>This wipes your island world, <white>every generator on it</white>, "
+            Text.send(plugin, player, "<red><bold>Are you sure?</bold> <gray>This wipes your domain world, <white>every generator on it</white>, "
                     + "your collector, your <white>/is upgrades</white> and your team. It can't be undone.");
             Text.send(plugin, player, "<gray>Type <red>/<label> delete confirm</red> within 30 seconds.", Text.ph("label", label));
             return;
@@ -370,10 +370,10 @@ public final class IslandCommand implements TabExecutor {
         pendingDelete.remove(player.getUniqueId());
         for (UUID member : own.members().keySet()) {
             Player p = Bukkit.getPlayer(member);
-            if (p != null) Text.send(plugin, p, "<red><white><owner></white> deleted the island you were on.", Text.ph("owner", player.getName()));
+            if (p != null) Text.send(plugin, p, "<red><white><owner></white> deleted the domain you were on.", Text.ph("owner", player.getName()));
         }
         islands().delete(own);
-        Text.send(plugin, player, "<gray>Your island has been deleted. Make a new one with <#5EE6B0>/<label> create <name><gray>.",
+        Text.send(plugin, player, "<gray>Your domain has been deleted. Make a new one with <#5EE6B0>/<label> create <name><gray>.",
                 Text.ph("label", label));
     }
 
@@ -389,7 +389,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         if (island == null) {
-            Text.send(plugin, sender, "<red>No island found.");
+            Text.send(plugin, sender, "<red>No domain found.");
             return;
         }
         PlayerData data = plugin.data().get(island.owner());

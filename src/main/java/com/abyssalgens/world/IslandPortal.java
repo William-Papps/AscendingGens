@@ -56,11 +56,11 @@ public final class IslandPortal implements Listener {
         Island island = plugin.islands().islandOf(player.getUniqueId());
         if (island == null) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.8f);
-            Text.send(plugin, player, "<gray>You don't have an island yet! Make one with <#5EE6B0>/is create <name><gray>.");
+            Text.send(plugin, player, "<gray>You don't have a domain yet! Make one with <#5EE6B0>/is create <name><gray>.");
             return;
         }
         if (plugin.islands().isBusy(island)) {
-            Text.send(plugin, player, "<gray>Your island is still being set up, one moment...");
+            Text.send(plugin, player, "<gray>Your domain is still being set up, one moment...");
             return;
         }
         player.playSound(player.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.25f, 1.6f);

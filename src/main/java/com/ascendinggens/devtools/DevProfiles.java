@@ -78,7 +78,8 @@ public final class DevProfiles {
         });
         if (runeRolls > 0) {
             plugin.runes().giveRolls(p.getUniqueId(), runeRolls);
-            plugin.runes().roll(p, runeRolls, true);
+            // rolling is capped per call (max-rolls-per-click): keep going until the profile's rolls are used
+            for (int i = 0; i < 200 && plugin.runes().state(p.getUniqueId()).rolls > 200; i++) plugin.runes().roll(p, runeRolls, true);
         }
         DaoConfig dc = plugin.daos().config();
         for (DaoConfig.Dao x : dc.daos()) plugin.daos().setLevel(p.getUniqueId(), x.key(), dao);

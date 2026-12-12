@@ -47,7 +47,7 @@ public final class WipeCommand implements TabExecutor {
             return true;
         }
         if (args.length < 1) {
-            Text.send(plugin, sender, "<red>Usage: /" + label + " <player|all> <gray>(resets every stat, pets, gamepasses, armor, abilities and their island; keeps ranks and Credits)");
+            Text.send(plugin, sender, "<red>Usage: /" + label + " <player|all> <gray>(resets every stat, pets, gamepasses, armor, abilities and their domain; keeps ranks and Credits)");
             return true;
         }
         if (args[0].equalsIgnoreCase("all")) return wipeAll(sender, label, args);
@@ -65,7 +65,7 @@ public final class WipeCommand implements TabExecutor {
         if (!confirmed) {
             pending.put(key, System.currentTimeMillis());
             Text.send(plugin, sender, "<red><bold>This wipes ALL of <name>'s stats</bold><red>: money, tokens, pearls, shards, prestige, levels, "
-                    + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, and deletes their island.", Text.ph("name", name));
+                    + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, and deletes their domain.", Text.ph("name", name));
             Text.send(plugin, sender, "<gray>Kept: store rank, staff rank, seasonal ranks, Credits. A backup goes to <white>wipes/<gray>.");
             Text.send(plugin, sender, "<yellow>Type <white>/" + label + " " + name + " confirm<yellow> within 30 seconds to do it.");
             return true;
@@ -97,8 +97,8 @@ public final class WipeCommand implements TabExecutor {
         if (!confirmed) {
             pending.put(key, System.currentTimeMillis());
             Text.send(plugin, sender, "<red><bold>This wipes EVERY player (" + ids.size() + ")</bold><red>: money, tokens, pearls, shards, prestige, levels, "
-                    + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, rings, and deletes every island.");
-            Text.send(plugin, sender, "<gray>Kept: store ranks, staff ranks, seasonal ranks, Credits. Every player and island is backed up to <white>wipes/<gray> first.");
+                    + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, rings, and deletes every domain.");
+            Text.send(plugin, sender, "<gray>Kept: store ranks, staff ranks, seasonal ranks, Credits. Every player and domain is backed up to <white>wipes/<gray> first.");
             Text.send(plugin, sender, "<yellow>Type <white>/" + label + " all confirm<yellow> within 30 seconds to do it.");
             return true;
         }

@@ -90,7 +90,7 @@ public final class CollectorItem implements Listener {
     public void open(Player player) {
         Island island = plugin.islands().islandOf(player.getUniqueId());
         if (island == null) {
-            Text.send(plugin, player, "<red>You need an island first: <white>/is create <name>");
+            Text.send(plugin, player, "<red>You need a domain first: <white>/is create <name>");
             return;
         }
         player.playSound(player.getLocation(), Sound.BLOCK_CONDUIT_ACTIVATE, 0.5f, 1.5f);
@@ -129,7 +129,7 @@ public final class CollectorItem implements Listener {
         if (clicked != null && plugin.islands().isSpecial(clicked)) return;
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && clicked != null) {
             if (!place(player, clicked, event.getBlockFace())) {
-                player.sendActionBar(Text.parse("<red>Place your Collector on your own island. <gray>(/is)"));
+                player.sendActionBar(Text.parse("<red>Place your Collector on your own domain. <gray>(/is)"));
             }
             return;
         }
@@ -165,7 +165,7 @@ public final class CollectorItem implements Listener {
     public void onDrop(PlayerDropItemEvent event) {
         if (!is(event.getItemDrop().getItemStack())) return;
         event.setCancelled(true);
-        event.getPlayer().sendActionBar(Text.parse("<gray>Place it on your island instead: right-click a block there."));
+        event.getPlayer().sendActionBar(Text.parse("<gray>Place it on your domain instead: right-click a block there."));
     }
 
     /** Free to move inside your own inventory, but it can't go into chests or other menus. */

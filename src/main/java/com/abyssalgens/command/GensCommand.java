@@ -57,7 +57,7 @@ public final class GensCommand implements TabExecutor {
         if (command.getName().equals("collector")) {
             Island island = plugin.islands().islandOf(player.getUniqueId());
             if (island == null) {
-                Text.send(plugin, player, "<red>You need an island first: <white>/is create <name>");
+                Text.send(plugin, player, "<red>You need a domain first: <white>/is create <name>");
                 return true;
             }
             new CollectorMenu(plugin, player, island).open();

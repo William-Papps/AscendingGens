@@ -26,7 +26,7 @@ public final class IslandTopCommand implements TabExecutor {
                              @NotNull String label, String @NotNull [] args) {
         if (args.length > 0 && args[0].equalsIgnoreCase("refresh") && sender.hasPermission("abyssalgens.admin")) {
             plugin.trophies().refresh();
-            Text.send(plugin, sender, "<green>Island Top Points updated. <gray>(" + plugin.trophies().ranking().size() + " islands)");
+            Text.send(plugin, sender, "<green>Domain Top Points updated. <gray>(" + plugin.trophies().ranking().size() + " domains)");
             return true;
         }
         if (sender instanceof Player player) {
@@ -34,7 +34,7 @@ public final class IslandTopCommand implements TabExecutor {
             return true;
         }
         List<IslandTrophies.Entry> top = plugin.trophies().ranking();
-        Text.send(plugin, sender, "<#55FFFF><bold>Island Top</bold> <gray>(Total Points, next update in "
+        Text.send(plugin, sender, "<#55FFFF><bold>Domain Top</bold> <gray>(Total Points, next update in "
                 + plugin.trophies().nextIn() + ")");
         int max = IslandTrophies.MAX;
         for (int i = 0; i < Math.min(10, top.size()); i++) {

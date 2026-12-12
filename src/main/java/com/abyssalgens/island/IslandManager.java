@@ -118,7 +118,7 @@ public final class IslandManager {
                 .generateStructures(false);
         world = creator.createWorld();
         if (world == null) {
-            plugin.getLogger().warning("Could not load the world of " + island.ownerName() + "'s island (" + island.worldName + ").");
+            plugin.getLogger().warning("Could not load the world of " + island.ownerName() + "'s domain (" + island.worldName + ").");
             return null;
         }
         WorldSetup.rules(world, plugin.getConfig().getLong("spawn-world.time", 6000));
@@ -311,7 +311,7 @@ public final class IslandManager {
     /** The island upgrades multiplier source for /multi and every reward. */
     public Multipliers.Source upgradeSource() {
         return new Multipliers.Source() {
-            @Override public String name() { return "Island Upgrades"; }
+            @Override public String name() { return "Domain Upgrades"; }
             @Override public double get(PlayerData data, Reward reward) {
                 if (reward != Reward.MONEY && reward != Reward.TOKENS && reward != Reward.PEARLS) return 1;
                 return IslandUpgrades.multi(islandOf(data.uuid()), reward);
@@ -354,7 +354,7 @@ public final class IslandManager {
             Player online = Bukkit.getPlayer(island.owner());
             if (online != null) {
                 com.abyssalgens.util.Teleports.send(plugin, online, home(island));
-                Text.send(plugin, online, "<#5EE6B0>Your island <white><name></white> is ready! <gray>Buy generators with <#5EE6B0>/gens<gray>.",
+                Text.send(plugin, online, "<#5EE6B0>Your domain <white><name></white> is ready! <gray>Buy generators with <#5EE6B0>/gens<gray>.",
                         Text.ph("name", island.name()));
             }
         });
@@ -378,7 +378,7 @@ public final class IslandManager {
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 World w = Bukkit.getWorld(worldName);
                 if (w != null && !Bukkit.unloadWorld(w, false)) {
-                    plugin.getLogger().warning("Could not unload deleted island world " + worldName + " - delete its folder by hand.");
+                    plugin.getLogger().warning("Could not unload deleted domain world " + worldName + " - delete its folder by hand.");
                     return;
                 }
                 deleteWorldFolder(worldName);
@@ -404,7 +404,7 @@ public final class IslandManager {
             try (Stream<Path> walk = Files.walk(dir.toPath())) {
                 walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
             } catch (IOException e) {
-                plugin.getLogger().warning("Could not delete island world folder " + dir + ": " + e.getMessage());
+                plugin.getLogger().warning("Could not delete domain world folder " + dir + ": " + e.getMessage());
             }
         });
     }
@@ -422,7 +422,7 @@ public final class IslandManager {
                     try {
                         work.accept(new int[]{cx << 4, cz << 4});
                     } catch (Throwable t) {
-                        plugin.getLogger().log(Level.SEVERE, "Island chunk task failed", t);
+                        plugin.getLogger().log(Level.SEVERE, "Domain chunk task failed", t);
                     }
                     if (remaining.decrementAndGet() == 0) done.run();
                 }), tick++);
@@ -457,7 +457,7 @@ public final class IslandManager {
             }
         }
         if (!moveQueue.isEmpty()) {
-            plugin.getLogger().info("Moving " + moveQueue.size() + " islands into their own worlds (one at a time)...");
+            plugin.getLogger().info("Moving " + moveQueue.size() + " domains into their own worlds (one at a time)...");
         }
         nextMove();
     }
@@ -488,7 +488,7 @@ public final class IslandManager {
             island.needsMove = false;
             busy.remove(island.worldName);
             save(island);
-            plugin.getLogger().info("Moved " + island.ownerName() + "'s island into its own world (" + island.worldName + ").");
+            plugin.getLogger().info("Moved " + island.ownerName() + "'s domain into its own world (" + island.worldName + ").");
             moving = false;
             nextMove();
         });
@@ -526,7 +526,7 @@ public final class IslandManager {
                 "<gray>Makes <white>1 <drop> <gray>every <white><secs>s",
                 "<gray>Each drop sells for <#3DDC84>$<value>",
                 "",
-                "<#2FBF8A>Place it on your island <dark_gray>(/is)",
+                "<#2FBF8A>Place it on your domain <dark_gray>(/is)",
                 "<#2FBF8A>Right-click a matching stack to add to it"
         ), true, Text.ph("name", tier.name()), Text.ph("tier", tier.level()), Text.ph("drop", tier.dropName()),
                 Text.ph("secs", settings.intervalSeconds), Text.ph("value", Format.compact(tier.value())));
@@ -898,11 +898,11 @@ public final class IslandManager {
 
     public ItemStack collectorItem() {
         ItemStack item = Items.icon(settings.collectorBlock, "<gradient:#7DF0C4:#F2C14E><bold>Infinite Collector</bold></gradient> <gray>(Place me)", List.of(
-                "<gray>While nobody is on your island,",
+                "<gray>While nobody is on your domain,",
                 "<gray>your gens' drops go in here (no limit).",
                 "<gray>Sell them or turn on auto-sell.",
                 "",
-                "<#2FBF8A>Right-click your island <gray>to place it",
+                "<#2FBF8A>Right-click your domain <gray>to place it",
                 "<gray>(the item is used up)",
                 "<#2FBF8A>Right-click the air <gray>to open it",
                 "<dark_gray>Break the block to pick it back up · /collector"), true);
@@ -1086,7 +1086,7 @@ public final class IslandManager {
                 if (!dir.exists()) dir.mkdirs();
                 if (src.exists()) Files.copy(src.toPath(), new File(dir, "island-" + island.owner() + "-" + System.currentTimeMillis() + ".yml").toPath());
             } catch (IOException e) {
-                plugin.getLogger().warning("Could not back up island " + src.getName() + ": " + e.getMessage());
+                plugin.getLogger().warning("Could not back up domain " + src.getName() + ": " + e.getMessage());
             }
         });
     }
@@ -1108,7 +1108,7 @@ public final class IslandManager {
                 byOwner.put(island.owner(), island);
                 byWorld.put(island.worldName, island);
             } catch (RuntimeException e) {
-                plugin.getLogger().log(Level.WARNING, "Could not load island " + f.getName(), e);
+                plugin.getLogger().log(Level.WARNING, "Could not load domain " + f.getName(), e);
             }
         }
         // team members (a player is only ever in one team, and never in one while owning an island)
@@ -1121,7 +1121,7 @@ public final class IslandManager {
                 byMember.put(member, island);
             }
         }
-        plugin.getLogger().info("Loaded " + byOwner.size() + " islands.");
+        plugin.getLogger().info("Loaded " + byOwner.size() + " domains.");
     }
 
     private Island read(YamlConfiguration y) {
@@ -1276,7 +1276,7 @@ public final class IslandManager {
         }
         io.shutdown();
         try {
-            if (!io.awaitTermination(10, TimeUnit.SECONDS)) plugin.getLogger().warning("Island saving timed out!");
+            if (!io.awaitTermination(10, TimeUnit.SECONDS)) plugin.getLogger().warning("Domain saving timed out!");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

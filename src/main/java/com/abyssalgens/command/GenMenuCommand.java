@@ -30,7 +30,7 @@ public final class GenMenuCommand implements TabExecutor {
         }
         Island island = plugin.islands().islandOf(player.getUniqueId());
         if (island == null) {
-            Text.send(plugin, player, "<red>You don't have an island yet. <gray>Make one: <white>/is create <name>");
+            Text.send(plugin, player, "<red>You don't have a domain yet. <gray>Make one: <white>/is create <name>");
             return true;
         }
         new GenListMenu(plugin, player, island).open();

@@ -75,7 +75,7 @@ public final class CollectorMenu extends Menu {
         }
         if (stored.isEmpty()) {
             set(22, Items.icon(Material.HOPPER, "<gray>Empty", List.of(
-                    "<gray>While nobody is on your island,",
+                    "<gray>While nobody is on your domain,",
                     "<gray>your generators' drops go in here.",
                     "",
                     island.autosell() ? "<gray>Auto-sell is on: drops are sold the" : "<gray>Auto-sell is off: drops pile up",
@@ -87,7 +87,7 @@ public final class CollectorMenu extends Menu {
                 e -> new GeneratorShopMenu(plugin, viewer).open());
 
         set(46, Items.icon(Material.HOPPER, "<#5EE6B0><bold>Your Collector", List.of(
-                "<gray>Right-click a block on your island",
+                "<gray>Right-click a block on your domain",
                 "<gray>with the Collector item to place it",
                 "<gray>(the item is used up). Right-click the",
                 "<gray>block or use /collector to open it.",
