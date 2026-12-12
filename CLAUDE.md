@@ -33,6 +33,19 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 * In-game checks: `py dev\devenv.py deploy`, run the server, launch the client, then script camera poses and
   screenshots (`look`, `sudo`, `shot`). Look at the screenshots before calling visual work done.
 
+## Art: original assets only (core requirement)
+
+**We are reusing the engine, not the artwork.** Every custom graphical asset inherited from the original Gens pack
+(GUIs, frames, buttons, icons, currency/rank/enchant icons, generator and item textures, sidebar, font glyphs, logos,
+models, animations) must be replaced by an original AscendingGens design, and each interface gets its own layout.
+Never recolour or lightly modify an inherited asset or keep an inherited layout with new colours. New art lives in the
+`ascending` namespace and is generated from editable sources in `art/`.
+
+* Rules, palette, motifs, interface principles, pipeline, QC loop: **[`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md)**
+* What is replaced and what still needs replacing: **[`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md)**
+* In-game screenshots of every major interface and graphic: `docs/visual-review/`
+* Every new gameplay system ships with original art, verified in the dev client.
+
 ## Roadmap and status — read these first
 
 * **[`docs/FEATURE_ROADMAP.md`](docs/FEATURE_ROADMAP.md)** — the approved roadmap (Phases 1–5), game identity

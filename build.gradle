@@ -18,6 +18,11 @@ sourceSets {
         compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.main.output
     }
+    // Original AscendingGens art (docs/ART_DIRECTION.md): editable generators for the `ascending` pack namespace.
+    // Plain Java2D, never packed into the plugin jar.
+    art {
+        java.srcDir 'art/src'
+    }
 }
 
 configurations {
@@ -74,4 +79,16 @@ processResources {
 jar {
     archiveBaseName = 'AscendingGens'
     archiveVersion = version
+}
+
+// gradlew art                         -> regenerates every original asset into resourcepack/pack/assets/ascending
+// gradlew art --args="--preview"      -> also writes large preview sheets to build/art-preview
+tasks.register('art', JavaExec) {
+    group = 'build'
+    description = 'Generates the original AscendingGens resource-pack art (art/src) into resourcepack/pack'
+    classpath = sourceSets.art.runtimeClasspath
+    mainClass = 'com.ascendinggens.art.ArtMain'
+    workingDir = projectDir
+    maxHeapSize = '2g'
+    systemProperty 'java.awt.headless', 'true'
 }
