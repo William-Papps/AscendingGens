@@ -9,10 +9,11 @@ import java.util.*;
 import java.util.List;
 
 /**
- * 44: textured menus. Draws a full Atlantis background (176 wide, the chest's height) for the Perks, Enchants, compass,
- * Pets, Rings and Selector menus: carved sea-stone with light ripples, a gold frame, a title banner, a socket for every
- * slot that holds a button and art in the slots that never do. It also covers the player's inventory part (with a
- * pearl plaque behind the "Inventory" label so the game's dark text stays readable).
+ * 44: textured menus. Draws a full background (176 wide, the chest's height) for the Perks, Enchants, compass,
+ * Pets, Rings and Selector menus. AscendingGens look: carved celestial temple stone with drifting qi, a gold frame, a
+ * title banner, a socket for every slot that holds a button and art in the slots that never do (jian swords, lotuses,
+ * auspicious clouds, jade discs). It also covers the player's inventory part (with an ivory plaque behind the
+ * "Inventory" label so the game's dark text stays readable). Palette: jade green, gold, ivory, celestial purple.
  *
  * In game the background is one glyph of the font abyssal:gui, put in the menu's title by the plugin (util/GuiSkins):
  * a -8 space moves it to the menu's left edge, ascent 13 puts its top on the menu's top (the title sits at x 8, y 6),
@@ -35,11 +36,13 @@ public class GuiGen {
     static int[] tint = new int[54];        // per-slot colour for ACCENT / EQUIP / TAB
 
     // engraved symbols for the decor slots
+    // (the names are from the ocean theme: TRIDENT is a jian sword, SHELL a lotus, WAVE a cloud swirl, PEARL a jade disc)
     static final int TRIDENT = 0, SHELL = 1, STAR = 2, WAVE = 3, PEARL = 4, RING = 5, GEM = 6, PAW = 7, TICKET = 8, RUNE = 9;
 
     // palette
-    static final int GOLD_HI = 0xFFE7A0, GOLD = 0xE2B048, GOLD_MID = 0xB98327, GOLD_LO = 0x7A5418, INK = 0x02070B;
-    static final int DEEP_TOP = 0x1B4C62, DEEP_BOTTOM = 0x091D2B;
+    static final int GOLD_HI = 0xFFE7A0, GOLD = 0xE2B048, GOLD_MID = 0xB98327, GOLD_LO = 0x7A5418, INK = 0x07040E;
+    static final int DEEP_TOP = 0x33255E, DEEP_BOTTOM = 0x130D26;
+    static final int JADE_HI = 0xB8F5D8, JADE = 0x3FCB8E, JADE_LO = 0x0D5E40, IVORY = 0xF4EBD9, CELESTIAL = 0xA57BFF;
 
     // ================================================================== colour
     static int r(int c) { return (c >> 16) & 255; }
@@ -51,7 +54,7 @@ public class GuiGen {
         t = Math.max(0, Math.min(1, t));
         return rgb(r(a) + (r(b) - r(a)) * t, g(a) + (g(b) - g(a)) * t, b(a) + (b(b) - b(a)) * t);
     }
-    static int sh(int c, double k) { return k >= 0 ? mix(c, 0xFFFFF8, Math.min(1, k)) : mix(c, 0x050A12, Math.min(1, -k)); }
+    static int sh(int c, double k) { return k >= 0 ? mix(c, 0xFFFFF8, Math.min(1, k)) : mix(c, 0x08050F, Math.min(1, -k)); }
     static double hash(int x, int y, int s) {
         long h = x * 374761393L + y * 668265263L + s * 1442695040888963407L;
         h = (h ^ (h >>> 13)) * 1274126177L;
@@ -174,7 +177,7 @@ public class GuiGen {
     static void sockRange(int st, int from, int to) { for (int s = from; s <= to; s++) style[s] = st; }
 
     // ================================================================== the stone
-    /** carved sea-stone blocks with a top-to-bottom gradient and moving-water light ripples */
+    /** carved temple-stone blocks with a top-to-bottom gradient, faint jade veins and drifting qi mist */
     static void backdrop(int top, int bottom) {
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
             double t = y / (double) (H - 1);
@@ -187,8 +190,11 @@ public class GuiGen {
             if (by == 0 || bx == 0) c = sh(base, -0.34);
             else if (by == 1 || bx == 1) c = sh(c, 0.07);
             else if (by == 8 || bx == 21) c = sh(c, -0.1);
-            double w1 = Math.sin(x * 0.21 + Math.sin(y * 0.12) * 2.4) * Math.sin(y * 0.19 + Math.sin(x * 0.083) * 2.1);
-            c = mix(c, 0x9FF7FF, Math.pow(Math.max(0, w1), 5) * (1 - t * 0.75) * 0.24);
+            double w1 = Math.sin(x * 0.07 + y * 0.05 + Math.sin(y * 0.09) * 1.6) * Math.sin(y * 0.11 - x * 0.03);
+            c = mix(c, 0x6FE3B4, Math.pow(Math.max(0, w1), 6) * (1 - t * 0.6) * 0.14);
+            double vein = Math.abs(Math.sin(x * 0.13 + Math.sin(y * 0.21 + x * 0.05) * 2.2 + y * 0.04));
+            if (vein < 0.035 && by > 1 && bx > 1) c = mix(c, 0x3FCB8E, 0.22);
+            if (hash(x, y, 41) > 0.9965) c = mix(c, 0xEDE3FF, 0.45);
             px[y * W + x] = c;
         }
     }
@@ -199,14 +205,15 @@ public class GuiGen {
         for (int y = 4; y < yb; y++) for (int x = 0; x < W; x++) {
             double ray = Math.pow(Math.max(0, Math.sin((x + y * 0.45) * 0.06 + 0.9)), 12);
             double fade = 1 - (y - 4) / (double) (yb - 4);
-            if (ray > 0.01) blend(x, y, 0xD8FCFF, ray * fade * k);
+            if (ray > 0.01) blend(x, y, 0xFFF1CC, ray * fade * k);
         }
     }
 
+    /** a mote of qi (was a bubble): soft jade glow, ivory core */
     static void bubble(double cx, double cy, double rad) {
-        A(ring(cx, cy, rad, Math.max(0.1, rad - 1)), 0xBFF6FF, 0.55);
-        A(circ(cx, cy, Math.max(0.1, rad - 1)), 0x7FE3F0, 0.12);
-        set((int) Math.round(cx - rad * 0.4), (int) Math.round(cy - rad * 0.45), 0xFFFFFF);
+        A(circ(cx, cy, rad + 0.5), JADE, 0.25);
+        A(circ(cx, cy, Math.max(0.6, rad - 0.4)), JADE_HI, 0.5);
+        set((int) Math.round(cx), (int) Math.round(cy), 0xFFFFF4);
     }
 
     /** a rounded recessed area: darker, inner shadow on the top-left, lit lip at the bottom-right */
@@ -252,14 +259,14 @@ public class GuiGen {
         int tl, br, hi, lo, glow;
         double glowK = 0.1;
         switch (st) {
-            case BUTTON -> { tl = 0x6A4612; br = 0xFFE08A; hi = 0x1A374A; lo = 0x0C2130; glow = 0x3C7186; }
-            case ACCENT -> { tl = sh(c, -0.66); br = sh(c, 0.28); hi = mix(0x16394B, c, 0.2); lo = mix(0x0B2230, c, 0.1); glow = c; glowK = 0.14; }
-            case TAB -> { tl = sh(c, -0.5); br = sh(c, 0.5); hi = mix(0x16394B, c, 0.28); lo = mix(0x0B2230, c, 0.14); glow = c; glowK = 0.22; }
-            case EQUIP -> { tl = GOLD_LO; br = GOLD_HI; hi = mix(0x182A3A, c, 0.34); lo = mix(0x0C1522, c, 0.2); glow = c; glowK = 0.2; }
+            case BUTTON -> { tl = 0x6A4612; br = 0xFFE08A; hi = 0x2B2048; lo = 0x150F28; glow = 0x5A4690; }
+            case ACCENT -> { tl = sh(c, -0.66); br = sh(c, 0.28); hi = mix(0x2A1F4A, c, 0.2); lo = mix(0x150F2A, c, 0.1); glow = c; glowK = 0.14; }
+            case TAB -> { tl = sh(c, -0.5); br = sh(c, 0.5); hi = mix(0x2A1F4A, c, 0.28); lo = mix(0x150F2A, c, 0.14); glow = c; glowK = 0.22; }
+            case EQUIP -> { tl = GOLD_LO; br = GOLD_HI; hi = mix(0x241B3E, c, 0.34); lo = mix(0x120C22, c, 0.2); glow = c; glowK = 0.2; }
             case REEL -> { tl = 0x14082A; br = 0x8B6BD0; hi = 0x2C1950; lo = 0x150A2A; glow = 0x7A5AC8; }
             case PAYLINE -> { tl = 0x8A5A12; br = 0xFFF0B0; hi = 0x3B2266; lo = 0x1C0E36; glow = 0xFFD54F; glowK = 0.2; }
-            case INV -> { tl = 0x030F18; br = 0x2F6B7E; hi = 0x123546; lo = 0x0A1F2C; glow = 0x24596C; }
-            default -> { tl = 0x03101A; br = 0x3E8398; hi = 0x15394B; lo = 0x0B2331; glow = 0x2E6F86; }
+            case INV -> { tl = 0x08050F; br = 0x5E4C94; hi = 0x251C42; lo = 0x130E26; glow = 0x3E3070; }
+            default -> { tl = 0x09060F; br = 0x7462AE; hi = 0x2A2048; lo = 0x150F2A; glow = 0x4A3A80; }
         }
         for (int dy = 0; dy < 18; dy++) for (int dx = 0; dx < 18; dx++) {
             int col;
@@ -322,16 +329,16 @@ public class GuiGen {
                 set(x, y, sh(GOLD, 0.3 * light));
             } else if (in(in, x, y)) {
                 double d = Math.hypot(dx, dy);
-                int col = mix(0x174056, 0x08182A, d / 8.2);
+                int col = mix(0x2E2152, 0x100B20, d / 8.2);
                 if (d > 7.2) col = sh(col, -0.3);
                 set(x, y, col);
             }
         }
-        // pearls at the four points
+        // jade beads at the four points
         for (int k = 0; k < 4; k++) {
             double a = Math.toRadians(45 + k * 90);
             int qx = (int) Math.round(cx + Math.cos(a) * 9.1 - 0.5), qy = (int) Math.round(cy + Math.sin(a) * 9.1 - 0.5);
-            set(qx, qy, 0xF4FBFF);
+            set(qx, qy, JADE_HI);
         }
     }
 
@@ -352,28 +359,19 @@ public class GuiGen {
     static Shape symbol(int sym) {
         double w = 1.15;
         return switch (sym) {
-            case TRIDENT -> add(line(9, 15, 9, 5.5, w), quad(w, 5, 4.5, 5, 9.5, 9, 9.5), quad(w, 13, 4.5, 13, 9.5, 9, 9.5),
-                    poly(9, 3, 10.3, 5.6, 7.7, 5.6), poly(5, 3, 6.1, 5.2, 3.9, 5.2), poly(13, 3, 14.1, 5.2, 11.9, 5.2), line(7, 13, 11, 13, w));
-            case SHELL -> {
-                // a scallop: a fan from the hinge with a rounded top, ribs running down to the hinge, and the two "ears"
-                Path2D.Double fan = new Path2D.Double();
-                fan.moveTo(9, 14.2);
-                fan.lineTo(2.8, 8.4);
-                fan.quadTo(9, 0.6, 15.2, 8.4);
-                fan.closePath();
-                Area a = new Area(outline(fan, w));
-                for (double t : new double[]{0.3, 0.5, 0.7}) {
-                    double u = 1 - t;
-                    double x = u * u * 2.8 + 2 * u * t * 9 + t * t * 15.2, y = u * u * 8.4 + 2 * u * t * 0.6 + t * t * 8.4;
-                    a.add(new Area(line(9, 13.6, x, y + 0.6, w)));
-                }
-                a.add(new Area(poly(5.6, 13.4, 9, 13.4, 9, 16, 5.6, 16)));
-                a.add(new Area(poly(9, 13.4, 12.4, 13.4, 12.4, 16, 9, 16)));
-                yield a;
-            }
+            // a jian: point, blade with a ridge, guard, grip and pommel
+            case TRIDENT -> add(poly(9, 2.2, 10.3, 4.6, 7.7, 4.6), line(9, 4, 9, 11, 2.0), line(5.6, 11.6, 12.4, 11.6, w),
+                    line(9, 12, 9, 14.6, w), circ(9, 15.4, 1.0));
+            // a lotus: three petals up, two out, on a short base
+            case SHELL -> add(outline(poly(9, 3, 11, 8, 9, 12.5, 7, 8), w),
+                    outline(poly(4.2, 6.2, 8.4, 9.2, 8.6, 12.6, 4.6, 10.6), w),
+                    outline(poly(13.8, 6.2, 9.6, 9.2, 9.4, 12.6, 13.4, 10.6), w),
+                    line(4.5, 13.6, 13.5, 13.6, w));
             case STAR -> outline(star(9, 9.2, 5, 5.8, 2.5, -90), w);
-            case WAVE -> add(quad(w, 3, 7, 6, 4, 9, 7), quad(w, 9, 7, 12, 10, 15, 7), quad(w, 3, 12, 6, 9, 9, 12), quad(w, 9, 12, 12, 15, 15, 12));
-            case PEARL -> add(ring(9, 9, 4.2, 3.0), circ(7.6, 7.6, 0.8));
+            // an auspicious cloud: two curls on a base line
+            case WAVE -> add(arc(6.5, 9, 2.6, 200, -270, w), arc(11.5, 8, 3.2, 200, -260, w), line(3, 12.5, 15, 12.5, w),
+                    arc(9, 12.5, 1.6, 180, 180, w));
+            case PEARL -> add(ring(9, 9, 4.4, 1.8), circ(7.4, 7.2, 0.6));
             case RING -> add(ring(9, 10.5, 4.6, 3.4), poly(9, 3, 11, 5.2, 9, 7, 7, 5.2));
             // a cut gem: outline, the girdle and two facet lines (a clover was tried, but blurs into a blob at this size)
             case GEM -> add(outline(poly(3.5, 7.5, 6.5, 3.8, 11.5, 3.8, 14.5, 7.5, 9, 14.5), w), line(3.8, 7.5, 14.2, 7.5, w),
@@ -404,15 +402,15 @@ public class GuiGen {
                 case 0 -> INK;
                 case 1 -> tl ? GOLD_HI : GOLD_MID;
                 case 2 -> tl ? GOLD : GOLD_LO;
-                default -> 0x05121C;
+                default -> 0x0E0A1C;
             };
             set(x, y, col);
         }
-        // gold studs and pearls in the corners
+        // jade beads in the corners
         int[][] corners = {{5, 5}, {W - 6, 5}, {5, H - 6}, {W - 6, H - 6}};
         for (int[] c : corners) {
-            P(circ(c[0] + 0.5, c[1] + 0.5, 2.2), 0xE9F3F7);
-            set(c[0] - 1, c[1] - 1, 0xFFFFFF);
+            P(circ(c[0] + 0.5, c[1] + 0.5, 2.2), JADE);
+            set(c[0] - 1, c[1] - 1, JADE_HI);
         }
     }
 
@@ -459,20 +457,20 @@ public class GuiGen {
             else if (edge2) col = y < 9 ? GOLD : GOLD_MID;
             else {
                 double t = (y - 4) / 11.0;
-                col = mix(mix(0x0D2738, accent, 0.1), mix(0x040B13, accent, 0.06), t);
+                col = mix(mix(0x2A1856, accent, 0.1), mix(0x100A20, accent, 0.06), t);
                 if (((x + y * 2) % 7) == 0) col = sh(col, -0.08);
                 if (y == 4) col = sh(col, 0.12);
             }
             set(x, y, col);
         }
-        // a pearl at each point of the plaque
-        P(circ(x0 - 7.5, 9.5, 2.3), 0xEAF6FA);
-        P(circ(x1 + 8.5, 9.5, 2.3), 0xEAF6FA);
-        set(x0 - 9, 8, 0xFFFFFF);
-        set(x1 + 7, 8, 0xFFFFFF);
+        // a jade bead at each point of the plaque
+        P(circ(x0 - 7.5, 9.5, 2.3), JADE);
+        P(circ(x1 + 8.5, 9.5, 2.3), JADE);
+        set(x0 - 9, 8, JADE_HI);
+        set(x1 + 7, 8, JADE_HI);
     }
 
-    /** the ledge between the menu and your inventory, with a pearl plaque for the game's "Inventory" label */
+    /** the ledge between the menu and your inventory, with an ivory plaque for the game's "Inventory" label */
     static void inventoryPart(int sockColour) {
         int yb = chestBottom(), it = invTop();
         hline(4, W - 5, yb, INK);
@@ -488,17 +486,17 @@ public class GuiGen {
             }
             boolean edge = !in(m, x - 1, y) || !in(m, x + 1, y) || !in(m, x, y - 1) || !in(m, x, y + 1);
             double t = (y - yb - 3) / 8.0;
-            int col = edge ? (y <= yb + 6 ? GOLD_HI : GOLD_MID) : mix(0xEEF5F8, 0xBCCFD8, t);
+            int col = edge ? (y <= yb + 6 ? GOLD_HI : GOLD_MID) : mix(0xF6EEDD, 0xD8C8A6, t);
             if (!edge && ((x * 7 + y * 3) % 13) == 0) col = sh(col, -0.04);
             set(x, y, col);
         }
-        // waves along the rest of the ledge
+        // a flowing ribbon of qi along the rest of the ledge, with motes
         for (int x = 80; x <= W - 6; x++) {
-            double w1 = Math.sin(x * 0.42) * 1.6;
+            double w1 = Math.sin(x * 0.21) * 1.4;
             int y = (int) Math.round(yb + 7 + w1);
-            set(x, y, mix(0x3FE0D0, accent, 0.3));
-            set(x, y + 1, sh(mix(0x3FE0D0, accent, 0.3), -0.5));
-            if (Math.floorMod(x, 14) == 3) bubble(x + 0.5, yb + 4.5 + (x % 3), 1.6);
+            set(x, y, mix(JADE, accent, 0.25));
+            set(x, y + 1, sh(mix(JADE, accent, 0.25), -0.5));
+            if (Math.floorMod(x, 17) == 5) bubble(x + 0.5, yb + 4.5 + (x % 3), 1.3);
         }
         // the inventory and hotbar sockets
         for (int row = 0; row < 3; row++) for (int c = 0; c < 9; c++) socketAt(7 + 18 * c, it + 18 * row, INV, sockColour);
@@ -555,7 +553,7 @@ public class GuiGen {
     }
 
     static void enchants() {
-        begin(6, 0x4FC3F7);
+        begin(6, CELESTIAL);
         backdrop(mix(DEEP_TOP, accent, 0.1), DEEP_BOTTOM);
         rays(0.22);
         // row 0: the tool tabs on a gold chain
@@ -565,7 +563,7 @@ public class GuiGen {
             if (k < 4) { set(x, y - 1, GOLD_HI); set(x, y + 1, GOLD_LO); if (k == 0 || k == 3) set(x, y, GOLD_MID); }
             else { set(x, y, GOLD); set(x, y + 1, GOLD_LO); }
         }
-        for (int s : new int[]{2, 3, 5, 6}) P(circ(sx(s) + 9, 26, 2.4), 0xEAF6FA);
+        for (int s : new int[]{2, 3, 5, 6}) P(circ(sx(s) + 9, 26, 2.4), JADE);
         decorTile(0, TRIDENT, accent);
         decorTile(8, TRIDENT, accent);
         // row 1: the tier rail
@@ -577,7 +575,7 @@ public class GuiGen {
         recess(24, 52, 151, 89, accent, 0.3);
         A(ring(88, 71, 30, 28.8), mix(accent, 0xFFFFFF, 0.3), 0.5);
         A(ring(88, 71, 20, 19), mix(accent, 0xFFFFFF, 0.3), 0.35);
-        for (int s : new int[]{19, 25, 28, 34}) decorTile(s, RUNE, 0x7FE9FF);
+        for (int s : new int[]{19, 25, 28, 34}) decorTile(s, RUNE, 0xD9C6FF);
         column(7, 53, 88);
         column(W - 25, 53, 88);
         for (int s : new int[]{36, 37, 39, 41, 43, 44}) decorTile(s, s == 36 || s == 44 ? SHELL : PEARL, accent);
@@ -587,7 +585,7 @@ public class GuiGen {
         sockRange(NORMAL, 11, 15);
         sock(BUTTON, 16, 38, 40, 42, 49);
         tint[16] = 0xFFD54F;
-        for (int s : new int[]{20, 21, 22, 23, 24, 29, 30, 31, 32, 33}) { style[s] = ACCENT; tint[s] = 0x4FC3F7; }
+        for (int s : new int[]{20, 21, 22, 23, 24, 29, 30, 31, 32, 33}) { style[s] = ACCENT; tint[s] = CELESTIAL; }
         sockets();
         goldBox(42, 34, 151, 53, true);                 // tier rail
         border();
@@ -595,23 +593,23 @@ public class GuiGen {
         inventoryPart(accent);
     }
 
-    /** an Atlantean column across two slot rows (x0..x0+17) */
+    /** an ivory temple pillar with a jade inlay, across two slot rows (x0..x0+17) */
     static void column(int x0, int y0, int y1) {
-        int stone = 0xA9C7D2;
+        int stone = 0xE3D6B8;
         P(rect(x0 + 2, y0 + 1, 14, 3), stone);
         P(rect(x0 + 4, y0 + 4, 10, y1 - y0 - 8), sh(stone, -0.08));
         for (int k = 0; k < 3; k++) vline(x0 + 6 + k * 3, y0 + 6, y1 - 6, sh(stone, -0.35));
         P(rect(x0 + 2, y1 - 4, 14, 3), stone);
         P(circ(x0 + 9, y0 + 2.5, 1.6), GOLD);
-        A(rect(x0 + 4, y0 + 4, 10, y1 - y0 - 8), 0x3FE0D0, 0.06);
+        A(rect(x0 + 8, y0 + 6, 2, y1 - y0 - 12), JADE, 0.55);
     }
 
-    /** a strip of sea floor: 0 = sand and kelp, 1 = rocks with ore, 2 = sand and seagrass, 3 = coral */
+    /** a strip of ground: 0 = moss and bamboo, 1 = rocks with ore, 2 = soil and young rice, 3 = a lotus pond */
     static void seabed(int y0, int y1, int kind) {
         for (int y = y0; y <= y1; y++) for (int x = 4; x < W - 4; x++) {
             double hgt = y1 - 6 + Math.sin(x * 0.11) * 2 + Math.sin(x * 0.31) * 1;
             if (y < hgt) continue;
-            int sand = kind == 1 ? 0x4A5A66 : kind == 3 ? 0xC9A36A : 0xD6B77E;
+            int sand = kind == 1 ? 0x5A5068 : kind == 3 ? 0x2F5F7A : kind == 2 ? 0x8A6A44 : 0x5E7A46;
             int col = sh(sand, -0.35 - (y - hgt) * 0.04 + (hash(x, y, 9) - 0.5) * 0.12);
             if (y < hgt + 1) col = sh(sand, -0.05);
             set(x, y, col);
@@ -621,34 +619,40 @@ public class GuiGen {
             int x = 8 + rnd.nextInt(W - 16);
             switch (kind) {
                 case 1 -> {
-                    P(poly(x, y1 - 1, x + 2, y1 - 6, x + 6, y1 - 7, x + 9, y1 - 3, x + 9, y1 - 1), 0x5B6B78);
-                    int[] ore = {0x4DD0E1, 0xFFD54F, 0xE040FB, 0x69F0AE};
+                    P(poly(x, y1 - 1, x + 2, y1 - 6, x + 6, y1 - 7, x + 9, y1 - 3, x + 9, y1 - 1), 0x6A607A);
+                    int[] ore = {0x3FCB8E, 0xFFD54F, 0xA57BFF, 0xF4EBD9};
                     set(x + 4, y1 - 4, ore[k % 4]); set(x + 6, y1 - 3, sh(ore[k % 4], 0.4));
                 }
-                case 3 -> {
-                    int[] cc = {0xFF7F8F, 0xFFB26B, 0xE57CFF};
-                    int c = cc[k % 3];
-                    P(add(line(x, y1, x, y1 - 7, 1.4), line(x, y1 - 4, x - 3, y1 - 8, 1.2), line(x, y1 - 5, x + 3, y1 - 9, 1.2)), c);
+                case 3 -> {                                       // lotus pads, some with a flower
+                    P(new Ellipse2D.Double(x - 3, y1 - 3.5, 7, 2.5), 0x3E9A5E);
+                    if (k % 3 == 0) P(add(poly(x + 0.5, y1 - 8, x + 2, y1 - 4.5, x - 1, y1 - 4.5),
+                            poly(x - 2, y1 - 6.5, x + 0.5, y1 - 4.5, x - 2, y1 - 4.2), poly(x + 3, y1 - 6.5, x + 0.5, y1 - 4.5, x + 3, y1 - 4.2)), 0xF6B6CF);
                 }
                 default -> {
-                    int c = kind == 2 ? 0x6CCB5F : 0x2E9E6A;
-                    P(add(quad(1.3, x, y1, x - 2, y1 - 5, x + 1, y1 - 10), quad(1.2, x + 2, y1, x + 4, y1 - 4, x + 2, y1 - 8)), c);
+                    if (kind == 2) {                              // young rice
+                        P(add(quad(1.1, x, y1, x - 2, y1 - 5, x - 1, y1 - 9), quad(1.1, x + 1, y1, x + 3, y1 - 4, x + 3, y1 - 8)), 0x8BD36A);
+                    } else {                                      // a bamboo stalk with nodes and a leaf
+                        int top = y1 - 9 - (k % 3) * 2;
+                        P(line(x, y1, x, top, 1.6), 0x4FA866);
+                        for (int ny = y1 - 3; ny > top; ny -= 3) set(x, ny, 0x2E6B3E);
+                        P(quad(1.0, x, top + 2, x + 3, top, x + 5, top + 1), 0x6CCB7A);
+                    }
                 }
             }
         }
         for (int k = 0; k < 4; k++) {
             int x = 14 + rnd.nextInt(W - 28);
-            P(add(poly(x, y1 - 1, x + 2.5, y1 - 4.5, x + 5, y1 - 1)), 0xF3C9D2);   // shells
+            P(circ(x + 2.5, y1 - 2, 1.3), 0xF6B6CF);   // fallen blossoms
         }
         for (int k = 0; k < 5; k++) bubble(10 + rnd.nextInt(W - 20) + 0.5, y0 + 3 + rnd.nextInt(5) + 0.5, 1.2 + rnd.nextInt(2) * 0.6);
     }
 
-    static final int CAT_TRAVEL = 0x00E5FF, CAT_ISLAND = 0x3DDC84, CAT_TOOL = 0xB388FF, CAT_PROGRESS = 0xFFC83D,
+    static final int CAT_TRAVEL = 0x5EE6B0, CAT_ISLAND = 0x3DDC84, CAT_TOOL = 0xB388FF, CAT_PROGRESS = 0xFFC83D,
             CAT_SHOP = 0xFF8A3D, CAT_STYLE = 0xFF6FB0, CAT_HELP = 0x90A4AE, CAT_RINGS = 0xE879F9;
 
     /** the compass menu: one lane per category row, in the row's colour */
     static void mainMenu(int page) {
-        begin(6, 0x00E5FF);
+        begin(6, 0x5EE6B0);
         backdrop(mix(DEEP_TOP, accent, 0.08), DEEP_BOTTOM);
         rays(0.18);
         int[] cols = page == 0 ? new int[]{CAT_TRAVEL, CAT_ISLAND, CAT_TOOL, CAT_PROGRESS} : new int[]{CAT_SHOP, CAT_STYLE, CAT_HELP, CAT_RINGS};
@@ -681,15 +685,15 @@ public class GuiGen {
         }
         sockets();
         border();
-        banner("Abyssal Gens");
+        banner("AscendingGens");
         inventoryPart(accent);
     }
 
     static void pets() {
         begin(6, 0x69F0AE);
-        backdrop(mix(DEEP_TOP, 0x1DE9B6, 0.12), mix(DEEP_BOTTOM, 0x1DE9B6, 0.05));
+        backdrop(mix(DEEP_TOP, 0x3FCB8E, 0.12), mix(DEEP_BOTTOM, 0x3FCB8E, 0.05));
         rays(0.2);
-        for (int s = 0; s < 36; s++) { style[s] = ACCENT; tint[s] = 0x26C6DA; }
+        for (int s = 0; s < 36; s++) { style[s] = ACCENT; tint[s] = 0x3FCB8E; }
         style[36] = BUTTON;
         sockRange(EQUIP, 37, 44);
         sockRange(BUTTON, 45, 53);
@@ -697,7 +701,7 @@ public class GuiGen {
         rimFrame(37, 44);
         border();
         banner("Your Pets");
-        inventoryPart(0x26C6DA);
+        inventoryPart(0x3FCB8E);
         // paw prints along the ledge
         int yb = chestBottom();
         for (int k = 0; k < 4; k++) {
@@ -731,9 +735,9 @@ public class GuiGen {
     }
 
     static void selector(String mode) {
-        int acc = switch (mode) { case "ore" -> 0x4DD0E1; case "crop" -> 0x9CCC65; default -> 0x40C4FF; };
+        int acc = switch (mode) { case "ore" -> 0xE2B048; case "crop" -> 0x9CCC65; default -> 0x5EE6B0; };
         begin(6, acc);
-        backdrop(mix(0x2A8AA2, acc, 0.15), 0x0A1030);
+        backdrop(mix(0x4A3780, acc, 0.15), 0x120C24);
         rays(0.3);
         seabed(chestBottom() - 18, chestBottom() - 1, switch (mode) { case "ore" -> 1; case "crop" -> 2; default -> 3; });
         sockRange(NORMAL, 0, 44);

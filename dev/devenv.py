@@ -8,10 +8,12 @@ Everything runs on this machine. Nothing here talks to a production server.
     py dev/devenv.py server             run the dev server in the foreground (console in this terminal)
     py dev/devenv.py client             launch the installed 1.21.11 client (isolated game dir) straight into the dev server
     py dev/devenv.py rcon <command...>  run a console command on the running server and print the reply
-    py dev/devenv.py shot <name>        screenshot the dev client (F2) -> run/shots/<name>.png
+    py dev/devenv.py shot <name> [--corner]  screenshot the dev client (F2) -> run/shots/<name>.png
+                                        (--corner parks the menu cursor first so no tooltip covers the menu)
     py dev/devenv.py look x y z yaw pitch   teleport the test player there (camera pose for a shot)
     py dev/devenv.py sudo <command...>  make the test player run a command (opens plugin menus, etc.)
     py dev/devenv.py packserve          serve resourcepack/ on 127.0.0.1 so the server can send the pack
+    py dev/devenv.py wait ready|join    block until the server answers RCON / the test player is in
 
 The server binds 127.0.0.1 only, runs offline-mode with a whitelist holding just the test player, and RCON
 uses a random password stored in run/server/rcon.secret. The client uses its own game directory (run/client),
@@ -230,6 +232,25 @@ def cmd_rcon(args: list[str]) -> None:
     print(rcon(" ".join(args)))
 
 
+def cmd_wait(args: list[str]) -> None:
+    """wait ready: until RCON answers.  wait join: until the test player is online and has had time to load."""
+    what = args[0] if args else "ready"
+    timeout = float(args[1]) if len(args) > 1 else 180
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            reply = rcon("list", timeout=3)
+            if what == "ready" or TEST_PLAYER in reply:
+                if what == "join":
+                    time.sleep(12)  # chunks, resource pack and the join messages
+                log(f"{what}: ok")
+                return
+        except (OSError, ConnectionError):
+            pass
+        time.sleep(2)
+    raise SystemExit(f"timed out waiting for {what}")
+
+
 def cmd_look(args: list[str]) -> None:
     if len(args) < 5:
         raise SystemExit("look <x> <y> <z> <yaw> <pitch> [world]")
@@ -403,10 +424,16 @@ def cmd_key(args: list[str]) -> None:
 
 
 def cmd_shot(args: list[str]) -> None:
-    name = args[0] if args else time.strftime("shot-%H%M%S")
+    names = [a for a in args if not a.startswith("--")]
+    name = names[0] if names else time.strftime("shot-%H%M%S")
     shots_dir = CLIENT / "screenshots"
     before = set(shots_dir.glob("*.png")) if shots_dir.exists() else set()
     hwnd = _client_window()
+    if "--corner" in args:
+        # park the menu cursor in the top-left corner so no tooltip covers the menu (menus only: in the world a
+        # mouse move turns the camera)
+        ctypes.windll.user32.PostMessageW(ctypes.c_void_p(hwnd), 0x0200, 0, (4 << 16) | 4)   # WM_MOUSEMOVE
+        time.sleep(0.25)
     _press(hwnd, 0x71, 0x3C)  # F2
     deadline = time.time() + 10
     while time.time() < deadline:
@@ -434,7 +461,7 @@ def cmd_packserve(_args: list[str]) -> None:
 
 COMMANDS = {
     "setup": cmd_setup, "deploy": cmd_deploy, "server": cmd_server, "client": cmd_client,
-    "rcon": cmd_rcon, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo,
+    "rcon": cmd_rcon, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait,
     "packserve": cmd_packserve,
 }
 
