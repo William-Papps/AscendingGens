@@ -711,6 +711,12 @@ public final class IslandManager {
 
     public void upgrade(Island island, GenStack stack, int levels) {
         stack.tier(Math.min(settings.maxTier(), stack.tier() + levels));
+        if (plugin.bus() != null && island.owner() != null) {   // AscendingGens: Dao of Creation, mutations
+            org.bukkit.entity.Player owner = org.bukkit.Bukkit.getPlayer(island.owner());
+            World w = world(island);
+            plugin.bus().publish(new com.ascendinggens.core.ActionBus.GeneratorEvent(owner, "upgrade", stack.tier(),
+                    (long) levels * stack.amount(), w == null ? null : new org.bukkit.Location(w, stack.x() + 0.5, stack.y() + 0.5, stack.z() + 0.5)));
+        }
         island.markDirty();
         World world = world(island);
         if (world != null) world.getBlockAt(stack.x(), stack.y(), stack.z()).setType(settings.tier(stack.tier()).block(), false);
@@ -776,6 +782,10 @@ public final class IslandManager {
         if (total > 0) {
             data.add(Currency.MONEY, total);
             if (island != null) island.addEarned(total);
+            if (plugin.bus() != null) {
+                org.bukkit.entity.Player seller = org.bukkit.Bukkit.getPlayer(data.uuid());
+                if (seller != null) plugin.bus().publish(new com.ascendinggens.core.ActionBus.Sale(seller, total));
+            }
         }
         return total;
     }
@@ -789,6 +799,10 @@ public final class IslandManager {
         if (total > 0) {
             data.add(Currency.MONEY, total);
             island.addEarned(total);
+            if (plugin.bus() != null) {
+                org.bukkit.entity.Player seller = org.bukkit.Bukkit.getPlayer(data.uuid());
+                if (seller != null) plugin.bus().publish(new com.ascendinggens.core.ActionBus.Sale(seller, total));
+            }
         }
         return total;
     }

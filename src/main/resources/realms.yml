@@ -9,10 +9,10 @@
 #
 # prestige: where the realm starts. stages: the stages inside it, spaced geometrically up to the next realm.
 # A realm without stages is endless (only the last one): Rank I, II, III ... each `endless-step` times the last.
-# unlocks: the system the realm opens, shown in /realm. Emblems are the assets realm.emblem.<key> (assets.yml).
+# unlocks: what the realm opens, shown in /realm. features: system ids it unlocks (code checks these). Emblems are the assets realm.emblem.<key> (assets.yml).
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-version: 1
+version: 2
 
 # Breakthrough announcements to the whole server (players can mute them: /toggles -> Prestige Broadcasts).
 announce: true
@@ -36,6 +36,7 @@ realms:
     prestige: 10
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Spiritual Runes"
+    features: [runes]
   - key: foundation_establishment
     name: "Foundation Establishment"
     short: "Foundation"
@@ -43,6 +44,7 @@ realms:
     prestige: 100
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Dao Mastery"
+    features: [dao]
   - key: core_formation
     name: "Core Formation"
     short: "Core Formation"
@@ -50,6 +52,7 @@ realms:
     prestige: 1000
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Spirit Companions"
+    features: [companions]
   - key: nascent_soul
     name: "Nascent Soul"
     short: "Nascent Soul"
@@ -57,6 +60,7 @@ realms:
     prestige: 10000
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Generator Mutations"
+    features: [mutations]
   - key: spirit_ascension
     name: "Spirit Ascension"
     short: "Spirit Ascension"
@@ -64,6 +68,7 @@ realms:
     prestige: 50000
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Spiritual Bloodlines"
+    features: [bloodlines]
   - key: immortal
     name: "Immortal"
     short: "Immortal"
@@ -71,6 +76,7 @@ realms:
     prestige: 150000
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Divine Artefacts"
+    features: [artefacts]
   - key: celestial_sovereign
     name: "Celestial Sovereign"
     short: "Sovereign"
@@ -78,6 +84,7 @@ realms:
     prestige: 500000
     stages: ["Early", "Middle", "Late", "Peak"]
     unlocks: "Heavenly Constellations"
+    features: [constellations]
   - key: divinity
     name: "Divinity"
     short: "Divinity"

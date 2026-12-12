@@ -57,6 +57,25 @@ public final class Realms {
 
     public RealmLadder.Position of(PlayerData data) { return ladder.at(data.prestige()); }
 
+    /** True when the player's realm has unlocked a feature (realms.yml `features`). Unknown features are open. */
+    public boolean unlocked(PlayerData data, String feature) {
+        int need = ladder.unlockIndex(feature);
+        return need < 0 || (data != null && of(data).realmIndex() >= need);
+    }
+
+    /** The realm that unlocks a feature, or null. */
+    public Realm unlockRealm(String feature) {
+        int i = ladder.unlockIndex(feature);
+        return i < 0 ? null : ladder.realm(i);
+    }
+
+    /** "<red>Spiritual Runes open at Qi Awakening (Prestige 10)." */
+    public String lockedMessage(String feature, String what) {
+        Realm r = unlockRealm(feature);
+        return r == null ? "<red>" + what + " is not available." : "<red>" + what + " opens at <" + r.color() + ">" + r.name()
+                + " <gray>(Prestige " + Format.full(r.prestige()) + ")<red>.";
+    }
+
     // ------------------------------------------------------------------ text
 
     /** "<#7DF0C4>Qi Awakening III" (MiniMessage), for the sidebar and boss bar. */

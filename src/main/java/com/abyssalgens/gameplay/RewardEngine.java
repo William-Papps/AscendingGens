@@ -382,6 +382,11 @@ public final class RewardEngine implements Listener {
             }
             plugin.techniques().onAction(player, fired, area == null ? null : area.center(), passive);
         }
+        // AscendingGens: publish the action once to every system that reacts to play (runes, dao, companions ...)
+        if (plugin.bus() != null) {
+            plugin.bus().publish(new com.ascendinggens.core.GameAction(player, data, mode, gained, roll.units,
+                    List.copyOf(roll.procs), passive, area == null ? null : area.center()));
+        }
         return gained;
     }
 

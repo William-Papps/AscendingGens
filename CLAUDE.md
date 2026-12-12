@@ -65,6 +65,26 @@ pack, textures, logos, GUI art, fonts, models, maps) comes from a **separate vis
 | `resourcepack/` (pack, generators, zip), `docs/ART_DIRECTION.md`, `docs/ASSET_INVENTORY.md`, `docs/visual-review/` | visual | technical sessions don't replace approved art |
 | `art/` | visual | superseded procedural experiments from a technical session; the visual session may reuse or delete them |
 
+## Development strategy: complete the functional game first (2026-12-13)
+
+The owner authorised continuous development through the **entire** technical roadmap without pausing between
+milestones. Loop per milestone: implement → validate (tests, dev client) → fix → update `IMPLEMENTATION_STATUS.md`
+and `ASSET_SPECIFICATION.md` → commit and push → continue. Interrupt the owner only for credentials/permissions, a
+genuine blocker, a decision that changes the approved design, a risk to player data or unrelated infrastructure, or
+when the whole technical roadmap is done (then write the final visual handover: architecture, asset inventory, pack
+integration, UI layouts, animation framework, showroom reference, local testing, remaining visual work, limitations,
+recommended redesign order). No long progress reports in between; keep the status document current instead.
+
+* Enchantments must become ~30–40 **mechanically distinct** effects: new proc behaviours and synergies, not only new
+  names and animations on old maths.
+* Interfaces: functional first, placeholder visuals, gameplay logic not tied to slot positions or artwork; layouts
+  documented in the spec.
+* Animations: infrastructure first and data-driven where practical (timing, models, colours, sounds configurable).
+* Economy: configurable provisional values; no recursive reward loops, duplication or runaway exponentials.
+* Showroom previews for every feature, plus developer profiles (early / mid / endgame) for fast review.
+* World: functional placeholder areas only.
+* Shared persistence for new systems: `com.ascendinggens.profile` (per-player profile files with typed components).
+
 ## Roadmap and status — read these first
 
 * **[`docs/FEATURE_ROADMAP.md`](docs/FEATURE_ROADMAP.md)** — the approved roadmap (Phases 1–5), game identity

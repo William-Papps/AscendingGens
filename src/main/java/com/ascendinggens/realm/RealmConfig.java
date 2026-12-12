@@ -17,8 +17,10 @@ public final class RealmConfig {
             Object stages = m.get("stages");
             List<String> st = new ArrayList<>();
             if (stages instanceof List<?> l) for (Object o : l) st.add(String.valueOf(o));
+            List<String> features = new ArrayList<>();
+            if (m.get("features") instanceof List<?> fl) for (Object o : fl) features.add(String.valueOf(o));
             realms.add(new Realm(str(m, "key"), str(m, "name"), str(m, "short"), str(m, "color"),
-                    ((Number) ((Map<String, Object>) m).getOrDefault("prestige", 0)).longValue(), st, str(m, "unlocks")));
+                    ((Number) ((Map<String, Object>) m).getOrDefault("prestige", 0)).longValue(), st, str(m, "unlocks"), features));
         }
         return new RealmLadder(realms, y.getDouble("endless-step", 1.5));
     }

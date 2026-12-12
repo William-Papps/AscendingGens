@@ -60,6 +60,12 @@ public final class RealmLadder {
 
     public Realm realm(int index) { return realms.get(index); }
 
+    /** Index of the first realm that unlocks a feature, or -1 if none does (then it is always available). */
+    public int unlockIndex(String feature) {
+        for (int i = 0; i < realms.size(); i++) if (realms.get(i).features().contains(feature)) return i;
+        return -1;
+    }
+
     public int indexOf(String key) {
         for (int i = 0; i < realms.size(); i++) if (realms.get(i).key().equals(key)) return i;
         return -1;

@@ -109,6 +109,8 @@ public final class AbyssalGens extends JavaPlugin {
     /** AscendingGens: spiritual technique animation framework. */
     private com.ascendinggens.fx.bukkit.FxDriver fx;
     private com.ascendinggens.assets.Assets assets;
+    private com.ascendinggens.profile.Profiles profiles;
+    private com.ascendinggens.core.ActionBus bus;
     private com.ascendinggens.realm.bukkit.Realms realms;
     private com.ascendinggens.showroom.Showroom showroom;
     private com.ascendinggens.technique.bukkit.Techniques techniques;
@@ -382,6 +384,9 @@ public final class AbyssalGens extends JavaPlugin {
         fx = new com.ascendinggens.fx.bukkit.FxDriver(this);
         fx.start();
         register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
+        // AscendingGens: shared per-player profiles (typed components) and the gameplay event bus
+        profiles = new com.ascendinggens.profile.Profiles(this);
+        bus = new com.ascendinggens.core.ActionBus(getLogger());
         // AscendingGens: central asset registry (every replaceable visual by ID, docs/ASSET_SPECIFICATION.md)
         assets = new com.ascendinggens.assets.Assets(getLogger(), () -> models.packOn());
         assets.load(this);
@@ -430,6 +435,7 @@ public final class AbyssalGens extends JavaPlugin {
         if (leveling != null) leveling.shutdown();
         if (followers != null) followers.stop();
         if (petEggs != null) petEggs.shutdown();
+        if (profiles != null) profiles.shutdown();  // AscendingGens: every profile written
         if (fx != null) fx.stop();                 // AscendingGens: removes every effect entity
         if (regen != null) regen.restoreAll();
         com.abyssalgens.data.PlayerData.earnListener = null;
@@ -527,6 +533,8 @@ public final class AbyssalGens extends JavaPlugin {
     public Multipliers multipliers() { return multipliers; }
     public com.ascendinggens.fx.bukkit.FxDriver fx() { return fx; }
     public com.ascendinggens.assets.Assets assets() { return assets; }
+    public com.ascendinggens.profile.ProfileStore profiles() { return profiles == null ? null : profiles.store(); }
+    public com.ascendinggens.core.ActionBus bus() { return bus; }
     public com.ascendinggens.realm.bukkit.Realms realms() { return realms; }
     public com.ascendinggens.showroom.Showroom showroom() { return showroom; }
     public com.ascendinggens.technique.bukkit.Techniques techniques() { return techniques; }
