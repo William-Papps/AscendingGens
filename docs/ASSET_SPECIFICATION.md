@@ -255,3 +255,28 @@ re-sound or re-model any of them there without code (`/showroom technique play <
 | `technique.void_devourer.core` | the void core (billboard, scale 1.8), dark with a purple rim | item model | ENDER_EYE | placeholder |
 | `technique.creation_destruction.icon` | Creation Destruction icon | item icon | END_CRYSTAL | placeholder |
 | `technique.creation_destruction.taiji` | yin-yang disc (scale 2, spins 720°) | item model | QUARTZ_BLOCK | placeholder |
+
+## 9. Generator Mutations
+
+`mutations.yml`, code `com.ascendinggens.mutation`. Golden → Spiritbound → Celestial → Corrupted (unstable) →
+Voidborn → Immortal → Primordial. **Generator appearance today:** the generator block is the tier's vanilla block
+(generators.yml); a mutated stack shows a coloured dust aura (the mutation colour) every production cycle and a
+"<Name> Mutation" line under its hologram. **Wanted from the visual workflow:** per-mutation looks for mutated
+generators (e.g. an item display overlay or block-model variant keyed by `mutation.<key>`; the code can place an
+`ItemDisplay` of that asset on the stack once a model exists), and the index icons. Menu **mutations**
+(layouts.yml: info, mutations[7], back, close). Previews: `/showroom interface mutations`,
+`/showroom mutation force <key|none>` (look at one of your generators).
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `mutation.golden` | Golden mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | GOLD_BLOCK | placeholder |
+| `mutation.spiritbound` | Spiritbound mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | PRISMARINE | placeholder |
+| `mutation.celestial` | Celestial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | AMETHYST_BLOCK | placeholder |
+| `mutation.corrupted` | Corrupted mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | CRYING_OBSIDIAN | placeholder |
+| `mutation.voidborn` | Voidborn mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | OBSIDIAN | placeholder |
+| `mutation.immortal` | Immortal mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | BEACON | placeholder |
+| `mutation.primordial` | Primordial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | NETHER_STAR | placeholder |
+| `ui.mutations.info` | Mutations overview | item icon | SPAWNER | placeholder |
+| `ui.mutations.locked` | Mutations not unlocked | item icon | BARRIER | placeholder |
+| `ui.mutations.undiscovered` | A mutation not found yet | item icon | GRAY_DYE | placeholder |
+| `gui.mutations.background` | Mutations menu background (4 rows) | glyph 176×186 | none | not delivered |

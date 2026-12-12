@@ -11,6 +11,8 @@ public final class GenStack {
     private int amount;
     /** Floating text above the block. Not saved: respawned whenever the chunk is loaded. */
     TextDisplay hologram;
+    /** AscendingGens: the mutation's coloured name for the hologram (display only, set by Mutations). */
+    public String mutation;
 
     public GenStack(int x, int y, int z, int tier, int amount) {
         this.x = x;

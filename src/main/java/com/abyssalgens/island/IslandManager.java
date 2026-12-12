@@ -686,6 +686,7 @@ public final class IslandManager {
     public void removeGenerators(Island island, GenStack stack, int amount) {
         stack.amount(stack.amount() - amount);
         if (stack.amount() <= 0) {
+            if (plugin.mutations() != null) plugin.mutations().forget(island.owner(), stack);   // AscendingGens
             island.removeGen(stack);
             removeHologram(stack);
             drops.forget(stack);
@@ -850,6 +851,8 @@ public final class IslandManager {
                 GenTier tier = settings.tier(s.tier());
                 long count = (long) s.amount() * cycles;
                 boolean loaded = world != null && world.isChunkLoaded(s.x() >> 4, s.z() >> 4);
+                // AscendingGens: generator mutations (multiply this stack's drops, may mutate it)
+                if (plugin.mutations() != null) count = plugin.mutations().onProduce(island, s, count, cycles, world, loaded);
                 // Phase 21: real items on top of the gen for the team to pick up and /sell. While nobody is on the
                 // island (chunk not loaded) or there's no room around the gen, it goes into the Collector instead.
                 if (!(settings.realDrops && loaded && drops.drop(world, s, tier, count))) collect(island, tier.level(), count);
@@ -1004,8 +1007,10 @@ public final class IslandManager {
 
     private net.kyori.adventure.text.Component hologramText(GenStack s) {
         GenTier tier = settings.tier(s.tier());
-        return Text.parse(settings.hologram, Text.ph("amount", Format.compact(s.amount())),
+        net.kyori.adventure.text.Component base = Text.parse(settings.hologram, Text.ph("amount", Format.compact(s.amount())),
                 Text.ph("name", tier.name()), Text.ph("tier", tier.level()));
+        // AscendingGens: a mutated stack shows its mutation
+        return s.mutation == null ? base : base.append(net.kyori.adventure.text.Component.newline()).append(Text.parse(s.mutation + " Mutation"));
     }
 
     private TextDisplay spawnText(World world, int x, int y, int z, net.kyori.adventure.text.Component text) {
