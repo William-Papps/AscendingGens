@@ -1,0 +1,97 @@
+package com.ascendinggens.devtools;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.command.RemoteConsoleCommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.Arrays;
+import java.util.Locale;
+
+/**
+ * Dev-only helpers so scripts (dev/devenv.py over RCON) can drive the test player for in-game screenshots.
+ * Only the server console / RCON may use them; a player can never run /agdev, even as op.
+ *
+ * /agdev sudo <player> <command...>           the player runs the command (opens plugin menus, uses techniques)
+ * /agdev click <player> <slot> [left|right|shift_left|shift_right|middle]
+ *                                             fires an InventoryClickEvent on the player's open menu, like a real click
+ * /agdev close <player>                       closes the player's open menu
+ * /agdev title <player>                       prints the open menu's title and filled slots (layout checks)
+ * /agdev clear <player>                       removes nearby dropped items / leftover entities around the player
+ */
+public final class DevTools extends JavaPlugin {
+
+    @Override
+    public void onEnable() {
+        getLogger().warning("AscendingGensDevTools is a DEV-ONLY plugin. Never install it on a live server.");
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof ConsoleCommandSender) && !(sender instanceof RemoteConsoleCommandSender)) {
+            sender.sendMessage("agdev is console/RCON only.");
+            return true;
+        }
+        if (args.length < 2) {
+            sender.sendMessage("usage: /agdev <sudo|click|close|title|clear> <player> ...");
+            return true;
+        }
+        Player p = Bukkit.getPlayerExact(args[1]);
+        if (p == null) {
+            sender.sendMessage("player not online: " + args[1]);
+            return true;
+        }
+        switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "sudo" -> {
+                String cmd = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
+                if (cmd.startsWith("/")) cmd = cmd.substring(1);
+                boolean ok = p.performCommand(cmd);
+                sender.sendMessage((ok ? "ran" : "failed") + ": /" + cmd + " as " + p.getName());
+            }
+            case "click" -> {
+                if (args.length < 3) { sender.sendMessage("usage: /agdev click <player> <slot> [type]"); return true; }
+                int slot = Integer.parseInt(args[2]);
+                ClickType type = args.length > 3 ? ClickType.valueOf(args[3].toUpperCase(Locale.ROOT)) : ClickType.LEFT;
+                InventoryView view = p.getOpenInventory();
+                InventoryType.SlotType slotType = slot < view.getTopInventory().getSize()
+                        ? InventoryType.SlotType.CONTAINER : InventoryType.SlotType.QUICKBAR;
+                InventoryAction action = type.isShiftClick() ? InventoryAction.MOVE_TO_OTHER_INVENTORY
+                        : type == ClickType.RIGHT ? InventoryAction.PICKUP_HALF : InventoryAction.PICKUP_ALL;
+                InventoryClickEvent event = new InventoryClickEvent(view, slotType, slot, type, action);
+                Bukkit.getPluginManager().callEvent(event);
+                sender.sendMessage("clicked slot " + slot + " (" + type + ") in '" + view.getTitle() + "', cancelled=" + event.isCancelled());
+            }
+            case "close" -> {
+                p.closeInventory();
+                sender.sendMessage("closed");
+            }
+            case "title" -> {
+                InventoryView view = p.getOpenInventory();
+                StringBuilder sb = new StringBuilder("title='").append(view.getTitle()).append("' type=").append(view.getType());
+                var top = view.getTopInventory();
+                for (int i = 0; i < top.getSize(); i++) {
+                    var item = top.getItem(i);
+                    if (item != null && !item.getType().isAir()) sb.append("\n  ").append(i).append(": ").append(item.getType());
+                }
+                sender.sendMessage(sb.toString());
+            }
+            case "clear" -> {
+                int n = 0;
+                for (var e : p.getNearbyEntities(32, 32, 32)) {
+                    if (e instanceof org.bukkit.entity.Item) { e.remove(); n++; }
+                }
+                sender.sendMessage("removed " + n + " items");
+            }
+            default -> sender.sendMessage("unknown subcommand " + args[0]);
+        }
+        return true;
+    }
+}

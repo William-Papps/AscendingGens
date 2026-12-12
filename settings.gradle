@@ -1,1 +1,5 @@
 rootProject.name = 'Gens'
+
+// Dev-only helper plugin for the local test server (never shipped): dev/devtools
+include 'devtools'
+project(':devtools').projectDir = file('dev/devtools')
