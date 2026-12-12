@@ -29,9 +29,26 @@ _Last updated: 2026-12-13 (realms milestone)_
 | `devenv.py burst` (animation sequences) | done |
 | Pack re-zip without the full build (`resourcepack/zip-pack.py`) | done |
 
-## Phases 2–5
+## Phase 2 — Signature Gameplay
+
+| System | Status | Notes |
+|---|---|---|
+| Spiritual Runes | **done (functional)** | `com.ascendinggens.rune`, `runes.yml`. Energy from active play (AFK 25%) banks rolls (cap 500); 6 families (unlocks by realm / lifetime rolls), 8 rarities (1 in 1 … 1 in 5M), pity (Legendary every 1,000 rolls), Luck/Bulk/Speed/Mastery upgrades (Tokens), duplicate mastery stars (log2 copies), additive modifier group `runes` (family cap +400%, group cap +1000%). Single / roll-all / auto rolling, Legendary+ discovery animation + broadcast. `/runes`, `/runes roll [n|all]`, `/runes give`. Menus on layouts.yml. 8 unit tests. Checked in-game 2026-12-13. Luck/energy hooks for Dao of Fate, Jade Fortune, artefacts. |
+| Heavenly Tribulations | not started | builds on BreakthroughFx |
+| Generator Mutations | not started | |
+| Dao Mastery | not started | ActionBus already publishes actions, sales, generator upgrades, rune rolls |
+| Spiritual Techniques (30–40 distinct) | 5 bound | genuinely new mechanics next |
+
+## Phases 3–5
 
 Not started.
+
+## Shared foundations
+
+* Profile store (`com.ascendinggens.profile`): per-player files, typed components, atomic writes, backups, corrupt-file quarantine.
+* ActionBus (`com.ascendinggens.core`): actions, sales, generator upgrades, rune rolls.
+* Feature unlocks by realm (`realms.yml` `features`), `Realms.unlocked`.
+* Menu layouts (`layouts.yml`, `com.ascendinggens.ui.Layouts/AscendMenu`): elements by name, background glyph by asset.
 
 ## Known limitations
 

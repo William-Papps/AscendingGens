@@ -11,6 +11,7 @@ import com.ascendinggens.assets.Assets;
 import com.ascendinggens.realm.Realm;
 import com.ascendinggens.realm.RealmLadder;
 import com.ascendinggens.ui.UiItems;
+import com.ascendinggens.ui.Layouts;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;
@@ -21,6 +22,9 @@ import java.util.List;
  * {@code previewPrestige} >= 0 shows the menu as if the player had that prestige (developer showroom).
  */
 public final class CultivationMenu extends Menu {
+
+    private interface L { static int slot(String m, String e, int d) { return Layouts.slot(m, e, d); }
+        static java.util.List<Integer> slots(String m, String e, java.util.List<Integer> d) { return Layouts.slots(m, e, d); } }
 
     static final int CURRENT = 4, LADDER = 18, PATH = 9, PROGRESS = 31, BACK = 45, CLOSE = 49, INFO = 53;
     static final int[] STAGES = {29, 30, 32, 33};
@@ -64,7 +68,7 @@ public final class CultivationMenu extends Menu {
         lore.add("");
         lore.add(pos.atTop() ? "<gold>The summit of cultivation." : "<gray>Next: <white>" + pos.nextName());
         if (previewPrestige >= 0) lore.add("<dark_gray>(showroom preview)");
-        set(CURRENT, UiItems.of(r.emblemAsset(), "<" + r.color() + "><bold>" + r.name(), lore, true));
+        set(L.slot("cultivation", "current", CURRENT), UiItems.of(r.emblemAsset(), "<" + r.color() + "><bold>" + r.name(), lore, true));
 
         // ---- the ladder (Mortal -> Divinity) with path markers above it
         for (int i = 0; i < ladder.size() && i < 9; i++) {
@@ -78,8 +82,8 @@ public final class CultivationMenu extends Menu {
             l.add("");
             l.add(current ? "<green>▶ You are here" : reached ? "<green>✔ Reached" : "<red>✖ " + Format.full(Math.max(0, ri.prestige() - prestige)) + " prestiges away");
             String name = (reached ? "<" + ri.color() + ">" : "<gray>") + "<bold>" + ri.name();
-            set(LADDER + i, UiItems.of(reached ? ri.emblemAsset() : "realm.emblem.locked", name, l, current));
-            set(PATH + i, UiItems.of(reached ? "ui.cultivation.path.reached" : "ui.cultivation.path.locked",
+            set(L.slots("cultivation", "ladder", java.util.List.of(18, 19, 20, 21, 22, 23, 24, 25, 26)).get(i), UiItems.of(reached ? ri.emblemAsset() : "realm.emblem.locked", name, l, current));
+            set(L.slots("cultivation", "path", java.util.List.of(9, 10, 11, 12, 13, 14, 15, 16, 17)).get(i), UiItems.of(reached ? "ui.cultivation.path.reached" : "ui.cultivation.path.locked",
                     (reached ? "<" + ri.color() + ">" : "<dark_gray>") + RealmLadder.roman(i + 1) + " · " + ri.name(), List.of()));
         }
 
@@ -90,11 +94,11 @@ public final class CultivationMenu extends Menu {
                 boolean done = k < pos.stageIndex(), here = k == pos.stageIndex();
                 String asset = done ? "ui.cultivation.stage.reached" : here ? "ui.cultivation.stage.current" : "ui.cultivation.stage.locked";
                 String col = done ? "<green>" : here ? "<yellow>" : "<gray>";
-                set(STAGES[k], UiItems.of(asset, col + "<bold>" + r.stages().get(k),
+                set(L.slots("cultivation", "stages", java.util.List.of(29, 30, 32, 33)).get(k), UiItems.of(asset, col + "<bold>" + r.stages().get(k),
                         List.of("<gray>From <white>Prestige " + Format.full(starts[k]), here ? "<yellow>▶ Current stage" : done ? "<green>✔ Done" : "<red>Not yet"), here));
             }
         } else {
-            set(STAGES[1], UiItems.of("ui.cultivation.stage.current", "<yellow><bold>" + pos.stageName(),
+            set(L.slots("cultivation", "stages", java.util.List.of(29, 30, 32, 33)).get(1), UiItems.of("ui.cultivation.stage.current", "<yellow><bold>" + pos.stageName(),
                     List.of("<gray>From <white>Prestige " + Format.full(pos.stageStart()), "<yellow>▶ Current rank"), true));
         }
         List<String> pl = new ArrayList<>();
@@ -106,13 +110,13 @@ public final class CultivationMenu extends Menu {
             pl.add("<gray>Next: <white>" + pos.nextName());
             pl.add("<gray>At <white>Prestige " + Format.full(pos.nextStageAt()) + " <dark_gray>(" + Format.full(Math.max(0, pos.nextStageAt() - prestige)) + " to go)");
         }
-        set(PROGRESS, UiItems.of("ui.cultivation.progress", "<white><bold>Progress", pl));
+        set(L.slot("cultivation", "progress", PROGRESS), UiItems.of("ui.cultivation.progress", "<white><bold>Progress", pl));
 
         // ---- navigation
-        set(BACK, UiItems.of("ui.common.back", "<gray>Back", List.of("<dark_gray>To the main menu")),
+        set(L.slot("cultivation", "back", BACK), UiItems.of("ui.common.back", "<gray>Back", List.of("<dark_gray>To the main menu")),
                 e -> { click(); new MainMenu(plugin, viewer).open(); });
-        set(CLOSE, UiItems.of("ui.common.close", "<red>Close", List.of()), e -> viewer.closeInventory());
-        set(INFO, UiItems.of("ui.common.info", "<white><bold>How cultivation works", List.of(
+        set(L.slot("cultivation", "close", CLOSE), UiItems.of("ui.common.close", "<red>Close", List.of()), e -> viewer.closeInventory());
+        set(L.slot("cultivation", "info", INFO), UiItems.of("ui.common.info", "<white><bold>How cultivation works", List.of(
                 "<gray>Every prestige moves you up the ladder.",
                 "<gray>Each realm has four stages; reaching a",
                 "<gray>new realm is a <white>Breakthrough<gray> and opens",

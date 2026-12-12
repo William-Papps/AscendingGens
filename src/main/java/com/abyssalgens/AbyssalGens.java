@@ -114,6 +114,7 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.realm.bukkit.Realms realms;
     private com.ascendinggens.showroom.Showroom showroom;
     private com.ascendinggens.technique.bukkit.Techniques techniques;
+    private com.ascendinggens.rune.bukkit.Runes runes;
 
     @Override
     public void onLoad() {
@@ -398,6 +399,13 @@ public final class AbyssalGens extends JavaPlugin {
         showroom = new com.ascendinggens.showroom.Showroom();
         register("showroom", showroom);
         com.ascendinggens.realm.bukkit.RealmShowroom.register(this, showroom);
+        com.ascendinggens.ui.Layouts.load(this);
+        // AscendingGens: Spiritual Runes (/runes), Phase 2
+        runes = new com.ascendinggens.rune.bukkit.Runes(this);
+        runes.load();
+        runes.start();
+        register("runes", new com.ascendinggens.rune.bukkit.RuneCommand(this));
+        runes.registerShowroom(showroom);
         // AscendingGens: spiritual techniques (animations over enchant procs, techniques.yml)
         techniques = new com.ascendinggens.technique.bukkit.Techniques(this);
         techniques.load();
@@ -538,6 +546,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.realm.bukkit.Realms realms() { return realms; }
     public com.ascendinggens.showroom.Showroom showroom() { return showroom; }
     public com.ascendinggens.technique.bukkit.Techniques techniques() { return techniques; }
+    public com.ascendinggens.rune.bukkit.Runes runes() { return runes; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

@@ -21,6 +21,7 @@ document is always complete. Inherited Gens art (namespace `abyssal`, still ship
 | Font glyphs (GUI backgrounds, bars, inline icons) | Bitmap providers in a font of namespace `ascending` (suggested `ascending:ui`). Register the glyph in `assets.yml` under `glyphs:` with `font`, `char` (hex code point, private use area U+E000–U+F7FF), `width` and `top` (GUI px). The font must also contain the **space provider**: U+F801–U+F808 advance −1, −2, −4 … −128 px; U+F811–U+F818 advance +1 … +128 px (the plugin builds offsets from these). |
 | Menu backgrounds | One glyph per menu, drawn in the chest title. Size **176 GUI px wide × (114 + 18 × rows) tall** (6 rows = 222). In the font: `"height": <that height>`, `"ascent": 13` (the title baseline is 13 px below the menu top, so ascent 13 puts the glyph's top on the menu's top edge). The glyph is opaque art covering the vanilla chest texture; leave the 3-px rounded corners transparent like vanilla. Higher resolution is allowed (e.g. 352×444 texture with height 222), sampled nearest-neighbour. |
 | Menu geometry (GUI px, from the menu's top-left) | Slot `(row r, column c)` item area: x `8 + 18c`, y `18 + 18r`, 16×16 (the visible socket incl. border is x `7 + 18c`, y `17 + 18r`, 18×18). Chest area ends at y `17 + 18·rows`. The game's grey "Inventory" label is drawn at x 8, y `18·rows + 20` (dark grey `#404040`: keep a light area behind it). Player inventory sockets start at y `18·rows + 30`, hotbar at `18·rows + 88`. |
+| Menu layouts | Every AscendingGens menu's element positions are in `src/main/resources/layouts.yml` (menu id → element → slot or slot list). A redesign moves elements there; gameplay code refers to elements by name. Menu ids: `cultivation`, `runes`, `rune_family` (more as systems land). Background glyph per menu: `gui.<menu id>.background`. |
 | Glyph overlays (bars etc.) | A glyph whose top must sit at menu y = `top` uses `"ascent": 13 − top` (may be negative). Horizontal placement is done by the plugin with the space glyphs. |
 | Text | Body text stays the vanilla font. Display/heading fonts may be added as `ascending:<name>` glyph fonts. |
 | Placeholders | Vanilla materials named in `assets.yml`. When the resource pack is off (or a player declines it) every interface still works with placeholders. |
@@ -132,3 +133,78 @@ Choreography summaries (ticks, 20 = 1 s):
 | Wind Slash | `shockwave` (LAYER) | 5 / 7 / 2 / 8 | blade glides 12 blocks along the caster's facing (2 behind the block to 10 past), crescent particle trail 9 blocks wide |
 | Golden Lotus | `jackpot` (JACKPOT) | 16 / 22 / 4 / 28 | 8 petals rise closed (8°), bloom open (62°), close and sink; core rises, flares at the jackpot |
 | Dragon's Descent | `abyssal_surge` (CHARGE ultimate) | 30 / 60 / 6 / 34 | cloud vortex 16 above; dragon spirals down 1.25 turns (radius 9 → 3, height 16 → 6), dives onto the block at IMPACT, then climbs away 22 blocks and shrinks out. Segments teleport-interpolate every 2 ticks along the path; 14 / 9 / 5 segments by quality |
+
+## 6. Spiritual Runes
+
+`runes.yml`, code `com.ascendinggens.rune`. 6 families × 8 rarities = 48 rune icons, plus the menus. Rarer runes must
+look progressively more precious (Common → Primordial). Discoveries of Legendary+ play `RuneDiscoveryFx`: the rune's
+item model rises 1.4 blocks in front of the player, turns 1.5 times and scales to 1.1–1.55 blocks, inside 1–4 rings of
+the rarity colour (asset: the rune's own icon/model; a 3D model is welcome).
+
+Menus (layouts.yml): **runes** (6 rows: info, families[6], luck/bulk/speed/mastery upgrades, roll, roll-all, auto,
+back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `/showroom rune menu`,
+`/showroom rune discover <rarity> <family>`, `/showroom rune rolls [n]`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `rune.qi.common` | Common Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.qi.uncommon` | Uncommon Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.qi.rare` | Rare Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.qi.epic` | Epic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.qi.legendary` | Legendary Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.qi.mythic` | Mythic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.qi.divine` | Divine Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.qi.primordial` | Primordial Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `rune.earth.common` | Common Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.earth.uncommon` | Uncommon Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.earth.rare` | Rare Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.earth.epic` | Epic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.earth.legendary` | Legendary Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.earth.mythic` | Mythic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.earth.divine` | Divine Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.earth.primordial` | Primordial Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `rune.life.common` | Common Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.life.uncommon` | Uncommon Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.life.rare` | Rare Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.life.epic` | Epic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.life.legendary` | Legendary Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.life.mythic` | Mythic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.life.divine` | Divine Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.life.primordial` | Primordial Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `rune.fortune.common` | Common Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.fortune.uncommon` | Uncommon Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.fortune.rare` | Rare Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.fortune.epic` | Epic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.fortune.legendary` | Legendary Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.fortune.mythic` | Mythic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.fortune.divine` | Divine Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.fortune.primordial` | Primordial Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `rune.spirit.common` | Common Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.spirit.uncommon` | Uncommon Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.spirit.rare` | Rare Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.spirit.epic` | Epic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.spirit.legendary` | Legendary Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.spirit.mythic` | Mythic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.spirit.divine` | Divine Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.spirit.primordial` | Primordial Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `rune.celestial.common` | Common Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
+| `rune.celestial.uncommon` | Uncommon Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
+| `rune.celestial.rare` | Rare Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
+| `rune.celestial.epic` | Epic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
+| `rune.celestial.legendary` | Legendary Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
+| `rune.celestial.mythic` | Mythic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
+| `rune.celestial.divine` | Divine Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
+| `rune.celestial.primordial` | Primordial Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
+| `ui.runes.info` | Runes overview (stored rolls, energy, luck, pity) | item icon | ENCHANTED_BOOK | placeholder |
+| `ui.runes.locked` | A sealed family / runes not unlocked | item icon | BARRIER | placeholder |
+| `ui.runes.undiscovered` | A rune not found yet ("???") | item icon | GRAY_DYE | placeholder |
+| `ui.runes.roll` | Roll once | item icon | AMETHYST_SHARD | placeholder |
+| `ui.runes.roll_all` | Roll every stored roll | item icon | AMETHYST_CLUSTER | placeholder |
+| `ui.runes.auto_on` | Auto roll on | item icon | LIME_CANDLE | placeholder |
+| `ui.runes.auto_off` | Auto roll off | item icon | GRAY_CANDLE | placeholder |
+| `ui.runes.upgrade.luck` | Rune Luck upgrade | item icon | RABBIT_FOOT | placeholder |
+| `ui.runes.upgrade.bulk` | Rune Bulk upgrade | item icon | BUNDLE | placeholder |
+| `ui.runes.upgrade.speed` | Rune Speed upgrade | item icon | SUGAR | placeholder |
+| `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | placeholder |
+| `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | not delivered |
+| `gui.rune_family.background` | Rune family collection background (4 rows) | glyph 176×186 | none | not delivered |

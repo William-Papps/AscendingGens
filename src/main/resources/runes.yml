@@ -1,0 +1,56 @@
+# =========================================================
+#              ASCENDINGGENS - Spiritual Runes  (/runes)
+# Active play gathers qi energy; energy banks rune rolls; each roll reveals runes of a random unlocked family and a
+# rarity. Duplicates raise a rune's mastery stars. Every family boosts its rewards through one capped modifier group.
+# Opens at Qi Awakening (realms.yml features: [runes]). Assets: rune.<family>.<rarity>, ui.runes.* (assets.yml).
+# =========================================================
+# PROVISIONAL numbers (docs/FEATURE_ROADMAP.md). No paid luck, no paid rolls: runes come from play only.
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+energy-per-action: 1          # qi energy per active mining / farming / fishing action
+afk-energy-factor: 0.25       # actions on AFK pads give this share
+energy-per-roll: 40           # energy for one stored roll (Rune Speed lowers it)
+max-stored-rolls: 500         # the bank stops filling here (spend or auto-roll them)
+auto-roll-interval-ticks: 20  # auto rolling uses one stored roll this often
+max-rolls-per-click: 1000     # "Roll all" uses at most this many at once
+
+# bad-luck protection: this many rolls without the rarity (or better) guarantees it on the next roll
+pity:
+  rolls: 1000
+  rarity: legendary
+
+star-step: 0.25    # each mastery star (duplicates: 2, 4, 8 ... copies) adds +25% to that rune's value
+max-stars: 10
+family-cap: 4.0    # one family gives at most +400%
+group-cap: 10.0    # all runes together give at most +1000% to a reward (modifier group "runes")
+
+# odds: 1 in N per rune before luck. power: percent bonus of one copy. announce: server message + animation.
+rarities:
+  - {key: common, name: "Common", color: "#CFC6B4", odds: 1, power: 0.5}
+  - {key: uncommon, name: "Uncommon", color: "#3FCB8E", odds: 4, power: 1.2}
+  - {key: rare, name: "Rare", color: "#5AA9E6", odds: 20, power: 3}
+  - {key: epic, name: "Epic", color: "#9B7BFF", odds: 120, power: 8}
+  - {key: legendary, name: "Legendary", color: "#E2B655", odds: 1000, power: 20, announce: true}
+  - {key: mythic, name: "Mythic", color: "#E0566A", odds: 12000, power: 50, announce: true}
+  - {key: divine, name: "Divine", color: "#FFF3C4", odds: 200000, power: 120, announce: true}
+  - {key: primordial, name: "Primordial", color: "#FF4FD8", odds: 5000000, power: 300, announce: true}
+
+# stats: money, tokens, pearls, shards, xp. weight: how often a roll picks it among unlocked families.
+families:
+  - {key: qi, name: "Qi Runes", color: "#7DF0C4", stats: [money, tokens, pearls, xp], weight: 3, unlock: {realm: qi_awakening}}
+  - {key: earth, name: "Earth Runes", color: "#C4943A", stats: [tokens, shards], weight: 2, unlock: {rolls: 300}}
+  - {key: life, name: "Life Runes", color: "#9CCC65", stats: [xp], weight: 2, unlock: {rolls: 1500}}
+  - {key: fortune, name: "Fortune Runes", color: "#F2C14E", stats: [money], weight: 2, unlock: {rolls: 6000}}
+  - {key: spirit, name: "Spirit Runes", color: "#C9A8FF", stats: [pearls], weight: 2, unlock: {rolls: 20000}}
+  - {key: celestial, name: "Celestial Runes", color: "#9B7BFF", stats: [money, tokens, pearls, shards, xp], weight: 1, unlock: {realm: immortal, rolls: 50000}}
+
+upgrade-currency: TOKENS
+# cost(level) = cost x growth^level. effect per level: luck +x to the luck multiplier, bulk +x runes per roll,
+# speed -x (compounding) energy per roll, mastery +x to every rune's value.
+upgrades:
+  luck: {name: "Rune Luck", max: 50, cost: 2000, growth: 1.32, effect: 0.10}
+  bulk: {name: "Rune Bulk", max: 20, cost: 8000, growth: 1.55, effect: 1}
+  speed: {name: "Rune Speed", max: 30, cost: 4000, growth: 1.40, effect: 0.06}
+  mastery: {name: "Rune Mastery", max: 40, cost: 15000, growth: 1.45, effect: 0.05}

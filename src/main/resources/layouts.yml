@@ -1,0 +1,38 @@
+# =========================================================
+#        ASCENDINGGENS - Menu layouts (shared contract)
+# =========================================================
+# Where every named element of an AscendingGens menu sits (chest slot numbers, 0 = top-left, 9 per row).
+# Lists are runs of slots for repeated elements. Missing entries use the defaults in code (shown here).
+# The visual redesign rearranges menus here; gameplay code never changes. Spec: docs/ASSET_SPECIFICATION.md.
+# Servers can override entries in plugins/AscendingGens/layouts.yml.
+
+cultivation:
+  rows: 6
+  current: 4
+  path: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+  ladder: [18, 19, 20, 21, 22, 23, 24, 25, 26]
+  stages: [29, 30, 32, 33]
+  progress: 31
+  back: 45
+  close: 49
+  info: 53
+
+runes:
+  rows: 6
+  info: 4
+  families: [19, 20, 21, 23, 24, 25]
+  luck: 37
+  bulk: 39
+  speed: 41
+  mastery: 43
+  roll: 47
+  roll-all: 49
+  auto: 51
+  back: 45
+  close: 53
+
+rune_family:
+  rows: 4
+  rarities: [10, 11, 12, 13, 14, 15, 16, 22]
+  back: 27
+  close: 31
