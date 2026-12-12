@@ -2,8 +2,9 @@ name: AscendingGensDevTools
 version: '1.0.0'
 main: com.ascendinggens.devtools.DevTools
 api-version: '1.21'
-description: Dev-only helpers for the local test server (scripted visual testing). Never install on a live server.
+depend: [AscendingGens]
+description: Dev-only helpers for the local test server (scripted visual testing, end-to-end tests). Never install on a live server.
 commands:
   agdev:
     description: Dev test helpers (console / RCON only).
-    usage: /agdev <sudo|click|close|title|clear> ...
+    usage: /agdev <sudo|click|close|title|clear|e2e> ...

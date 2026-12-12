@@ -48,6 +48,38 @@ py dev\devenv.py rcon fx test world 0 100 0
 py dev\devenv.py shot fx-formation
 ```
 
+## A playable world
+
+The flat dev world has no mine, farm or pond. Build the full set of functional areas once (inherited builder; the
+art is placeholder, the mechanics are real: per-player mine and farm regeneration, the fishing pond, AFK pads, warps,
+regions written to `gameplay.yml`):
+
+```powershell
+py dev\devenv.py rcon "abyss buildspawn confirm"     # 3-5 minutes; regions mine / farm / pond are set when it ends
+```
+
+Then `/is create <name>` (or `/domain create`) gives a Domain; `/showroom domain generator [tier] [amount]` places
+generators where you look.
+
+## End-to-end tests
+
+`dev/devtools` contains a scenario harness (`e2e/E2E.java`) that drives the real plugin with the connected test
+client: block breaks through `Player#breakBlock` (BlockBreakEvent, anti-cheat, per-player views, RewardEngine),
+commands through `performCommand`, fishing with a real hook and auto-fishing. Each step logs PASS / FAIL / SKIP to
+the console and `run/server/plugins/AscendingGensDevTools/e2e.log`.
+
+```powershell
+py dev\devenv.py e2e loop       # new player -> Domain -> generators -> mining -> techniques -> farming -> fishing ->
+                                # prestige -> realms -> runes -> Dao -> companions -> mutations -> artefacts ->
+                                # collection log -> snapshot (24 steps)
+py dev\devenv.py e2e verify     # state equals the snapshot (run after a relog or a restart)
+py dev\devenv.py e2e crashprep  # buys a rune upgrade and records it ...
+py dev\devenv.py kill           # ... hard-kills the DEV server (only the paper.jar process on the dev port) ...
+py dev\devenv.py e2e crashcheck # ... and after a restart checks the upgrade and its cost survived together
+```
+
+Exit code 0 when every step passed. The loop resets the test player to a new profile first (dev data only).
+
 ## Resource pack
 
 `py dev\devenv.py packserve` serves `resourcepack\` on `http://127.0.0.1:8765/`. To test the pack the way players get it,

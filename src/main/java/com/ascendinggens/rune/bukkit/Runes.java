@@ -57,7 +57,7 @@ public final class Runes {
         plugin.profiles().register(RuneState.COMPONENT);
         plugin.bus().onAction(this::onAction);
         plugin.multipliers().engine().register((data, stat, activity, out) -> {
-            if (data == null || !plugin.profiles().isLoaded(data.uuid())) return;
+            if (data == null || !plugin.profiles().isLoaded(data.uuid()) || !unlocked(data)) return;   // below Qi Awakening (e.g. after a wipe): none
             Double b = RuneMath.statBonuses(config, state(data.uuid())).get(stat);
             if (b != null && b > 0) out.accept(Modifier.additive("runes", "runes", stat, b));
         });
@@ -195,6 +195,10 @@ public final class Runes {
         if (bought > 0) {
             store().markDirty(p.getUniqueId());
             plugin.multipliers().invalidate(data);
+            // the cost (player data) and the level (profile) live in two stores with different autosave timers:
+            // save both now, so a crash can't keep the level and refund the cost
+            plugin.data().save(data);
+            store().save(p.getUniqueId());
         }
         return bought;
     }

@@ -58,23 +58,31 @@ public final class ModifierEngine<C> {
 
     /** The factor only (base 1, no FLAT): what a multiplier display shows. */
     public double factor(C context, String stat, Activity activity, long now) {
-        return evaluate(context, stat, activity, 1, now, false).value();
+        return evaluate(context, stat, activity, 1, now, false, null).value();
+    }
+
+    /** As {@link #factor}, leaving out modifiers whose source or group is in {@code excluded}. */
+    public double factorWithout(C context, String stat, Activity activity, long now, java.util.Set<String> excluded) {
+        return evaluate(context, stat, activity, 1, now, false, excluded).value();
     }
 
     public Evaluation evaluate(C context, String stat, Activity activity, double base, long now) {
-        return evaluate(context, stat, activity, base, now, true);
+        return evaluate(context, stat, activity, base, now, true, null);
     }
 
-    private Evaluation evaluate(C context, String stat, Activity activity, double base, long now, boolean withFlat) {
+    private Evaluation evaluate(C context, String stat, Activity activity, double base, long now, boolean withFlat,
+                                java.util.Set<String> excluded) {
         List<Modifier> applied = new ArrayList<>();
+        java.util.function.Predicate<Modifier> keep = m -> m.matches(stat, activity) && m.activeAt(now)
+                && (excluded == null || (!excluded.contains(m.source()) && (m.group() == null || !excluded.contains(m.group()))));
         for (ModifierProvider<C> p : providers) {
             p.collect(context, stat, activity, m -> {
-                if (m.matches(stat, activity) && m.activeAt(now)) applied.add(m);
+                if (keep.test(m)) applied.add(m);
             });
         }
         ModifierSet set = stored == null ? null : stored.apply(context);
         if (set != null) {
-            for (Modifier m : set.all()) if (m.matches(stat, activity) && m.activeAt(now)) applied.add(m);
+            for (Modifier m : set.all()) if (keep.test(m)) applied.add(m);
         }
 
         double flat = 0;

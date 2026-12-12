@@ -2,7 +2,7 @@ plugins {
     id 'java'
 }
 
-// Dev-only helper plugin for the local test server. Not part of the AbyssalGens jar and never deployed to production.
+// Dev-only helper plugin for the local test server. Not part of the AscendingGens jar and never deployed to production.
 group = 'com.ascendinggens'
 version = '1.0.0'
 
@@ -13,6 +13,8 @@ repositories {
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    // the end-to-end harness drives and inspects the real plugin (build the main jar first: gradlew build)
+    compileOnly rootProject.sourceSets.main.output
 }
 
 tasks.withType(JavaCompile).configureEach {

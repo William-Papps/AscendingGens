@@ -105,8 +105,11 @@ prestige:
   curve:
     scale: 10
     knots:  [0, 100, 300, 1000, 3000, 10000, 30000, 100000, 300000, 1000000]
-    powers: [4.85, 4.14, 3.95, 3.39, 3.89, 3.98, 4.11, 4.11, 4.15, 4.15]
+    powers: [4.23, 4.51, 4.07, 3.76, 3.77, 3.61, 3.61, 3.48, 3.40, 3.40]
     base: {money: 2000, tokens: 1500, xp: 600}
+    # onboarding: prestiges below `until` cost `factor` .. 1 of the curve (a linear ramp), so a new player's first
+    # prestiges come within minutes; from `until` on the curve is unchanged
+    early: {until: 20, factor: 0.15}
     # money is steeper than Tokens / XP: generator income has its own, faster ladder (tiers x1.92 + Overclock)
     power-offset: {money: 1.0}
   # Generator slots from prestige: coefficient x prestige ^ exponent (POWER), or LINEAR (gen-slot-reward every gen-slot-every).

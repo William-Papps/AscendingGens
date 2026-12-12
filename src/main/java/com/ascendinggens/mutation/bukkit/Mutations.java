@@ -24,6 +24,7 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.SplittableRandom;
 import java.util.UUID;
 
@@ -72,9 +73,13 @@ public final class Mutations {
         if (data != null && plugin.realms().unlocked(data, FEATURE)) {
             String before = st.stacks.get(key);
             // engine stat mutation_chance (Primordial Core, constellations ...) scales the chance
-            double boost = plugin.multipliers().stat(data, "mutation_chance");
-            MutationCore.Mutation m = MutationCore.step(config, st, key, (long) Math.min(Long.MAX_VALUE / 4, s.amount() * Math.max(1, boost)), cycles, random);
+            double boost = Math.max(1, plugin.multipliers().stat(data, "mutation_chance"));
+            // one chance per Domain, shared out by stack size (splitting into small stacks gains nothing)
+            long total = domainTotal(island);
+            MutationCore.Mutation m = MutationCore.step(config, st, key, (long) Math.min(Long.MAX_VALUE / 4, s.amount() * boost),
+                    (long) Math.min(Long.MAX_VALUE / 4, total * boost), cycles, random);
             String after = st.stacks.get(key);
+            if (m != null && after != null && after.equals(m.key())) st.amounts.put(key, Math.max(1L, (long) s.amount()));
             if (m != null || !java.util.Objects.equals(before, after)) {
                 plugin.profiles().markDirty(owner);
                 plugin.multipliers().invalidate(data);
@@ -82,14 +87,30 @@ public final class Mutations {
             }
         }
         MutationCore.Mutation cur = config.get(st.stacks.get(key));
-        label(s, cur);
+        double mult = MutationCore.multiplier(config, st, key, s.amount());
+        label(s, cur, mult);
         if (cur != null && loaded && world != null) {
             Color c = Color.fromRGB(Integer.parseInt(cur.color().replace("#", ""), 16));
             world.spawnParticle(Particle.DUST, s.x() + 0.5, s.y() + 0.6, s.z() + 0.5, 6 + cur.index() * 2, 0.4, 0.4, 0.4, 0,
                     new Particle.DustOptions(c, 1.1f));
         }
         if (cur == null) return count;
-        return MutationCore.fairRound(count * cur.multiplier(), random);
+        return MutationCore.fairRound(count * mult, random);
+    }
+
+    private final Map<Island, long[]> totals = new java.util.WeakHashMap<>();
+
+    /** Generators on the Domain (cached per tick: onProduce runs once per stack). */
+    private long domainTotal(Island island) {
+        int tick = Bukkit.getCurrentTick();
+        long[] c = totals.get(island);
+        if (c == null || c[1] != tick) {
+            long n = 0;
+            for (GenStack g : island.gens()) n += g.amount();
+            c = new long[]{n, tick};
+            totals.put(island, c);
+        }
+        return c[0];
     }
 
     private void announce(Player p, MutationCore.Mutation m, GenStack s) {
@@ -103,28 +124,42 @@ public final class Mutations {
         }
     }
 
-    /** Sets the stack's hologram label, refreshing the hologram when it changed. */
-    private void label(GenStack s, MutationCore.Mutation cur) {
-        String label = cur == null ? null : "<" + cur.color() + ">" + cur.name();
+    /** Sets the stack's hologram label (with the effective multiplier when later generators diluted it). */
+    private void label(GenStack s, MutationCore.Mutation cur, double mult) {
+        String label = cur == null ? null : "<" + cur.color() + ">" + cur.name()
+                + (mult < cur.multiplier() - 1e-9 ? " <gray>x" + Format.compact(mult) : "");
         if (java.util.Objects.equals(label, s.mutation)) return;
         s.mutation = label;
         plugin.islands().refreshHologram(s);
     }
 
+    /** The Domain was deleted: forget every stack's mutation (discoveries stay). */
+    public void forgetAll(UUID owner) {
+        MutationCore.State st = state(owner);
+        if (!st.stacks.isEmpty()) {
+            st.stacks.clear();
+            st.amounts.clear();
+            plugin.profiles().markDirty(owner);
+        }
+    }
+
     /** A stack was removed: forget its mutation. */
     public void forget(UUID owner, GenStack s) {
+        state(owner).amounts.remove(String.valueOf(s.key()));
         if (state(owner).stacks.remove(String.valueOf(s.key())) != null) plugin.profiles().markDirty(owner);
     }
 
     /** Dev / admin: mutate a stack directly. */
     public void force(UUID owner, GenStack s, String mutation) {
         MutationCore.State st = state(owner);
-        if (mutation == null) st.stacks.remove(String.valueOf(s.key()));
+        String key = String.valueOf(s.key());
+        if (mutation == null) { st.stacks.remove(key); st.amounts.remove(key); }
         else {
-            st.stacks.put(String.valueOf(s.key()), mutation);
+            st.stacks.put(key, mutation);
+            st.amounts.put(key, Math.max(1L, (long) s.amount()));
             st.discovered.add(mutation);
         }
-        label(s, config.get(mutation));
+        label(s, config.get(mutation), MutationCore.multiplier(config, st, key, s.amount()));
         plugin.profiles().markDirty(owner);
     }
 

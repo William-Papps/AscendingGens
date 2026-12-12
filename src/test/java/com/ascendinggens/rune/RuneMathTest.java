@@ -112,4 +112,51 @@ class RuneMathTest {
         assertEquals(c.familyCap(), RuneMath.familyBonus(c, s, qi), 1e-9);
         assertEquals(c.familyCap(), RuneMath.statBonuses(c, s).get("money"), 1e-9);
     }
+
+    /**
+     * Statistical check: sampled rarities match {@link RuneMath#probabilities} (what the family menu shows) within
+     * 5 standard errors, at early, mid and high luck. 2M rolls per luck level, seeded.
+     */
+    @Test
+    void sampledRaritiesMatchTheShownProbabilities() {
+        RuneConfig c = config();
+        for (double luck : new double[]{1, 2.5, 8, 40}) {
+            double[] p = RuneMath.probabilities(c, luck);
+            double sum = 0;
+            for (double x : p) { assertTrue(x >= 0 && x <= 1); sum += x; }
+            assertEquals(1, sum, 1e-12, "probabilities sum to 1 at luck " + luck);
+            int n = 2_000_000;
+            long[] got = new long[p.length];
+            SplittableRandom rnd = new SplittableRandom(42);
+            for (int k = 0; k < n; k++) got[RuneMath.rarity(c, luck, rnd).index()]++;
+            for (int i = 0; i < p.length; i++) {
+                double se = Math.sqrt(Math.max(p[i] * (1 - p[i]), 1.0 / n) / n);
+                assertEquals(p[i], got[i] / (double) n, 5 * se + 1e-7,
+                        "luck " + luck + " rarity " + c.rarities().get(i).key());
+            }
+        }
+    }
+
+    @Test
+    void enoughLuckRetiresTheLowestRaritiesButNeverTheTop() {
+        RuneConfig c = config();
+        double[] early = RuneMath.probabilities(c, 1);
+        assertTrue(early[0] > 0.5, "common dominates at luck 1");
+        double[] high = RuneMath.probabilities(c, 10);
+        assertEquals(0, high[0], 1e-12, "common no longer drops at luck 10");
+        assertTrue(high[high.length - 1] > early[early.length - 1], "luck raises the top rarity");
+    }
+
+    @Test
+    void largeBulkRollsStayFast() {
+        RuneConfig c = config();
+        RuneState s = new RuneState();
+        s.rolls = c.maxRollsPerClick();
+        s.upgrades.put("bulk", c.upgrades().get("bulk").max());
+        long t0 = System.nanoTime();
+        List<RuneMath.Found> found = RuneMath.roll(c, s, c.maxRollsPerClick(), 5, realm -> true, new SplittableRandom(3));
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        assertEquals(c.maxRollsPerClick() * RuneMath.bulk(c, s), found.size());
+        assertTrue(ms < 250, "a full 'roll all' with max bulk took " + ms + " ms");
+    }
 }

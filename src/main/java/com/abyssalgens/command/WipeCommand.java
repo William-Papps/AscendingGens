@@ -148,6 +148,11 @@ public final class WipeCommand implements TabExecutor {
         }
         Island team = plugin.islands().islandOf(id);
         if (team != null) plugin.islands().removeMember(team, id);
+        // AscendingGens: the new systems' profile (runes, Dao, essence, collections, stars, mutations, claims ...)
+        if (plugin.profiles() != null) {
+            plugin.profiles().backup(id);
+            plugin.profiles().wipe(id);
+        }
         PlayerData[] wiped = new PlayerData[1];
         plugin.data().edit(id, name, data -> {
             data.wipe(plugin.data().startingBalances(), plugin.data().startingSlots());

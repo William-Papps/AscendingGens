@@ -282,12 +282,15 @@ final class Ascension {
         boolean changed = false;
         if (unlocked("mutations")) {
             double boost = Math.max(1, factor("mutation_chance"));
+            long total = 0;
+            for (long g : gens) total += g;
             for (int i = 0; i < gens.length; i++) {
                 if (gens[i] <= 0) continue;
                 int before = mutations.discovered.size();
                 String was = mutations.stacks.get(String.valueOf(i));
                 // the plugin rolls once per production cycle (each Domain every interval), so roll per cycle here too
-                for (int k = 0; k < cycles; k++) MutationCore.step(c.mutations, mutations, String.valueOf(i), (long) Math.min(Long.MAX_VALUE / 4, gens[i] * boost), 1, rnd);
+                for (int k = 0; k < cycles; k++) MutationCore.step(c.mutations, mutations, String.valueOf(i), (long) Math.min(Long.MAX_VALUE / 4, gens[i] * boost),
+                        (long) Math.min(Long.MAX_VALUE / 4, total * boost), 1, rnd);
                 if (mutations.discovered.size() != before || !java.util.Objects.equals(was, mutations.stacks.get(String.valueOf(i)))) changed = true;
             }
         }

@@ -178,6 +178,18 @@ public final class Multipliers {
         return c.totals[reward.ordinal()];
     }
 
+    /**
+     * AscendingGens: personal temporary bonuses that must not price stored generator drops (a 60 s bonus would
+     * otherwise apply to a collector stockpiled for days): the Lotus of Eternity, the tribulation blessing, crate
+     * potions. Server-wide global boosters still count (a shared event).
+     */
+    public static final java.util.Set<String> NOT_FOR_SALES = java.util.Set.of("lotus", "blessing", "legacy:Potions");
+
+    /** The money multiplier for selling generator drops (collector, auto-sell, /sell): {@link #NOT_FOR_SALES} left out. */
+    public double saleTotal(PlayerData data) {
+        return engine.factorWithout(data, stat(Reward.MONEY), com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis(), NOT_FOR_SALES);
+    }
+
     /** Forget a player's cached totals (after a purchase, so the new multi shows at once). */
     public void invalidate(PlayerData data) {
         cache.remove(data);

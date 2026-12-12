@@ -21,6 +21,24 @@ public final class Fit {
     static final long[] ACTIVE = {100, 500, 1500, 3000, 5000, 8000, 12000, 20000, 30000, 45000, 60000, 80000, 110000, 150000};
     static final long[] COMP = {500, 2000, 5000, 12000, 25000, 50000, 85000, 125000, 190000, 280000, 400000, 550000, 750000, 1000000};
     static final double SMOOTH = 0.6;
+    /**
+     * Casual (1.5 h/day, no AFK): the active table at the same play time (day d of a casual = day d x 1.5 / 4 of a
+     * regular's active hours), half weight. Keeps short-session players from falling far behind per hour played.
+     */
+    static final long[] CASUAL = casualTargets();
+    static final double CASUAL_WEIGHT = 0.5;
+
+    static long[] casualTargets() {
+        long[] out = new long[14];
+        for (int d = 1; d <= 14; d++) {
+            double x = d * 1.5 / 4.0;                         // equivalent regular day
+            int lo = (int) Math.floor(x);
+            double f = x - lo;
+            double a = lo <= 0 ? 10 : ACTIVE[lo - 1], b = ACTIVE[Math.min(13, lo)];
+            out[d - 1] = Math.round(Math.exp(Math.log(a) + f * (Math.log(b) - Math.log(a))));
+        }
+        return out;
+    }
 
     public static void main(String[] args) {
         String config = args.length > 0 ? args[0] : "src/main/resources";
@@ -67,6 +85,7 @@ public final class Fit {
         double err = 0;
         err += archetype(c, "competitive", COMP);
         err += archetype(c, "regular", ACTIVE);
+        err += CASUAL_WEIGHT * archetype(c, "casual", CASUAL);
         for (int i = 1; i < powers.length; i++) err += SMOOTH * Math.pow(powers[i] - powers[i - 1], 2);
         return err;
     }

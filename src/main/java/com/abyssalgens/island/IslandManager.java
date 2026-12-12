@@ -363,6 +363,8 @@ public final class IslandManager {
 
     public void delete(Island island) {
         removeHolograms(island);
+        // AscendingGens: a new Domain reuses the same plot coordinates, so its stacks must not inherit old mutations
+        if (plugin.mutations() != null && island.owner() != null) plugin.mutations().forgetAll(island.owner());
         byOwner.remove(island.owner());
         byWorld.remove(island.worldName);
         for (UUID member : island.members().keySet()) byMember.remove(member);
@@ -745,7 +747,8 @@ public final class IslandManager {
     public double multiplier(PlayerData data) {
         double m = settings.sellMultiplier;
         if (data == null) return m;
-        m *= plugin.multipliers().total(data, Reward.MONEY);
+        // AscendingGens: stored drops are priced without personal temporary bonuses (Lotus, blessing, potions)
+        m *= plugin.multipliers().saleTotal(data);
         // AscendingGens: generator drop value (Dao of Creation, generator mutations ...)
         m *= plugin.multipliers().stat(data, "generator_value");
         if (!settings.prestigeBoost) m /= plugin.leveling().prestigeMultiplier(data.prestige());

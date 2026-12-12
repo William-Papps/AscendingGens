@@ -26,6 +26,7 @@ import java.util.Locale;
  * /agdev close <player>                       closes the player's open menu
  * /agdev title <player>                       prints the open menu's title and filled slots (layout checks)
  * /agdev clear <player>                       removes nearby dropped items / leftover entities around the player
+ * /agdev e2e <player> [loop|verify]           end-to-end gameplay scenarios (see e2e/E2E)
  */
 public final class DevTools extends JavaPlugin {
 
@@ -50,6 +51,11 @@ public final class DevTools extends JavaPlugin {
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "e2e" -> {
+                String suite = args.length > 2 ? args[2] : "loop";
+                new com.ascendinggens.devtools.e2e.E2E(this, p, suite).start();
+                sender.sendMessage("e2e " + suite + " started for " + p.getName() + " (see plugins/AscendingGensDevTools/e2e.log)");
+            }
             case "sudo" -> {
                 String cmd = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
                 if (cmd.startsWith("/")) cmd = cmd.substring(1);

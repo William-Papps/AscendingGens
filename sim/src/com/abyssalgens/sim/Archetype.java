@@ -15,10 +15,22 @@ import java.util.Map;
  * @param perk        perk bonus % per reward (MONEY, TOKENS, PEARLS, SHARDS, ENCHANT_MULTI)
  * @param boosterUptime share of time a server-wide 2x-3x booster is running
  * @param luck        multiplies rare-event odds the simulation rolls (pets, rings, jackpots)
+ * @param awayFrom    first day (0-based) of a break with no play at all (-1: none)
+ * @param awayDays    length of that break in days
+ * @param minimalSystems the player ignores the optional AscendingGens decisions: no "roll all" (auto-roll only), no
+ *                    rune upgrades, no essence purchases, no star points, nothing set active
  */
 record Archetype(String id, String label, double activeHours, double afkHours, double activeRate, double payback,
                  double fishShare, double efficiency, boolean premium, Map<String, Double> perk,
-                 double boosterUptime, double luck) {
+                 double boosterUptime, double luck, int awayFrom, int awayDays, boolean minimalSystems) {
+
+    Archetype(String id, String label, double activeHours, double afkHours, double activeRate, double payback,
+              double fishShare, double efficiency, boolean premium, Map<String, Double> perk, double boosterUptime, double luck) {
+        this(id, label, activeHours, afkHours, activeRate, payback, fishShare, efficiency, premium, perk, boosterUptime, luck, -1, 0, false);
+    }
+
+    /** True on days the player doesn't play at all. */
+    boolean away(int day) { return awayFrom >= 0 && day >= awayFrom && day < awayFrom + awayDays; }
 
     static final Map<String, Double> F2P_PERK = Map.of("MONEY", 54.0, "TOKENS", 54.0, "PEARLS", 36.0, "SHARDS", 43.0, "ENCHANT_MULTI", 21.0);
     static final Map<String, Double> PAID_PERK = Map.of("MONEY", 196.0, "TOKENS", 196.0, "PEARLS", 131.0, "SHARDS", 157.0, "ENCHANT_MULTI", 79.0);
@@ -33,6 +45,8 @@ record Archetype(String id, String label, double activeHours, double afkHours, d
                 new Archetype("premium", "Premium (regular hours, every paid boost)", 4, 4, 8, 21600, 0.12, 0.9, true, PAID_PERK, 0.15, 1),
                 new Archetype("competitive_premium", "Competitive + every paid boost", 8, 10, 10, 43200, 0.12, 1.0, true, PAID_PERK, 0.15, 1),
                 new Archetype("lucky", "Exceptionally lucky regular", 4, 4, 8, 21600, 0.12, 0.9, false, F2P_PERK, 0.05, 3),
-                new Archetype("inefficient", "Inefficient regular (poor purchases)", 4, 4, 8, 1800, 0.25, 0.5, false, F2P_PERK, 0.05, 1));
+                new Archetype("inefficient", "Inefficient regular (poor purchases)", 4, 4, 8, 1800, 0.25, 0.5, false, F2P_PERK, 0.05, 1),
+                new Archetype("returning", "Regular who misses days 5-8", 4, 4, 8, 21600, 0.12, 0.9, false, F2P_PERK, 0.05, 1, 4, 4, false),
+                new Archetype("unoptimized", "Regular who ignores the optional systems", 4, 4, 8, 21600, 0.12, 0.9, false, F2P_PERK, 0.05, 1, -1, 0, true));
     }
 }

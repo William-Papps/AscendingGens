@@ -616,6 +616,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.mutation.bukkit.Mutations mutations() { return mutations; }
     public com.ascendinggens.tribulation.Tribulations tribulations() { return tribulations; }
     public java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks() { return devProfileHooks; }
+    public com.ascendinggens.devtools.DevProfiles devProfiles() { return devProfiles; }
     public com.ascendinggens.collect.bukkit.Essence essence() { return essence; }
     public com.ascendinggens.collect.bukkit.CollectionSystem bloodlines() { return bloodlines; }
     public com.ascendinggens.collect.bukkit.Companions companions() { return companions; }

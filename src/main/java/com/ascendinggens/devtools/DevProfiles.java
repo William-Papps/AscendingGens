@@ -38,7 +38,12 @@ public final class DevProfiles {
             case "early" -> state(p, d, 20, 1e6, 1e5, 0.15, 0, 0, 1);
             case "mid" -> state(p, d, 15_000, 1e24, 1e22, 0.6, 2_000, 30, 3);
             case "end" -> state(p, d, 2_000_000, 1e60, 1e58, 1.0, 50_000, 90, 5);
-            case "reset" -> state(p, d, 0, 25_000, 0, 0, 0, 0, 0);
+            case "reset" -> {
+                // a genuinely new player: the whole AscendingGens profile goes (backed up first), then the basics
+                plugin.profiles().backup(p.getUniqueId());
+                plugin.profiles().wipe(p.getUniqueId());
+                state(p, d, 0, 25_000, 0, 0, 0, 0, 0);
+            }
             default -> throw new IllegalArgumentException("profile: early | mid | end | reset");
         }
         plugin.multipliers().invalidate(d);

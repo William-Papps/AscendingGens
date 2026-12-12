@@ -29,11 +29,18 @@ public final class RuneFamilyMenu extends AscendMenu {
         RuneState st = runes.state(viewer.getUniqueId());
         fillBackground(36);
         List<Integer> s = slots("rarities", List.of(10, 11, 12, 13, 14, 15, 16, 22));
+        var data = plugin.data().get(viewer.getUniqueId());
+        double luck = data == null ? 1 : runes.luck(data);
+        double[] prob = RuneMath.probabilities(c, luck);
         for (int i = 0; i < c.rarities().size() && i < s.size(); i++) {
             RuneConfig.Rarity r = c.rarities().get(i);
             long copies = st.copies(family.key(), r.key());
             List<String> lore = new ArrayList<>();
-            lore.add("<gray>Chance: <white>1 in " + Format.full((long) r.odds()) + " <dark_gray>(before luck)");
+            lore.add("<gray>Base chance: <white>1 in " + Format.full((long) r.odds()));
+            // the real chance per rune at the player's luck (RuneMath.probabilities is exactly what a roll uses)
+            if (prob[i] <= 0) lore.add("<gray>At your luck (x" + Format.compact(luck) + "): <red>no longer drops <dark_gray>(better rarities took its share)");
+            else lore.add("<gray>At your luck (x" + Format.compact(luck) + "): <white>" + (prob[i] >= 0.01
+                    ? Format.compact(prob[i] * 100) + "%" : "1 in " + Format.full(Math.round(1 / prob[i]))) + " <dark_gray>per rune");
             if (copies > 0) {
                 int stars = RuneMath.stars(c, copies);
                 lore.add("<gray>Copies: <white>" + Format.full(copies));

@@ -27,13 +27,54 @@ public final class Respread {
     static final double EGG_FIRST = 50, EGG_LAST = 700_000;
     static final double RING_FIRST = 120, RING_LAST = 800_000;
 
+    // ---- enchant prices (reprice): maxing an enchant that unlocks at P >= REPRICE_FROM costs about this many
+    // prestiges' worth of Tokens at its unlock prestige (level 1 stays cheap; the levels are a real Token decision)
+    static final long REPRICE_FROM = 150;
+    static final double REPRICE_PRESTIGES = 40;
+
     public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("reprice")) {
+            reprice(Path.of(args.length > 1 ? args[1] : "src/main/resources"));
+            return;
+        }
         Path res = Path.of(args.length > 0 ? args[0] : "src/main/resources");
         selectors(res.resolve("selectors.yml"));
         generators(res.resolve("generators.yml"));
         pets(res.resolve("pets.yml"));
         rings(res.resolve("rings.yml"));
         System.out.println("Respread done: " + res);
+    }
+
+    /**
+     * Rewrites `cost:` of every enchant unlocking at REPRICE_FROM or later (the enchant list only, not `migration:`),
+     * keeping max and growth: cost = REPRICE_PRESTIGES x Tokens of one prestige at the unlock / price multiplier of
+     * all levels. The prestige curve is read from gameplay.yml, so reprice after re-fitting the curve.
+     */
+    static void reprice(Path res) throws IOException {
+        Cfg c = new Cfg(res.toFile());
+        Path file = res.resolve("enchants.yml");
+        List<String> lines = new ArrayList<>(Files.readAllLines(file, StandardCharsets.UTF_8));
+        java.util.Map<String, Cfg.Ench> byId = new java.util.HashMap<>();
+        for (String mode : Cfg.MODES) for (Cfg.Ench e : c.enchants.get(mode)) byId.put(e.id(), e);
+        Pattern id = Pattern.compile("^  - \\{id: ([a-z_]+),");
+        Pattern cost = Pattern.compile("cost: [0-9.Ee+\\-]+");
+        int changed = 0;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith("migration:")) break;
+            Matcher m = id.matcher(lines.get(i));
+            if (!m.find()) continue;
+            Cfg.Ench e = byId.get(m.group(1));
+            if (e == null || e.prestige() < REPRICE_FROM) continue;
+            double unit = e.price(0, e.max()) / Math.max(1e-300, e.cost());           // price of every level per unit of cost
+            double target = REPRICE_PRESTIGES * c.curve.tokenCurve().range(e.prestige(), 1);
+            String v = String.format(Locale.ROOT, "%.2E", target / unit).replace("E+0", "E+");
+            Matcher cm = cost.matcher(lines.get(i));
+            if (!cm.find()) continue;
+            lines.set(i, cm.replaceFirst("cost: " + v));
+            changed++;
+        }
+        Files.write(file, lines, StandardCharsets.UTF_8);
+        System.out.println("Repriced " + changed + " enchants in " + file);
     }
 
     static long unlock(int k, int big, double first, double last) {

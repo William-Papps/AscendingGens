@@ -14,7 +14,11 @@ final class Run {
 
     static final double DT = 30;              // seconds per step
     static final double BUY_EVERY = 300;      // purchase decisions every 5 simulated minutes
+    static final double EARLY_BUY_UNTIL = 7200;   // ... but every step during the first 2 hours of play
     static final long PRESTIGE_LIMIT = 50_000_000L;
+    /** SIM_TRACE=fromHour,toHour prints every purchase in that window (diagnostics). */
+    static final double[] TRACE = System.getenv("SIM_TRACE") == null ? null
+            : java.util.Arrays.stream(System.getenv("SIM_TRACE").split(",")).mapToDouble(Double::parseDouble).toArray();
 
     final Model m;
     final Cfg c;
@@ -55,6 +59,20 @@ final class Run {
     // ------------------------------------------------------------------ main loop
 
     long stopAt = 0;
+
+    /** First-session checkpoints (seconds of play): 1, 5, 15, 30 minutes, 1 and 3 hours. */
+    static final double[] EARLY = {60, 300, 900, 1800, 3600, 10800};
+    int earlyIdx;
+    /** {prestige, purchases, gens owned, enchant levels, longest wait between purchases so far (s), realm index} */
+    final List<double[]> early = new ArrayList<>();
+    private double lastPurchaseT = 0, longestWait = 0, onlineT = 0;
+
+    private double[] earlySnapshot() {
+        int lv = 0;
+        for (int v : pl.ench.values()) lv += v;
+        double wait = Math.max(longestWait, onlineT - lastPurchaseT);
+        return new double[]{pl.prestige, pl.purchases, m.gensOwned(pl), lv, wait, pl.asc == null ? 0 : pl.asc.realmIndex};
+    }
     double reachedAt = -1;
 
     void run() {
@@ -62,21 +80,27 @@ final class Run {
         double nextBuy = 0, nextHour = 0;
         while (t < end) {
             double s = t % 86400;
-            boolean active = s < a.activeHours() * 3600;
-            boolean afk = !active && s < (a.activeHours() + a.afkHours()) * 3600;
+            boolean away = a.away((int) (t / 86400));
+            boolean active = !away && s < a.activeHours() * 3600;
+            boolean afk = !away && !active && s < (a.activeHours() + a.afkHours()) * 3600;
             if (t >= nextHour) {
                 record();
                 nextHour += 3600;
             }
             if (active || afk) {
+                while (earlyIdx < EARLY.length && onlineT >= EARLY[earlyIdx]) { early.add(earlySnapshot()); earlyIdx++; }
                 step(active, s);
+                // a new player prestiges as soon as the game offers it, before shopping (first 2 hours of play)
+                if (onlineT < EARLY_BUY_UNTIL) prestige();
                 if (t >= nextBuy) {
                     buy();
-                    nextBuy = t + BUY_EVERY;
+                    // new players shop constantly: every step for their first two hours of play, then every 5 minutes
+                    nextBuy = t + (onlineT < EARLY_BUY_UNTIL ? DT : BUY_EVERY);
                 }
                 prestige();
                 if (stopAt > 0 && pl.prestige >= stopAt) { reachedAt = t; return; }
                 onlineSinceMeaningful += DT;
+                onlineT += DT;
             }
             t += DT;
         }
@@ -386,7 +410,13 @@ final class Run {
             if (!pay(best.currency(), best.cost())) break;
             best.apply().run();
             pl.purchases++;
+            longestWait = Math.max(longestWait, onlineT - lastPurchaseT);
+            lastPurchaseT = onlineT;
             double r1 = rate(true);
+            if (TRACE != null && t / 3600 >= TRACE[0] && t / 3600 <= TRACE[1]) {
+                System.out.printf(java.util.Locale.ROOT, "%s h%.2f P%d %s cost %.3g %s pay %.0fs rate %+.1f%%%n", a.id(), t / 3600, pl.prestige,
+                        best.kind(), best.cost(), best.currency() == Model.MONEY ? "money" : "tokens", bestPay, r0 > 0 ? (r1 - r0) / r0 * 100 : 0);
+            }
             if (r0 > 0 && (r1 - r0) / r0 >= 0.02) meaningful();
             purchasesLog.add(new double[]{t, best.kind().hashCode(), r0 > 0 ? (r1 - r0) / r0 : 0});
             r0 = r1;
@@ -417,8 +447,8 @@ final class Run {
         int evolved = 0;
         for (String en : c.asc.techniqueEnchants) if (pl.lvl(en) > 0) evolved++;
         x.evolvedTechniques = evolved;
-        x.roll(x.runes.rolls);
         x.claimMilestones();
+        if (a.minimalSystems()) return;     // auto-roll and milestone claims only
         x.roll(x.runes.rolls);
         x.spendEssence();
         double spent = x.buyRuneUpgrades(pl.tokens * RUNE_TOKEN_SHARE);

@@ -126,14 +126,38 @@ public final class CostCurve {
 
     private final List<Term> terms;
     private final List<Segments> segments;
+    /** AscendingGens onboarding: prestiges below earlyUntil cost earlyFactor .. 1 (linear ramp) of the curve. */
+    private final int earlyUntil;
+    private final double earlyFactor;
 
     public CostCurve(List<Term> terms) {
         this(terms, List.of());
     }
 
     public CostCurve(List<Term> terms, List<Segments> segments) {
+        this(terms, segments, 0, 1);
+    }
+
+    private CostCurve(List<Term> terms, List<Segments> segments, int earlyUntil, double earlyFactor) {
         this.terms = List.copyOf(terms);
         this.segments = List.copyOf(segments);
+        this.earlyUntil = Math.max(0, earlyUntil);
+        this.earlyFactor = Math.max(0.01, Math.min(1, earlyFactor));
+    }
+
+    /**
+     * The same curve with cheaper first prestiges: prestige p &lt; until costs factor + (1 - factor) x p / until of
+     * its price (so the very first ones come quickly and the ramp joins the curve smoothly at {@code until}).
+     */
+    public CostCurve withEarly(int until, double factor) {
+        return new CostCurve(terms, segments, until, factor);
+    }
+
+    private double undiscounted(long from, long count) {
+        double sum = 0;
+        for (Term t : terms) sum += t.range(Math.max(0, from), count);
+        for (Segments s : segments) sum += s.range(Math.max(0, from), count);
+        return sum;
     }
 
     public List<Term> terms() { return terms; }
@@ -148,9 +172,14 @@ public final class CostCurve {
     /** Price of prestiges {@code from} .. {@code from + count - 1}. Infinity if it can't be represented. */
     public double range(long from, long count) {
         if (count <= 0) return 0;
-        double sum = 0;
-        for (Term t : terms) sum += t.range(Math.max(0, from), count);
-        for (Segments s : segments) sum += s.range(Math.max(0, from), count);
+        double sum = undiscounted(from, count);
+        if (earlyUntil > 0 && earlyFactor < 1 && from < earlyUntil) {
+            long end = Math.min(earlyUntil, from + count);
+            for (long p = Math.max(0, from); p < end; p++) {
+                double f = earlyFactor + (1 - earlyFactor) * p / (double) earlyUntil;
+                sum -= (1 - f) * undiscounted(p, 1);
+            }
+        }
         return Double.isNaN(sum) ? Double.POSITIVE_INFINITY : sum;
     }
 

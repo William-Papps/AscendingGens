@@ -56,8 +56,12 @@ public final class CurveConfig {
             double ox = val(c, "power-offset.xp", 0);
             String off = System.getProperty("curve.money-offset");
             if (off != null) om = Double.parseDouble(off);
-            return new PrestigeCurve(seg(bm, scale, knots, shift(powers, om)), seg(bt, scale, knots, shift(powers, ot)),
-                    seg(bx, scale, knots, shift(powers, ox)), levels, growth, max);
+            // onboarding: the first prestiges are cheaper (curve.early: {until, factor}), ramping up to the curve
+            int eu = c == null ? 0 : c.getInt("early.until", 0);
+            double ef = c == null ? 1 : c.getDouble("early.factor", 1);
+            return new PrestigeCurve(seg(bm, scale, knots, shift(powers, om)).withEarly(eu, ef),
+                    seg(bt, scale, knots, shift(powers, ot)).withEarly(eu, ef),
+                    seg(bx, scale, knots, shift(powers, ox)).withEarly(eu, ef), levels, growth, max);
         }
         return new PrestigeCurve(terms(c.getMapList("money")), terms(c.getMapList("tokens")), terms(c.getMapList("xp")),
                 levels, growth, max);

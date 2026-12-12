@@ -84,6 +84,24 @@ public final class RuneMath {
     }
 
     /**
+     * The real chance of each rarity (index order) at this luck, exactly as {@link #rarity} rolls: from the rarest
+     * down each takes min(1, luck / odds) of what is left, Common gets the rest. With enough luck the lowest
+     * rarities stop dropping (their share is taken by better ones).
+     */
+    public static double[] probabilities(RuneConfig c, double luck) {
+        List<RuneConfig.Rarity> rs = c.rarities();
+        double[] p = new double[rs.size()];
+        double acc = 0;
+        for (int i = rs.size() - 1; i >= 1; i--) {
+            double q = Math.min(1, luck / rs.get(i).odds());
+            p[i] = Math.max(0, Math.min(q, 1 - acc));
+            acc += p[i];
+        }
+        p[0] = Math.max(0, 1 - acc);
+        return p;
+    }
+
+    /**
      * Uses up to {@code count} stored rolls; each gives {@link #bulk} runes. Applies pity (the configured rarity or
      * better is guaranteed once {@code sincePity} reaches the limit). Updates the state and returns what was found.
      */

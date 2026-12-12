@@ -61,4 +61,32 @@ class MutationCoreTest {
         for (int i = 0; i < 100_000; i++) sum += MutationCore.fairRound(1.25, r);
         assertEquals(125_000, sum, 1500);
     }
+
+    /** Regression (exploit audit): splitting a Domain into many small stacks never raises its mutation chance. */
+    @Test
+    void splittingStacksDoesNotRaiseTheDomainChance() {
+        var c = config();
+        long total = 50_000;
+        double one = MutationCore.stackChance(c, total, total, 1);
+        double split = 0;
+        for (int i = 0; i < 50_000; i++) split += MutationCore.stackChance(c, 1, total, 1);
+        assertEquals(one, split, one * 1e-6, "50,000 stacks of 1 = one stack of 50,000");
+        assertTrue(one <= c.maxChance() + 1e-15);
+    }
+
+    /** Regression (exploit audit): generators stacked onto a mutated stack later don't get the full multiplier. */
+    @Test
+    void generatorsAddedLaterDiluteTheMutation() {
+        var c = config();
+        var s = new MutationCore.State();
+        var top = c.mutations().get(c.mutations().size() - 1);
+        s.stacks.put("1", top.key());
+        s.amounts.put("1", 1L);
+        assertEquals(top.multiplier(), MutationCore.multiplier(c, s, "1", 1), 1e-9);
+        double diluted = MutationCore.multiplier(c, s, "1", 10_000);
+        assertTrue(diluted < 1.01, "1 mutated + 9,999 added: x" + diluted);
+        s.amounts.put("2", 500L);
+        s.stacks.put("2", top.key());
+        assertEquals(top.multiplier(), MutationCore.multiplier(c, s, "2", 400), 1e-9, "a stack that shrank keeps the full multiplier");
+    }
 }

@@ -112,3 +112,32 @@ mutations x10), and the regular player ended the season at P3.9M instead of ~P15
 
 Result (median of 3 seeds): competitive P1.11M and regular P90K at day 14 (targets 1M / 150K). Still open: the regular
 player is 2-4x behind the target on days 4-10 because of the inherited unlock ladder's jump after P10K.
+
+## Economy overhaul, second pass (2026-12-13, QA session)
+
+Findings (sim `probe` diagnostics, `SIM_TRACE` purchase traces):
+
+* **Every mid-game enchant was maxed the moment it unlocked.** From P150 on, all levels of an enchant cost less than
+  one prestige's worth of Tokens (often 1/1000). Token purchases were no decisions and enchants arrived as steps,
+  which made the jump after P10K. `gradlew simulate --args="probe prices"` prints the table.
+* **Bountiful** (P12,000) amplified both hoe temporaries (+1%/level each, multiplicative): one purchase raised the
+  regular player's prestige rate by +577% and caused the "P10K jump" (it exists without the new systems too).
+* New players prestiged for the first time after 60-90 minutes when they spent everything on upgrades.
+
+| Change | Before | After |
+|---|---|---|
+| Price of enchants unlocking at P >= 150 (`Respread.reprice`, reproducible) | 1e-4 .. 1 prestiges' worth of Tokens for every level | 40 prestiges' worth at the unlock prestige; level 1 stays cheap (max and growth unchanged). Enchant prestige costs follow. |
+| Bountiful | +1% per level | +0.25% per level (max ~x2 instead of ~x7 on hoe XP) |
+| First prestiges (`prestige.curve.early`, new) | full price | P0 costs 15%, ramping linearly to 100% at P20 |
+| Prestige curve powers (re-fitted for regular, competitive and casual pace) | 4.85, 4.14, 3.95, 3.39, 3.89, 3.98, 4.11, 4.11, 4.15, 4.15 | 4.23, 4.51, 4.07, 3.76, 3.77, 3.61, 3.61, 3.48, 3.40, 3.40 |
+| Fit objective | regular + competitive | + casual (half weight; target = the active table at the same play time) |
+| Sim: shopping cadence | every 5 min | every 30 s for the first 2 h of play (and prestige first), then every 5 min |
+| Generator mutation chance | per stack (splitting into many small stacks multiplied it) | per Domain (min(max-chance, base x all generators)) shared out by stack size |
+| Mutation multiplier | whole stack, also generators added later | full only for the generators in the stack when it mutated: 1 + (m - 1) x mutated / amount |
+| Collector / auto-sell / /sell pricing | every multiplier incl. Lotus, tribulation blessing, crate potions | personal temporary bonuses left out (`Multipliers.NOT_FOR_SALES`) |
+
+Results: `docs/ECONOMY_SIMULATION.md` §5 and `docs/TECHNICAL_READINESS_REPORT.md`.
+
+Upgrading a server: `enchants.yml` is version 27 (replaced automatically, the old file kept as `enchants-old.yml`).
+`gameplay.yml` keeps version 2 on purpose (a replacement would drop the regions a world build wrote into it): copy
+`prestige.curve.powers` and the new `prestige.curve.early` block by hand.

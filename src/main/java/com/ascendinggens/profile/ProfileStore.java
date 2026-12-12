@@ -89,6 +89,25 @@ public final class ProfileStore {
         for (UUID id : List.copyOf(loaded.keySet())) save(id);
     }
 
+    /**
+     * Saves the player's profile and copies it to profiles/backups/&lt;uuid&gt;-&lt;time&gt;.yml (before resets, wipes,
+     * restores). Returns the backup file, or null when there was nothing to back up.
+     */
+    public File backup(UUID id) {
+        save(id);
+        File f = file(id);
+        if (!f.exists()) return null;
+        try {
+            File b = new File(dir, "backups/" + id + "-" + System.currentTimeMillis() + ".yml");
+            java.nio.file.Files.createDirectories(b.getParentFile().toPath());
+            java.nio.file.Files.copy(f.toPath(), b.toPath());
+            return b;
+        } catch (IOException e) {
+            log.warning("Profile backup failed for " + id + ": " + e.getMessage());
+            return null;
+        }
+    }
+
     /** Forgets a player's in-memory state without saving (after a restore, the file is read again on next use). */
     public void wipeMemory(UUID id) {
         loaded.remove(id);
@@ -101,6 +120,9 @@ public final class ProfileStore {
         dirty.remove(id);
         File f = file(id);
         if (f.exists() && !f.delete()) log.warning("Could not delete " + f);
+        // and the last-good copy: otherwise the next load would fall back to it and restore the wiped profile
+        File bak = new File(dir, id + ".yml.bak");
+        if (bak.exists() && !bak.delete()) log.warning("Could not delete " + bak);
     }
 
     // ------------------------------------------------------------------ io

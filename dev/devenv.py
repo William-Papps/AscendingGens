@@ -469,9 +469,51 @@ def cmd_burst(args: list[str]) -> None:
         time.sleep(max(0.0, interval - (time.time() - start)))
 
 
+def cmd_kill(args: list[str]) -> None:
+    """kill: hard-kills the DEV server (crash test). Only the process listening on the dev game port whose command
+    line runs paper.jar is touched, so other Minecraft servers on this machine are never affected."""
+    out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True).stdout
+    pids = {line.split()[-1] for line in out.splitlines()
+            if f"127.0.0.1:{GAME_PORT} " in line and "LISTENING" in line}
+    if not pids:
+        raise SystemExit(f"no process is listening on 127.0.0.1:{GAME_PORT}")
+    for pid in pids:
+        cmd = subprocess.run(["powershell", "-NoProfile", "-Command",
+                              f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"],
+                             capture_output=True, text=True).stdout
+        if "paper.jar" not in cmd:
+            raise SystemExit(f"pid {pid} on port {GAME_PORT} is not the dev Paper server; not killing it")
+        subprocess.run(["taskkill", "/PID", pid, "/F"], check=False, capture_output=True)
+        log(f"hard-killed the dev server (pid {pid})")
+
+
+def cmd_e2e(args: list[str]) -> None:
+    """e2e [loop|verify] [player] [--timeout=s]: runs an end-to-end suite (dev/devtools e2e/E2E) and waits for it."""
+    suite = args[0] if args and not args[0].startswith("--") else "loop"
+    player = args[1] if len(args) > 1 and not args[1].startswith("--") else TEST_PLAYER
+    timeout = int(next((a.split("=", 1)[1] for a in args if a.startswith("--timeout=")), "600"))
+    logf = SERVER / "plugins" / "AscendingGensDevTools" / "e2e.log"
+    start = logf.stat().st_size if logf.exists() else 0
+    print(rcon(f"agdev e2e {player} {suite}"))
+    deadline = time.time() + timeout
+    seen = start
+    while time.time() < deadline:
+        if logf.exists() and logf.stat().st_size > seen:
+            with open(logf, encoding="utf-8", errors="replace") as f:
+                f.seek(seen)
+                chunk = f.read()
+            seen += len(chunk.encode("utf-8"))
+            for line in chunk.splitlines():
+                print(line)
+                if line.startswith("E2E DONE"):
+                    raise SystemExit(0 if " fail=0 " in line + " " else 1)
+        time.sleep(1)
+    raise SystemExit("e2e: timed out")
+
+
 COMMANDS = {
     "setup": cmd_setup, "deploy": cmd_deploy, "server": cmd_server, "client": cmd_client,
-    "rcon": cmd_rcon, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
+    "rcon": cmd_rcon, "e2e": cmd_e2e, "kill": cmd_kill, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
     "packserve": cmd_packserve,
 }
 

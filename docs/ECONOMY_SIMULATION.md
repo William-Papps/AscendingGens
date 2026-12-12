@@ -122,35 +122,73 @@ Before the fit, the redesign went through these measured iterations (all in this
 
 ## 5. Results — prestige at the end of each day (median of 3 seeds)
 
-### New economy (with the Phase 2-4 systems, re-fitted curve)
+### New economy (2026-12-13: Phase 2-4 systems, repriced enchants, onboarding ramp, re-fitted curve; median of 10 seeds)
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Casual (1.5h/day, F2P) | 5 | 8 | 17 | 40 | 77 | 107 | 137 | 216 | 294 | 362 | 414 | 468 | 529 | 590 |
-| Regular / active (4h + 4h AFK, F2P) | 42 | 227 | 465 | 1.16K | 2.33K | 3.51K | 4.54K | 6.41K | 9.17K | 11.79K | 32.62K | 53.32K | 73.11K | 90.02K |
-| Competitive (8h + 10h AFK, F2P) | 309 | 2K | 4.93K | 10.55K | 45.79K | 96.64K | 169.38K | 224.9K | 279.01K | 338.75K | 386.47K | 423.58K | 719.93K | 1.11M |
-| Highly optimized (12h + 11h AFK, F2P) | 1.15K | 10.05K | 93.06K | 216.55K | 310.53K | 401.65K | 880.42K | 1.45M | 1.78M | 2.05M | 2.26M | 2.43M | 2.59M | 2.72M |
-| Passive / AFK (0.5h + 16h AFK, F2P) | 9 | 32 | 69 | 97 | 128 | 188 | 266 | 326 | 380 | 424 | 476 | 523 | 568 | 620 |
-| Premium (regular hours, every paid boost) | 504 | 3.52K | 10.38K | 64.32K | 129.8K | 217.13K | 301.91K | 378.03K | 435.45K | 1.01M | 1.38M | 1.63M | 1.83M | 1.99M |
-| Competitive + every paid boost | 4.04K | 104.78K | 340.13K | 1.15M | 1.88M | 2.33M | 2.65M | 2.88M | 3.07M | 3.24M | 3.39M | 3.56M | 3.69M | 3.82M |
-| Exceptionally lucky regular | 84 | 348 | 810 | 2.48K | 4.17K | 8.27K | 32.09K | 72.87K | 105.32K | 150.06K | 193.69K | 227.44K | 262.94K | 290.7K |
-| Inefficient regular (poor purchases) | 22 | 136 | 361 | 536 | 1.26K | 2.18K | 3.34K | 4.36K | 5.74K | 8.63K | 11.19K | 27.34K | 46.77K | 64.53K |
-| *Without the Phase 2-4 systems:* regular (4h + 4h AFK, F2P) | 13 | 109 | 210 | 350 | 452 | 580 | 1.04K | 1.44K | 1.82K | 2.12K | 2.55K | 2.95K | 3.35K | 3.68K |
-| *Without the Phase 2-4 systems:* competitive (8h + 10h AFK, F2P) | 215 | 485 | 1.23K | 2.11K | 2.96K | 3.78K | 4.56K | 5.51K | 7.12K | 8.85K | 10.2K | 11.57K | 22.15K | 37.99K |
+| Casual (1.5h/day, F2P) | 6 | 15 | 46 | 111 | 177 | 275 | 367 | 444 | 546 | 697 | 951 | 1.23K | 1.48K | 1.83K |
+| Regular / active (4h + 4h AFK, F2P) | 59 | 405 | 992 | 2.08K | 3.51K | 5.26K | 9.36K | 15.95K | 26.53K | 37.09K | 49.66K | 62.29K | 76.04K | 87.97K |
+| Competitive (8h + 10h AFK, F2P) | 397 | 2.89K | 7.16K | 18.7K | 44.69K | 83K | 141.22K | 205.91K | 263.96K | 320.53K | 382.56K | 443.77K | 894.77K | 1.25M |
+| Highly optimized (12h + 11h AFK, F2P) | 1.43K | 13.16K | 70.37K | 170.82K | 294.96K | 423.01K | 1.2M | 1.72M | 2.12M | 2.45M | 2.71M | 2.94M | 3.15M | 3.36M |
+| Passive / AFK (0.5h + 16h AFK, F2P) | 13 | 60 | 132 | 217 | 306 | 395 | 473 | 548 | 631 | 770 | 922 | 1.06K | 1.21K | 1.36K |
+| Premium (regular hours, every paid boost) | 1.27K | 6.57K | 28.43K | 59.7K | 102.56K | 193.49K | 303.45K | 422.38K | 977.07K | 1.43M | 1.76M | 2.05M | 2.31M | 2.53M |
+| Competitive + every paid boost | 9.11K | 84.07K | 276.48K | 976.15K | 1.93M | 2.61M | 3.08M | 3.5M | 3.87M | 4.29M | 4.66M | 4.98M | 5.27M | 5.54M |
+| Exceptionally lucky regular | 167 | 802 | 3.19K | 6.3K | 18.67K | 40.42K | 63.37K | 91.71K | 129.47K | 164.04K | 203.15K | 236.62K | 273.5K | 307.56K |
+| Inefficient regular (poor purchases) | 80 | 400 | 1.11K | 2.41K | 3.89K | 5.86K | 9.4K | 14.63K | 23.3K | 32.76K | 41.94K | 52.15K | 62.35K | 73.61K |
+| Regular who misses days 5-8 | 57 | 399 | 1.14K | 2.56K | 2.56K | 2.56K | 2.56K | 2.56K | 3.81K | 5.27K | 8.82K | 13.46K | 24.49K | 37.28K |
+| Regular who ignores the optional systems | 55 | 385 | 956 | 1.97K | 2.92K | 3.85K | 4.89K | 6.9K | 9.56K | 13.01K | 19.82K | 26.85K | 34.05K | 42.15K |
+| *Without the Phase 2-4 systems:* Casual (1.5h/day, F2P) | 5 | 16 | 36 | 101 | 149 | 214 | 269 | 312 | 363 | 402 | 443 | 484 | 529 | 567 |
+| *Without the Phase 2-4 systems:* Regular / active (4h + 4h AFK, F2P) | 43 | 279 | 479 | 794 | 1.37K | 1.89K | 2.44K | 2.98K | 3.54K | 4.07K | 4.61K | 5.1K | 6.23K | 7.17K |
+| *Without the Phase 2-4 systems:* Competitive (8h + 10h AFK, F2P) | 330 | 869 | 2.3K | 3.6K | 4.69K | 6.48K | 8.69K | 10.45K | 13.18K | 18.36K | 24.15K | 31.79K | 39.6K | 47.09K |
 | *Target: active* | 100 | 500 | 1.5K | 3K | 5K | 8K | 12K | 20K | 30K | 45K | 60K | 80K | 110K | 150K |
 | *Target: competitive* | 500 | 2K | 5K | 12K | 25K | 50K | 85K | 125K | 190K | 280K | 400K | 550K | 750K | 1M |
 
-Reading it (2026-12-13):
-* **Season ends are on target:** competitive 1.11M (target 1M), regular 90K (target 150K, 0.6x).
-* **Mid-season is still lumpy.** The regular player is 2-4x behind the target on days 4-10 (P4.5K on day 7, P11.8K on
-  day 10) and catches up after P10K; the competitive player is 1.2-2x ahead on days 5-10. The jump after P10K is in
-  the inherited unlock ladder: the same run without the new systems jumps there too (competitive P7.8K → P59.6K from
-  day 3 to day 4 on the previous curve). One curve can't fix both archetypes; re-spreading the unlocks around P10K
-  (`Respread.java`) is the next step.
-* **The new systems are core progression now.** On the re-fitted curve a player without them reaches P3.7K (regular)
-  and P38K (competitive). Together they give about x2.5 to every reward by day 3, x4-6 by day 7 and x5-15 by day 14;
-  runes reach their cap (+200%) late in the season for regular players.
-* Casual (P590) and passive (P620) players are slower than before (P1.01K / P966): the steeper first segment.
+Spread across the 10 seeds (min / 25% / median / 75% / max):
+
+| Archetype | Day 3 | Day 7 | Day 10 | Day 14 |
+|---|---:|---:|---:|---:|
+| casual | 20 / 26 / **39** / 41 / 46 | 285 / 303 / **354** / 382 / 401 | 509 / 558 / **697** / 758 / 900 | 1.17K / 1.58K / **1.83K** / 2.05K / 2.56K |
+| regular | 590 / 889 / **1.14K** / 1.25K / 1.35K | 6.64K / 8.52K / **9.93K** / 11.2K / 13.63K | 27.58K / 32.34K / **37.28K** / 43.31K / 47.59K | 72.81K / 81.73K / **87.97K** / 100.26K / 106.01K |
+| competitive | 7.16K / 9.49K / **10.24K** / 10.79K / 12.64K | 133.82K / 141.57K / **153.39K** / 162.88K / 167.47K | 302.67K / 307.81K / **333.71K** / 350.81K / 359.5K | 1.05M / 1.23M / **1.25M** / 1.35M / 1.4M |
+| optimized | 69.05K / 71.94K / **73.09K** / 77.35K / 86.49K | 837.25K / 997.08K / **1.15M** / 1.24M / 1.32M | 2.34M / 2.35M / **2.41M** / 2.48M / 2.51M | 3.28M / 3.31M / **3.36M** / 3.4M / 3.43M |
+| passive | 110 / 117 / **123** / 132 / 144 | 387 / 416 / **461** / 493 / 511 | 627 / 650 / **765** / 812 / 901 | 1.14K / 1.31K / **1.36K** / 1.42K / 1.56K |
+| premium | 23.43K / 28.43K / **32.25K** / 34.69K / 44.63K | 291.4K / 315.17K / **325.8K** / 367.9K / 385.19K | 1.34M / 1.36M / **1.44M** / 1.59M / 1.65M | 2.45M / 2.47M / **2.53M** / 2.56M / 2.64M |
+| competitive_premium | 261.68K / 282.2K / **315.12K** / 345.71K / 366.01K | 3.04M / 3.06M / **3.11M** / 3.17M / 3.22M | 4.19M / 4.24M / **4.29M** / 4.39M / 4.42M | 5.45M / 5.45M / **5.54M** / 5.57M / 5.63M |
+| lucky | 2.43K / 2.6K / **2.71K** / 2.98K / 3.21K | 54.85K / 59.78K / **63.04K** / 68.47K / 70.28K | 141.34K / 147.54K / **164.04K** / 166.27K / 173.16K | 294.39K / 299.89K / **307.56K** / 318.69K / 324.07K |
+| inefficient | 546 / 578 / **707** / 840 / 1.11K | 4.47K / 6.88K / **7.71K** / 8.12K / 9.4K | 12.97K / 26.08K / **27.78K** / 30.03K / 33.56K | 57.46K / 64.89K / **73.61K** / 74.75K / 84.45K |
+| returning | 590 / 889 / **1.14K** / 1.25K / 1.35K | 1.49K / 1.96K / **2.56K** / 2.83K / 3.23K | 4.42K / 4.82K / **6.51K** / 7.62K / 9.04K | 27.58K / 32.34K / **37.28K** / 43.31K / 47.59K |
+| unoptimized | 592 / 611 / **698** / 869 / 1.03K | 4.28K / 4.46K / **4.86K** / 5.36K / 6.67K | 10.34K / 10.58K / **13.01K** / 16.5K / 19.62K | 32.42K / 33.76K / **42.15K** / 47.75K / 50.77K |
+
+First session (median seed; prestige / purchases / longest wait between purchases):
+
+Prestige / purchases made / longest wait between two purchases so far.
+
+| Archetype | 1 min | 5 min | 15 min | 30 min | 1 h | 3 h |
+|---|---:|---:|---:|---:|---:|---:|
+| casual | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 51 / 60s | P4 / 123 / 60s | P5 / 215 / 2m | P15 / 513 / 5m |
+| regular | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 64 / 60s | P3 / 151 / 60s | P4 / 315 / 60s | P21 / 704 / 5.5m |
+| competitive | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 44 / 90s | P4 / 131 / 90s | P5 / 282 / 90s | P26 / 713 / 5.5m |
+| optimized | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 38 / 90s | P4 / 117 / 90s | P6 / 262 / 90s | P21 / 665 / 5.5m |
+| passive | P0 / 7 / 30s | P0 / 15 / 60s | P3 / 44 / 60s | P5 / 80 / 60s | P5 / 125 / 2m | P6 / 212 / 14m |
+| premium | P0 / 11 / 30s | P0 / 38 / 30s | P8 / 171 / 90s | P17 / 465 / 90s | P98 / 839 / 90s | P569 / 1173 / 7m |
+| competitive_premium | P0 / 12 / 30s | P0 / 39 / 30s | P11 / 187 / 2m | P23 / 481 / 2m | P117 / 825 / 2m | P737 / 1186 / 7m |
+| lucky | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 59 / 60s | P4 / 146 / 60s | P7 / 333 / 60s | P56 / 804 / 5.5m |
+| inefficient | P0 / 9 / 30s | P0 / 20 / 60s | P0 / 37 / 60s | P5 / 101 / 60s | P6 / 215 / 60s | P22 / 535 / 5m |
+| returning | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 56 / 60s | P3 / 135 / 90s | P4 / 295 / 90s | P21 / 696 / 5.5m |
+| unoptimized | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 56 / 60s | P3 / 135 / 90s | P4 / 295 / 90s | P20 / 694 / 5.5m |
+
+Reading it:
+* **Regular** follows the target shape now (no plateau then jump): day 7 9.4K (12K), day 10 37K (45K), day 14 88K
+  (150K, 0.6x). Seeds spread +-20%.
+* **Competitive** is 1.5-1.8x ahead on days 4-8 and on target from day 10 (1.25M at day 14).
+* **Casual** 1.8K (was 0.6K), **passive** 1.4K: short-session and AFK players progress at a reasonable pace per hour.
+* **Optional systems** (unoptimized player: auto-roll and milestone claims only) reach 48% of a regular player; without
+  the Phase 2-4 systems at all a regular player would reach 7.2K. The systems are core progression, but ignoring
+  their decisions is not crippling.
+* **A 4-day break** (returning) leaves the player at 42% of a regular player at day 14 (nothing accrues offline).
+* **Paid boosts:** premium at regular hours reaches 2.5M (29x the F2P regular). This conflicts with the roadmap's
+  "no paid competitive advantages" rule; see the readiness report.
+* **First session:** the first prestige comes between minute 5 and 15, a purchase at least every 90 s in the first hour.
 
 ### Original economy (baseline)
 

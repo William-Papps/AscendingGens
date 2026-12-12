@@ -34,6 +34,7 @@ public final class Sim {
         if (args.length > 0 && args[0].equals("catalog")) { Catalog.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         if (args.length > 0 && args[0].equals("fit")) { Fit.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         if (args.length > 0 && args[0].equals("calibrate")) { Calibrate.main(Arrays.copyOfRange(args, 1, args.length)); return; }
+        if (args.length > 0 && args[0].equals("probe")) { Probe.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         if (args.length > 0 && args[0].equals("respread")) { Respread.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         String config = "src/main/resources", label = "new", out = "sim/results", only = null;
         int seeds = 3;
@@ -83,6 +84,12 @@ public final class Sim {
         write(dir, label, cfg, runs, sens, days);
     }
 
+    /** Quantile of a sorted array (nearest rank). */
+    static double q(double[] sorted, double f) {
+        if (sorted.length == 0) return 0;
+        return sorted[(int) Math.min(sorted.length - 1, Math.round(f * (sorted.length - 1)))];
+    }
+
     private static void write(File dir, String label, Cfg cfg, Map<Archetype, List<Run>> runs, Map<Double, Run> sens, double days) throws IOException {
         for (Map.Entry<Archetype, List<Run>> e : runs.entrySet()) {
             Run med = e.getValue().get(e.getValue().size() / 2);
@@ -130,6 +137,42 @@ public final class Sim {
             }
             w.println(t1);
             w.println(t2);
+            w.println();
+
+            w.println("## Spread across seeds (prestige; min / 25% / median / 75% / max)");
+            w.println();
+            w.println("| Archetype | Day 3 | Day 7 | Day 10 | Day 14 |");
+            w.println("|---|---:|---:|---:|---:|");
+            for (Map.Entry<Archetype, List<Run>> e : runs.entrySet()) {
+                StringBuilder row = new StringBuilder("| " + e.getKey().id() + " |");
+                for (int d : new int[]{3, 7, 10, 14}) {
+                    if (d > days) { row.append(" |"); continue; }
+                    double[] v = e.getValue().stream().mapToDouble(r -> r.prestigeAtDay(d)).sorted().toArray();
+                    row.append(' ').append(Format.compact(q(v, 0))).append(" / ").append(Format.compact(q(v, 0.25))).append(" / **")
+                            .append(Format.compact(q(v, 0.5))).append("** / ").append(Format.compact(q(v, 0.75))).append(" / ")
+                            .append(Format.compact(q(v, 1))).append(" |");
+                }
+                w.println(row);
+            }
+            w.println();
+
+            w.println("## First session (median seed; play time, AFK time counts as play)");
+            w.println();
+            w.println("Prestige / purchases made / longest wait between two purchases so far.");
+            w.println();
+            w.println("| Archetype | 1 min | 5 min | 15 min | 30 min | 1 h | 3 h |");
+            w.println("|---|---:|---:|---:|---:|---:|---:|");
+            for (Map.Entry<Archetype, List<Run>> e : runs.entrySet()) {
+                Run r = e.getValue().get(e.getValue().size() / 2);
+                StringBuilder row = new StringBuilder("| " + e.getKey().id() + " |");
+                for (int i = 0; i < Run.EARLY.length; i++) {
+                    if (i >= r.early.size()) { row.append(" - |"); continue; }
+                    double[] h = r.early.get(i);
+                    row.append(" P").append(Format.compact(h[0])).append(" / ").append((long) h[1]).append(" / ")
+                            .append(h[4] < 120 ? (long) h[4] + "s" : Format.compact(h[4] / 60) + "m").append(" |");
+                }
+                w.println(row);
+            }
             w.println();
 
             w.println("## Prestiges per minute while online (median seed, average over the day)");

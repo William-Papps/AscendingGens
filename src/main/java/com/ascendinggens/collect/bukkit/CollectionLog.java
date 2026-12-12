@@ -116,6 +116,15 @@ public final class CollectionLog {
         return null;
     }
 
+    /** Milestone scores (in order). */
+    public List<Integer> milestoneScores() { return milestones.stream().map(Milestone::score).toList(); }
+
+    /** Claims the milestone with this score (tests and admin tools). Null on success, else the reason. */
+    public String claim(Player p, int score) {
+        for (Milestone m : milestones) if (m.score() == score) return claim(p, m);
+        return "no milestone at score " + score;
+    }
+
     public void registerShowroom(Showroom showroom) {
         showroom.register("interface", "collection", "Open the Collection Log", (p, a) -> new Menu(p).open());
     }

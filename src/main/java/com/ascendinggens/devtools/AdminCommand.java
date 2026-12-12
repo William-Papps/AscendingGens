@@ -106,17 +106,7 @@ public final class AdminCommand implements TabExecutor {
     }
 
     private void backup(UUID id) {
-        File dir = new File(plugin.getDataFolder(), "profiles");
-        File f = new File(dir, id + ".yml");
-        plugin.profiles().save(id);
-        if (!f.exists()) return;
-        try {
-            File b = new File(dir, "backups/" + id + "-" + System.currentTimeMillis() + ".yml");
-            Files.createDirectories(b.getParentFile().toPath());
-            Files.copy(f.toPath(), b.toPath());
-        } catch (Exception e) {
-            plugin.getLogger().warning("Profile backup failed for " + id + ": " + e.getMessage());
-        }
+        plugin.profiles().backup(id);
     }
 
     private void inspect(CommandSender s, OfflinePlayer t) {

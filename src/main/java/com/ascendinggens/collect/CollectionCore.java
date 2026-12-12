@@ -148,9 +148,11 @@ public final class CollectionCore {
         if (!s.owns(key)) return "not owned";
         if (s.active.contains(key)) {
             s.active.remove(key);
+            if (c.switchCooldownSeconds() > 0) s.lastSwitch = now;    // resting one also starts the switch cooldown
             return null;
         }
-        if (c.switchCooldownSeconds() > 0 && now - s.lastSwitch < c.switchCooldownSeconds() * 1000L && !s.active.isEmpty()) {
+        // every activation waits for the cooldown (rest-then-activate must not skip it); the first one ever is free
+        if (c.switchCooldownSeconds() > 0 && s.lastSwitch > 0 && now - s.lastSwitch < c.switchCooldownSeconds() * 1000L) {
             return "cooldown " + ((c.switchCooldownSeconds() * 1000L - (now - s.lastSwitch)) / 1000 + 1) + "s";
         }
         if (slots <= 0) return "no slots";

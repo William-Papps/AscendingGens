@@ -47,6 +47,8 @@ public final class MutationCore {
         public final Map<String, String> stacks = new HashMap<>();
         public final Set<String> discovered = new LinkedHashSet<>();
         public final Map<String, Long> found = new HashMap<>();
+        /** stack key -> generators in the stack when it mutated (later additions dilute the mutation) */
+        public final Map<String, Long> amounts = new HashMap<>();
     }
 
     public static final ProfileComponent<State> COMPONENT = new ProfileComponent<>() {
@@ -60,18 +62,31 @@ public final class MutationCore {
             s.discovered.addAll(in.getStringList("discovered"));
             ConfigurationSection f = in.getConfigurationSection("found");
             if (f != null) for (String k : f.getKeys(false)) s.found.put(k, f.getLong(k));
+            ConfigurationSection am = in.getConfigurationSection("amounts");
+            if (am != null) for (String k : am.getKeys(false)) s.amounts.put(k, Math.max(1, am.getLong(k)));
             return s;
         }
         @Override public void write(State s, ConfigurationSection out) {
             s.stacks.forEach((k, v) -> out.set("stacks." + k, v));   // keys are GenStack.key() numbers
             out.set("discovered", new ArrayList<>(s.discovered));
             s.found.forEach((k, v) -> out.set("found." + k, v));
+            s.amounts.forEach((k, v) -> out.set("amounts." + k, v));
         }
     };
 
     /** Chance that a stack of {@code amount} generators mutates during {@code cycles} production cycles. */
     public static double chance(Config c, long amount, int cycles) {
         return Math.min(c.maxChance(), c.baseChance() * Math.max(0, amount) * Math.max(0, cycles));
+    }
+
+    /**
+     * Chance that THIS stack mutates in one step when the Domain holds {@code domainTotal} generators: the Domain
+     * mutates with min(max-chance, base x total x cycles) and the mutation lands on a stack in proportion to its size.
+     * Splitting generators into many small stacks therefore never raises the overall chance.
+     */
+    public static double stackChance(Config c, long amount, long domainTotal, int cycles) {
+        long total = Math.max(Math.max(1, amount), domainTotal);
+        return chance(c, total, cycles) * Math.max(0, amount) / (double) total;
     }
 
     public static Mutation pick(Config c, RandomGenerator rnd) {
@@ -90,17 +105,38 @@ public final class MutationCore {
      * replaces a worse one; a worse one only counts as a discovery). Returns the new mutation if one was rolled.
      */
     public static Mutation step(Config c, State s, String stackKey, long amount, int cycles, RandomGenerator rnd) {
+        return step(c, s, stackKey, amount, amount, cycles, rnd);
+    }
+
+    /** One production step of a stack on a Domain of {@code domainTotal} generators (see {@link #stackChance}). */
+    public static Mutation step(Config c, State s, String stackKey, long amount, long domainTotal, int cycles, RandomGenerator rnd) {
         Mutation current = c.get(s.stacks.get(stackKey));
         if (current != null && current.instability() > 0 && rnd.nextDouble() < Math.min(1, current.instability() * cycles)) {
             s.stacks.remove(stackKey);
+            s.amounts.remove(stackKey);
             current = null;
         }
-        if (rnd.nextDouble() >= chance(c, amount, cycles)) return null;
+        if (rnd.nextDouble() >= stackChance(c, amount, domainTotal, cycles)) return null;
         Mutation m = pick(c, rnd);
         s.discovered.add(m.key());
         s.found.merge(m.key(), 1L, Long::sum);
-        if (current == null || m.index() > current.index()) s.stacks.put(stackKey, m.key());
+        if (current == null || m.index() > current.index()) {
+            s.stacks.put(stackKey, m.key());
+            s.amounts.put(stackKey, Math.max(1, amount));
+        }
         return m;
+    }
+
+    /**
+     * Drops multiplier of a stack of {@code amount} generators: the full multiplier for the generators that were in
+     * the stack when it mutated, x1 for any added since (1 + (m - 1) x mutated / amount).
+     */
+    public static double multiplier(Config c, State s, String stackKey, long amount) {
+        Mutation m = c.get(s.stacks.get(stackKey));
+        if (m == null) return 1;
+        long mutated = s.amounts.getOrDefault(stackKey, Math.max(1, amount));
+        double share = Math.min(1, mutated / (double) Math.max(1, amount));
+        return 1 + (m.multiplier() - 1) * share;
     }
 
     /** Drops multiplier of a stack (1 if not mutated). */

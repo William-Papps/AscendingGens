@@ -39,6 +39,7 @@ public final class Artefacts extends CollectionSystem {
             if (data == null || !REWARD_STATS.contains(stat)) return;
             long[] l = lotus.get(data.uuid());
             if (l == null || System.currentTimeMillis() > l[0]) return;
+            if (!state(data.uuid()).active.contains("lotus_of_eternity")) return;   // unequipped: the bonus ends
             out.accept(Modifier.additive("lotus", "lotus", stat, yaml.getDouble("lotus.bonus", 1.0)));
         });
     }
