@@ -41,15 +41,23 @@ public final class Techniques implements Listener {
     private final AbyssalGens plugin;
     private final Map<String, Technique> byId = new LinkedHashMap<>();
     private final Map<String, Technique> byEnchant = new LinkedHashMap<>();
+    /** technique id -> fx-sequences.yml sequence (data-driven animation) */
+    private final Map<String, String> sequenceOf = new LinkedHashMap<>();
+    private final com.ascendinggens.fx.bukkit.FxSequences sequences;
     private TechniqueThrottle throttle = new TechniqueThrottle(6, 100);
     private boolean enabled = true, afkPads = false;
 
     public Techniques(AbyssalGens plugin) {
         this.plugin = plugin;
+        this.sequences = new com.ascendinggens.fx.bukkit.FxSequences(plugin.getLogger());
     }
+
+    public com.ascendinggens.fx.bukkit.FxSequences sequences() { return sequences; }
 
     public void load() {
         YamlConfiguration y = new ConfigFile(plugin, "techniques.yml").loadVersioned();
+        sequences.load(new ConfigFile(plugin, "fx-sequences.yml").load());
+        sequenceOf.clear();
         enabled = y.getBoolean("enabled", true);
         afkPads = y.getBoolean("afk-pads", false);
         throttle = new TechniqueThrottle(y.getInt("player-gap-ticks", 6), y.getInt("ultimate-priority", 100));
@@ -62,13 +70,17 @@ public final class Techniques implements Listener {
             Technique tech = new Technique(id, t.getString("name", id), t.getString("enchant", ""),
                     t.getInt("priority", 10), t.getInt("cooldown-ticks", 20));
             byId.put(id, tech);
+            String seq = t.getString("sequence");
+            if (seq != null) sequenceOf.put(id, seq);
             if (!tech.enchant().isBlank()) {
                 if (plugin.enchants().enchant(tech.enchant()) == null) {
                     plugin.getLogger().warning("techniques.yml: " + id + " is bound to unknown enchant '" + tech.enchant() + "'");
                 }
                 byEnchant.put(tech.enchant(), tech);
             }
-            if (!CHOREOGRAPHED.contains(id)) plugin.getLogger().warning("techniques.yml: " + id + " has no choreography yet");
+            if (!CHOREOGRAPHED.contains(id) && (seq == null || !sequences.has(seq))) {
+                plugin.getLogger().warning("techniques.yml: " + id + " has no choreography (code or fx-sequences.yml)");
+            }
         }
         plugin.getLogger().info("techniques.yml: " + byId.size() + " spiritual techniques.");
     }
@@ -107,7 +119,10 @@ public final class Techniques implements Listener {
             case "wind_slash" -> WindSlashFx.create(cast);
             case "golden_lotus" -> GoldenLotusFx.create(cast);
             case "dragons_descent" -> DragonsDescentFx.create(cast);
-            default -> null;
+            default -> {
+                String seq = sequenceOf.get(cast.technique().id());
+                yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing()));
+            }
         };
         if (c != null) plugin.fx().play(c, cast.caster(), cast.target());
     }
@@ -119,7 +134,7 @@ public final class Techniques implements Listener {
 
     /** Showroom: /showroom technique &lt;id&gt; [radius] plays it on the ground 7 blocks in front of you. */
     public void registerShowroom(Showroom showroom) {
-        String ids = "<" + String.join("|", CHOREOGRAPHED) + ">";
+        String ids = "<" + String.join("|", byId.keySet()) + ">";
         showroom.register("technique", "play", "Play a technique 7 blocks ahead (radius for Thunder Palm)", (p, a) -> {
             String id = a.length > 0 ? a[0] : "qi_gathering";
             Technique t = byId.get(id);
@@ -131,7 +146,7 @@ public final class Techniques implements Listener {
         }, ids, "[radius]");
         showroom.register("technique", "all", "Play every technique in turn, 7 s apart", (p, a) -> {
             int i = 0;
-            for (String id : CHOREOGRAPHED) {
+            for (String id : byId.keySet()) {
                 Technique t = byId.get(id);
                 if (t == null) continue;
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {

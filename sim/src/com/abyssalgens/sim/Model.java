@@ -278,6 +278,7 @@ final class Model {
         double units = 0, jack = 0, procEv = 0, overload = 0, credits = 0, keys = 0, echo = 0;
         double[] bonus = new double[5], disc = new double[5];
         double tempProcs = 1;
+        double devour = 1;
         for (Cfg.Ench e : list) {
             int lv = pl.lvl(e.id());
             if (lv <= 0 || p < e.prestige()) continue;
@@ -340,12 +341,46 @@ final class Model {
                 }
                 case "KEY_FINDER" -> keys += cc * Math.max(1, e.power());
                 case "OVERLOAD" -> overload = 1 - (1 - overload) * (1 - cc);
+                // ---- AscendingGens mechanics: expected blocks per action (approximations, see AscendMechanics)
+                case "HUNT" -> {
+                    int links = e.links() + (int) Milestone.sum(e.milestones(), lv, Milestone.Effect.LINKS);
+                    double u = Math.min(Math.max(1, links), cc * Math.max(1, e.actions())) * e.power() * pf * ampD;
+                    units += u;
+                    procEv += u;
+                }
+                case "FORMATION", "STORM", "RHYTHM", "STEP" -> {
+                    if (passive) break;
+                    double share = Math.min(1, lv / (double) Math.max(1, e.max()));
+                    double u = switch (k) {
+                        case "FORMATION" -> e.power() * pf * ampD * share;                                     // power x threshold per threshold actions
+                        case "STORM" -> e.power() * pf * ampD * share / Math.max(1e-9, aps * Math.max(1, e.duration()));
+                        case "RHYTHM" -> e.power() * pf * share / Math.max(2, e.threshold());
+                        default -> 0.5 * e.value() / 100.0 * lv * pf;                                         // ~0.5 blocks moved per action
+                    };
+                    units += u;
+                    procEv += u;
+                }
+                case "JUDGMENT" -> {
+                    double u = cc * e.power() * pf * ampJ * (1 + 3) * reps;                                    // assumes realm index 3
+                    units += u;
+                    procEv += u;
+                }
+                case "BLOSSOM" -> {
+                    double rate = Math.min(cc, 1.0 / Math.max(1, e.actions()));
+                    double u = rate * Math.max(1, e.actions()) * e.power() * pf;
+                    units += u;
+                    procEv += u;
+                }
+                case "DEVOUR" -> {
+                    double duty = Math.min(1, cc * Math.max(1, e.actions()));
+                    devour *= 1 + duty * e.spread() * Math.max(0, e.power() * pf - 1);
+                }
                 default -> { }
             }
         }
         // ECHO repeats the biggest proc of the action once (never a jackpot, never itself)
         double procScale = (1 + echo) * (1 + overload);
-        units *= procScale;
+        units *= procScale * devour;
         for (int i = 0; i < 5; i++) bonus[i] *= procScale;
         temp *= tempProcs;
 

@@ -37,7 +37,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Heavenly Tribulations | not started | builds on BreakthroughFx |
 | Generator Mutations | not started | |
 | Dao Mastery | **done (functional)** | `com.ascendinggens.dao`, `dao.yml`: Earth (mining→Tokens), Life (farming→XP), Fortune (selling→Money), Fate (rune rolls→rune luck), Creation (generator upgrades→`generator_value`), Destruction (procs→`proc_chance`, bounded by proc-boost-cap). Levels 0–100, comprehension tiers, AFK 25%. New engine stats `generator_value` (IslandManager sale multiplier) and `proc_chance` (RewardEngine). `/dao`, `/dao set`. 4 unit tests. |
-| Spiritual Techniques (30–40 distinct) | 5 bound | genuinely new mechanics next |
+| Spiritual Techniques (30–40 distinct) | **52 enchants, 27 distinct mechanics, 17 techniques animated** | 11 new mechanic kinds in `AscendMechanics` (10 tests) glued into RewardEngine: HUNT (Spirit Wolves), FORMATION (Thousand Sword Formation), DEVOUR (Void Devourer), JUDGMENT (Heaven's Judgment, scales with realm), STORM (Heavenly Tribulation, time-driven), DUALITY (Creation and Destruction), STEP (Phantom Step, movement), BLOSSOM (Eternal Blossom), RHYTHM (Spirit Touch / Moon Tide), REBIRTH (Phoenix Rebirth), JADE (Jade Fortune → rune energy). 12 new enchants across pickaxe/hoe/rod (enchants.yml v26), modelled in the simulator. Data-driven animations: `fx-sequences.yml` (FxSequences: sound, flash, burst, ring, sphere, line, spiral, model, block, move cues; offsets in the caster's frame). Checked in-game. **Economy note:** the 14-day sim now runs ~2x faster than the target mid-season for regular players (D10 P94K vs 45K target); end of season stays in range. Provisional, for the economy review. |
 
 ## Phases 3–5
 

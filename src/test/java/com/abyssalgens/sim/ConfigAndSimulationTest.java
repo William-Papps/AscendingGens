@@ -20,7 +20,9 @@ class ConfigAndSimulationTest {
 
     static final File RES = new File("src/main/resources");
     static final Set<String> KINDS = Set.of("BOOST", "PROC_BONUS", "EXPLOSION", "LAYER", "CHAIN", "JACKPOT", "OVERCHARGE",
-            "CHARGE", "ECHO", "AMPLIFY", "DISCOVERY", "LUCK", "MULTI_CATCH", "LURE", "MOMENTUM", "KEY_FINDER");
+            "CHARGE", "ECHO", "AMPLIFY", "DISCOVERY", "LUCK", "MULTI_CATCH", "LURE", "MOMENTUM", "KEY_FINDER",
+            // AscendingGens mechanics
+            "HUNT", "FORMATION", "DEVOUR", "JUDGMENT", "STORM", "DUALITY", "STEP", "BLOSSOM", "RHYTHM", "REBIRTH", "JADE");
 
     @Test
     void enchantsAreDistinctAndValid() {
@@ -28,7 +30,8 @@ class ConfigAndSimulationTest {
         Set<String> ids = new HashSet<>();
         for (String mode : Cfg.MODES) {
             List<Cfg.Ench> list = c.enchants.get(mode);
-            assertTrue(list.size() >= 10 && list.size() <= 16, mode + " should have 10-16 enchants, has " + list.size());
+            // AscendingGens: the roadmap targets 30-40 distinct techniques in total, so up to 24 per tool
+            assertTrue(list.size() >= 10 && list.size() <= 24, mode + " should have 10-24 enchants, has " + list.size());
             Set<String> kinds = new HashSet<>();
             for (Cfg.Ench e : list) {
                 assertTrue(ids.add(e.id()), "duplicate id " + e.id());

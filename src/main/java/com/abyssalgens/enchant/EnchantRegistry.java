@@ -187,6 +187,13 @@ public final class EnchantRegistry {
             case OVERLOAD, CHARITY, DISCOUNT -> 8;
             case MOMENTUM -> 9;
             case KEY_FINDER -> 10;
+            // AscendingGens mechanics
+            case STEP, RHYTHM -> 1;
+            case JADE -> 2;
+            case HUNT, STORM -> 4;
+            case JUDGMENT, DEVOUR -> 5;
+            case BLOSSOM, FORMATION, REBIRTH -> 7;
+            case DUALITY -> 8;
         };
     }
 

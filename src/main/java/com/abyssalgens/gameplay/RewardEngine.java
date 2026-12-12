@@ -76,6 +76,10 @@ public final class RewardEngine implements Listener {
         final Map<String, Double> meter = new HashMap<>();
         final Map<String, Long> eventUntil = new HashMap<>();
         final Map<String, Long> misses = new HashMap<>();
+        /** AscendingGens mechanics (hunts, formations, devour, storms ...). */
+        final com.ascendinggens.enchant.AscendMechanics.State ascend = new com.ascendinggens.enchant.AscendMechanics.State();
+        /** Phoenix Rebirth: effect id -> strength factor of its reborn run. */
+        final Map<String, Double> rebornBoost = new HashMap<>();
     }
 
     private static final class Roll {
@@ -256,7 +260,15 @@ public final class RewardEngine implements Listener {
                     roll.effects.add(e.name() + " " + (int) Math.ceil((until - now) / 1000.0) + "s");
                     continue;
                 }
-                if (until != null) state.eventUntil.remove(e.id());
+                if (until != null) {
+                    state.eventUntil.remove(e.id());
+                    double reborn = rebirth(player, data, owned, state, e, now);       // AscendingGens: Phoenix Rebirth
+                    if (reborn > 0) {
+                        roll.temp *= strength * reborn;
+                        eventProc *= Math.max(1, e.mech().procBoost());
+                        continue;
+                    }
+                }
                 if (passive && g.activeOnlyCharge) continue;
                 double meter = state.meter.getOrDefault(e.id(), 0.0) + e.chargePerAction(level);
                 if (e.mech().threshold() > 0 && meter >= e.mech().threshold()) {
@@ -275,15 +287,26 @@ public final class RewardEngine implements Listener {
                 if (e.mech().actions() > 0) {
                     int left = state.overActions.getOrDefault(e.id(), 0);
                     if (left > 0) {
-                        roll.temp *= strength;
+                        roll.temp *= strength * state.rebornBoost.getOrDefault(e.id(), 1.0);
                         state.overActions.put(e.id(), left - 1);
                         roll.effects.add(e.name() + " " + left);
+                        if (left - 1 == 0) {
+                            state.overActions.remove(e.id());
+                            state.rebornBoost.remove(e.id());
+                            rebirth(player, data, owned, state, e, now);                    // AscendingGens: Phoenix Rebirth
+                        }
                     }
                 } else {
                     Long until = state.overUntil.get(e.id());
                     if (until != null && until > now) {
-                        roll.temp *= strength;
+                        roll.temp *= strength * state.rebornBoost.getOrDefault(e.id(), 1.0);
                         roll.effects.add(e.name() + " " + (int) Math.ceil((until - now) / 1000.0) + "s");
+                    } else if (until != null) {
+                        state.overUntil.remove(e.id());
+                        state.rebornBoost.remove(e.id());
+                        if (rebirth(player, data, owned, state, e, now) > 0) {             // AscendingGens: Phoenix Rebirth
+                            roll.temp *= strength * state.rebornBoost.getOrDefault(e.id(), 1.0);
+                        }
                     }
                 }
             }
@@ -304,6 +327,7 @@ public final class RewardEngine implements Listener {
             else if (e.kind() == EnchantKind.ECHO) echo = e;
         }
         rollProcs(player, data, mods, tier, roll, area, procs, state, now, ampD, ampT, ampJ);
+        ascendMechanics(player, data, owned, roll, state, now, passive, ampD);
 
         // ---- ECHO: repeat the biggest proc once (+ milestone repeats). Never itself, never a jackpot, never chains.
         if (echo != null && roll.echoable != null) {
@@ -390,6 +414,132 @@ public final class RewardEngine implements Listener {
                     List.copyOf(roll.procs), passive, area == null ? null : area.center()));
         }
         return gained;
+    }
+
+    // ------------------------------------------------------------------ AscendingGens mechanics
+
+    private static final java.util.Set<EnchantKind> DESTRUCTIVE = java.util.EnumSet.of(EnchantKind.EXPLOSION, EnchantKind.LAYER,
+            EnchantKind.CHAIN, EnchantKind.HUNT, EnchantKind.STORM, EnchantKind.FORMATION);
+    private static final java.util.Set<EnchantKind> CREATIVE = java.util.EnumSet.of(EnchantKind.PROC_BONUS, EnchantKind.JACKPOT,
+            EnchantKind.DISCOVERY, EnchantKind.BLOSSOM, EnchantKind.JADE, EnchantKind.MULTI_CATCH, EnchantKind.JUDGMENT);
+
+    /** Level share (0..1) for always-on AscendingGens kinds: they scale linearly to full power at max level. */
+    private static double share(Enchant e, int level) { return Math.max(0, Math.min(1, level / (double) Math.max(1, e.max()))); }
+
+    /**
+     * The always-on and deferred AscendingGens mechanics (com.ascendinggens.enchant.AscendMechanics): pack hunts, sword
+     * formations, storms, movement, rhythm strikes, maturing blossoms, the void's swallow/release and the creation /
+     * destruction alternation. Everything is paid as blocks into this roll and recorded as a hit.
+     */
+    private void ascendMechanics(Player player, PlayerData data, List<Enchant> owned, Roll roll, Live state, long now,
+                                 boolean passive, double ampD) {
+        var st = state.ascend;
+        for (Enchant e : owned) {
+            int level = data.enchant(e.id());
+            double pf = EnchantPrestige.factor(data, e) * e.milestonePower(level);
+            switch (e.kind()) {
+                case HUNT -> {
+                    double u = com.ascendinggens.enchant.AscendMechanics.hunt(st, e.id(), e.power() * pf * ampD);
+                    if (u > 0) { roll.units += u; roll.hits.add(Hit.units(e, u)); echoCandidate(roll, roll.hits.get(roll.hits.size() - 1), u); }
+                }
+                case FORMATION -> {
+                    if (passive) continue;
+                    double u = com.ascendinggens.enchant.AscendMechanics.formation(st, e.id(), now, (int) Math.max(2, e.mech().threshold()),
+                            (long) (Math.max(1, e.mech().duration()) * 1000), e.power() * pf * ampD * share(e, level));
+                    if (u > 0) { roll.units += u; roll.bigProcs.add(e.name()); roll.hits.add(Hit.units(e, u, "<#CFD8DC>the formation strikes")); roll.procs.add(e.name()); }
+                }
+                case STORM -> {
+                    if (passive) continue;
+                    int strikes = com.ascendinggens.enchant.AscendMechanics.storm(st, e.id(), now, (long) (Math.max(1, e.mech().duration()) * 1000), 3000, 5);
+                    if (strikes > 0) {
+                        double u = strikes * e.power() * pf * ampD * share(e, level);
+                        roll.units += u;
+                        roll.hits.add(Hit.units(e, u, "<#B3E5FC>" + strikes + " heavenly strike" + (strikes > 1 ? "s" : "")));
+                        roll.procs.add(e.name());
+                    }
+                }
+                case STEP -> {
+                    if (passive) continue;
+                    var loc = player.getLocation();
+                    double d = com.ascendinggens.enchant.AscendMechanics.step(st, loc.getWorld().getName(), loc.getX(), loc.getZ(), Math.max(1, e.mech().radius()), 30);
+                    double u = d * e.value() / 100.0 * level * pf * Math.max(1, roll.baseUnits);
+                    if (u > 0) { roll.units += u; roll.hits.add(Hit.units(e, u)); }
+                }
+                case RHYTHM -> {
+                    if (passive) continue;
+                    if (com.ascendinggens.enchant.AscendMechanics.rhythm(st, e.id(), (int) Math.max(2, e.mech().threshold()))) {
+                        double u = e.power() * pf * share(e, level) * Math.max(1, roll.baseUnits);
+                        roll.units += u;
+                        roll.hits.add(Hit.units(e, u, "<#80CBC4>a perfect beat"));
+                        roll.procs.add(e.name());
+                    }
+                }
+                case BLOSSOM -> {
+                    double u = com.ascendinggens.enchant.AscendMechanics.blossom(st, e.id(), roll.baseUnits, e.power() * pf);
+                    if (u > 0) { roll.units += u; roll.bigProcs.add(e.name()); roll.hits.add(Hit.units(e, u, "<#F6B6CF>the blossom opens")); roll.procs.add(e.name()); }
+                }
+                default -> { }
+            }
+        }
+        // the void works on everything this action earned so far
+        for (Enchant e : owned) {
+            if (e.kind() != EnchantKind.DEVOUR) continue;
+            double pf = EnchantPrestige.factor(data, e) * e.milestonePower(data.enchant(e.id()));
+            double[] d = com.ascendinggens.enchant.AscendMechanics.devour(st, e.id(), roll.units, e.mech().spread(), e.power() * pf, now);
+            roll.units = Math.max(0, roll.units + d[0]);
+            if (d[1] > 0) { roll.bigProcs.add(e.name()); roll.hits.add(Hit.units(e, d[1], "<#7E57C2>the void releases")); roll.procs.add(e.name()); }
+        }
+        // creation and destruction: alternating families empower this action's procs
+        for (Enchant e : owned) {
+            if (e.kind() != EnchantKind.DUALITY) continue;
+            boolean destruction = false, creation = false;
+            double procUnits = 0;
+            for (Hit h : roll.hits) {
+                if (h.enchant() == e) continue;
+                destruction |= DESTRUCTIVE.contains(h.enchant().kind());
+                creation |= CREATIVE.contains(h.enchant().kind());
+                procUnits += h.units() + h.bonus();
+            }
+            int level = data.enchant(e.id());
+            double mult = com.ascendinggens.enchant.AscendMechanics.duality(st, destruction, creation,
+                    e.value() / 100.0 * level * EnchantPrestige.factor(data, e) * e.milestonePower(level));
+            if (mult > 1 && procUnits > 0) {
+                double extra = procUnits * (mult - 1);
+                roll.units += extra;
+                roll.hits.add(Hit.units(e, extra, "<#E0E0E0>yin and yang x" + Format.compact(mult)));
+                roll.procs.add(e.name());
+            }
+        }
+        if (!passive) com.ascendinggens.enchant.AscendMechanics.endAction(st, now);
+    }
+
+    /**
+     * Phoenix Rebirth: a temporary effect of this tool that just ended may be reborn once at REBIRTH power x strength.
+     * Returns the strength factor (0 = not reborn).
+     */
+    private double rebirth(Player player, PlayerData data, List<Enchant> owned, Live state, Enchant effect, long now) {
+        for (Enchant r : owned) {
+            if (r.kind() != EnchantKind.REBIRTH) continue;
+            int level = data.enchant(r.id());
+            if (level <= 0) continue;
+            if (!com.ascendinggens.enchant.AscendMechanics.mayRebirth(state.ascend, effect.id())) return 0;
+            if (ThreadLocalRandom.current().nextDouble() * 100 >= r.chanceAt(level)) {
+                com.ascendinggens.enchant.AscendMechanics.clearRebirth(state.ascend, effect.id());
+                return 0;
+            }
+            double factor = r.power() * EnchantPrestige.factor(data, r) * r.milestonePower(level);
+            long ms = (long) (Math.max(1, r.durationAt(level)) * 1000);
+            if (effect.kind() == EnchantKind.CHARGE) state.eventUntil.put(effect.id(), now + ms);
+            else if (effect.mech().actions() > 0) state.overActions.put(effect.id(), (int) Math.round(effect.durationAt(data.enchant(effect.id()))));
+            else state.overUntil.put(effect.id(), now + ms);
+            state.rebornBoost.put(effect.id(), factor);
+            eventStarted(player, data, r, factor, r.durationAt(level));
+            if (plugin.techniques() != null) {
+                plugin.techniques().onAction(player, List.of(new com.ascendinggens.technique.bukkit.Techniques.Fired(r.id(), factor, 0)), null, false);
+            }
+            return factor;
+        }
+        return 0;
     }
 
     /** Rewards this tool never pays per block, only through its enchants: Shards everywhere, Tokens on the hoe (25A). */
@@ -589,6 +739,32 @@ public final class RewardEngine implements Listener {
                     }
                     roll.hits.add(Hit.note(e, wasRunning ? "<#FFEA00>refreshed" : "<#FFEA00>x" + Format.compact(strength) + " for "
                             + Format.compact(e.durationAt(level)) + (e.mech().actions() > 0 ? " actions" : "s")));
+                }
+                // ---- AscendingGens proc mechanics
+                case HUNT -> {
+                    com.ascendinggens.enchant.AscendMechanics.huntProc(state.ascend, e.id(), Math.max(1, e.linksAt(level)), (int) Math.max(1, e.mech().actions()));
+                    roll.hits.add(Hit.note(e, "<#B0BEC5>a spirit wolf joins the hunt (" + state.ascend.wolves(e.id()) + ")"));
+                }
+                case DEVOUR -> {
+                    if (!com.ascendinggens.enchant.AscendMechanics.devourProc(state.ascend, e.id(), (int) Math.max(1, e.mech().actions()), now, 120_000L)) continue;
+                    roll.bigProcs.add(e.name());
+                    roll.hits.add(Hit.note(e, "<#7E57C2>the void opens for " + (int) e.mech().actions() + " actions"));
+                }
+                case JUDGMENT -> {
+                    int realm = plugin.realms() == null ? 0 : plugin.realms().of(data).realmIndex();
+                    double units = e.power() * pf * ampJ * (1 + realm) * Math.max(1, roll.baseUnits);
+                    roll.units += units;
+                    roll.bigProcs.add(e.name());
+                    roll.hits.add(Hit.units(e, units, "<#FFF3C4>judgment x" + Format.compact(e.power() * pf * ampJ * (1 + realm))));
+                }
+                case BLOSSOM -> {
+                    com.ascendinggens.enchant.AscendMechanics.blossomProc(state.ascend, e.id(), (int) Math.max(1, e.mech().actions()), Math.max(1, e.linksAt(level)));
+                    roll.hits.add(Hit.note(e, "<#F6B6CF>a blossom takes root"));
+                }
+                case JADE -> {
+                    double energy = e.power() * pf;
+                    if (plugin.runes() != null) plugin.runes().grantEnergy(player, energy);
+                    roll.hits.add(Hit.note(e, "<#3FCB8E>+" + Format.compact(energy) + " rune energy"));
                 }
                 // 16A: Charity (giving other players your rewards) is gone; old yml entries do nothing
                 case CHARITY -> { continue; }

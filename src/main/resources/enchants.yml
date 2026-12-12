@@ -39,6 +39,21 @@
 #   MULTI_CATCH  rod: chance to catch `power` extra fish        LURE   rod: -value% wait per level (max lure in gameplay.yml)
 #   MOMENTUM     builds up over `power` minutes of ACTIVE use to 1 + value x level on the main reward
 #   KEY_FINDER   chance to find a crate key; better keys unlock with levels (keys:)
+#   ---- AscendingGens mechanics (always-on ones scale linearly to full power at max level) ----
+#   HUNT         chance: a spirit wolf joins (max `links`); for the next `actions` actions every wolf pays `power` blocks
+#   FORMATION    always on: each active action adds a sword; at `threshold` swords pays power x threshold blocks;
+#                idle `duration` s and the swords scatter
+#   DEVOUR       chance: swallows `spread` of the next `actions` actions' blocks, then releases them x `power`
+#                (after 120 s idle the bank comes back x1: nothing is ever lost)
+#   JUDGMENT     chance: power x the action's blocks x (1 + cultivation realm index)
+#   STORM        always on: while you keep acting, a strike every `duration` s worth `power` blocks (max 5 strikes banked)
+#   DUALITY      always on: a destruction proc right after a creation proc (or the reverse) adds value% x level to them
+#   STEP         always on: blocks moved since the last action (max `radius`, teleports ignored) x value% x level
+#   BLOSSOM      chance: plants a blossom growing for `actions` actions; pays the blocks grown x power x stage (`links`)
+#   RHYTHM       always on: every `threshold`-th action pays power x its blocks (deterministic)
+#   REBIRTH      always on: a temporary effect of this tool that ends has chance% to be reborn once at x`power` for
+#                `duration` s
+#   JADE         chance: `power` rune energy (Spiritual Runes)
 #
 # Milestones: {level, effect, value, name}. effect: POWER (x value), RADIUS (+), LINKS (+), SPREAD (+), DURATION (+),
 #   CAP (+% max chance), REPEAT (+1 detonation / payout / echo), CHARGE_RATE (x), PITY (x).
@@ -48,7 +63,9 @@
 # v24 (economy overhaul): 120 near-identical enchants -> 13-14 distinct enchants per tool. Removed / merged enchants are
 #      refunded at their old price the next time the player joins (retired: at the bottom).
 # 25: the first five enchants carry their AscendingGens technique names (techniques.yml)
-version: 25
+# 26: twelve AscendingGens techniques with new mechanics (HUNT, FORMATION, DEVOUR, JUDGMENT, STORM, DUALITY, STEP,
+#     BLOSSOM, RHYTHM, REBIRTH, JADE)
+version: 26
 
 # No enchant's own cap can go over this (%).
 max-proc-chance: 25
@@ -111,6 +128,28 @@ pickaxe:
      desc: "ULTIMATE. Mining charges the abyss; when full, every reward x5 and procs x2 for 20s.",
      milestones: [{level: 50, effect: DURATION, value: 10, name: "Deep Current"}, {level: 100, effect: POWER, value: 2, name: "Abyssal Ascension"}]}
 
+  # ---- AscendingGens techniques (new mechanics, com.ascendinggens.enchant.AscendMechanics) ----
+  - {id: phantom_step, name: "Phantom Step", tier: 2, kind: STEP, value: 1, radius: 8, max: 150, cost: 70000, growth: 1.04, prestige: 500,
+     desc: "Rewards moving: each action pays +1% of its blocks per level for every block you moved since the last one (max 8).",
+     milestones: [{level: 75, effect: RADIUS, value: 4, name: "Fleeting Shadow"}, {level: 150, effect: POWER, value: 1.5, name: "Step Between Worlds"}]}
+  - {id: spirit_wolves, name: "Spirit Wolves", tier: 3, kind: HUNT, links: 3, actions: 20, power: 6, chance: 0.002, cap: 0.6, max: 200, cost: 3.0E+9, growth: 1.03, prestige: 6000,
+     desc: "Summons a spirit wolf that hunts with you for 20 actions, each paying 6 blocks. The pack grows to 3.",
+     milestones: [{level: 100, effect: LINKS, value: 2, name: "Alpha's Call"}, {level: 200, effect: POWER, value: 2, name: "Moon Pack"}]}
+  - {id: heavenly_storm, name: "Heavenly Tribulation", tier: 3, kind: STORM, duration: 6, power: 40, max: 200, cost: 8.0E+9, growth: 1.03, prestige: 12000,
+     desc: "While you keep mining, lightning strikes every 6 s, each worth up to 40 blocks (full at max level).",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Gathering Clouds"}, {level: 200, effect: POWER, value: 2, name: "Nine Heavens"}]}
+  - {id: sword_formation, name: "Thousand Sword Formation", tier: 4, kind: FORMATION, threshold: 100, duration: 5, power: 60, max: 250, cost: 2.0E+14, growth: 1.02, prestige: 100000,
+     desc: "Every action adds a sword. At 100 swords the formation fires for 60 x 100 blocks. Stop for 5 s and the swords scatter.",
+     milestones: [{level: 125, effect: POWER, value: 1.5, name: "Ten Thousand Swords"}, {level: 250, effect: POWER, value: 2, name: "Sword Domain"}]}
+  - {id: heavens_judgment, name: "Heaven's Judgment", tier: 4, kind: JUDGMENT, power: 50, chance: 0.0005, cap: 0.02, max: 200, cost: 3.0E+14, growth: 1.025, prestige: 150000,
+     desc: "Rare: pays 50 x the action's blocks x (1 + your cultivation realm). The higher you ascend, the harder it strikes.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Mandate of Heaven"}, {level: 200, effect: REPEAT, value: 1, name: "Twin Verdicts"}]}
+  - {id: void_devourer, name: "Void Devourer", tier: 5, kind: DEVOUR, actions: 40, spread: 0.5, power: 4, chance: 0.001, cap: 0.1, max: 150, cost: 5.0E+20, growth: 1.04, prestige: 600000,
+     desc: "Opens a void that swallows half of your next 40 actions' blocks, then releases them x4. Idle too long and it gives them back x1.",
+     milestones: [{level: 75, effect: POWER, value: 1.25, name: "Hunger"}, {level: 150, effect: POWER, value: 1.5, name: "Event Horizon"}]}
+  - {id: creation_destruction, name: "Creation and Destruction", tier: 5, kind: DUALITY, value: 2, max: 100, cost: 1.0E+21, growth: 1.05, prestige: 800000,
+     desc: "Yin and yang: a destruction proc right after a creation proc (or the reverse) adds +2% per level to those procs.",
+     milestones: [{level: 50, effect: POWER, value: 1.25, name: "Balance"}, {level: 100, effect: POWER, value: 1.5, name: "Primordial Cycle"}]}
 hoe:
   # ---- Tier 1 ----
   - {id: green_thumb, name: "Green Thumb", tier: 1, kind: BOOST, reward: XP, value: 0.5, max: 400, cost: 200, growth: 1.012,
@@ -151,6 +190,16 @@ hoe:
      desc: "ULTIMATE. When the festival starts: XP x4 and every proc x3 as likely for 25s.",
      milestones: [{level: 50, effect: DURATION, value: 10, name: "Long Summer"}, {level: 100, effect: POWER, value: 2, name: "Demeter's Gift"}]}
 
+  # ---- AscendingGens techniques ----
+  - {id: spirit_touch, name: "Spirit Touch", tier: 2, kind: RHYTHM, threshold: 25, power: 15, max: 150, cost: 70000, growth: 1.04, prestige: 500,
+     desc: "Every 25th harvest is a perfect touch worth up to 15 x its crops (full at max level). No luck involved.",
+     milestones: [{level: 75, effect: POWER, value: 1.5, name: "Gentle Hands"}, {level: 150, effect: POWER, value: 1.5, name: "Life's Rhythm"}]}
+  - {id: eternal_blossom, name: "Eternal Blossom", tier: 3, kind: BLOSSOM, actions: 60, links: 3, power: 2, chance: 0.003, cap: 0.5, max: 200, cost: 3.0E+9, growth: 1.03, prestige: 6000,
+     desc: "Plants a blossom that grows with your next 60 harvests, then pays 2 x everything it grew. More procs while it grows add stages (max 3).",
+     milestones: [{level: 100, effect: LINKS, value: 1, name: "Fourfold Bloom"}, {level: 200, effect: POWER, value: 2, name: "Eternal Spring"}]}
+  - {id: phoenix_rebirth, name: "Phoenix Rebirth", tier: 4, kind: REBIRTH, chance: 0.05, cap: 30, power: 1.5, duration: 20, max: 200, cost: 1.5E+14, growth: 1.02, prestige: 110000,
+     desc: "When a hoe effect (Fertilizer, Blood Moon, Harvest Festival) ends, up to 30% chance it is reborn once at x1.5 strength.",
+     milestones: [{level: 100, effect: POWER, value: 1.25, name: "Rising Flame"}, {level: 200, effect: DURATION, value: 10, name: "Undying Phoenix"}]}
 rod:
   # ---- Tier 1 ----
   - {id: lure, name: "Lure", tier: 1, kind: LURE, max: 40, value: 1.5, cost: 300, growth: 1.15,
@@ -195,6 +244,13 @@ rod:
 # under the old enchant list is refunded in Tokens at the OLD price below (old formula: cost x levels + cost x inc x
 # levels(levels-1)/2, prestige N = full cost x 4^N), then cleared, so nobody keeps a level whose mechanic changed and
 # nobody loses what they paid. Runs once per player on join. Never remove entries.
+  # ---- AscendingGens techniques ----
+  - {id: moon_tide, name: "Moon Tide", tier: 2, kind: RHYTHM, threshold: 20, power: 10, max: 150, cost: 80000, growth: 1.04, prestige: 500,
+     desc: "Every 20th catch rides the moon tide for up to 10 x its fish (full at max level).",
+     milestones: [{level: 150, effect: POWER, value: 1.5, name: "Spring Tide"}]}
+  - {id: jade_fortune, name: "Jade Fortune", tier: 3, kind: JADE, power: 20, chance: 0.01, cap: 3, max: 200, cost: 2.5E+9, growth: 1.03, prestige: 6000,
+     desc: "Fishing up jade: +20 rune energy (Spiritual Runes). Feeds your rune rolls.",
+     milestones: [{level: 100, effect: POWER, value: 2, name: "Jade Current"}, {level: 200, effect: POWER, value: 2, name: "River of Jade"}]}
 migration:
   version: 24
   old-prices:

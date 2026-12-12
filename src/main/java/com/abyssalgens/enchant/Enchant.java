@@ -172,6 +172,15 @@ public record Enchant(
             case ECHO, AMPLIFY -> "Synergy";
             case DISCOVERY -> "Discovery";
             case LUCK -> "Luck";
+            case HUNT, STORM, FORMATION -> "Destruction";
+            case DEVOUR -> "Void";
+            case JUDGMENT -> "Heaven";
+            case DUALITY -> "Synergy";
+            case STEP -> "Movement";
+            case BLOSSOM -> "Growth";
+            case RHYTHM -> "Rhythm";
+            case REBIRTH -> "Temporary Boost";
+            case JADE -> "Rune";
         } + " Enchant";
     }
 
@@ -201,6 +210,17 @@ public record Enchant(
             case AMPLIFY -> "Makes a whole family of enchants stronger.";
             case DISCOVERY -> "Sometimes finds another activity's currency.";
             case LUCK -> "Rarer fish bite more often.";
+            case HUNT -> "Sometimes summons a spirit wolf that hunts alongside you.";
+            case FORMATION -> "Every action adds a sword; a full formation strikes.";
+            case DEVOUR -> "Sometimes opens a void that swallows rewards and releases them multiplied.";
+            case JUDGMENT -> "Rarely strikes with a payout that grows with your cultivation realm.";
+            case STORM -> "While you keep working, lightning strikes on a rhythm.";
+            case DUALITY -> "Alternating destruction and creation procs empower each other.";
+            case STEP -> "Rewards you for moving between actions.";
+            case BLOSSOM -> "Sometimes plants a blossom that grows with your work and pays when it opens.";
+            case RHYTHM -> "Every few actions is a guaranteed perfect strike.";
+            case REBIRTH -> "Expired effects of this tool may be reborn, stronger.";
+            case JADE -> "Sometimes finds rune energy.";
         };
     }
 

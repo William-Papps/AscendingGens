@@ -97,6 +97,14 @@ public final class Runes {
         }
     }
 
+    /** Rune energy from another system (Jade Fortune). Nothing happens before runes are unlocked. */
+    public void grantEnergy(Player p, double energy) {
+        PlayerData data = plugin.data().get(p.getUniqueId());
+        if (data == null || !unlocked(data)) return;
+        RuneMath.addEnergy(config, state(p.getUniqueId()), energy);
+        store().markDirty(p.getUniqueId());
+    }
+
     // ------------------------------------------------------------------ rolling
 
     /** Rolls up to {@code count} stored rolls for a player and reports the result. Returns runes found. */

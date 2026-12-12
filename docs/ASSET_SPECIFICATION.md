@@ -225,3 +225,33 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 | `ui.dao.info` | Dao Mastery overview | item icon | KNOWLEDGE_BOOK | placeholder |
 | `ui.dao.locked` | Dao not unlocked yet | item icon | BARRIER | placeholder |
 | `gui.dao.background` | Dao Mastery menu background (4 rows) | glyph 176×186 | none | not delivered |
+
+## 8. Techniques with new mechanics (data-driven animations)
+
+Twelve techniques run on new enchant mechanics (`AscendMechanics`; enchants.yml v26) and are animated by
+**`src/main/resources/fx-sequences.yml`**: stage lengths, sounds, particle geometry (ring, sphere, line, spiral,
+burst), display models from these asset IDs and their moves are all data. The visual workflow can retime, recolour,
+re-sound or re-model any of them there without code (`/showroom technique play <id>` to check).
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `technique.phantom_step.icon` | Phantom Step icon | item icon | FEATHER | placeholder |
+| `technique.spirit_touch.icon` | Spirit Touch icon | item icon | LILY_OF_THE_VALLEY | placeholder |
+| `technique.moon_tide.icon` | Moon Tide icon | item icon | HEART_OF_THE_SEA | placeholder |
+| `technique.spirit_wolves.icon` | Spirit Wolves icon | item icon | BONE | placeholder |
+| `technique.spirit_wolves.wolf` | spirit wolf (item display, ~1.4 blocks at scale 1.4, facing +Z), runs from behind-left to the target | item model | WOLF_ARMOR | placeholder |
+| `technique.heavenly_storm.icon` | Heavenly Storm icon | item icon | TRIDENT | placeholder |
+| `technique.eternal_blossom.icon` | Eternal Blossom icon | item icon | PINK_PETALS | placeholder |
+| `technique.eternal_blossom.flower` | blossom that grows to 1.8 blocks over 16 ticks, then shrinks; may be animated | item model | PINK_TULIP | placeholder |
+| `technique.jade_fortune.icon` | Jade Fortune icon | item icon | EMERALD | placeholder |
+| `technique.jade_fortune.jade` | jade gem that rises and spins (billboard) | item model | EMERALD | placeholder |
+| `technique.phoenix_rebirth.icon` | Phoenix Rebirth icon | item icon | BLAZE_ROD | placeholder |
+| `technique.phoenix_rebirth.phoenix` | phoenix (billboard), rises 3 blocks scaling to 2.4, flames | item model | BLAZE_POWDER | placeholder |
+| `technique.sword_formation.icon` | Sword Formation icon | item icon | IRON_SWORD | placeholder |
+| `technique.sword_formation.sword` | one sword of the formation, spins 540° at 4 blocks up then plunges; a ring of many swords is welcome in one model | item model | IRON_SWORD | placeholder |
+| `technique.heavens_judgment.icon` | Heavens Judgment icon | item icon | LIGHTNING_ROD | placeholder |
+| `technique.heavens_judgment.seal` | heaven seal 9 blocks above (billboard, scale 3) from which judgment strikes | item model | SUNFLOWER | placeholder |
+| `technique.void_devourer.icon` | Void Devourer icon | item icon | ENDER_EYE | placeholder |
+| `technique.void_devourer.core` | the void core (billboard, scale 1.8), dark with a purple rim | item model | ENDER_EYE | placeholder |
+| `technique.creation_destruction.icon` | Creation Destruction icon | item icon | END_CRYSTAL | placeholder |
+| `technique.creation_destruction.taiji` | yin-yang disc (scale 2, spins 720°) | item model | QUARTZ_BLOCK | placeholder |

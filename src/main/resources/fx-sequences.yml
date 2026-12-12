@@ -1,0 +1,150 @@
+# =========================================================
+#     ASCENDINGGENS - Data-driven animations (fx-sequences.yml)
+# =========================================================
+# Choreographies the visual workflow can change without code (com.ascendinggens.fx.bukkit.FxSequences).
+# Techniques without a code choreography use the sequence named in techniques.yml (`sequence:`).
+#
+# stages: ticks per stage (20 = 1 s): anticipation, manifestation, impact, aftermath (played in that order).
+# cues: each runs in a stage, once (`at`) or repeatedly (`from`, `to`, `every`), at `min-quality` or better
+#   (minimal | reduced | full). Offsets are [right, up, forward] from the target in the caster's facing frame.
+#   type sound:   sound (Minecraft id, e.g. entity.wolf.howl), volume, pitch
+#   type flash:   color
+#   type burst:   particle, count | points [full, reduced, minimal], spread, speed, color/size (DUST)
+#   type ring:    particle, radius, points, spin (radians per tick), grow (radius per tick), rise (y per tick)
+#   type sphere:  particle, radius, grow, points
+#   type line:    particle, offset -> to-offset, step
+#   type spiral:  particle, radius (shrinks to 0 over `length` ticks), rise, spin, points
+#   type model:   asset (item asset id), scale, billboard (fixed | center | vertical | horizontal), group
+#   type block:   asset (its placeholder block), width, height, group
+#   type move:    group, offset, scale, spin (degrees about Y), ticks (client interpolation)
+#   type remove:  group (entities are also removed automatically when the animation ends)
+# Particles: Bukkit Particle names (DUST, END_ROD, ELECTRIC_SPARK, CLOUD, CHERRY_LEAVES, SOUL_FIRE_FLAME, ENCHANT ...).
+# Preview: /showroom technique play <technique id>
+
+sequences:
+  phantom_step:
+    stages: {anticipation: 0, manifestation: 6, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, from: 0, to: 5, every: 1, type: burst, particle: DUST, color: "#B0BEC5", size: 0.8, points: [6, 3, 2], spread: 0.4, offset: [0, 0.2, -1.5]}
+      - {stage: impact, at: 0, type: sound, sound: entity.phantom.flap, volume: 0.5, pitch: 1.6}
+      - {stage: aftermath, from: 0, to: 5, every: 2, type: burst, particle: CLOUD, points: [3, 2, 1], spread: 0.3, offset: [0, 0.1, -1]}
+
+  spirit_wolves:
+    stages: {anticipation: 6, manifestation: 14, impact: 2, aftermath: 10}
+    cues:
+      - {stage: anticipation, at: 0, type: sound, sound: entity.wolf.howl, volume: 0.7, pitch: 1.3}
+      - {stage: anticipation, from: 0, to: 5, every: 1, type: ring, particle: DUST, color: "#B0BEC5", size: 1.0, radius: 1.6, points: [14, 8, 4], spin: 0.4}
+      - {stage: manifestation, at: 0, type: model, asset: technique.spirit_wolves.wolf, scale: 0.01, offset: [-1.5, 0.2, -3], group: wolf}
+      - {stage: manifestation, at: 1, type: move, group: wolf, offset: [0, 0.3, 0], scale: 1.4, ticks: 12}
+      - {stage: manifestation, from: 0, to: 13, every: 2, type: burst, particle: SOUL_FIRE_FLAME, points: [3, 2, 1], spread: 0.3, offset: [0, 0.4, -1]}
+      - {stage: impact, at: 0, type: sound, sound: entity.wolf.growl, volume: 0.8, pitch: 1.2}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#E0F2F1", size: 1.1, radius: 1.2, points: [30, 16, 8]}
+      - {stage: aftermath, at: 2, type: move, group: wolf, offset: [2, 0.3, 3], scale: 0.01, ticks: 8}
+
+  heavenly_storm:
+    stages: {anticipation: 4, manifestation: 3, impact: 2, aftermath: 8}
+    cues:
+      - {stage: anticipation, from: 0, to: 3, every: 1, type: ring, particle: CLOUD, radius: 1.2, points: [10, 6, 3], offset: [0, 7, 0], spin: 0.5}
+      - {stage: manifestation, at: 0, type: line, particle: ELECTRIC_SPARK, offset: [0, 7, 0], to-offset: [0, 0, 0], step: 0.25}
+      - {stage: manifestation, at: 1, type: line, particle: DUST, color: "#B3E5FC", size: 1.2, offset: [0.4, 6, 0.2], to-offset: [0, 0.2, 0], step: 0.3}
+      - {stage: impact, at: 0, type: sound, sound: item.trident.thunder, volume: 0.7, pitch: 1.2}
+      - {stage: impact, at: 0, type: flash, color: "#E1F5FE"}
+      - {stage: impact, at: 0, type: sphere, particle: ELECTRIC_SPARK, radius: 1.5, points: [40, 20, 10]}
+      - {stage: aftermath, from: 0, to: 7, every: 2, type: burst, particle: ELECTRIC_SPARK, points: [5, 3, 1], spread: 0.8}
+
+  sword_formation:
+    stages: {anticipation: 10, manifestation: 16, impact: 4, aftermath: 12}
+    cues:
+      - {stage: anticipation, at: 0, type: sound, sound: block.beacon.activate, volume: 0.8, pitch: 1.5}
+      - {stage: anticipation, from: 0, to: 9, every: 1, type: ring, particle: DUST, color: "#CFD8DC", size: 1.0, radius: 3, points: [24, 12, 6], spin: 0.25, offset: [0, 4, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.sword_formation.sword, scale: 0.01, offset: [0, 5, 0], group: swords}
+      - {stage: manifestation, at: 1, type: move, group: swords, offset: [0, 4, 0], scale: 2.2, spin: 540, ticks: 14}
+      - {stage: manifestation, from: 0, to: 15, every: 2, type: ring, particle: END_ROD, radius: 2.5, points: [16, 8, 4], spin: 0.4, offset: [0, 4, 0]}
+      - {stage: impact, at: 0, type: move, group: swords, offset: [0, 0.4, 0], scale: 2.6, ticks: 3}
+      - {stage: impact, at: 0, type: sound, sound: entity.player.attack.sweep, volume: 1, pitch: 0.6}
+      - {stage: impact, at: 1, type: sound, sound: block.anvil.land, volume: 0.6, pitch: 1.4}
+      - {stage: impact, at: 1, type: sphere, particle: DUST, color: "#ECEFF1", size: 1.2, radius: 3, points: [70, 36, 16]}
+      - {stage: aftermath, at: 4, type: move, group: swords, offset: [0, 6, 0], scale: 0.01, ticks: 8}
+
+  heavens_judgment:
+    stages: {anticipation: 12, manifestation: 6, impact: 4, aftermath: 16}
+    cues:
+      - {stage: anticipation, at: 0, type: sound, sound: block.beacon.power_select, volume: 1, pitch: 0.6}
+      - {stage: anticipation, from: 0, to: 11, every: 1, type: ring, particle: DUST, color: "#FFF3C4", size: 1.3, radius: 2.4, points: [24, 12, 6], spin: -0.3, offset: [0, 9, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.heavens_judgment.seal, scale: 0.01, offset: [0, 9, 0], billboard: center, group: seal}
+      - {stage: manifestation, at: 1, type: move, group: seal, offset: [0, 9, 0], scale: 3, ticks: 5}
+      - {stage: impact, at: 0, type: line, particle: END_ROD, offset: [0, 9, 0], to-offset: [0, 0, 0], step: 0.2}
+      - {stage: impact, at: 0, type: flash, color: "#FFF8E1"}
+      - {stage: impact, at: 0, type: sound, sound: entity.lightning_bolt.thunder, volume: 0.9, pitch: 0.8}
+      - {stage: impact, at: 1, type: sphere, particle: DUST, color: "#FFE082", size: 1.4, radius: 2.5, points: [60, 30, 14]}
+      - {stage: aftermath, at: 4, type: move, group: seal, offset: [0, 12, 0], scale: 0.01, ticks: 10}
+
+  void_devourer:
+    stages: {anticipation: 10, manifestation: 16, impact: 3, aftermath: 14}
+    cues:
+      - {stage: anticipation, at: 0, type: sound, sound: entity.warden.sonic_charge, volume: 0.6, pitch: 0.7}
+      - {stage: anticipation, from: 0, to: 9, every: 1, type: spiral, particle: REVERSE_PORTAL, radius: 2.5, length: 10, rise: 0, spin: 0.6, points: [16, 8, 4], offset: [0, 1, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.void_devourer.core, scale: 0.01, offset: [0, 1.2, 0], billboard: center, group: void}
+      - {stage: manifestation, at: 1, type: move, group: void, offset: [0, 1.2, 0], scale: 1.8, ticks: 14}
+      - {stage: manifestation, from: 0, to: 15, every: 2, type: sphere, particle: PORTAL, radius: 2, grow: -0.1, points: [24, 12, 6], offset: [0, 1.2, 0]}
+      - {stage: impact, at: 0, type: sound, sound: entity.warden.sonic_boom, volume: 0.6, pitch: 1.2}
+      - {stage: impact, at: 0, type: burst, particle: SONIC_BOOM, count: 1, spread: 0, offset: [0, 1.2, 0]}
+      - {stage: aftermath, at: 2, type: move, group: void, offset: [0, 1.2, 0], scale: 0.01, ticks: 10}
+
+  creation_destruction:
+    stages: {anticipation: 6, manifestation: 14, impact: 3, aftermath: 10}
+    cues:
+      - {stage: anticipation, at: 0, type: sound, sound: block.amethyst_block.resonate, volume: 1, pitch: 0.8}
+      - {stage: manifestation, at: 0, type: model, asset: technique.creation_destruction.taiji, scale: 0.01, offset: [0, 1.5, 0], group: taiji}
+      - {stage: manifestation, at: 1, type: move, group: taiji, offset: [0, 1.5, 0], scale: 2, spin: 720, ticks: 13}
+      - {stage: manifestation, from: 0, to: 13, every: 1, type: ring, particle: DUST, color: "#FFFFFF", size: 1.0, radius: 1.8, points: [8, 4, 2], spin: 0.5, offset: [0, 1.5, 0]}
+      - {stage: manifestation, from: 0, to: 13, every: 1, type: ring, particle: DUST, color: "#212121", size: 1.0, radius: 1.8, points: [8, 4, 2], spin: -0.5, offset: [0, 1.5, 0]}
+      - {stage: impact, at: 0, type: sound, sound: block.bell.resonate, volume: 1, pitch: 1}
+      - {stage: impact, at: 0, type: sphere, particle: END_ROD, radius: 2.2, points: [40, 20, 10], offset: [0, 1.5, 0]}
+      - {stage: aftermath, at: 3, type: move, group: taiji, offset: [0, 2.5, 0], scale: 0.01, ticks: 7}
+
+  spirit_touch:
+    stages: {anticipation: 2, manifestation: 4, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, from: 0, to: 3, every: 1, type: ring, particle: DUST, color: "#80CBC4", size: 0.9, radius: 0.9, grow: -0.2, points: [12, 6, 3], offset: [0, 0.3, 0]}
+      - {stage: impact, at: 0, type: sound, sound: block.note_block.bell, volume: 0.7, pitch: 1.6}
+      - {stage: impact, at: 0, type: burst, particle: HAPPY_VILLAGER, points: [10, 6, 3], spread: 0.6, offset: [0, 0.4, 0]}
+
+  eternal_blossom:
+    stages: {anticipation: 6, manifestation: 18, impact: 3, aftermath: 16}
+    cues:
+      - {stage: anticipation, from: 0, to: 5, every: 1, type: burst, particle: DUST, color: "#F6B6CF", size: 1.0, points: [4, 2, 1], spread: 0.4, offset: [0, 0.2, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.eternal_blossom.flower, scale: 0.01, offset: [0, 0.4, 0], group: flower}
+      - {stage: manifestation, at: 1, type: move, group: flower, offset: [0, 1.4, 0], scale: 1.8, spin: 180, ticks: 16}
+      - {stage: impact, at: 0, type: sound, sound: block.cherry_leaves.place, volume: 1, pitch: 0.7}
+      - {stage: impact, at: 0, type: burst, particle: CHERRY_LEAVES, points: [30, 16, 8], spread: 1.6, offset: [0, 1.6, 0]}
+      - {stage: aftermath, at: 6, type: move, group: flower, offset: [0, 0.4, 0], scale: 0.01, ticks: 9}
+      - {stage: aftermath, from: 0, to: 15, every: 3, type: burst, particle: CHERRY_LEAVES, points: [6, 3, 0], spread: 1.5, offset: [0, 2.5, 0]}
+
+  phoenix_rebirth:
+    stages: {anticipation: 8, manifestation: 14, impact: 4, aftermath: 14}
+    cues:
+      - {stage: anticipation, from: 0, to: 7, every: 1, type: spiral, particle: FLAME, radius: 1.5, length: 8, rise: 0.05, spin: 0.7, points: [10, 6, 3]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.phoenix_rebirth.phoenix, scale: 0.01, offset: [0, 0.5, 0], billboard: center, group: phoenix}
+      - {stage: manifestation, at: 1, type: move, group: phoenix, offset: [0, 3, 0], scale: 2.4, ticks: 12}
+      - {stage: manifestation, from: 0, to: 13, every: 2, type: burst, particle: FLAME, points: [8, 4, 2], spread: 0.6, offset: [0, 2.5, 0]}
+      - {stage: impact, at: 0, type: sound, sound: item.firecharge.use, volume: 1, pitch: 0.7}
+      - {stage: impact, at: 0, type: sound, sound: entity.blaze.shoot, volume: 0.8, pitch: 0.6}
+      - {stage: impact, at: 0, type: sphere, particle: FLAME, radius: 2.4, points: [50, 26, 12], offset: [0, 3, 0]}
+      - {stage: aftermath, at: 4, type: move, group: phoenix, offset: [0, 6, 0], scale: 0.01, ticks: 10}
+
+  moon_tide:
+    stages: {anticipation: 2, manifestation: 6, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, from: 0, to: 5, every: 1, type: ring, particle: DUST, color: "#B3E5FC", size: 0.9, radius: 0.6, grow: 0.3, points: [14, 8, 4]}
+      - {stage: impact, at: 0, type: sound, sound: block.amethyst_block.chime, volume: 0.7, pitch: 1.2}
+      - {stage: impact, at: 0, type: burst, particle: SPLASH, points: [20, 10, 5], spread: 0.8, offset: [0, 0.5, 0]}
+
+  jade_fortune:
+    stages: {anticipation: 4, manifestation: 10, impact: 2, aftermath: 6}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.jade_fortune.jade, scale: 0.01, offset: [0, 0.4, 0], billboard: center, group: jade}
+      - {stage: manifestation, at: 1, type: move, group: jade, offset: [0, 1.8, 0], scale: 1, spin: 360, ticks: 9}
+      - {stage: manifestation, from: 0, to: 9, every: 1, type: burst, particle: DUST, color: "#3FCB8E", size: 0.9, points: [4, 2, 1], spread: 0.3, offset: [0, 1.2, 0]}
+      - {stage: impact, at: 0, type: sound, sound: block.amethyst_block.chime, volume: 0.9, pitch: 1.5}
+      - {stage: aftermath, at: 0, type: move, group: jade, offset: [0, 2.2, 0], scale: 0.01, ticks: 6}

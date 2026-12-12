@@ -32,7 +32,30 @@ public enum EnchantKind {
     /** Proc: finds another activity's currency. */
     DISCOVERY(true, Material.CHEST),
     /** Rod: + fishing luck. */
-    LUCK(false, Material.RABBIT_FOOT);
+    LUCK(false, Material.RABBIT_FOOT),
+    // ---- AscendingGens mechanics (com.ascendinggens.enchant.AscendMechanics) ----
+    /** Proc: a spirit pack (up to `links`) that pays `power` blocks per wolf on each of the next `actions` actions. */
+    HUNT(true, Material.BONE),
+    /** Always on: each active action adds a sword; at `threshold` swords the formation fires; idle `duration` s scatters it. */
+    FORMATION(false, Material.IRON_SWORD),
+    /** Proc: swallows `spread` of the next `actions` actions' blocks, then releases them x `power`. */
+    DEVOUR(true, Material.ENDER_EYE),
+    /** Proc: pays `power` x the action's blocks x (1 + your cultivation realm index). */
+    JUDGMENT(true, Material.LIGHTNING_ROD),
+    /** Always on: while you keep acting, a strike lands every `duration` s worth `power` blocks (scaled by level). */
+    STORM(false, Material.TRIDENT),
+    /** Always on: a destruction proc after a creation proc (or the reverse) adds +value% x level to the procs. */
+    DUALITY(false, Material.END_CRYSTAL),
+    /** Always on: blocks moved since the last action (max `radius`) x value% x level of the action's blocks. */
+    STEP(false, Material.FEATHER),
+    /** Proc: plants a blossom maturing after `actions` actions; pays the blocks grown meanwhile x `power` x stage (`links` max). */
+    BLOSSOM(true, Material.PINK_PETALS),
+    /** Always on: every `threshold`-th action is a guaranteed strike worth `power` x the action's blocks (scaled by level). */
+    RHYTHM(false, Material.NOTE_BLOCK),
+    /** Always on: when a temporary effect of this tool ends, chance% to be reborn once at `power` x strength for `duration` s. */
+    REBIRTH(false, Material.BLAZE_ROD),
+    /** Proc: `power` rune energy (Spiritual Runes). */
+    JADE(true, Material.EMERALD);
 
     private final boolean proc;
     private final Material icon;
