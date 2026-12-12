@@ -16,6 +16,11 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
   * `fx/` — technique animation framework: four stages (anticipation, manifestation, impact, aftermath), quality
     levels, effect/entity/particle budgets, load-based quality cap, activation guard, guaranteed cleanup and orphan
     sweep. `fx/bukkit/` holds the Paper side (`FxDriver`, `WorldFx`, `/fx quality|stats|test`).
+  * `assets/` — the central asset registry (asset ID → placeholder / model / glyph, `assets.yml`).
+  * `realm/` — cultivation realms over prestige (`realms.yml`), breakthrough animation, `/realm` menu.
+  * `technique/` — spiritual techniques over enchant procs (`techniques.yml`); choreographies in
+    `technique/bukkit/fx`, shared helpers in `FxKit`. RewardEngine reports procs via `Techniques.onAction`.
+  * `showroom/` — `/showroom` registry; every system registers previews.
 * `sim/src` — the economy simulator (`gradlew simulate`), its own source set, never in the jar.
 * `resourcepack/` — the resource pack source and `build-pack.ps1`.
 * `docs/` — economy audit/redesign/simulation, enchantment catalog, migration guide.

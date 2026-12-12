@@ -12,7 +12,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Cultivation realms and ascension progression | **done (functional)** | `com.ascendinggens.realm`: 9 realms × 4 stages over prestige + endless Divinity ranks (`realms.yml`, provisional thresholds from the 14-day sim), 10 unit tests. Stage-up action bar; realm Breakthrough = title, announcement, `BreakthroughFx` (seal, light pillar, rising emblem, qi motes; 4.5 s, quality-aware). Realm on sidebar (`<realm>`), boss bar, chat tag with hover. `/realm` Cultivation menu (functional placeholder layout, spec §2), `/realm <player>`. Checked in-game 2026-12-13. Realm *gating* of systems lands with each system. |
 | Centralised modifier and multiplier framework | **done** | `com.ascendinggens.modifier.ModifierEngine`; `gameplay/Multipliers` evaluates every legacy source through it; unit tests in `ModifierEngineTest`. |
 | Reusable spiritual technique animation engine | **done (framework)** | `com.ascendinggens.fx` (stages, quality, budgets, guard, cleanup). First real choreography: the realm breakthrough. Techniques next. |
-| Initial collection of polished custom enchantments | **not started** | 40 mechanically distinct enchants exist (`enchants.yml` v24, `docs/ENCHANTMENT_CATALOG.md`) but they are ocean-named and have no technique animations. |
+| Initial collection of polished custom enchantments | **in progress (5 techniques)** | Technique layer `com.ascendinggens.technique` (techniques.yml binds a technique to an enchant; one animation per action by priority, per-technique cooldowns, AFK pads quiet; 6 unit tests incl. flight path). Choreographies: Qi Gathering (token_greed), Thunder Palm (explosive), Wind Slash (shockwave), Golden Lotus (jackpot), Dragon's Descent (abyssal_surge: animated dragon flying a spiral-dive-climb path, 5–14 segments by quality). Enchants renamed (enchants.yml v25). All five checked in the dev client 2026-12-13 with placeholder models. Remaining: the other 13+ roadmap techniques, hoe and rod bindings. |
 | Economy simulation tooling | **done** | `gradlew simulate` (`sim/src`), results in `sim/results`, write-up in `docs/ECONOMY_SIMULATION.md`. |
 | Consistent interface design | **handed to the visual workflow** | Sidebar, all 17 textured menu backgrounds and the UI accent colours use the jade / gold / ivory / celestial-purple identity (screenshots in-game). Item icons (IconGen, ZoneGen, Atlantis armour) still carry ocean motifs. |
 
@@ -24,7 +24,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Dev client launcher (installed 1.21.11, isolated game dir, auto-join) | done — `dev/devenv.py client` |
 | Background screenshots, camera poses, sudo, GUI clicks | done — `shot [--corner]`, `look`, `sudo`, `agdev click`, `wait ready\|join` |
 | Resource pack served locally and loaded by the client | done — `packserve` + `_patch_plugin_config` |
-| Developer showroom `/showroom` (registry; realm breakthroughs, Cultivation menu at any realm/stage, FX formation) | done, grows with every system |
+| Developer showroom `/showroom` (registry; realm breakthroughs, Cultivation menu at any realm/stage, techniques one/all, FX formation) | done, grows with every system |
 | Central asset registry (`assets.yml`, `com.ascendinggens.assets`) + `docs/ASSET_SPECIFICATION.md` + contract test | done |
 | `devenv.py burst` (animation sequences) | done |
 | Pack re-zip without the full build (`resourcepack/zip-pack.py`) | done |
@@ -48,9 +48,9 @@ Not started.
 
 ## Continue from here
 
-1. **Phase 1 techniques (next):** a technique layer over the enchant engine (`RewardEngine` procs) that plays a
-   choreography per technique with quality levels, budgets and showroom previews; first set: Qi Gathering, Wind Slash,
-   Thunder Palm, Golden Lotus, Dragon's Descent (animated flight path with a placeholder model). Asset IDs `technique.*`.
+1. **More techniques:** bind the remaining pickaxe procs (chain_reaction → Spirit Wolves, echo → Soul Echo,
+   overcharge → Phoenix Rebirth, treasure_hunter → Jade Fortune, wisdom_sprout → Spirit Touch), then hoe and rod.
+   Each: a `*Fx` class, `technique.<id>.*` assets + spec rows, a techniques.yml entry, a showroom check.
 2. Phase 2: Spiritual Runes (luck, bulk, speed, mastery, families, auto/bulk rolling) gated at Qi Awakening;
    Heavenly Tribulations built on BreakthroughFx; Generator Mutations; Dao Mastery; more techniques.
 3. Rebrand leftovers in text: ocean content names (ranks Tide…Leviathan, zones, sea-life ambience, Atlantis armour).

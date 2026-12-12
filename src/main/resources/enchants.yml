@@ -47,7 +47,8 @@
 # Bumped when the enchant list changes. An older enchants.yml is backed up and replaced automatically.
 # v24 (economy overhaul): 120 near-identical enchants -> 13-14 distinct enchants per tool. Removed / merged enchants are
 #      refunded at their old price the next time the player joins (retired: at the bottom).
-version: 24
+# 25: the first five enchants carry their AscendingGens technique names (techniques.yml)
+version: 25
 
 # No enchant's own cap can go over this (%).
 max-proc-chance: 25
@@ -66,10 +67,10 @@ feedback:
 
 pickaxe:
   # ---- Tier 1 (Prestige 0) ----
-  - {id: token_greed, name: "Token Greed", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
+  - {id: token_greed, name: "Qi Gathering", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
      desc: "Often finds a small pile of Tokens. Steady, cheap income.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Greedier"}, {level: 200, effect: CAP, value: 5, name: "Deep Pockets"}, {level: 300, effect: POWER, value: 2, name: "Token Hoard"}]}
-  - {id: explosive, name: "Explosive", tier: 1, kind: EXPLOSION, radius: 1, power: 1, max: 300, cost: 350, growth: 1.015, chance: 0.01, cap: 3,
+  - {id: explosive, name: "Thunder Palm", tier: 1, kind: EXPLOSION, radius: 1, power: 1, max: 300, cost: 350, growth: 1.015, chance: 0.01, cap: 3,
      desc: "Blows up the ore around you. Every block in the blast pays.",
      milestones: [{level: 50, effect: RADIUS, value: 1, name: "Bigger Bang"}, {level: 150, effect: RADIUS, value: 1, name: "Breach Charge"}, {level: 300, effect: REPEAT, value: 1, name: "Aftershock"}]}
   - {id: wisdom_sprout, name: "Prospector", tier: 1, kind: PROC_BONUS, reward: SHARDS, max: 400, cost: 500, growth: 1.012, chance: 0.02, cap: 8, power: 6,
@@ -80,12 +81,12 @@ pickaxe:
   - {id: pickaxe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
      desc: "Finds crate keys. Better keys unlock as it levels."}
   # ---- Tier 2 ----
-  - {id: jackpot, name: "Jackpot", tier: 2, kind: JACKPOT, max: 250, cost: 40000, growth: 1.02, chance: 0.0002, cap: 0.05, power: 1500, pity: 2, pity-max: 3, prestige: 150,
+  - {id: jackpot, name: "Golden Lotus", tier: 2, kind: JACKPOT, max: 250, cost: 40000, growth: 1.02, chance: 0.0002, cap: 0.05, power: 1500, pity: 2, pity-max: 3, prestige: 150,
      desc: "Very rarely pays 1,500x the whole block. Misses make the next hit more likely.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Bigger Pot"}, {level: 200, effect: PITY, value: 2, name: "Loaded Dice"}, {level: 250, effect: REPEAT, value: 1, name: "Double Jackpot"}]}
   - {id: credit_finder, name: "Credit Finder", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
      desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
-  - {id: shockwave, name: "Shockwave", tier: 2, kind: LAYER, power: 250, max: 200, cost: 60000, growth: 1.02, chance: 0.004, cap: 0.8, prestige: 400,
+  - {id: shockwave, name: "Wind Slash", tier: 2, kind: LAYER, power: 250, max: 200, cost: 60000, growth: 1.02, chance: 0.004, cap: 0.8, prestige: 400,
      desc: "Sweeps away a whole layer of the mine.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Fault Line"}, {level: 200, effect: POWER, value: 2, name: "Earthquake"}]}
   - {id: overcharge, name: "Overcharge", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 15, max: 200, cost: 120000, growth: 1.02, chance: 0.002, cap: 0.4, prestige: 800,
@@ -106,7 +107,7 @@ pickaxe:
      desc: "+1% blocks from Explosive, Shockwave and Chain Reaction per level.",
      milestones: [{level: 150, effect: POWER, value: 1.5, name: "Controlled Demolition"}, {level: 300, effect: POWER, value: 1.5, name: "Scorched Earth"}]}
   # ---- Tier 5 ----
-  - {id: abyssal_surge, name: "Abyssal Surge", tier: 5, kind: CHARGE, threshold: 100000, charge: 1, duration: 20, power: 5, proc-boost: 2, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 400000,
+  - {id: abyssal_surge, name: "Dragon's Descent", tier: 5, kind: CHARGE, threshold: 100000, charge: 1, duration: 20, power: 5, proc-boost: 2, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 400000,
      desc: "ULTIMATE. Mining charges the abyss; when full, every reward x5 and procs x2 for 20s.",
      milestones: [{level: 50, effect: DURATION, value: 10, name: "Deep Current"}, {level: 100, effect: POWER, value: 2, name: "Abyssal Ascension"}]}
 

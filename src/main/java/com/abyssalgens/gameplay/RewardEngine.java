@@ -51,6 +51,8 @@ public final class RewardEngine implements Listener {
     public interface Area {
         int explode(int radius);
         int layer(int power);
+        /** The struck block's centre (AscendingGens techniques play there); null if unknown. */
+        default org.bukkit.Location center() { return null; }
     }
 
     /**
@@ -369,6 +371,17 @@ public final class RewardEngine implements Listener {
         plugin.summary().record(player, gained, roll.procs);
         feedback(player, data, gained, roll);
         procMessages(player, data, mode, roll, values, xpScale);
+        // AscendingGens: every proc of this action goes to the technique layer (it picks at most one animation)
+        if (plugin.techniques() != null && !roll.hits.isEmpty()) {
+            List<com.ascendinggens.technique.bukkit.Techniques.Fired> fired = new ArrayList<>(roll.hits.size());
+            for (Hit h : roll.hits) {
+                Enchant e = h.enchant();
+                double radius = e.kind() == EnchantKind.EXPLOSION ? e.radiusAt(data.enchant(e.id())) : 0;
+                fired.add(new com.ascendinggens.technique.bukkit.Techniques.Fired(e.id(),
+                        h.units() + h.bonus() + Math.max(0, h.multiplier() - 1), radius));
+            }
+            plugin.techniques().onAction(player, fired, area == null ? null : area.center(), passive);
+        }
         return gained;
     }
 

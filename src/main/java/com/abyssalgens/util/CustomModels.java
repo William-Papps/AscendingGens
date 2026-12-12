@@ -144,6 +144,13 @@ public final class CustomModels {
     /** custom-models.yml wins; otherwise (19B) the pack's own icon abyssal:ench_<id>. */
     public String enchant(String id) {
         if (id == null) return null;
+        // AscendingGens: a delivered technique icon (assets.yml technique.<id>.icon) wins over the inherited art
+        var tech = plugin.techniques() == null ? null : plugin.techniques().forEnchant(id);
+        var assets = com.ascendinggens.assets.Assets.get();
+        if (tech != null && assets != null && packOn()) {
+            var icon = assets.catalog().item(tech.iconAsset());
+            if (icon != null && icon.hasModel()) return icon.model();
+        }
         String own = enchants.get(id.toLowerCase(Locale.ROOT));
         if (own != null) return own;
         return packOn() ? "abyssal:ench_" + id.toLowerCase(Locale.ROOT) : null;

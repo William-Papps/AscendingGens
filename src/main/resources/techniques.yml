@@ -1,0 +1,26 @@
+# =========================================================
+#              ASCENDINGGENS - Spiritual techniques
+# A technique is the identity and animation of an enchant's mechanic: the enchant (enchants.yml) still does all the
+# gameplay maths; when it procs, its technique's choreography plays (com.ascendinggens.technique).
+# Visual assets: technique.<id>.* in assets.yml / docs/ASSET_SPECIFICATION.md. Preview: /showroom technique play <id>
+# =========================================================
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+enabled: true
+# Play animations for actions made on AFK pads too (off: AFK pads stay cheap and quiet).
+afk-pads: false
+# A player can't start a new technique animation within this many ticks of the last one (spam guard for fast mining).
+player-gap-ticks: 6
+# Techniques with this priority or more ignore the gap (ultimates).
+ultimate-priority: 100
+
+# id: {name, enchant (whose procs trigger it), priority (one animation per action: the highest plays),
+#      cooldown-ticks (least ticks between two animations of this technique for one player)}
+techniques:
+  qi_gathering: {name: "Qi Gathering", enchant: token_greed, priority: 10, cooldown-ticks: 30}
+  thunder_palm: {name: "Thunder Palm", enchant: explosive, priority: 30, cooldown-ticks: 24}
+  wind_slash: {name: "Wind Slash", enchant: shockwave, priority: 40, cooldown-ticks: 30}
+  golden_lotus: {name: "Golden Lotus", enchant: jackpot, priority: 60, cooldown-ticks: 0}
+  dragons_descent: {name: "Dragon's Descent", enchant: abyssal_surge, priority: 100, cooldown-ticks: 0}

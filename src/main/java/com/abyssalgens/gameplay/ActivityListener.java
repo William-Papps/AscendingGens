@@ -218,6 +218,9 @@ public final class ActivityListener implements Listener {
         Region mine = s().region("mine");
         return new RewardEngine.Area() {
             @Override
+            public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
+
+            @Override
             public int explode(int radius) {
                 int count = 0;
                 int r2 = radius * radius;
@@ -284,6 +287,9 @@ public final class ActivityListener implements Listener {
     private RewardEngine.Area farmArea(Block center, BlockFace facing, Player player) {
         Region farm = s().region("farm");
         return new RewardEngine.Area() {
+            @Override
+            public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
+
             @Override
             public int explode(int radius) {
                 int count = 0;

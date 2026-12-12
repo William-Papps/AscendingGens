@@ -99,3 +99,36 @@ ground under the player and turns; a pillar of light grows upward. Impact 0.25 s
 |---|---|---|---|---|
 | `fx.breakthrough.pillar` | Pillar of heavenly light (block display, scaled to 0.6 × 6 × 0.6 blocks, centred on the player) | block/item model, translucent, unlit (full brightness); ideally a soft vertical beam texture | WHITE_STAINED_GLASS | placeholder |
 | `fx.breakthrough.seal` | The formation seal under the player (block display, scaled to 3 × 0.05 × 3 blocks, rotating about Y) | flat model or a block whose top face is a circular formation texture with transparency | GOLD_BLOCK | placeholder |
+
+## 5. Spiritual techniques
+
+A technique is the identity and animation of an enchant's mechanic (`techniques.yml`; code
+`com.ascendinggens.technique`). Each needs an **icon** (enchant menu, 16 GUI px) and the **models** its choreography
+moves. Choreographies, timings and scales are fixed in code (`technique/bukkit/fx/*Fx.java`); art must fit the sizes
+below. All animation entities are full-bright display entities, visible only to nearby players, removed at the end.
+Preview any of them: `/showroom technique play <id>` (7 blocks ahead) or `/showroom technique all`.
+
+| ID | Purpose | Format / size | Placeholder | Status |
+|---|---|---|---|---|
+| `technique.qi_gathering.icon` | Qi Gathering icon (frequent small proc: jade qi drawn into the cultivator) | item icon | LIME_DYE | placeholder |
+| `technique.thunder_palm.icon` | Thunder Palm icon (blast) | item icon | LIGHTNING_ROD | placeholder |
+| `technique.thunder_palm.palm` | The spirit palm that charges above the block and slams down | item model, flat (shown lying face-down), origin at the palm centre, scaled 0 → 1.4 → 1.8 blocks; glowing gold/white with electric detail; emissive | GLOWSTONE_DUST | placeholder |
+| `technique.wind_slash.icon` | Wind Slash icon (layer) | item icon | FEATHER | placeholder |
+| `technique.wind_slash.blade` | The crescent wind blade that sweeps across the layer | item model, a crescent ~3 blocks wide at scale 3.2; cutting edge towards +Z, flat side up; translucent pale jade/white | IRON_SWORD | placeholder |
+| `technique.golden_lotus.icon` | Golden Lotus icon (jackpot) | item icon | SUNFLOWER | placeholder |
+| `technique.golden_lotus.petal` | One of eight lotus petals (block display: a plate 0.55 × 1.3 × 0.06 blocks, hinged at its base) | block model or block texture used on all faces; gold, petal-shaped alpha if possible | GOLD_BLOCK | placeholder |
+| `technique.golden_lotus.core` | The radiant seed/core at the lotus centre (billboard, scale up to 1.5) | item icon/model, bright gold-white, emissive | GLOWSTONE | placeholder |
+| `technique.dragons_descent.icon` | Dragon's Descent icon (ultimate) | item icon | DRAGON_HEAD | placeholder |
+| `technique.dragons_descent.head` | The spirit dragon's head | item model, about 1.6 blocks at scale 1; origin at the skull centre, snout towards +Z; jade with gold horns; emissive eyes. Animated textures welcome | DRAGON_HEAD | placeholder |
+| `technique.dragons_descent.body` | A body segment (5–14 of them, scaled 1.25 → 0.5 head to tail) | item model about 1 block; front towards +Z, overlapping neighbours by ~30%; serpentine scales | EMERALD_BLOCK | placeholder |
+| `technique.dragons_descent.tail` | The tail tip | item model, front towards +Z, a fin or flame tip | EMERALD | placeholder |
+
+Choreography summaries (ticks, 20 = 1 s):
+
+| Technique | Trigger (enchant) | Stages (A / M / I / Af) | What moves |
+|---|---|---|---|
+| Qi Gathering | `token_greed` (PROC_BONUS) | 0 / 10 / 1 / 3 | particles only: 2–5 motes curve from the block into the caster's chest |
+| Thunder Palm | `explosive` (EXPLOSION) | 8 / 4 / 4 / 10 | palm grows 2.6 blocks above, slams onto the block; spark sphere of the blast radius, 2–6 lightning arcs |
+| Wind Slash | `shockwave` (LAYER) | 5 / 7 / 2 / 8 | blade glides 12 blocks along the caster's facing (2 behind the block to 10 past), crescent particle trail 9 blocks wide |
+| Golden Lotus | `jackpot` (JACKPOT) | 16 / 22 / 4 / 28 | 8 petals rise closed (8°), bloom open (62°), close and sink; core rises, flares at the jackpot |
+| Dragon's Descent | `abyssal_surge` (CHARGE ultimate) | 30 / 60 / 6 / 34 | cloud vortex 16 above; dragon spirals down 1.25 turns (radius 9 → 3, height 16 → 6), dives onto the block at IMPACT, then climbs away 22 blocks and shrinks out. Segments teleport-interpolate every 2 ticks along the path; 14 / 9 / 5 segments by quality |
