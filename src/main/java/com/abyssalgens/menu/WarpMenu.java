@@ -12,21 +12,21 @@ import java.util.List;
 public final class WarpMenu extends Menu {
 
     public WarpMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#00F5FF:#0066FF><bold>✦ Warps"));
+        super(plugin, viewer, 3, Text.parse("<gradient:#7DF0C4:#F2C14E><bold>✦ Warps"));
     }
 
     @Override
     protected void draw() {
-        warp(10, "spawn", Material.HEART_OF_THE_SEA, "<gradient:#00F5FF:#0047FF><bold>Spawn", List.of(
+        warp(10, "spawn", Material.HEART_OF_THE_SEA, "<gradient:#7DF0C4:#1E9A68><bold>Spawn", List.of(
                 "<gray>The reef canyon: warp pads", "<gray>and the island portal.", "", "<dark_gray>/warp spawn"));
-        warp(12, "mine", Material.DIAMOND_PICKAXE, "<gradient:#00F5FF:#0066FF><bold>⛏ The Mine", List.of(
+        warp(12, "mine", Material.DIAMOND_PICKAXE, "<gradient:#7DF0C4:#F2C14E><bold>⛏ The Mine", List.of(
                 "<gray>Mine ores for <#4FC3F7>Tokens<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
-        warp(14, "farm", Material.GOLDEN_HOE, "<gradient:#3DDC84:#00B4FF><bold>🌾 The Farm", List.of(
+        warp(14, "farm", Material.GOLDEN_HOE, "<gradient:#3DDC84:#2FBF8A><bold>🌾 The Farm", List.of(
                 "<gray>Harvest crops for <#B388FF>XP<gray>.", "<gray>Pick your crop at the <white>Crop Selector<gray>.", "", "<dark_gray>/farm"));
-        warp(16, "lake", Material.FISHING_ROD, "<gradient:#00E5FF:#3D5AFE><bold>🎣 The Lake", List.of(
+        warp(16, "lake", Material.FISHING_ROD, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 The Lake", List.of(
                 "<gray>Fish for <#C77DFF>Pearls<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
 
-        warp(20, "afkmine", Material.RED_CARPET, "<gradient:#FF5252:#00B4FF><bold>💤 AFK Mining", List.of(
+        warp(20, "afkmine", Material.RED_CARPET, "<gradient:#FF5252:#2FBF8A><bold>💤 AFK Mining", List.of(
                 "<gray>The red carpet in the Mine.", "<gray>Earn blocks while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk mine"));
         warp(24, "afkfarm", Material.RED_CARPET, "<gradient:#FF5252:#3DDC84><bold>💤 AFK Farming", List.of(
                 "<gray>The red carpet in the Farm.", "<gray>Earn crops while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk farm"));

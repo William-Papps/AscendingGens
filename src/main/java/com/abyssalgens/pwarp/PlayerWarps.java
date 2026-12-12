@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  * (never in spawn, the Mine, the Farm or the Lake). How many each player may have comes from their rank's
  * store.yml perks.player-warps (or a LuckPerms node abyssalgens.pwarps.&lt;n&gt;). Visitors can look around but
  * not build, open chests or use gens (the island protection already blocks everyone outside the team).
- * Saved in plugins/AbyssalGens/pwarps.yml.
+ * Saved in plugins/AscendingGens/pwarps.yml.
  */
 public final class PlayerWarps {
 
@@ -349,7 +349,7 @@ public final class PlayerWarps {
         p.setFallDistance(0);
         Teleports.send(plugin, p, to);
         p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.2f);
-        Text.send(plugin, p, "<gray>Warping to <#00E5FF><warp><gray> on <white><island><gray>'s island"
+        Text.send(plugin, p, "<gray>Warping to <#5EE6B0><warp><gray> on <white><island><gray>'s island"
                         + (member ? "." : ". <dark_gray>(Visitors can look around but not build.)"),
                 Text.ph("warp", w.name), Text.ph("island", island.ownerName()));
         return null;

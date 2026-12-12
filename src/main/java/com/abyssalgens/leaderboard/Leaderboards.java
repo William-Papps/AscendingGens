@@ -33,7 +33,7 @@ public final class Leaderboards {
                 "prestigetop", "ptop"),
         CROPS("crops", "Crops Harvested", "#9CCC65", Material.WHEAT, PlayerData::cropsHarvested, "", true,
                 "croptop", "cropstop", "farmtop"),
-        BLOCKS("blocks", "Blocks Mined", "#00E5FF", Material.DIAMOND_PICKAXE, PlayerData::blocksMined, "", true,
+        BLOCKS("blocks", "Blocks Mined", "#5EE6B0", Material.DIAMOND_PICKAXE, PlayerData::blocksMined, "", true,
                 "blocktop", "blockstop", "minetop"),
         FISH("fish", "Fish Caught", "#4FC3F7", Material.COD, PlayerData::fishCaught, "", true,
                 "fishtop", "fishingtop"),

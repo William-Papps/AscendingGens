@@ -33,7 +33,7 @@ import java.util.UUID;
  * and only re-sends a line when its text actually changed, so there is no flicker.
  *
  * 45: with the pack on, players whose game has loaded it get the textured sidebar (BoardSkin): the big animated
- * "ABYSSAL GENS" logo as the title and every line on its slice of a gold-framed tablet. Everyone else keeps this
+ * "ASCENDING GENS" logo as the title and every line on its slice of a jade-and-gold celestial tablet. Everyone else keeps this
  * gradient title and plain lines.
  */
 public final class BoardManager {
@@ -317,9 +317,9 @@ public final class BoardManager {
 
     /** Pre-renders every frame of the shifting gradient once, instead of every tick. */
     private List<Component> buildTitleFrames(FileConfiguration config) {
-        String text = config.getString("scoreboard.title-text", "ABYSSAL GENS");
+        String text = config.getString("scoreboard.title-text", "ASCENDING GENS");
         List<String> colors = config.getStringList("scoreboard.title-colors");
-        if (colors.size() < 2) colors = List.of("#00F5FF", "#0047FF", "#00F5FF");
+        if (colors.size() < 2) colors = List.of("#7DF0C4", "#1E9A68", "#7DF0C4");
         boolean bold = config.getBoolean("scoreboard.title-bold", true);
         int count = Math.max(1, config.getInt("scoreboard.title-frames", 40));
 

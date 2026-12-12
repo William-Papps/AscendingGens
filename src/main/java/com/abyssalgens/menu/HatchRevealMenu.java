@@ -122,7 +122,7 @@ public final class HatchRevealMenu extends Menu {
             stopTask();
             new EggMenu(plugin, viewer, egg).open();
         });
-        set(36, plugin.models().ui(Items.icon(Material.BONE, "<#00E5FF><bold>Your Pets", List.of("<gray>Open <white>/pets")), "pets"), e -> {
+        set(36, plugin.models().ui(Items.icon(Material.BONE, "<#5EE6B0><bold>Your Pets", List.of("<gray>Open <white>/pets")), "pets"), e -> {
             click();
             stopTask();
             new PetMenu(plugin, viewer).open();

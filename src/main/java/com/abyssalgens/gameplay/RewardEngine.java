@@ -638,7 +638,7 @@ public final class RewardEngine implements Listener {
         }
         if (plugin.enchants().feedback("jackpot-broadcast") && times >= plugin.enchants().feedbackNumber("jackpot-broadcast-min-power", 1000)) {
             com.abyssalgens.util.Notify.broadcast(plugin, Toggle.JACKPOT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
-                            + "<#00E5FF><player> <gray>hit a <gradient:#FFD740:#FF6D00><bold>JACKPOT</bold></gradient> <gray>with "
+                            + "<#5EE6B0><player> <gray>hit a <gradient:#FFD740:#FF6D00><bold>JACKPOT</bold></gradient> <gray>with "
                             + e.mark() + " <white><name> <gray>(<gold>x<x></gold>)!",
                     Text.ph("player", player.getName()), Text.ph("name", e.name()), Text.ph("x", Format.compact(times))));
         }

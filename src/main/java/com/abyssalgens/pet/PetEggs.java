@@ -288,7 +288,7 @@ public final class PetEggs implements Listener {
     private boolean isOldHologram(TextDisplay t) {
         if (isEgg(t)) return false;
         String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(t.text());
-        return plain.contains("Abyssal Pet Egg") || plain.contains("Pick any egg in the Egg Selector")
+        return plain.contains("Spirit Egg") || plain.contains("Pick any egg in the Egg Selector")
                 || (plain.contains("Pet Egg") && plain.contains("Pearls"));
     }
 
@@ -346,7 +346,7 @@ public final class PetEggs implements Listener {
         });
 
         w.spawn(center.clone().add(0, EGG_Y + 1.9, 0), TextDisplay.class, t -> {
-            t.text(Text.parse("<gradient:#D500F9:#7C4DFF:#00E5FF><bold>✦ Dragon Egg ✦</bold></gradient><newline>"
+            t.text(Text.parse("<gradient:#D500F9:#7C4DFF:#5EE6B0><bold>✦ Dragon Egg ✦</bold></gradient><newline>"
                     + "<gray>Hatch pets with <#C77DFF>◉ Pearls<newline>"
                     + "<gray>" + plugin.pets().eggs().size() + " eggs to pick from in the <white>Egg Selector<newline>"
                     + "<yellow>➜ Right-click the egg"));

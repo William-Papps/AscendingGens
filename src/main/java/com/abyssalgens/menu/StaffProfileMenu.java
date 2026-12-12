@@ -134,7 +134,7 @@ public final class StaffProfileMenu extends Menu {
                     () -> StaffTeleportMenu.bring(plugin, viewer, on));
             boolean frozen = st.frozen(target.id());
             button(43, frozen ? Material.BLUE_ICE : Material.PACKED_ICE, frozen ? "Unfreeze" : "Freeze", "freeze", List.of(
-                    frozen ? "<#00E5FF>They are frozen." : "<gray>They can't move or use", frozen ? "" : "<gray>commands until unfrozen."),
+                    frozen ? "<#5EE6B0>They are frozen." : "<gray>They can't move or use", frozen ? "" : "<gray>commands until unfrozen."),
                     () -> {
                         String why = st.cantPunish(viewer, target.id(), target.name());
                         Player t = target.online();
@@ -144,7 +144,7 @@ public final class StaffProfileMenu extends Menu {
                             return;
                         }
                         boolean now = st.toggleFreeze(t);
-                        st.notifyStaff("<white><by> " + (now ? "<#00E5FF>froze" : "<#3DDC84>unfroze") + " <white><name>",
+                        st.notifyStaff("<white><by> " + (now ? "<#5EE6B0>froze" : "<#3DDC84>unfroze") + " <white><name>",
                                 com.abyssalgens.util.Text.ph("by", viewer.getName()), com.abyssalgens.util.Text.ph("name", t.getName()));
                         redraw();
                     });

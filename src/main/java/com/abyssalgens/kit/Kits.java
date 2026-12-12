@@ -232,7 +232,7 @@ public final class Kits {
         StringBuilder sb = new StringBuilder();
         sb.append("""
                 # =========================================================
-                #              ABYSSAL GENS - Rank kits (/kit)
+                #              ASCENDINGGENS - Rank kits (/kit)
                 # One kit per store rank (store.yml ranks = your LuckPerms groups). A player can claim the kit of
                 # EVERY rank up to their highest one, read from their LuckPerms groups. Each kit has its own cooldown,
                 # saved in kit-claims.yml, so restarts and /wipe don't reset it.

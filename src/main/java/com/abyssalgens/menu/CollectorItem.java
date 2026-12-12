@@ -152,7 +152,7 @@ public final class CollectorItem implements Listener {
         if (is(hand)) player.getInventory().setItemInMainHand(null);
         ensureTeam(island); // team mates' copies go too
         player.playSound(target.getLocation(), Sound.BLOCK_CONDUIT_ACTIVATE, 0.6f, 1.4f);
-        player.sendActionBar(Text.parse("<#00E5FF>Collector placed! <gray>Right-click it to open it · break it to pick it back up."));
+        player.sendActionBar(Text.parse("<#5EE6B0>Collector placed! <gray>Right-click it to open it · break it to pick it back up."));
         return true;
     }
 

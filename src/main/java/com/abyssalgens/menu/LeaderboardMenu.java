@@ -41,7 +41,7 @@ public final class LeaderboardMenu extends Menu {
             lore.add("<gray>" + board.title + ": " + board.format(e.value()));
             if (i > 0) lore.add("<dark_gray>Behind #" + i + " by " + board.format(list.get(i - 1).value() - e.value()));
             if (Bukkit.getPlayer(e.id()) != null) lore.add("<green>● Online");
-            ItemStack head = Items.icon(Material.PLAYER_HEAD, place + " <reset><#00E5FF>" + e.name(), lore, i < 3);
+            ItemStack head = Items.icon(Material.PLAYER_HEAD, place + " <reset><#5EE6B0>" + e.name(), lore, i < 3);
             head.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(Bukkit.getOfflinePlayer(e.id())));
             set(SLOTS[i], head);
         }
@@ -57,7 +57,7 @@ public final class LeaderboardMenu extends Menu {
         } else {
             you.add("<gray>You're not on this board yet.");
         }
-        ItemStack head = Items.icon(Material.PLAYER_HEAD, "<#00E5FF><bold>You", you, pos > 0 && pos <= 10);
+        ItemStack head = Items.icon(Material.PLAYER_HEAD, "<#5EE6B0><bold>You", you, pos > 0 && pos <= 10);
         head.editMeta(SkullMeta.class, meta -> meta.setOwningPlayer(viewer));
         set(49, head);
 

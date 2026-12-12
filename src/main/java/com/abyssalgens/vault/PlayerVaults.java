@@ -30,7 +30,7 @@ import java.util.UUID;
  * 23A Player Vaults (/pv): 54-slot private storage. How many vaults you get depends on your rank
  * (config.yml vaults.*: default 1, Tide 2 ... Leviathan 10; admins get the most). Vaults above your current
  * number (a 1-week rank ran out) keep their items, locked until you have the rank again.
- * Saved in plugins/AbyssalGens/vaults/<uuid>.yml (each slot as Base64 item bytes).
+ * Saved in plugins/AscendingGens/vaults/<uuid>.yml (each slot as Base64 item bytes).
  */
 public final class PlayerVaults implements Listener {
 
@@ -93,8 +93,8 @@ public final class PlayerVaults implements Listener {
             vault = new Vault(owner, number);
             boolean own = owner.equals(viewer.getUniqueId());
             vault.inventory = Bukkit.createInventory(vault, SIZE, Text.parse(own
-                    ? "<gradient:#00E5FF:#7C4DFF><bold>Vault #" + number
-                    : "<gradient:#00E5FF:#7C4DFF><bold>Vault #" + number + "</gradient> <dark_gray>(" + ownerName + ")"));
+                    ? "<gradient:#5EE6B0:#7C4DFF><bold>Vault #" + number
+                    : "<gradient:#5EE6B0:#7C4DFF><bold>Vault #" + number + "</gradient> <dark_gray>(" + ownerName + ")"));
             vault.inventory.setContents(load(owner, number));
             open.put(key, vault);
         }

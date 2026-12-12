@@ -33,7 +33,7 @@ public final class PetMenu extends Menu {
     private int slotPage;
 
     public PetMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 6, plugin.models().gui().title("pets", "Your Pets"), Text.parse("<gradient:#00F5FF:#B388FF><bold>Your Pets"));
+        super(plugin, viewer, 6, plugin.models().gui().title("pets", "Your Pets"), Text.parse("<gradient:#7DF0C4:#B388FF><bold>Your Pets"));
     }
 
     @Override
@@ -54,7 +54,7 @@ public final class PetMenu extends Menu {
         }
         if (owned.isEmpty()) {
             set(22, ui(Items.icon(Material.SNIFFER_EGG, "<gray><bold>No pets yet", List.of(
-                    "<gray>Hatch eggs at the <#00E5FF>Pet Egg <gray>at the <white>/lake",
+                    "<gray>Hatch eggs at the <#5EE6B0>Pet Egg <gray>at the <white>/lake",
                     "<gray>with <#C77DFF>◉ Pearls <gray>from fishing.")), "pets"));
         }
 
@@ -79,7 +79,7 @@ public final class PetMenu extends Menu {
             slotLore.add("<gray>Showing slots <white>" + (slotPage == 0 ? first : second));
             slotLore.add("<yellow>➜ Click for slots " + (slotPage == 0 ? second : first));
         }
-        ItemStack slotLabel = ui(Items.icon(Material.NAME_TAG, "<#00E5FF><bold>Pet Slots", slotLore), "slots");
+        ItemStack slotLabel = ui(Items.icon(Material.NAME_TAG, "<#5EE6B0><bold>Pet Slots", slotLore), "slots");
         if (twoPages) set(36, slotLabel, e -> { slotPage = 1 - slotPage; click(); redraw(); });
         else set(36, slotLabel);
         int firstSlot = slotPage * SLOT_CELLS;
@@ -164,7 +164,7 @@ public final class PetMenu extends Menu {
             new PetUpgradeMenu(plugin, viewer, true).open();
         });
         double multi = pets.multi(data);
-        set(49, ui(Items.icon(Material.NETHER_STAR, "<gradient:#00F5FF:#B388FF><bold>Pet Multi x" + Format.compact(multi), List.of(
+        set(49, ui(Items.icon(Material.NETHER_STAR, "<gradient:#7DF0C4:#B388FF><bold>Pet Multi x" + Format.compact(multi), List.of(
                 "<gray>Boosts <#4FC3F7>Tokens <gray>and <#3DDC84>Money<gray>.",
                 "<gray>Equipped pets add together, then",
                 "<gray>multiply with all your other multis.",

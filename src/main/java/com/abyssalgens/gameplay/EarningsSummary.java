@@ -77,7 +77,7 @@ public final class EarningsSummary {
     }
 
     private Component line(Tally t) {
-        StringBuilder text = new StringBuilder("<gradient:#00E5FF:#C77DFF><bold>⏱ Last 60s</bold></gradient> <dark_gray>»");
+        StringBuilder text = new StringBuilder("<gradient:#5EE6B0:#C77DFF><bold>⏱ Last 60s</bold></gradient> <dark_gray>»");
         for (Reward r : new Reward[]{Reward.MONEY, Reward.TOKENS, Reward.PEARLS}) {
             double v = t.earned.getOrDefault(r, 0.0);
             text.append(" ").append(r.tag()).append(r.symbol()).append(Format.compact(v));
@@ -87,7 +87,7 @@ public final class EarningsSummary {
                 .append(" <dark_gray><italic>(hover)");
 
         List<String> hover = new ArrayList<>();
-        hover.add("<gradient:#00E5FF:#C77DFF><bold>Last 60 seconds</bold></gradient>");
+        hover.add("<gradient:#5EE6B0:#C77DFF><bold>Last 60 seconds</bold></gradient>");
         hover.add("");
         for (Reward r : new Reward[]{Reward.MONEY, Reward.TOKENS, Reward.PEARLS}) {
             hover.add("<gray>" + r.displayName() + ": " + r.tag() + r.symbol() + Format.compact(t.earned.getOrDefault(r, 0.0)));

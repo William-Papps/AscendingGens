@@ -120,7 +120,7 @@ public final class ToolManager {
         refresh(player);
         if (announce) {
             player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_DIAMOND, 0.6f, 1.6f);
-            player.sendActionBar(Text.parse("<gray>Omnitool: <#00E5FF><bold><mode>", Text.ph("mode", mode.display())));
+            player.sendActionBar(Text.parse("<gray>Omnitool: <#5EE6B0><bold><mode>", Text.ph("mode", mode.display())));
         }
     }
 
@@ -140,7 +140,7 @@ public final class ToolManager {
         com.abyssalgens.perk.Perks.Rolled perk = plugin.perks().equipped(data, mode);
         lore.add(Text.item("<dark_gray>Soulbound · Unbreakable"));
         lore.add(Component.empty());
-        lore.add(Text.item("<gray>Mode: <#00E5FF><mode>", Text.ph("mode", mode.display())));
+        lore.add(Text.item("<gray>Mode: <#5EE6B0><mode>", Text.ph("mode", mode.display())));
         StringBuilder boost = new StringBuilder();
         for (com.abyssalgens.currency.Reward r : upgrades.boosts(mode)) {
             boost.append(' ').append(r.tag()).append(r.symbol()).append(" x")
@@ -160,7 +160,7 @@ public final class ToolManager {
         }
         if (!owned.isEmpty()) {
             lore.add(Component.empty());
-            lore.add(Text.item("<gradient:#00F5FF:#0066FF><bold>Enchants"));
+            lore.add(Text.item("<gradient:#7DF0C4:#F2C14E><bold>Enchants"));
             for (int i = 0; i < Math.min(owned.size(), MAX_LORE_ENCHANTS); i++) {
                 Enchant e = owned.get(i);
                 lore.add(Text.item(e.mark() + " <#4FC3F7><name> <white><level>",
@@ -171,11 +171,11 @@ public final class ToolManager {
             }
         }
         lore.add(Component.empty());
-        lore.add(Text.item("<#00B4FF>[F] <gray>Switch mode"));
-        lore.add(Text.item("<#00B4FF>[Right-Click] <gray>Open menu <dark_gray>(at the pond: cast)"));
+        lore.add(Text.item("<#2FBF8A>[F] <gray>Switch mode"));
+        lore.add(Text.item("<#2FBF8A>[Right-Click] <gray>Open menu <dark_gray>(at the pond: cast)"));
 
         item.editMeta(meta -> {
-            meta.displayName(Text.item("<gradient:#00F5FF:#0066FF><bold>Omnitool</bold></gradient> <dark_gray>(<#00E5FF><mode><dark_gray>)",
+            meta.displayName(Text.item("<gradient:#7DF0C4:#F2C14E><bold>Omnitool</bold></gradient> <dark_gray>(<#5EE6B0><mode><dark_gray>)",
                     Text.ph("mode", mode.display())));
             meta.lore(lore);
             meta.setUnbreakable(true);

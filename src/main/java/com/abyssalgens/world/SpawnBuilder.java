@@ -117,7 +117,7 @@ public final class SpawnBuilder {
         addChunks(FX - FZONE, FZ - FZONE, FX + FZONE, FZ + FZONE);
         addChunks(LX - LZONE, LZ - LZONE, LX + LZONE, LZ + LZONE);
         total = chunks.size();
-        Text.send(plugin, sender, "<#00E5FF>Building the spawn, the Mine, the Farm and the Lake in <white><world></white> (<total> chunks). This takes 3-5 minutes...",
+        Text.send(plugin, sender, "<#5EE6B0>Building the spawn, the Mine, the Farm and the Lake in <white><world></white> (<total> chunks). This takes 3-5 minutes...",
                 Text.ph("world", world.getName()), Text.ph("total", total));
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::terrainTick, 1L, 1L);
     }
@@ -150,7 +150,7 @@ public final class SpawnBuilder {
                 int percent = done * 100 / total;
                 if (percent >= lastPercent + 20 && percent < 100) {
                     lastPercent = percent - percent % 20;
-                    Text.send(plugin, sender, "<gray>Terrain: <#00E5FF><p>%", Text.ph("p", lastPercent));
+                    Text.send(plugin, sender, "<gray>Terrain: <#5EE6B0><p>%", Text.ph("p", lastPercent));
                 }
                 if (done == total) startDecorations();
             });
@@ -759,7 +759,7 @@ public final class SpawnBuilder {
             jobs.add(() -> bubble(bx, by, bz, br));
         }
 
-        Text.send(plugin, sender, "<gray>Terrain done. Placing <#00E5FF><n></#00E5FF> corals, kelp, spires, palms and bubbles...",
+        Text.send(plugin, sender, "<gray>Terrain done. Placing <#5EE6B0><n></#5EE6B0> corals, kelp, spires, palms and bubbles...",
                 Text.ph("n", jobs.size()));
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (int i = 0; i < 2 && !jobs.isEmpty(); i++) {
@@ -1243,21 +1243,21 @@ public final class SpawnBuilder {
             if (old.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) old.remove();
         }
         label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>ISLAND PORTAL</bold></gradient><newline><gray>Step on the pad to go to your island");
-        label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
-        label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
-        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");
-        label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>XP<newline><dark_gray>/warps to leave");
-        label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
-        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
-        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#00F5FF:#00B4FF:#0047FF><bold>ABYSSAL GENS</bold></gradient>");
+        label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
+        label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
+        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");
+        label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>XP<newline><dark_gray>/warps to leave");
+        label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
+        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
+        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#7DF0C4:#2FBF8A:#F2C14E><bold>ASCENDING GENS</bold></gradient>");
         skyLogo(key);
     }
 
-    /** The big Abyssal Gens logo high above spawn: look up to see it. */
+    /** The big AscendingGens logo high above spawn: look up to see it. */
     private void skyLogo(NamespacedKey key) {
         world.spawn(new Location(world, 0.5, FLOOR + 52, 0.5), TextDisplay.class, d -> {
-            d.text(Text.parse("<gradient:#00F5FF:#00B4FF:#0047FF:#B388FF><bold>✦ ABYSSAL GENS ✦</bold></gradient><newline>"
-                    + "<#7FDBFF>abyssalxgens.minehut.gg"));
+            d.text(Text.parse("<gradient:#7DF0C4:#2FBF8A:#F2C14E:#A57BFF><bold>✦ ASCENDING GENS ✦</bold></gradient><newline>"
+                    + "<#F4EBD9><italic>From Mortal to Divine"));
             d.setBillboard(Display.Billboard.CENTER);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);
             d.setShadowed(true);

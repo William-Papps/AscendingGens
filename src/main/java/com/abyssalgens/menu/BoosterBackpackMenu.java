@@ -143,7 +143,7 @@ public final class BoosterBackpackMenu extends Menu {
             click();
             new CrateMenu(plugin, viewer).open();
         });
-        set(46, Items.icon(Material.CHEST, "<#00E5FF><bold>Put All In", List.of(LINE,
+        set(46, Items.icon(Material.CHEST, "<#5EE6B0><bold>Put All In", List.of(LINE,
                 "<gray>Moves every crate potion in your",
                 "<gray>inventory into the backpack.",
                 "<dark_gray>Or click one potion in your inventory.",

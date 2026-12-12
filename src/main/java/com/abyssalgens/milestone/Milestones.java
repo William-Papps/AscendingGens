@@ -47,7 +47,7 @@ public final class Milestones {
     private record Base(String id, String name, String color, Material icon, String unit, ToLongFunction<PlayerData> stat) {}
 
     private static final List<Base> BASES = List.of(
-            new Base("mining", "Mining", "#00E5FF", Material.DIAMOND_PICKAXE, "blocks mined", PlayerData::blocksMined),
+            new Base("mining", "Mining", "#5EE6B0", Material.DIAMOND_PICKAXE, "blocks mined", PlayerData::blocksMined),
             new Base("farming", "Farming", "#3DDC84", Material.DIAMOND_HOE, "crops harvested", PlayerData::cropsHarvested),
             new Base("fishing", "Fishing", "#4FC3F7", Material.FISHING_ROD, "fish caught", PlayerData::fishCaught),
             new Base("prestige", "Prestige", "#FFD54F", Material.NETHER_STAR, "prestige", PlayerData::prestige));

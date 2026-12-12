@@ -30,7 +30,7 @@ public final class SelectorMenu extends Menu {
 
     public SelectorMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
         super(plugin, viewer, 6, plugin.models().gui().title("selector_" + mode.selectorKey(), mode.selectorName() + " Selector"),
-                Text.parse("<gradient:#00F5FF:#0066FF><bold>" + mode.selectorName() + " Selector"));
+                Text.parse("<gradient:#7DF0C4:#F2C14E><bold>" + mode.selectorName() + " Selector"));
         this.mode = mode;
     }
 
@@ -70,7 +70,7 @@ public final class SelectorMenu extends Menu {
             }
             lore.add("");
             if (selected) lore.add("<green>✔ Selected");
-            else if (unlocked) lore.add("<#00B4FF>➜ Click to select");
+            else if (unlocked) lore.add("<#2FBF8A>➜ Click to select");
             else lore.add("<red>🔒 Requires Prestige " + Format.full(tier.prestige()));
 
             String look = plugin.models().zone(mode, tier, selected ? "selected" : unlocked ? "open" : "locked");
@@ -87,7 +87,7 @@ public final class SelectorMenu extends Menu {
                 }
                 data.select(mode, tier.id());
                 viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 1.6f);
-                Text.send(plugin, viewer, "<gray>You're now " + verbing() + " <#00E5FF><tier><gray>.",
+                Text.send(plugin, viewer, "<gray>You're now " + verbing() + " <#5EE6B0><tier><gray>.",
                         Text.ph("tier", tier.name()));
                 plugin.tools().refresh(viewer);
                 plugin.views().refresh(viewer);

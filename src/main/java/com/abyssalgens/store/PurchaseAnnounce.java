@@ -83,7 +83,7 @@ public final class PurchaseAnnounce implements TabExecutor {
     public List<Component> lines(String name, String item, int[] face) {
         var yaml = plugin.store().yaml();
         List<String> text = yaml.getStringList("purchase-announce.lines");
-        if (text.isEmpty()) text = List.of("", "<gray>Thank you <#00E5FF><player></#00E5FF> for", "<gray>supporting the server!", "",
+        if (text.isEmpty()) text = List.of("", "<gray>Thank you <#5EE6B0><player></#5EE6B0> for", "<gray>supporting the server!", "",
                 "<gray>They purchased <bold><gradient:#FFD54F:#FF9100><item></gradient></bold>", "<gray>on our store!", "",
                 "<bold><rainbow>Congratulate them with GG!</rainbow></bold>");
         var ph = new net.kyori.adventure.text.minimessage.tag.resolver.TagResolver[]{

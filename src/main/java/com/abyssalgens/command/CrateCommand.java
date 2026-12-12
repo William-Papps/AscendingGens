@@ -62,7 +62,7 @@ public final class CrateCommand implements TabExecutor {
         long add = Math.max(1, amount);
         String name = Targets.nameOf(target, args[1]);
         plugin.data().edit(target.getUniqueId(), name, data -> plugin.crates().give(data, key, add));
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount>x <key>.", Text.ph("name", name),
+        Text.send(plugin, sender, "<#5EE6B0>Gave <name> <amount>x <key>.", Text.ph("name", name),
                 Text.ph("amount", add), Text.ph("key", key.name()));
         Player online = target.getPlayer();
         if (online != null) {

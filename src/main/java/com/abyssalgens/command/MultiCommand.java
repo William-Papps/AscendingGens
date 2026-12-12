@@ -70,7 +70,7 @@ public final class MultiCommand implements TabExecutor {
         }
 
         sender.sendMessage(Text.parse("<dark_gray><st>                                        "));
-        sender.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold><name>'s Multipliers</bold></gradient> <dark_gray>(all multiply together)",
+        sender.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold><name>'s Multipliers</bold></gradient> <dark_gray>(all multiply together)",
                 Text.ph("name", name)));
         for (Reward r : SHOWN) {
             if (pick != null && r != pick) continue;

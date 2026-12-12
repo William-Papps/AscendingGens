@@ -94,7 +94,7 @@ public final class EnchantMenu extends Menu {
             });
             lore.add("<gray>Used at the <white>" + m.area());
             lore.add("");
-            lore.add(held ? "<green>✔ Your Omnitool is in this mode" : "<#00B4FF>Click <gray>to switch your Omnitool");
+            lore.add(held ? "<green>✔ Your Omnitool is in this mode" : "<#2FBF8A>Click <gray>to switch your Omnitool");
             lore.add(viewing ? "<aqua>✓ Viewing its enchants" : "<gray>(and view its enchants)");
             set(MODE_SLOTS[i], plugin.tools().skinIcon(plugin.toolUpgrades().worn(data, m),
                     (viewing ? "<aqua><bold>" : "<white>") + m.display() + " Enchants", lore, viewing), e -> {
@@ -211,7 +211,7 @@ public final class EnchantMenu extends Menu {
         toolLore.add("<gray>New tools, new looks, bigger multis.");
         toolLore.add(LINE);
         toolLore.add("<yellow>➜ Click to open");
-        set(38, plugin.tools().skinIcon(skin, "<gradient:#FFD54F:#00E5FF><bold>Tool Upgrades", toolLore, true), e -> {
+        set(38, plugin.tools().skinIcon(skin, "<gradient:#FFD54F:#5EE6B0><bold>Tool Upgrades", toolLore, true), e -> {
             click();
             new ToolUpgradeMenu(plugin, viewer, mode).open();
         });

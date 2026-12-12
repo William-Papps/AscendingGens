@@ -357,7 +357,7 @@ public final class StaffCommand implements TabExecutor {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!tools().isStaff(p)) Text.send(plugin, p, "<gray>Chat was cleared by staff.");
         }
-        tools().notifyStaff("<white><by> <#00E5FF>cleared chat", Text.ph("by", by(sender)));
+        tools().notifyStaff("<white><by> <#5EE6B0>cleared chat", Text.ph("by", by(sender)));
     }
 
     private void muteChat(CommandSender sender) {
@@ -451,7 +451,7 @@ public final class StaffCommand implements TabExecutor {
         Target t = target(sender, args[0], false, false);
         if (t == null) return;
         tools().clearHistory(t.player().getUniqueId());
-        tools().notifyStaff("<white><by> <#00E5FF>wiped <white><name><gray>'s history <dark_gray>(active mutes/bans stay)",
+        tools().notifyStaff("<white><by> <#5EE6B0>wiped <white><name><gray>'s history <dark_gray>(active mutes/bans stay)",
                 Text.ph("by", by(sender)), Text.ph("name", t.name()));
     }
 
@@ -467,11 +467,11 @@ public final class StaffCommand implements TabExecutor {
         }
         boolean on = tools().toggleFreeze(t.online());
         if (on) {
-            Text.send(plugin, t.online(), "<#00E5FF><bold>You have been frozen.</bold> <white>Don't log out: <gray>a staff member will talk to you.");
+            Text.send(plugin, t.online(), "<#5EE6B0><bold>You have been frozen.</bold> <white>Don't log out: <gray>a staff member will talk to you.");
         } else {
             Text.send(plugin, t.online(), "<#3DDC84>You're unfrozen. You can move again.");
         }
-        tools().notifyStaff("<white><by> " + (on ? "<#00E5FF>froze" : "<#3DDC84>unfroze") + " <white><name>",
+        tools().notifyStaff("<white><by> " + (on ? "<#5EE6B0>froze" : "<#3DDC84>unfroze") + " <white><name>",
                 Text.ph("by", by(sender)), Text.ph("name", t.name()));
     }
 

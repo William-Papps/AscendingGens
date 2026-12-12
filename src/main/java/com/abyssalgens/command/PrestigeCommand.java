@@ -87,7 +87,7 @@ public final class PrestigeCommand implements TabExecutor {
             Text.send(plugin, player, "<gray>Prestige Points: <#FFB74D>✪ <pts> <dark_gray>(/pshop)",
                     Text.ph("pts", Format.full(data.prestigePoints())));
             if (can > 0) {
-                Text.send(plugin, player, "<#00E5FF>You can prestige <white><n></white> time<s> right now! <gray>Type <white>/prestige max",
+                Text.send(plugin, player, "<#5EE6B0>You can prestige <white><n></white> time<s> right now! <gray>Type <white>/prestige max",
                         Text.ph("n", Format.full(can)), Text.ph("s", can == 1 ? "" : "s"));
             } else {
                 Text.send(plugin, player, "<gray>Farming gives the most XP!");
@@ -136,7 +136,7 @@ public final class PrestigeCommand implements TabExecutor {
         int p = data.prestige();
         var tok = com.abyssalgens.currency.Currency.TOKENS;
         double m = data.get(com.abyssalgens.currency.Currency.MONEY), t = data.get(tok);
-        Text.send(plugin, player, "<gradient:#00F5FF:#B388FF><bold>Prestige Costs</bold></gradient> <gray>(you are Prestige <white>"
+        Text.send(plugin, player, "<gradient:#7DF0C4:#B388FF><bold>Prestige Costs</bold></gradient> <gray>(you are Prestige <white>"
                 + Format.full(p) + "<gray>)");
         Text.send(plugin, player, "<gray>You have <#3DDC84>$" + Format.compact(m) + " <gray>and " + tok.tag() + tok.symbol() + Format.compact(t));
         if (p >= leveling.maxPrestige()) {
@@ -162,7 +162,7 @@ public final class PrestigeCommand implements TabExecutor {
         }
         Text.send(plugin, player, " " + sb);
         long can = leveling.available(data);
-        Text.send(plugin, player, can > 0 ? "<#00E5FF>You can prestige <white>" + Format.full(can) + "<#00E5FF> time" + (can == 1 ? "" : "s")
+        Text.send(plugin, player, can > 0 ? "<#5EE6B0>You can prestige <white>" + Format.full(can) + "<#5EE6B0> time" + (can == 1 ? "" : "s")
                 + " right now. <gray>/prestige max" : "<gray>Prestiging also needs the Level (see /prestige).");
     }
     private static final List<String> ADMIN_ACTIONS = List.of("give", "take", "set");
@@ -221,7 +221,7 @@ public final class PrestigeCommand implements TabExecutor {
             plugin.tools().refresh(online);
             plugin.views().refresh(online);
         }
-        Text.send(plugin, sender, "<gray>Done. <#00E5FF><name><gray> is now <#B388FF>Prestige <p><gray>.",
+        Text.send(plugin, sender, "<gray>Done. <#5EE6B0><name><gray> is now <#B388FF>Prestige <p><gray>.",
                 Text.ph("name", name), Text.ph("p", Format.full(result[0])));
         return true;
     }

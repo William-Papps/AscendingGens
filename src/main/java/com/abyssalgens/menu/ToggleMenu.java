@@ -18,7 +18,7 @@ public final class ToggleMenu extends Menu {
     private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
 
     public ToggleMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#00E5FF:#C77DFF><bold>Toggles"));
+        super(plugin, viewer, 5, Text.parse("<gradient:#5EE6B0:#C77DFF><bold>Toggles"));
     }
 
     @Override

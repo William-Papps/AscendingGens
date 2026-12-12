@@ -44,11 +44,11 @@ public final class Tutorial implements Listener {
 
     private enum Step {
         ISLAND("Create your island", "<gray>Your island is where your generators make Money.",
-                "<gray>Click <click:run_command:'/is'><#00E5FF><u>/is</u></#00E5FF></click><gray> and create one, then go there.", "/is", null),
+                "<gray>Click <click:run_command:'/is'><#5EE6B0><u>/is</u></#5EE6B0></click><gray> and create one, then go there.", "/is", null),
         SHOP("Look at the Shop", "<gray>The Shop sells generators, blocks and Sell Wands.",
-                "<gray>Click <click:run_command:'/shop'><#00E5FF><u>/shop</u></#00E5FF></click><gray> to open it.", "/shop", null),
+                "<gray>Click <click:run_command:'/shop'><#5EE6B0><u>/shop</u></#5EE6B0></click><gray> to open it.", "/shop", null),
         BUY_GEN("Buy a generator", "<gray>Generators make drops worth Money, all the time.",
-                "<gray>In <click:run_command:'/gens'><#00E5FF><u>/gens</u></#00E5FF></click><gray> buy the first generator.", "/gens", null),
+                "<gray>In <click:run_command:'/gens'><#5EE6B0><u>/gens</u></#5EE6B0></click><gray> buy the first generator.", "/gens", null),
         PLACE_GEN("Place your generator", "<gray>Place the generator anywhere on your island.",
                 "<gray>It drops items on top: walk over them, then <white>/sell<gray>.", "/is", (t, p) -> t.islandHome(p)),
         STACK_GEN("Stack your generators", "<gray>Generators of the same tier stack into one block.",
@@ -58,23 +58,23 @@ public final class Tutorial implements Listener {
         COLLECTOR("Open your Collector", "<gray>While you're away, drops go into the Infinite Collector.",
                 "<gray>Right-click it to sell them or turn on auto-sell.", "/collector", null),
         GO_MINE("Go to the Mine", "<gray>Mining with your Omnitool gives <#4FC3F7>Tokens<gray> for enchants.",
-                "<gray>Follow the arrow, or click <click:run_command:'/mine'><#00E5FF><u>/mine</u></#00E5FF></click><gray>.", "/mine", (t, p) -> t.center(p, "mine")),
+                "<gray>Follow the arrow, or click <click:run_command:'/mine'><#5EE6B0><u>/mine</u></#5EE6B0></click><gray>.", "/mine", (t, p) -> t.center(p, "mine")),
         MINE("Mine 25 blocks", "<gray>Every block pays <#4FC3F7>Tokens<gray>. Spend them on enchants:",
                 "<gray>right-click your Omnitool and pick Enchants.", null, (t, p) -> t.center(p, "mine")),
         GO_FARM("Go to the Farm", "<gray>Farming gives <#3DDC84>XP<gray>. XP gives Levels, and Levels let you prestige.",
-                "<gray>Follow the arrow, or click <click:run_command:'/farm'><#00E5FF><u>/farm</u></#00E5FF></click><gray>.", "/farm", (t, p) -> t.center(p, "farm")),
+                "<gray>Follow the arrow, or click <click:run_command:'/farm'><#5EE6B0><u>/farm</u></#5EE6B0></click><gray>.", "/farm", (t, p) -> t.center(p, "farm")),
         FARM("Harvest 25 crops", "<gray>Hit crops with your Omnitool (it turns into a hoe by itself).",
                 "<gray>Watch your Level go up on the XP bar.", null, (t, p) -> t.center(p, "farm")),
         PRESTIGE("Learn about Prestige", "<gray>At a high enough Level you can <white>Prestige<gray>: rewards x1.01 each time,",
-                "<gray>better ores, crops and fish, and Gen Slots. Click <click:run_command:'/prestige'><#00E5FF><u>/prestige</u></#00E5FF></click><gray>.", "/prestige", null),
+                "<gray>better ores, crops and fish, and Gen Slots. Click <click:run_command:'/prestige'><#5EE6B0><u>/prestige</u></#5EE6B0></click><gray>.", "/prestige", null),
         GO_LAKE("Go to the Lake", "<gray>Fishing gives <#C77DFF>Pearls<gray>, which hatch pets.",
-                "<gray>Follow the arrow, or click <click:run_command:'/lake'><#00E5FF><u>/lake</u></#00E5FF></click><gray>.", "/lake", (t, p) -> t.center(p, "pond")),
+                "<gray>Follow the arrow, or click <click:run_command:'/lake'><#5EE6B0><u>/lake</u></#5EE6B0></click><gray>.", "/lake", (t, p) -> t.center(p, "pond")),
         FISH("Catch 5 fish", "<gray>Right-click the water with your Omnitool once:",
                 "<gray>it keeps catching by itself.", null, (t, p) -> t.center(p, "pond")),
         PET_EGG("Visit the Pet Egg", "<gray>Spend Pearls on the big egg by the lake to hatch pets.",
                 "<gray>Click the egg to open it.", null, (t, p) -> t.egg(p)),
         PETS("Look at your pets", "<gray>Pets boost your Tokens and Money. Equip your best ones,",
-                "<gray>and forge duplicates into stronger pets. Click <click:run_command:'/pets'><#00E5FF><u>/pets</u></#00E5FF></click><gray>.", "/pets", null);
+                "<gray>and forge duplicates into stronger pets. Click <click:run_command:'/pets'><#5EE6B0><u>/pets</u></#5EE6B0></click><gray>.", "/pets", null);
 
         final String title, line1, line2, command;
         final Target target;
@@ -125,7 +125,7 @@ public final class Tutorial implements Listener {
         PlayerData data = plugin.data().get(player.getUniqueId());
         if (data == null) return;
         data.tutorialDone(false);
-        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ TUTORIAL ✦</bold></gradient> <gray>Follow the arrow at the top of your screen."
+        player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ TUTORIAL ✦</bold></gradient> <gray>Follow the arrow at the top of your screen."
                 + " <click:run_command:'/tutorial skip'><red>[Quit]</red></click>"));
         go(player, data, 0);
     }
@@ -137,14 +137,14 @@ public final class Tutorial implements Listener {
         data.tutorialDone(true);
         data.tutorialStep(-1);
         clear(player.getUniqueId());
-        Text.send(plugin, player, "<gray>Tutorial skipped. Start it again any time with <click:run_command:'/tutorial'><#00E5FF><u>/tutorial</u></#00E5FF></click><gray>.");
+        Text.send(plugin, player, "<gray>Tutorial skipped. Start it again any time with <click:run_command:'/tutorial'><#5EE6B0><u>/tutorial</u></#5EE6B0></click><gray>.");
     }
 
     /** Skips just the current step. */
     public void next(Player player) {
         PlayerData data = plugin.data().get(player.getUniqueId());
         if (!active(data)) {
-            Text.send(plugin, player, "<gray>You're not doing the tutorial. Start it with <#00E5FF>/tutorial<gray>.");
+            Text.send(plugin, player, "<gray>You're not doing the tutorial. Start it with <#5EE6B0>/tutorial<gray>.");
             return;
         }
         complete(player, data, false);
@@ -182,7 +182,7 @@ public final class Tutorial implements Listener {
         baseline.put(player.getUniqueId(), stat(data, step));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.4f);
         player.sendMessage(Text.parse(""));
-        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>Tutorial " + (index + 1) + "/" + STEPS.length
+        player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>Tutorial " + (index + 1) + "/" + STEPS.length
                 + ":</bold></gradient> <white><bold>" + step.title));
         player.sendMessage(Text.parse(" " + step.line1));
         player.sendMessage(Text.parse(" " + step.line2));
@@ -206,12 +206,12 @@ public final class Tutorial implements Listener {
         clear(player.getUniqueId());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
         player.showTitle(net.kyori.adventure.title.Title.title(
-                Text.parse("<gradient:#00F5FF:#B388FF><bold>TUTORIAL DONE!"),
+                Text.parse("<gradient:#7DF0C4:#B388FF><bold>TUTORIAL DONE!"),
                 Text.parse("<gray>Have fun in the Abyss")));
         player.sendMessage(Text.parse(""));
-        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ You finished the tutorial! ✦"));
+        player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ You finished the tutorial! ✦"));
         player.sendMessage(Text.parse(" <gray>Generators → <#3DDC84>Money<gray>  ·  Mining → <#4FC3F7>Tokens<gray>  ·  Farming → <#3DDC84>XP<gray>  ·  Fishing → <#C77DFF>Pearls"));
-        player.sendMessage(Text.parse(" <gray>Everything is in the <white>Menu compass<gray> (hotbar slot 9). Replay with <#00E5FF>/tutorial<gray>."));
+        player.sendMessage(Text.parse(" <gray>Everything is in the <white>Menu compass<gray> (hotbar slot 9). Replay with <#5EE6B0>/tutorial<gray>."));
     }
 
     /** Join: offer it to new players, or bring back the boss bar for players in the middle of it. */
@@ -224,7 +224,7 @@ public final class Tutorial implements Listener {
             return;
         }
         player.sendMessage(Text.parse(""));
-        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ Welcome to Abyssal Gens! ✦"));
+        player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ Welcome to AscendingGens! ✦"));
         player.sendMessage(Text.parse(" <gray>New here? A quick tutorial shows you around: your island, the shop, the worlds, prestige and pets."));
         player.sendMessage(Text.parse(" <click:run_command:'/tutorial start'><hover:show_text:'<gray>Start the tutorial'><green><bold>[Start Tutorial]</bold></green></hover></click>"
                 + "   <click:run_command:'/tutorial skip'><hover:show_text:'<gray>You can start it later with /tutorial'><red>[Skip]</red></hover></click>"));
@@ -304,7 +304,7 @@ public final class Tutorial implements Listener {
         title.append(progress(player, data, step));
         if (target != null) {
             double dist = player.getLocation().distance(target);
-            if (dist > 3) title.append("  <#00E5FF><bold>").append(arrow(player, target)).append("</bold> <gray>").append((int) dist).append("m");
+            if (dist > 3) title.append("  <#5EE6B0><bold>").append(arrow(player, target)).append("</bold> <gray>").append((int) dist).append("m");
             else title.append("  <green>You're here!");
         } else if (step.command != null) {
             title.append("  <gray>(").append(step.command).append(")");
@@ -364,7 +364,7 @@ public final class Tutorial implements Listener {
         TextDisplay spawned = world.spawn(at, TextDisplay.class, d -> {
             d.setPersistent(false);
             d.setVisibleByDefault(false);
-            d.text(Text.parse("<gradient:#00F5FF:#B388FF><bold>" + text + "</bold></gradient>\n<#00E5FF><bold>▼ ▼ ▼"));
+            d.text(Text.parse("<gradient:#7DF0C4:#B388FF><bold>" + text + "</bold></gradient>\n<#5EE6B0><bold>▼ ▼ ▼"));
             d.setBillboard(Display.Billboard.CENTER);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);
             d.setShadowed(true);

@@ -87,7 +87,7 @@ public final class ReportCommand implements TabExecutor, Listener {
             if (!p.isOnline() || !plugin.staffTools().can(p, "reports")) return;
             int open = plugin.reports().openCount();
             if (open > 0) Text.send(plugin, p, "<hover:show_text:'<gray>Click to open the queue'><click:run_command:'/staff reports'>"
-                    + "<#FF5252>⚑ <white>" + open + "<gray> open report" + (open == 1 ? "" : "s") + ". <#00E5FF><u>/staff reports</u></click></hover>");
+                    + "<#FF5252>⚑ <white>" + open + "<gray> open report" + (open == 1 ? "" : "s") + ". <#5EE6B0><u>/staff reports</u></click></hover>");
         }, 60L);
     }
 

@@ -46,7 +46,7 @@ TEST_PLAYER = os.environ.get("AG_TEST_PLAYER", "DevTester")
 RCON_PORT = int(os.environ.get("AG_RCON_PORT", "25581"))  # 25565/25575 are often taken by other local servers
 GAME_PORT = int(os.environ.get("AG_GAME_PORT", "25580"))
 PACK_PORT = 8765
-JAR_NAME = "AbyssalGens-1.0.0.jar"
+JAR_NAME = "AscendingGens-1.0.0.jar"
 
 
 # ------------------------------------------------------------------ helpers
@@ -149,13 +149,13 @@ def cmd_setup(_args: list[str]) -> None:
 def _patch_plugin_config() -> None:
     """Point the plugin's resource-pack block at the local pack server (exists after the plugin's first start)."""
     import re
-    sha_file = ROOT / "resourcepack" / "AbyssalGens-Pack.sha1.txt"
+    sha_file = ROOT / "resourcepack" / "AscendingGens-Pack.sha1.txt"
     for cfg in (SERVER / "plugins").glob("*/config.yml"):
         text = cfg.read_text(encoding="utf-8")
         m = re.search(r"^resource-pack:\n((?:[ \t]+.*\n)+)", text, re.M)
         if not m or not sha_file.exists():
             continue
-        pack_zip = next((p.name for p in (ROOT / "resourcepack").glob("*-Pack.zip")), "AbyssalGens-Pack.zip")
+        pack_zip = next((p.name for p in (ROOT / "resourcepack").glob("*-Pack.zip")), "AscendingGens-Pack.zip")
         block = m.group(1)
         block = re.sub(r"(?m)^(\s+enabled:).*$", r"\1 true", block, count=1)
         block = re.sub(r"(?m)^(\s+url:).*$", rf'\1 "http://127.0.0.1:{PACK_PORT}/{pack_zip}"', block, count=1)

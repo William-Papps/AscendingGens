@@ -19,7 +19,7 @@ public final class LeaderboardsMenu extends Menu {
     private static final int[] SLOTS = {11, 13, 15, 20, 22, 24, 29, 31, 33};
 
     public LeaderboardsMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#FFD54F:#00E5FF><bold>Leaderboards"));
+        super(plugin, viewer, 5, Text.parse("<gradient:#FFD54F:#5EE6B0><bold>Leaderboards"));
     }
 
     @Override
@@ -35,7 +35,7 @@ public final class LeaderboardsMenu extends Menu {
                     Entry e = list.get(n);
                     String color = n == 0 ? "<#FFD700>" : n == 1 ? "<#E0E0E0>" : n == 2 ? "<#FF8A65>" : "<gray>";
                     boolean you = e.id().equals(viewer.getUniqueId());
-                    lore.add(color + "#" + (n + 1) + " " + (you ? "<#00E5FF><bold>" : "<white>") + e.name() + "<reset> <dark_gray>- " + board.format(e.value()));
+                    lore.add(color + "#" + (n + 1) + " " + (you ? "<#5EE6B0><bold>" : "<white>") + e.name() + "<reset> <dark_gray>- " + board.format(e.value()));
                 } else {
                     lore.add("<dark_gray>#" + (n + 1) + " ---");
                 }
@@ -51,7 +51,7 @@ public final class LeaderboardsMenu extends Menu {
                 new LeaderboardMenu(plugin, viewer, board).open();
             });
         }
-        set(4, Items.icon(Material.GOLDEN_HELMET, "<gradient:#FFD54F:#00E5FF><bold>Leaderboards", List.of(
+        set(4, Items.icon(Material.GOLDEN_HELMET, "<gradient:#FFD54F:#5EE6B0><bold>Leaderboards", List.of(
                 "<gray>The top 10 of every board,",
                 "<gray>and where you are on each.",
                 "",

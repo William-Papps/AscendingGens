@@ -85,7 +85,7 @@ public final class ForgeMenu extends Menu {
             final int index = i;
             if (i < inputs.size()) {
                 Ring r = Ring.parse(inputs.get(i));
-                set(INPUTS[i], rings.icon(r, List.of("<#00B4FF>Click <gray>to take it out")), e -> {
+                set(INPUTS[i], rings.icon(r, List.of("<#2FBF8A>Click <gray>to take it out")), e -> {
                     if (busy) return;
                     click();
                     inputs.remove(index);
@@ -119,7 +119,7 @@ public final class ForgeMenu extends Menu {
             fl.addAll(sum);
             fl.add("<gray>You get: " + rings.name(out) + " " + out.type().tag() + "+" + Rings.pct(out.percent()) + "%");
             fl.add(LINE);
-            fl.add("<#00B4FF>Click <gray>to fuse!");
+            fl.add("<#2FBF8A>Click <gray>to fuse!");
             set(FORGE, look(Items.icon(Material.ANVIL, "<gradient:#FF8A3D:#FFD54F><bold>⚒ FUSE", fl, true), rings.ui("forge")),
                     e -> forge(data));
             set(RESULT, rings.icon(out, List.of("<dark_gray>What you'll get")));
@@ -146,7 +146,7 @@ public final class ForgeMenu extends Menu {
             extra.add("<gray>Owned: <white>" + Format.full(count) + (on > 0 ? " <dark_gray>(" + on + " equipped)" : ""));
             if (free <= on) extra.add("<yellow>⚠ Uses an equipped copy");
             extra.add("");
-            extra.add(inputs.size() >= INPUTS.length ? "<red>The forge is full." : "<#00B4FF>Click <gray>to put it in the forge");
+            extra.add(inputs.size() >= INPUTS.length ? "<red>The forge is full." : "<#2FBF8A>Click <gray>to put it in the forge");
             ItemStack item = rings.icon(r, extra);
             item.setAmount(Math.max(1, Math.min(free, item.getMaxStackSize())));
             set(OWNED_FROM + i, item, e -> {
@@ -169,11 +169,11 @@ public final class ForgeMenu extends Menu {
         ItemStack bar = Items.filler(Material.ORANGE_STAINED_GLASS_PANE);
         for (int s = 45; s < 54; s++) set(s, bar);
         if (page > 0) {
-            set(45, look(Items.icon(Material.ARROW, "<#00E5FF><bold>← Previous page", List.of("<gray>Page " + page + "/" + pages)),
+            set(45, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>← Previous page", List.of("<gray>Page " + page + "/" + pages)),
                     plugin.models().crateItem("menu_prev")), e -> { click(); page--; redraw(); });
         }
         if (page < pages - 1) {
-            set(53, look(Items.icon(Material.ARROW, "<#00E5FF><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + pages)),
+            set(53, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + pages)),
                     plugin.models().crateItem("menu_next")), e -> { click(); page++; redraw(); });
         }
         if (locked == null) {
@@ -181,7 +181,7 @@ public final class ForgeMenu extends Menu {
             fl.add((filter == null ? "<green>▶ " : "<dark_gray>  ") + "<white>All rings");
             for (RingType t : RingType.values()) fl.add((filter == t ? "<green>▶ " : "<dark_gray>  ") + t.tag() + t.display + " Rings");
             fl.add("");
-            fl.add("<#00B4FF>Click <gray>for the next · <#00B4FF>Right-click <gray>for the last");
+            fl.add("<#2FBF8A>Click <gray>for the next · <#2FBF8A>Right-click <gray>for the last");
             set(46, look(Items.icon(Material.HOPPER, "<#FF8A3D><bold>Show: " + (filter == null ? "All" : filter.display), fl),
                     rings.ui("filter")), e -> {
                 click();
@@ -196,7 +196,7 @@ public final class ForgeMenu extends Menu {
         }
         set(47, rings.finderButton(data), e -> { if (!busy && rings.finderClick(viewer, data, e)) redraw(); });
         set(48, look(Items.icon(Material.GOLD_NUGGET, "<#E879F9><bold>← Your Rings", List.of(
-                "<gray>Equip your rings.", "", "<#00B4FF>Click <gray>to open")), rings.ui("info")), e -> {
+                "<gray>Equip your rings.", "", "<#2FBF8A>Click <gray>to open")), rings.ui("info")), e -> {
             click();
             new RingsMenu(plugin, viewer).open();
         });
@@ -204,7 +204,7 @@ public final class ForgeMenu extends Menu {
                 e -> viewer.closeInventory());
         if (!inputs.isEmpty()) {
             set(50, look(Items.icon(Material.BUCKET, "<red><bold>Empty the Forge", List.of(
-                    "<gray>Takes every ring back out.", "", "<#00B4FF>Click <gray>to empty")), rings.ui("unequip")), e -> {
+                    "<gray>Takes every ring back out.", "", "<#2FBF8A>Click <gray>to empty")), rings.ui("unequip")), e -> {
                 if (busy) return;
                 click();
                 inputs.clear();

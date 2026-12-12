@@ -138,7 +138,7 @@ public final class PetManager {
                 if (list.isEmpty()) continue;
                 Material eggIcon = Material.matchMaterial(e.getString("icon", "SNIFFER_EGG"));
                 if (eggIcon == null || !eggIcon.isItem()) eggIcon = Material.SNIFFER_EGG;
-                eggs.put(eggId, new Egg(eggId, eggs.size(), e.getString("name", eggId), e.getString("color", "#00E5FF"),
+                eggs.put(eggId, new Egg(eggId, eggs.size(), e.getString("name", eggId), e.getString("color", "#5EE6B0"),
                         e.getInt("prestige", 0), Math.max(0, e.getDouble("price", 100)), Collections.unmodifiableList(list),
                         eggIcon));
             }

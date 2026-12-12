@@ -88,11 +88,11 @@ public final class SelectorNpcs implements Listener {
             v.setCustomNameVisible(true);
             switch (type) {
                 case "ore" -> {
-                    v.customName(Text.parse("<gradient:#00F5FF:#0066FF><bold>Ore Selector"));
+                    v.customName(Text.parse("<gradient:#7DF0C4:#F2C14E><bold>Ore Selector"));
                     v.setProfession(Villager.Profession.TOOLSMITH);
                 }
                 case "crop" -> {
-                    v.customName(Text.parse("<gradient:#3DDC84:#00B4FF><bold>Crop Selector"));
+                    v.customName(Text.parse("<gradient:#3DDC84:#2FBF8A><bold>Crop Selector"));
                     v.setProfession(Villager.Profession.FARMER);
                 }
                 case "rings" -> {
@@ -104,7 +104,7 @@ public final class SelectorNpcs implements Listener {
                     v.setProfession(Villager.Profession.WEAPONSMITH);
                 }
                 default -> {
-                    v.customName(Text.parse("<gradient:#00E5FF:#3D5AFE><bold>Fish Selector"));
+                    v.customName(Text.parse("<gradient:#5EE6B0:#3D5AFE><bold>Fish Selector"));
                     v.setProfession(Villager.Profession.FISHERMAN);
                 }
             }

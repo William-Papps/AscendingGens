@@ -89,7 +89,7 @@ public final class RingsMenu extends Menu {
                 List<String> extra = new ArrayList<>();
                 extra.add("<dark_gray>Slot " + (i + 1) + (passSlot ? " · gamepass slot" : ""));
                 if (i >= slots) extra.add("<red>Not counting: this slot needs the Extra Ring Slot gamepass.");
-                extra.add("<#00B4FF>Click <gray>to take it off");
+                extra.add("<#2FBF8A>Click <gray>to take it off");
                 set(slot, rings.icon(r, extra), e -> {
                     click();
                     rings.unequipAt(data, index);
@@ -105,7 +105,7 @@ public final class RingsMenu extends Menu {
                         "<gray>One more ring at once with the",
                         "<#FFD54F>Extra Ring Slot <gray>gamepass.",
                         "",
-                        "<#00B4FF>Click <gray>to see the gamepasses")), rings.ui("slot_locked")), e -> {
+                        "<#2FBF8A>Click <gray>to see the gamepasses")), rings.ui("slot_locked")), e -> {
                     click();
                     viewer.closeInventory();
                     viewer.performCommand("gamepasses");
@@ -132,8 +132,8 @@ public final class RingsMenu extends Menu {
             extra.add("");
             if (on >= count) extra.add("<dark_gray>Every copy is equipped.");
             else if (full) extra.add("<red>No empty slot: <gray>take a ring off first.");
-            else extra.add("<#00B4FF>Click <gray>to equip");
-            if (on > 0) extra.add("<#00B4FF>Right-click <gray>to take one off");
+            else extra.add("<#2FBF8A>Click <gray>to equip");
+            if (on > 0) extra.add("<#2FBF8A>Right-click <gray>to take one off");
             ItemStack item = rings.icon(r, extra);
             item.setAmount(Math.max(1, Math.min(count, item.getMaxStackSize())));
             set(OWNED_FROM + i, item, e -> {
@@ -169,11 +169,11 @@ public final class RingsMenu extends Menu {
         ItemStack bar = pane(Material.MAGENTA_STAINED_GLASS_PANE);
         for (int s = 45; s < 54; s++) set(s, bar);
         if (page > 0) {
-            set(45, look(Items.icon(Material.ARROW, "<#00E5FF><bold>← Previous page", List.of("<gray>Page " + page + "/" + pages)),
+            set(45, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>← Previous page", List.of("<gray>Page " + page + "/" + pages)),
                     plugin.models().crateItem("menu_prev")), e -> { click(); page--; redraw(); });
         }
         if (page < pages - 1) {
-            set(53, look(Items.icon(Material.ARROW, "<#00E5FF><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + pages)),
+            set(53, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + pages)),
                     plugin.models().crateItem("menu_next")), e -> { click(); page++; redraw(); });
         }
         // filter
@@ -181,7 +181,7 @@ public final class RingsMenu extends Menu {
         fl.add((filter == null ? "<green>▶ " : "<dark_gray>  ") + "<white>All rings");
         for (RingType t : RingType.values()) fl.add((filter == t ? "<green>▶ " : "<dark_gray>  ") + t.tag() + t.display + " Rings");
         fl.add("");
-        fl.add("<#00B4FF>Click <gray>for the next · <#00B4FF>Right-click <gray>for the last");
+        fl.add("<#2FBF8A>Click <gray>for the next · <#2FBF8A>Right-click <gray>for the last");
         set(46, look(Items.icon(Material.HOPPER, "<#E879F9><bold>Show: " + (filter == null ? "All" : filter.display), fl),
                 rings.ui("filter")), e -> {
             click();
@@ -197,7 +197,7 @@ public final class RingsMenu extends Menu {
                 "<gray>Fills your slots with your",
                 "<gray>strongest rings (any type).",
                 "",
-                "<#00B4FF>Click <gray>to equip")), rings.ui("best")), e -> {
+                "<#2FBF8A>Click <gray>to equip")), rings.ui("best")), e -> {
             if (data.totalRings() <= 0) { deny(); return; }
             rings.equipBest(data);
             viewer.playSound(viewer.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.3f);
@@ -207,7 +207,7 @@ public final class RingsMenu extends Menu {
                 "<gray>Pick the zone your rings come from.",
                 "<gray>Now: " + rings.zoneTag(zone) + "Zone " + zone,
                 "",
-                "<#00B4FF>Click <gray>to open")), rings.ui("zones")), e -> {
+                "<#2FBF8A>Click <gray>to open")), rings.ui("zones")), e -> {
             click();
             new RingZoneMenu(plugin, viewer).open();
         });
@@ -216,7 +216,7 @@ public final class RingsMenu extends Menu {
         set(50, look(Items.icon(Material.SHEARS, "<red><bold>Take All Off", List.of(
                 "<gray>Takes every ring off.",
                 "",
-                "<#00B4FF>Click <gray>to take them off")), rings.ui("unequip")), e -> {
+                "<#2FBF8A>Click <gray>to take them off")), rings.ui("unequip")), e -> {
             if (data.equippedRings().isEmpty()) { deny(); return; }
             click();
             rings.unequipAll(data);
@@ -227,7 +227,7 @@ public final class RingsMenu extends Menu {
                 "<gray>Fuse 2 rings of the same type:",
                 "<gray>boosts add up, plus a <#FFD54F>star<gray>.",
                 "",
-                "<#00B4FF>Click <gray>to open")), rings.ui("forge")), e -> {
+                "<#2FBF8A>Click <gray>to open")), rings.ui("forge")), e -> {
             click();
             new ForgeMenu(plugin, viewer).open();
         });

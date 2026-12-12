@@ -26,7 +26,7 @@ public final class KitMenu extends Menu {
     private BukkitTask ticker;
 
     public KitMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, rows(plugin.kits().all().size()), Text.parse("<gradient:#00E5FF:#7C4DFF><bold>Rank Kits</bold></gradient>"));
+        super(plugin, viewer, rows(plugin.kits().all().size()), Text.parse("<gradient:#5EE6B0:#7C4DFF><bold>Rank Kits</bold></gradient>"));
         this.slots = layout(plugin.kits().all().size());
     }
 
@@ -74,7 +74,7 @@ public final class KitMenu extends Menu {
         List<Kits.Kit> all = kits.all();
         int size = getInventory().getSize();
 
-        set(4, Items.icon(Material.CHEST, "<gradient:#00E5FF:#7C4DFF><bold>Rank Kits</bold></gradient>", List.of(
+        set(4, Items.icon(Material.CHEST, "<gradient:#5EE6B0:#7C4DFF><bold>Rank Kits</bold></gradient>", List.of(
                 LINE,
                 "<gray>Your rank: " + (best == null ? "<red>none" : best.styled()),
                 "",

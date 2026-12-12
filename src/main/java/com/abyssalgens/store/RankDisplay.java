@@ -329,8 +329,8 @@ public final class RankDisplay implements Listener {
         List<Component> out = new ArrayList<>();
         for (int i = 0; i < Store.FRAMES; i++) {
             double phase = -1.0 + 2.0 * i / Store.FRAMES;
-            out.add(Text.parse("<gradient:#00F5FF:#0047FF:#B388FF:#00F5FF:" + String.format(Locale.ROOT, "%.3f", phase)
-                    + "><bold>ABYSSAL GENS</bold></gradient>"));
+            out.add(Text.parse("<gradient:#7DF0C4:#F2C14E:#A57BFF:#7DF0C4:" + String.format(Locale.ROOT, "%.3f", phase)
+                    + "><bold>ASCENDING GENS</bold></gradient>"));
         }
         return out;
     }

@@ -39,7 +39,7 @@ import java.util.logging.Level;
 
 /**
  * Phase 33A: inventory snapshots for staff. Saved every few minutes (only when the inventory changed), on logout,
- * on death (with world, position and cause) and right before a restore. Stored in plugins/AbyssalGens/inventories/<uuid>.yml.
+ * on death (with world, position and cause) and right before a restore. Stored in plugins/AscendingGens/inventories/<uuid>.yml.
  *
  * Restoring REPLACES the player's whole inventory (after saving it as a "Before restore" snapshot), and each snapshot
  * can only be restored once. Items a player dropped on death are tagged with their death snapshot; restoring that

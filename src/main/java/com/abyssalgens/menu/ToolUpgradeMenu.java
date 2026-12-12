@@ -37,7 +37,7 @@ public final class ToolUpgradeMenu extends Menu {
     private int page = -1; // -1 = jump to the page with the next upgrade
 
     public ToolUpgradeMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#FFD54F:#00E5FF><bold>" + mode.display() + " Upgrades"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#FFD54F:#5EE6B0><bold>" + mode.display() + " Upgrades"));
         this.mode = mode;
     }
 

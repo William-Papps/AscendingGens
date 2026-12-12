@@ -74,7 +74,7 @@ public final class IslandManager {
     private final GenDrops drops;
     private final File folder;
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "AbyssalGens-Islands");
+        Thread t = new Thread(r, "AscendingGens-Islands");
         t.setDaemon(true);
         return t;
     });
@@ -354,7 +354,7 @@ public final class IslandManager {
             Player online = Bukkit.getPlayer(island.owner());
             if (online != null) {
                 com.abyssalgens.util.Teleports.send(plugin, online, home(island));
-                Text.send(plugin, online, "<#00E5FF>Your island <white><name></white> is ready! <gray>Buy generators with <#00E5FF>/gens<gray>.",
+                Text.send(plugin, online, "<#5EE6B0>Your island <white><name></white> is ready! <gray>Buy generators with <#5EE6B0>/gens<gray>.",
                         Text.ph("name", island.name()));
             }
         });
@@ -521,13 +521,13 @@ public final class IslandManager {
     // =================================================================== generator items
 
     public ItemStack genItem(GenTier tier, int amount) {
-        ItemStack item = Items.icon(tier.block(), "<#00E5FF><bold><name>", List.of(
+        ItemStack item = Items.icon(tier.block(), "<#5EE6B0><bold><name>", List.of(
                 "<gray>Tier <white><tier>",
                 "<gray>Makes <white>1 <drop> <gray>every <white><secs>s",
                 "<gray>Each drop sells for <#3DDC84>$<value>",
                 "",
-                "<#00B4FF>Place it on your island <dark_gray>(/is)",
-                "<#00B4FF>Right-click a matching stack to add to it"
+                "<#2FBF8A>Place it on your island <dark_gray>(/is)",
+                "<#2FBF8A>Right-click a matching stack to add to it"
         ), true, Text.ph("name", tier.name()), Text.ph("tier", tier.level()), Text.ph("drop", tier.dropName()),
                 Text.ph("secs", settings.intervalSeconds), Text.ph("value", Format.compact(tier.value())));
         item.editMeta(meta -> meta.getPersistentDataContainer().set(genKey, PersistentDataType.INTEGER, tier.level()));
@@ -580,14 +580,14 @@ public final class IslandManager {
     /** One item holding {@code count} generators of this tier. */
     public ItemStack bundle(GenTier tier, int count) {
         if (count <= 1) return genItem(tier, 1);
-        ItemStack item = Items.icon(tier.block(), "<#00E5FF><bold><name></bold> <white>×<count>", List.of(
+        ItemStack item = Items.icon(tier.block(), "<#5EE6B0><bold><name></bold> <white>×<count>", List.of(
                 "<gray>Tier <white><tier>",
                 "<gray>Holds <white><count> generators",
                 "<gray>Each makes <white>1 <drop> <gray>every <white><secs>s",
                 "<gray>Each drop sells for <#3DDC84>$<value>",
                 "",
-                "<#00B4FF>Place it to place all <count> at once",
-                "<#00B4FF>Right-click a matching stack to add them"
+                "<#2FBF8A>Place it to place all <count> at once",
+                "<#2FBF8A>Right-click a matching stack to add them"
         ), true, Text.ph("name", tier.name()), Text.ph("tier", tier.level()), Text.ph("drop", tier.dropName()),
                 Text.ph("secs", settings.intervalSeconds), Text.ph("value", Format.compact(tier.value())), Text.ph("count", Format.full(count)));
         item.editMeta(meta -> {
@@ -878,14 +878,14 @@ public final class IslandManager {
     // =================================================================== collector item
 
     public ItemStack collectorItem() {
-        ItemStack item = Items.icon(settings.collectorBlock, "<gradient:#00F5FF:#0066FF><bold>Infinite Collector</bold></gradient> <gray>(Place me)", List.of(
+        ItemStack item = Items.icon(settings.collectorBlock, "<gradient:#7DF0C4:#F2C14E><bold>Infinite Collector</bold></gradient> <gray>(Place me)", List.of(
                 "<gray>While nobody is on your island,",
                 "<gray>your gens' drops go in here (no limit).",
                 "<gray>Sell them or turn on auto-sell.",
                 "",
-                "<#00B4FF>Right-click your island <gray>to place it",
+                "<#2FBF8A>Right-click your island <gray>to place it",
                 "<gray>(the item is used up)",
-                "<#00B4FF>Right-click the air <gray>to open it",
+                "<#2FBF8A>Right-click the air <gray>to open it",
                 "<dark_gray>Break the block to pick it back up · /collector"), true);
         item.editMeta(meta -> meta.getPersistentDataContainer().set(collectorKey, PersistentDataType.BYTE, (byte) 1));
         return item;

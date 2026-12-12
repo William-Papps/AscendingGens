@@ -25,7 +25,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sends the Abyssal Gens resource pack (Omnitool skin textures) on join, from config.yml -> resource-pack.
+ * Sends the AscendingGens resource pack (Omnitool skin textures) on join, from config.yml -> resource-pack.
  * If the url is empty the pack can still come from Minehut's server.properties; then only "enabled" matters.
  *
  * 24B: on start (and with /abyss pack) the server downloads the pack from the url and works out its real SHA-1.
@@ -103,7 +103,7 @@ public final class ResourcePack implements Listener {
         try {
             if (sha1.length() != 40) {
                 // without the hash the client re-downloads the pack every join
-                plugin.getLogger().warning("resource-pack.sha1 is missing or wrong in config.yml (see resourcepack/AbyssalGens-Pack.sha1.txt).");
+                plugin.getLogger().warning("resource-pack.sha1 is missing or wrong in config.yml (see resourcepack/AscendingGens-Pack.sha1.txt).");
                 sha1 = "";
             }
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo(PACK_ID, URI.create(url()), sha1);
@@ -112,7 +112,7 @@ public final class ResourcePack implements Listener {
                     .required(plugin.getConfig().getBoolean("resource-pack.required", false))
                     .replace(true)
                     .prompt(Text.parse(plugin.getConfig().getString("resource-pack.prompt",
-                            "<gradient:#00F5FF:#0066FF><bold>Abyssal Gens</bold></gradient> <gray>uses a small pack for the Omnitool skins.")))
+                            "<gradient:#7DF0C4:#F2C14E><bold>AscendingGens</bold></gradient> <gray>uses a small pack for its art and menus.")))
                     .build());
         } catch (Exception e) {
             plugin.getLogger().warning("Could not send the resource pack (" + url() + "): " + e.getMessage());
@@ -134,7 +134,7 @@ public final class ResourcePack implements Listener {
         }
         if (url.isEmpty()) {
             problem = null;
-            report(to, "<yellow>resource-pack.url is empty in config.yml. Upload resourcepack/AbyssalGens-Pack.zip (mc-packs.net) and put its download link there.");
+            report(to, "<yellow>resource-pack.url is empty in config.yml. Upload resourcepack/AscendingGens-Pack.zip (mc-packs.net) and put its download link there.");
             return;
         }
         String config = configSha();
@@ -147,7 +147,7 @@ public final class ResourcePack implements Listener {
                 HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
                         .connectTimeout(Duration.ofSeconds(15)).build();
                 HttpRequest req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(90))
-                        .header("User-Agent", "AbyssalGens-PackCheck").GET().build();
+                        .header("User-Agent", "AscendingGens-PackCheck").GET().build();
                 HttpResponse<InputStream> res = http.send(req, HttpResponse.BodyHandlers.ofInputStream());
                 if (res.statusCode() != 200) {
                     error = "the link gave HTTP " + res.statusCode() + " (the file is missing or the link is wrong)";
@@ -207,7 +207,7 @@ public final class ResourcePack implements Listener {
             report(to, "<green>The pack is OK <dark_gray>(" + mb + ", SHA-1 " + real + ")<green>. Players get it on join.");
             if (!board) {
                 problem = "The pack at the link is older than this plugin: it has no textured sidebar, so players keep the "
-                        + "plain sidebar. Upload the new resourcepack/AbyssalGens-Pack.zip and put its link and sha1 in config.yml, "
+                        + "plain sidebar. Upload the new resourcepack/AscendingGens-Pack.zip and put its link and sha1 in config.yml, "
                         + "then /abyss reload and /abyss pack.";
                 report(to, "<yellow>" + problem);
             }

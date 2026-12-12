@@ -332,7 +332,7 @@ public final class EggMenu extends Menu {
         if (data.totalPets() >= max) lore.add("<gray>Forge or delete pets, or get a rank for more room. <dark_gray>(/store)");
         lore.add(LINE);
         lore.add("<yellow>➜ Click to open <white>/pets");
-        return ui(Items.icon(Material.NAME_TAG, "<#00E5FF><bold>Your Pets", lore, false), "pets");
+        return ui(Items.icon(Material.NAME_TAG, "<#5EE6B0><bold>Your Pets", lore, false), "pets");
     }
 
     private ItemStack nextEggIcon(PlayerData data) {

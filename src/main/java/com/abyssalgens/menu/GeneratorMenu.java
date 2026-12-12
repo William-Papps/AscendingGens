@@ -26,7 +26,7 @@ public final class GeneratorMenu extends Menu {
     private final GenStack stack;
 
     public GeneratorMenu(AbyssalGens plugin, Player viewer, Island island, GenStack stack) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#00F5FF:#0066FF><bold>Generator Stack"));
+        super(plugin, viewer, 3, Text.parse("<gradient:#7DF0C4:#F2C14E><bold>Generator Stack"));
         this.island = island;
         this.stack = stack;
     }
@@ -50,7 +50,7 @@ public final class GeneratorMenu extends Menu {
         if (slots == null) slots = data;
 
         // ---- info ----
-        set(4, Items.icon(tier.block(), "<#00E5FF><bold><name>", List.of(
+        set(4, Items.icon(tier.block(), "<#5EE6B0><bold><name>", List.of(
                 "<gray>Tier: <white>" + tier.level() + "<dark_gray>/" + s.maxTier(),
                 "<gray>Generators: <white>" + Format.full(stack.amount()),
                 "<gray>Makes: <white>" + Format.compact(stack.amount()) + " <drop> <gray>every " + s.intervalSeconds + "s",
@@ -58,7 +58,7 @@ public final class GeneratorMenu extends Menu {
                         + (mult > 1.0001 ? " <dark_gray>(<#3DDC84>$" + Format.compact(tier.value() * mult) + " <dark_gray>with your x" + Format.compact(mult) + ")" : ""),
                 "<gray>Earns: <#3DDC84>$" + Format.compact(perMin) + "<gray>/min",
                 "",
-                "<gray>Gen Slots: <#00E5FF>" + slots.genSlotsUsed() + "<dark_gray>/<#00B4FF>" + slots.genSlotsTotal()
+                "<gray>Gen Slots: <#5EE6B0>" + slots.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + slots.genSlotsTotal()
         ), true, Text.ph("name", tier.name()), Text.ph("drop", tier.dropName())));
 
         // ---- upgrade ----
@@ -80,8 +80,8 @@ public final class GeneratorMenu extends Menu {
                 up.add("<red>🔒 Requires Prestige " + next.prestige());
                 upIcon = Material.GRAY_DYE;
             } else {
-                up.add("<#00B4FF>Click <gray>upgrade 1 tier");
-                up.add("<#00B4FF>Shift-click <gray>upgrade as far as you can afford");
+                up.add("<#2FBF8A>Click <gray>upgrade 1 tier");
+                up.add("<#2FBF8A>Shift-click <gray>upgrade as far as you can afford");
             }
         }
         set(11, Items.icon(upIcon, "<#B388FF><bold>Upgrade Tier", up, false, Text.ph("next", nextName)), this::upgrade);
@@ -95,9 +95,9 @@ public final class GeneratorMenu extends Menu {
         if (data.prestige() < tier.prestige()) {
             add.add("<red>🔒 Requires Prestige " + tier.prestige());
         } else {
-            add.add("<#00B4FF>Left-click <gray>add 1");
-            add.add("<#00B4FF>Right-click <gray>add 10");
-            add.add("<#00B4FF>Shift-click <gray>add as many as you can");
+            add.add("<#2FBF8A>Left-click <gray>add 1");
+            add.add("<#2FBF8A>Right-click <gray>add 10");
+            add.add("<#2FBF8A>Shift-click <gray>add as many as you can");
             add.add("<dark_gray>Tip: right-click this block with a");
             add.add("<dark_gray>matching generator item to add it.");
         }
@@ -108,19 +108,19 @@ public final class GeneratorMenu extends Menu {
                 "<gray>Turns generators back into items",
                 "<gray>and frees their Gen Slots.",
                 "",
-                "<#00B4FF>Left-click <gray>pick up 1",
-                "<#00B4FF>Right-click <gray>pick up the whole stack",
+                "<#2FBF8A>Left-click <gray>pick up 1",
+                "<#2FBF8A>Right-click <gray>pick up the whole stack",
                 "<dark_gray>Over 64 comes back as bundles of up to",
                 "<dark_gray>" + islands().maxBundle() + " (one item that places them all).",
                 "<dark_gray>Tip: sneak + right-click the block with",
                 "<dark_gray>an empty hand to pick it all up."
         )), this::pickup);
 
-        set(22, Items.icon(Material.CONDUIT, "<gradient:#00F5FF:#0066FF><bold>Infinite Collector", List.of(
+        set(22, Items.icon(Material.CONDUIT, "<gradient:#7DF0C4:#F2C14E><bold>Infinite Collector", List.of(
                 "<gray>Everything this stack makes goes",
                 "<gray>straight into your collector.",
                 "",
-                "<#00B4FF>Click to open it"
+                "<#2FBF8A>Click to open it"
         )), e -> new CollectorMenu(plugin, viewer, island).open());
 
         fill(Material.CYAN_STAINED_GLASS_PANE);
@@ -157,7 +157,7 @@ public final class GeneratorMenu extends Menu {
         data.take(Currency.MONEY, total);
         islands().upgrade(island, stack, levels);
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.6f);
-        Text.send(plugin, viewer, "<gray>Upgraded <white><amount></white> generators to <#00E5FF><tier></#00E5FF> for <#3DDC84>$<cost><gray>.",
+        Text.send(plugin, viewer, "<gray>Upgraded <white><amount></white> generators to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>$<cost><gray>.",
                 Text.ph("amount", Format.full(stack.amount())), Text.ph("tier", s.tier(stack.tier()).name()),
                 Text.ph("cost", Format.compact(total)));
         redraw();

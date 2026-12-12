@@ -60,10 +60,10 @@ public final class AfkZone implements Listener {
     public enum Pad {
         MINING(ToolMode.PICKAXE, SpawnBuilder.MX, SpawnBuilder.MZ + 63, SpawnBuilder.MX + PAD + 2, SpawnBuilder.MZ + 63,
                 BlockFace.WEST, "afkmine", SpawnBuilder.MX + 0.5, SpawnBuilder.MZ + 56.5, 0f,
-                "<gradient:#00F5FF:#0066FF><bold>⛏ AFK Mining", "blocks", "block"),
+                "<gradient:#7DF0C4:#F2C14E><bold>⛏ AFK Mining", "blocks", "block"),
         FARMING(ToolMode.HOE, SpawnBuilder.FX - 124, SpawnBuilder.FZ, SpawnBuilder.FX - 124, SpawnBuilder.FZ - PAD - 2,
                 BlockFace.SOUTH, "afkfarm", SpawnBuilder.FX - 124 + PAD + 3.5, SpawnBuilder.FZ + 0.5, 90f,
-                "<gradient:#3DDC84:#00B4FF><bold>🌾 AFK Farming", "crops", "crop");
+                "<gradient:#3DDC84:#2FBF8A><bold>🌾 AFK Farming", "crops", "crop");
 
         public final ToolMode mode;
         public final int x, z, anvilX, anvilZ;

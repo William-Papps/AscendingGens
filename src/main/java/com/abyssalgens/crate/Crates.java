@@ -251,7 +251,7 @@ public final class Crates {
             case GEN_SLOTS -> {
                 int n = Math.max(1, p.amount());
                 data.genSlotsMax(data.genSlotsMax() + n);
-                return "<#00E5FF>+" + n + " Gen Slot" + (n == 1 ? "" : "s") + " <dark_gray>(" + data.genSlotsTotal() + " now)";
+                return "<#5EE6B0>+" + n + " Gen Slot" + (n == 1 ? "" : "s") + " <dark_gray>(" + data.genSlotsTotal() + " now)";
             }
             case SHARDS -> {
                 data.add(Currency.SHARDS, p.value());
@@ -298,7 +298,7 @@ public final class Crates {
             case GENERATOR -> {
                 GenTier tier = generatorFor(data, p.bonusTiers());
                 plugin.islands().give(player, tier, Math.max(1, p.amount()));
-                return "<#00E5FF>" + p.amount() + "x " + tier.name();
+                return "<#5EE6B0>" + p.amount() + "x " + tier.name();
             }
             case PERK_TICKETS -> {
                 data.perkRolls(data.perkRolls() + p.amount());
@@ -364,7 +364,7 @@ public final class Crates {
 
     private void broadcast(Player player, String what) {
         plugin.getServer().sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
-                + "<#00E5FF><player> <gray>won " + what + " <gray>from a crate!", Text.ph("player", player.getName())));
+                + "<#5EE6B0><player> <gray>won " + what + " <gray>from a crate!", Text.ph("player", player.getName())));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.2f);
     }
 
@@ -392,10 +392,10 @@ public final class Crates {
                         : "Ability " + a.styled();
             }
             case POTION -> potionName(p.reward(), p.multi()) + " <dark_gray>(" + Format.compact(p.minutes()) + "m)";
-            case GENERATOR -> "<#00E5FF>" + p.amount() + "x Generator <dark_gray>(best you can afford"
+            case GENERATOR -> "<#5EE6B0>" + p.amount() + "x Generator <dark_gray>(best you can afford"
                     + (p.bonusTiers() > 0 ? " +" + p.bonusTiers() + " tier" + (p.bonusTiers() == 1 ? "" : "s") : "") + ")";
             case PERK_TICKETS -> "<light_purple>" + p.amount() + " Perk Ticket" + (p.amount() == 1 ? "" : "s");
-            case GEN_SLOTS -> "<#00E5FF>+" + p.amount() + " Gen Slot" + (p.amount() == 1 ? "" : "s");
+            case GEN_SLOTS -> "<#5EE6B0>+" + p.amount() + " Gen Slot" + (p.amount() == 1 ? "" : "s");
             case RING_BOX -> plugin.rings().boxName(p.amount()) + " <dark_gray>(" + plugin.rings().boxText(p.amount()) + "<dark_gray>)";
             case KEY -> {
                 Key k = key(p.key());

@@ -110,6 +110,12 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.fx.bukkit.FxDriver fx;
 
     @Override
+    public void onLoad() {
+        // AscendingGens rebrand: the plugin used to be called AbyssalGens, so its data lived in plugins/AbyssalGens.
+        com.ascendinggens.brand.LegacyDataFolder.migrate(getDataFolder(), getLogger());
+    }
+
+    @Override
     public void onEnable() {
         saveDefaultConfig();
         ConfigUpgrade.run(this);
@@ -372,7 +378,7 @@ public final class AbyssalGens extends JavaPlugin {
         fx = new com.ascendinggens.fx.bukkit.FxDriver(this);
         fx.start();
         register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
-        getLogger().info("Abyssal Gens core enabled.");
+        getLogger().info("AscendingGens core enabled. From Mortal to Divine.");
     }
 
     @Override
@@ -411,7 +417,7 @@ public final class AbyssalGens extends JavaPlugin {
         if (dataManager != null) dataManager.shutdown();
     }
 
-    /** Lets Multiverse create a void ocean world: /mv create spawn normal -g AbyssalGens */
+    /** Lets Multiverse create a void ocean world: /mv create spawn normal -g AscendingGens */
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         return new VoidGenerator();

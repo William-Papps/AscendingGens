@@ -169,8 +169,8 @@ public final class CrateItems implements Listener {
             }
             case "slots" -> {
                 int n = s.length > 1 ? (int) dbl(s[1]) : 1;
-                name = "<#00E5FF><bold>+" + n + " Gen Slot" + (n == 1 ? "" : "s") + " Voucher";
-                lore.add("<gray>Gives you <#00E5FF>" + n + " more Generator Slot" + (n == 1 ? "" : "s") + "<gray>,");
+                name = "<#5EE6B0><bold>+" + n + " Gen Slot" + (n == 1 ? "" : "s") + " Voucher";
+                lore.add("<gray>Gives you <#5EE6B0>" + n + " more Generator Slot" + (n == 1 ? "" : "s") + "<gray>,");
                 lore.add("<gray>so you can place more gens.");
             }
             case "ringbox" -> {
@@ -242,7 +242,7 @@ public final class CrateItems implements Listener {
                 Ability a = Ability.parse(s[1]);
                 yield (a == null ? s[1] : a.styled()) + " <white>Ability Voucher";
             }
-            case "slots" -> "<#00E5FF>+" + s[1] + " Gen Slot" + (s[1].equals("1") ? "" : "s");
+            case "slots" -> "<#5EE6B0>+" + s[1] + " Gen Slot" + (s[1].equals("1") ? "" : "s");
             case "ringbox" -> plugin.rings().boxName((int) dbl(s[1]));
             default -> spec;
         };

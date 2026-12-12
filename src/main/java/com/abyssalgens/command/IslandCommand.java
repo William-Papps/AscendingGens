@@ -102,7 +102,7 @@ public final class IslandCommand implements TabExecutor {
     }
 
     private void help(Player player, String label) {
-        Text.send(plugin, player, "<gradient:#00F5FF:#0066FF><bold>Islands</bold></gradient>");
+        Text.send(plugin, player, "<gradient:#7DF0C4:#F2C14E><bold>Islands</bold></gradient>");
         String[][] lines = {
                 {"create <name>", "Make your island (its own world)"},
                 {"home", "Teleport to your island"},
@@ -118,10 +118,10 @@ public final class IslandCommand implements TabExecutor {
                 {"delete", "Delete your island"},
         };
         for (String[] line : lines) {
-            player.sendMessage(Text.parse("<dark_gray> ▪ <#00E5FF>/" + label + " <cmd> <dark_gray>- <gray><desc>",
+            player.sendMessage(Text.parse("<dark_gray> ▪ <#5EE6B0>/" + label + " <cmd> <dark_gray>- <gray><desc>",
                     Text.ph("cmd", line[0]), Text.ph("desc", line[1])));
         }
-        player.sendMessage(Text.parse("<dark_gray> ▪ <#00E5FF>/gens <dark_gray>- <gray>Buy generators   <#00E5FF>/collector <dark_gray>- <gray>Sell your drops"));
+        player.sendMessage(Text.parse("<dark_gray> ▪ <#5EE6B0>/gens <dark_gray>- <gray>Buy generators   <#5EE6B0>/collector <dark_gray>- <gray>Sell your drops"));
     }
 
     private String name(Player player, String[] args) {
@@ -154,7 +154,7 @@ public final class IslandCommand implements TabExecutor {
             Text.send(plugin, player, "<red>Your island world couldn't be made. Tell an admin to check the console.");
             return;
         }
-        Text.send(plugin, player, "<gray>Building <#00E5FF><name><gray> in its own world... you'll be teleported in a moment.",
+        Text.send(plugin, player, "<gray>Building <#5EE6B0><name><gray> in its own world... you'll be teleported in a moment.",
                 Text.ph("name", name));
     }
 
@@ -165,7 +165,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         com.abyssalgens.util.Teleports.send(plugin, player, home);
-        Text.send(plugin, player, "<gray>Welcome home to <#00E5FF><name><gray>.", Text.ph("name", island.name()));
+        Text.send(plugin, player, "<gray>Welcome home to <#5EE6B0><name><gray>.", Text.ph("name", island.name()));
     }
 
     private void setHome(Player player, Island own) {
@@ -174,7 +174,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().setHome(own, player.getLocation());
-        Text.send(plugin, player, "<#00E5FF>Island home set.");
+        Text.send(plugin, player, "<#5EE6B0>Island home set.");
     }
 
     // ================================================================= team
@@ -184,7 +184,7 @@ public final class IslandCommand implements TabExecutor {
             Text.send(plugin, player, "<red>You're not on an island team. <gray>Make an island or ask for an invite.");
             return;
         }
-        Text.send(plugin, player, "<gradient:#00F5FF:#0066FF><bold><name></bold></gradient> <gray>team <dark_gray>(<size>/<max>)",
+        Text.send(plugin, player, "<gradient:#7DF0C4:#F2C14E><bold><name></bold></gradient> <gray>team <dark_gray>(<size>/<max>)",
                 Text.ph("name", island.name()), Text.ph("size", island.teamSize()), Text.ph("max", islands().maxTeam()));
         player.sendMessage(Text.parse("<dark_gray> ▪ <gold>★ <white><owner> <dark_gray>(owner)" + online(island.owner()),
                 Text.ph("owner", island.ownerName())));
@@ -233,7 +233,7 @@ public final class IslandCommand implements TabExecutor {
         invites.put(target.getUniqueId(), new Invite(player.getUniqueId(), System.currentTimeMillis()));
         Text.send(plugin, player, "<gray>Invited <white><name></white> to your team. The invite lasts 60 seconds.",
                 Text.ph("name", target.getName()));
-        Text.send(plugin, target, "<#00E5FF><owner> <gray>invited you to join their island <#00E5FF><island><gray>!",
+        Text.send(plugin, target, "<#5EE6B0><owner> <gray>invited you to join their island <#5EE6B0><island><gray>!",
                 Text.ph("owner", player.getName()), Text.ph("island", own.name()));
         target.sendMessage(Text.parse("<green><bold>[Accept]</bold></green>").clickEvent(ClickEvent.runCommand("/is accept"))
                 .append(Component.text("  "))
@@ -262,8 +262,8 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().addMember(island, player.getUniqueId(), player.getName());
-        tellTeam(island, "<#00E5FF><name> <gray>joined the island team!", player.getName());
-        Text.send(plugin, player, "<gray>You joined <#00E5FF><island><gray>! <dark_gray>/is home · /is team",
+        tellTeam(island, "<#5EE6B0><name> <gray>joined the island team!", player.getName());
+        Text.send(plugin, player, "<gray>You joined <#5EE6B0><island><gray>! <dark_gray>/is home · /is team",
                 Text.ph("island", island.name()));
         Location home = islands().home(island);
         if (home != null) com.abyssalgens.util.Teleports.send(plugin, player, home);
@@ -317,7 +317,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().removeMember(island, player.getUniqueId());
-        Text.send(plugin, player, "<gray>You left <#00E5FF><island><gray>.", Text.ph("island", island.name()));
+        Text.send(plugin, player, "<gray>You left <#5EE6B0><island><gray>.", Text.ph("island", island.name()));
         tellTeam(island, "<white><name> <gray>left the island team.", player.getName());
     }
 
@@ -344,7 +344,7 @@ public final class IslandCommand implements TabExecutor {
         String name = name(player, args);
         if (name == null) return;
         own.name(name);
-        Text.send(plugin, player, "<gray>Your island is now called <#00E5FF><name><gray>.", Text.ph("name", name));
+        Text.send(plugin, player, "<gray>Your island is now called <#5EE6B0><name><gray>.", Text.ph("name", name));
     }
 
     private void delete(Player player, Island own, Island island, String[] args, String label) {
@@ -373,7 +373,7 @@ public final class IslandCommand implements TabExecutor {
             if (p != null) Text.send(plugin, p, "<red><white><owner></white> deleted the island you were on.", Text.ph("owner", player.getName()));
         }
         islands().delete(own);
-        Text.send(plugin, player, "<gray>Your island has been deleted. Make a new one with <#00E5FF>/<label> create <name><gray>.",
+        Text.send(plugin, player, "<gray>Your island has been deleted. Make a new one with <#5EE6B0>/<label> create <name><gray>.",
                 Text.ph("label", label));
     }
 
@@ -393,7 +393,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         PlayerData data = plugin.data().get(island.owner());
-        Text.send(plugin, sender, "<gradient:#00F5FF:#0066FF><bold><name></bold></gradient> <gray>by <white><owner>",
+        Text.send(plugin, sender, "<gradient:#7DF0C4:#F2C14E><bold><name></bold></gradient> <gray>by <white><owner>",
                 Text.ph("name", island.name()), Text.ph("owner", island.ownerName()));
         if (!island.members().isEmpty()) {
             sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Team: <white><members>",

@@ -67,7 +67,7 @@ public final class ShopToolsMenu extends Menu {
                         Text.item(""),
                         Text.item("<gray>Price: <#3DDC84>$" + Format.compact(price)),
                         Text.item(""),
-                        Text.item("<#00B4FF>Click <gray>buy 1")));
+                        Text.item("<#2FBF8A>Click <gray>buy 1")));
             });
             set(SLOTS[i], icon, e -> buy(data, m, price));
         }

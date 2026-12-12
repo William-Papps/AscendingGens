@@ -91,7 +91,7 @@ public final class RingZoneMenu extends Menu {
             }
             lore.add(LINE);
             if (here) lore.add("<green>✔ Your rings come from here");
-            else if (open) lore.add("<#00B4FF>Click <gray>to get rings from here");
+            else if (open) lore.add("<#2FBF8A>Click <gray>to get rings from here");
             else lore.add("<red>🔒 Unlocks at Prestige " + Format.full(z.prestige()));
             ItemStack item = Items.icon(open ? Material.ENDER_EYE : Material.GRAY_DYE,
                     (open ? rings.zoneTag(n) : "<dark_gray>") + "<bold>Zone " + n + (here ? " <green>✔" : ""), lore, here);
@@ -130,7 +130,7 @@ public final class RingZoneMenu extends Menu {
         ItemStack bar = Items.filler(Material.MAGENTA_STAINED_GLASS_PANE);
         for (int s = 45; s < 54; s++) set(s, bar);
         set(45, plugin.models().apply(Items.icon(Material.GOLD_NUGGET, "<#E879F9><bold>← Your Rings", List.of(
-                "<gray>Equip the rings you found.", "", "<#00B4FF>Click <gray>to open")), rings.ui("info")), e -> {
+                "<gray>Equip the rings you found.", "", "<#2FBF8A>Click <gray>to open")), rings.ui("info")), e -> {
             click();
             new RingsMenu(plugin, viewer).open();
         });
@@ -143,7 +143,7 @@ public final class RingZoneMenu extends Menu {
                         "<gray>newest zone, and a new zone is",
                         "<gray>picked for you when you unlock it.",
                         "",
-                        auto ? "<dark_gray>Pick an older zone above to turn it off." : "<#00B4FF>Click <gray>to turn it on"), auto),
+                        auto ? "<dark_gray>Pick an older zone above to turn it off." : "<#2FBF8A>Click <gray>to turn it on"), auto),
                 rings.ui("auto")), e -> {
             if (rings.followsNewest(data)) { deny(); return; }
             click();

@@ -29,7 +29,7 @@ public final class EggSelectMenu extends Menu {
     private int page;
 
     public EggSelectMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#D500F9:#7C4DFF:#00E5FF><bold>Egg Selector"));
+        super(plugin, viewer, 5, Text.parse("<gradient:#D500F9:#7C4DFF:#5EE6B0><bold>Egg Selector"));
         PlayerData data = plugin.data().get(viewer.getUniqueId());
         if (data != null) page = plugin.pets().selectedEgg(data).index() / SLOTS.length;
     }
@@ -86,7 +86,7 @@ public final class EggSelectMenu extends Menu {
             click();
             new EggMenu(plugin, viewer, pets.selectedEgg(data)).open();
         });
-        set(38, ui(Items.icon(Material.BONE, "<#00E5FF><bold>Your Pets", List.of("<gray>Open <white>/pets")), "pets"), e -> {
+        set(38, ui(Items.icon(Material.BONE, "<#5EE6B0><bold>Your Pets", List.of("<gray>Open <white>/pets")), "pets"), e -> {
             click();
             new PetMenu(plugin, viewer).open();
         });

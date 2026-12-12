@@ -6,8 +6,11 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 
 ## Layout
 
-* `src/main/java/com/abyssalgens/` — the inherited plugin (the jar and `plugin.yml` are still named `AbyssalGens`).
+* `src/main/java/com/abyssalgens/` — the inherited plugin code. Packages keep the old `com.abyssalgens` name (internal
+  only); the plugin, jar (`AscendingGens-1.0.0.jar`) and data folder (`plugins/AscendingGens`) are AscendingGens.
+  Permission nodes stay `abyssalgens.*` and pack namespaces stay `abyssal:` (internal, not visible to players).
 * `src/main/java/com/ascendinggens/` — new AscendingGens systems. Put new work here.
+  * `brand/` — `Brand` (name, tagline, palette: jade, gold, ivory, celestial purple) and the legacy data-folder move.
   * `modifier/` — `ModifierEngine`: flat / additive groups / multiplicative modifiers, activity scoping, temporary
     modifiers, group caps, source tracking, NaN/Infinity safety. `gameplay/Multipliers` evaluates through it.
   * `fx/` — technique animation framework: four stages (anticipation, manifestation, impact, aftermath), quality
@@ -22,7 +25,10 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 
 ## Build and test
 
-* JDK 21+. `gradlew build` compiles and runs the JUnit tests; the jar is `build/libs/AbyssalGens-1.0.0.jar`.
+* JDK 21+. `gradlew build` compiles and runs the JUnit tests; the jar is `build/libs/AscendingGens-1.0.0.jar`.
+* Resource pack: regenerate a part (e.g. `java resourcepack/icons/BoardGen.java resourcepack/pack .`), then
+  `py resourcepack/zip-pack.py` re-zips `resourcepack/pack` into `AscendingGens-Pack.zip` + SHA-1. The full
+  `build-pack.ps1` needs JDK 22+.
 * `gradlew simulate` runs the 14-day economy simulation.
 * In-game checks: `py dev\devenv.py deploy`, run the server, launch the client, then script camera poses and
   screenshots (`look`, `sudo`, `shot`). Look at the screenshots before calling visual work done.

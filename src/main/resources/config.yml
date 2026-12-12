@@ -1,12 +1,12 @@
 # =========================================================
-#                    ABYSSAL GENS - Core
+#                    ASCENDINGGENS - Core
 # All text uses MiniMessage: https://docs.advntr.dev/minimessage/format
 # =========================================================
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
 config-version: 16
 
-prefix: "<gradient:#00F5FF:#0066FF><bold>ABYSSAL</bold></gradient> <dark_gray>»</dark_gray> "
+prefix: "<gradient:#7DF0C4:#F2C14E><bold>ASCENDING</bold></gradient> <dark_gray>»</dark_gray> "
 
 # Players who can fly (/fly) keep flying after a teleport or a world change (spawn <-> islands).
 keep-flight-on-teleport: true
@@ -51,15 +51,15 @@ rank-display:
 # Resource pack (custom Omnitool skin textures, see the resourcepack folder / PHASE6D_SETUP.md)
 #   enabled: true  -> tools use the pack's skins. Only turn on once players get the pack,
 #                     either from the url below or from Minehut's server.properties.
-#   url:  a DIRECT download link to AbyssalGens-Pack.zip (e.g. from mc-packs.net)
-#   sha1: the pack's SHA-1 (AbyssalGens-Pack.sha1.txt, or shown on mc-packs.net)
+#   url:  a DIRECT download link to AscendingGens-Pack.zip (e.g. from mc-packs.net)
+#   sha1: the pack's SHA-1 (AscendingGens-Pack.sha1.txt, or shown on mc-packs.net)
 # ---------------------------------------------------------
 resource-pack:
   enabled: false
   url: ""
   sha1: ""
   required: false
-  prompt: "<gradient:#00F5FF:#0066FF><bold>Abyssal Gens</bold></gradient> <gray>uses a small pack for the Omnitool skins."
+  prompt: "<gradient:#7DF0C4:#F2C14E><bold>AscendingGens</bold></gradient> <gray>uses a small pack for its art and menus."
 
 # ---------------------------------------------------------
 # Spawn world settings (applied every time the plugin starts)
@@ -103,7 +103,7 @@ staff-tools:
   # Frozen players can only use these.
   frozen-commands: [msg, tell, w, r, reply, m]
 
-# 33A Staff Suite: inventory snapshots (plugins/AbyssalGens/inventories/<uuid>.yml)
+# 33A Staff Suite: inventory snapshots (plugins/AscendingGens/inventories/<uuid>.yml)
 staff-suite:
   snapshots:
     every-minutes: 10       # autosave, only if the inventory changed since the last one
@@ -122,9 +122,9 @@ reports:
 # ---------------------------------------------------------
 scoreboard:
   enabled: true
-  title-text: "ABYSSAL GENS"
+  title-text: "ASCENDING GENS"
   # Gradient colours. Repeat the first colour at the end so the loop is seamless.
-  title-colors: ["#00F5FF", "#00B4FF", "#0047FF", "#00B4FF", "#00F5FF"]
+  title-colors: ["#7DF0C4", "#2FBF8A", "#F2C14E", "#2FBF8A", "#7DF0C4"]
   title-bold: true
   title-frames: 40          # more frames = smoother/slower wave
   title-interval-ticks: 2   # ticks between frames (20 ticks = 1 second)
@@ -138,21 +138,21 @@ scoreboard:
   # Without the texture these markers are just left out.
   lines:
     - "<dark_gray><st>                         </st>"
-    - "<white>Welcome, <#00E5FF><player>"
+    - "<white>Welcome, <#5EE6B0><player>"
     - "<dark_gray>▪ <gray>Rank: <rank>"
     - "<dark_gray>▪ <gray>Prestige: <#B388FF><prestige> <dark_gray>| <gray>Lvl <#B388FF><level>"
-    - "<dark_gray>▪ <gray>Gen Slots: <#00E5FF><slots_used><dark_gray>/<#00B4FF><slots_max>"
+    - "<dark_gray>▪ <gray>Gen Slots: <#5EE6B0><slots_used><dark_gray>/<#2FBF8A><slots_max>"
     - "<dark_gray>▪ <gray>Multi: <#3DDC84>x<money_multi>"
     - "<dark_gray>▪ <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>"
-    - "[header]<gradient:#00F5FF:#0066FF><bold>Currencies</bold></gradient>"
+    - "[header]<gradient:#7DF0C4:#F2C14E><bold>Currencies</bold></gradient>"
     - "<#3DDC84>$ <gray>Money: <#3DDC84><money>"
     - "<#4FC3F7>⛃ <gray>Tokens: <#4FC3F7><tokens>"
     - "<#C77DFF>◉ <gray>Pearls: <#C77DFF><pearls>"
     - "<#FF5C8A>❖ <gray>Shards: <#FF5C8A><shards>"
     - "<#FFD54F>✦ <gray>Credits: <#FFD54F><credits>"
     - "<dark_gray><st>                         </st><reset> "
-    - "[center]<#00B4FF>abyssalxgens.minehut.gg"
-  # 45: the Atlantis sidebar (needs resource-pack.enabled): the title becomes a big animated "ABYSSAL GENS" logo and the
+    - "[center]<#F2C14E><italic>From Mortal to Divine"
+  # 45: the textured sidebar (needs resource-pack.enabled): the title becomes a big animated "ASCENDING GENS" logo and the
   # lines sit on a gold-framed tablet. A player gets it once their game has loaded the pack; players without it
   # (declined, failed, Bedrock) keep the plain sidebar above. The logo moves at title-interval-ticks.
   texture:

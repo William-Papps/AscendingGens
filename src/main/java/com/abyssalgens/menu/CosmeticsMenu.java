@@ -94,7 +94,7 @@ public final class CosmeticsMenu extends Menu {
             viewer.closeInventory();
             plugin.warps().warp(viewer, "case");
         });
-        set(42, Items.icon(Material.WRITABLE_BOOK, "<#00E5FF><bold>My Listings", List.of(
+        set(42, Items.icon(Material.WRITABLE_BOOK, "<#5EE6B0><bold>My Listings", List.of(
                 "<gray>Sell: click a skin you own", "<gray>→ Sell on the AH.",
                 "",
                 "<gray>Listed: <white>" + ah.of(viewer.getUniqueId()).size() + "<dark_gray>/" + ah.maxListings(),

@@ -92,7 +92,7 @@ public final class EnchantUpgradeMenu extends Menu {
             max.add(LINE);
             max.add(affordable > 0 ? "<green>➜ Click to max upgrade" : "<red>✘ Not enough Tokens");
         }
-        set(31, Items.icon(Material.NETHER_STAR, "<gradient:#FFD54F:#00E5FF><bold>Max Upgrade", max, affordable > 0),
+        set(31, Items.icon(Material.NETHER_STAR, "<gradient:#FFD54F:#5EE6B0><bold>Max Upgrade", max, affordable > 0),
                 ev -> buy(Integer.MAX_VALUE));
 
         drawPrestige(data, level, tokens, tok);

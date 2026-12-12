@@ -31,7 +31,7 @@ public final class ShopMenu extends Menu {
                 "<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)),
                 "<gray>Pearls: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS))), true));
 
-        set(20, Items.icon(Material.HOPPER, "<gradient:#00F5FF:#0066FF><bold>Generators", List.of(
+        set(20, Items.icon(Material.HOPPER, "<gradient:#7DF0C4:#F2C14E><bold>Generators", List.of(
                 "<gray>Buy generators for your island.", "", "<yellow>➜ Click to open"), false), e -> {
             click();
             new GeneratorShopMenu(plugin, viewer).open();
@@ -47,7 +47,7 @@ public final class ShopMenu extends Menu {
             new ShopCategoryMenu(plugin, viewer, ShopCategoryMenu.Category.DECORATION).open();
         });
         set(29, Items.icon(Material.WATER_BUCKET, "<#4FC3F7><bold>Water Bucket", List.of(
-                "<gray>Price: <#3DDC84>$" + Format.compact(WATER_PRICE), "", "<#00B4FF>Click <gray>buy 1"), false), e -> {
+                "<gray>Price: <#3DDC84>$" + Format.compact(WATER_PRICE), "", "<#2FBF8A>Click <gray>buy 1"), false), e -> {
             if (!data.take(Currency.MONEY, WATER_PRICE)) {
                 deny();
                 Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for a Water Bucket.",

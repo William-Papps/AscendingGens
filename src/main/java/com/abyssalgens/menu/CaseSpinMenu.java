@@ -132,13 +132,13 @@ public final class CaseSpinMenu extends Menu {
         Text.send(plugin, viewer, "<gray>You won " + result + "<gray>! <dark_gray>(/cosmetics to equip)");
         if (winnerSpot > 0) {
             plugin.getServer().sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
-                    + "<#FFD54F>🏆 <#00E5FF><player> <gray>claimed <#FFD54F>Winner #" + winnerSpot + " <gray>of the "
+                    + "<#FFD54F>🏆 <#5EE6B0><player> <gray>claimed <#FFD54F>Winner #" + winnerSpot + " <gray>of the "
                     + prize.styled(0) + "<gray>! <dark_gray>(" + (Cosmetics.WINNER_SPOTS - winnerSpot) + " spots left)",
                     Text.ph("player", viewer.getName())));
         }
         if (big) {
             plugin.getServer().sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
-                    + "<#00E5FF><player> <gray>won " + prize.styled(0) + " <gray>from the "
+                    + "<#5EE6B0><player> <gray>won " + prize.styled(0) + " <gray>from the "
                     + "<gradient:#FF1744:#FFFFFF:#00E676><bold>Christmas Case</bold></gradient><gray>!",
                     Text.ph("player", viewer.getName())));
         }

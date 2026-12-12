@@ -64,7 +64,7 @@ public final class FishGameCommand implements TabExecutor {
             var data = plugin.data().get(player.getUniqueId());
             if (data == null) return true;
             var c = com.abyssalgens.currency.Reward.PEARLS.currency();
-            Text.send(plugin, player, "<#00E5FF>🎣 Fishing minigames <gray>show up now and then while you fish in the pond. "
+            Text.send(plugin, player, "<#5EE6B0>🎣 Fishing minigames <gray>show up now and then while you fish in the pond. "
                     + "Sneak when one appears to play. A full game pays about <white>"
                     + Format.compact(plugin.getConfig().getDouble("fishing-minigames.reward-minutes", 2.0))
                     + " minutes<gray> of your fishing: right now " + c.tag() + Format.compact(games.worth(player, data)) + " " + c.symbol()

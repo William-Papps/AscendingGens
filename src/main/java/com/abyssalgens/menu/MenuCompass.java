@@ -48,11 +48,11 @@ public final class MenuCompass implements Listener {
     }
 
     private ItemStack build() {
-        ItemStack item = Items.icon(Material.COMPASS, "<gradient:#00F5FF:#B388FF><bold>✦ Menu</bold></gradient> <gray>(Right-click)", List.of(
+        ItemStack item = Items.icon(Material.COMPASS, "<gradient:#7DF0C4:#B388FF><bold>✦ Menu</bold></gradient> <gray>(Right-click)", List.of(
                 "<gray>Every feature and command",
                 "<gray>on the server, in one place.",
                 "",
-                "<#00E5FF>▍ <gray>Getting Around  <#3DDC84>▍ <gray>Your Island",
+                "<#5EE6B0>▍ <gray>Getting Around  <#3DDC84>▍ <gray>Your Island",
                 "<#B388FF>▍ <gray>Your Tool  <#FFC83D>▍ <gray>Progress",
                 "<#FF8A3D>▍ <gray>Shops & Money  <#FF6FB0>▍ <gray>Style & Tops",
                 "<#90A4AE>▍ <gray>Help & Settings",

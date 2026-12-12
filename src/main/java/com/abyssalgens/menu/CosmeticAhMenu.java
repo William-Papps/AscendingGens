@@ -112,7 +112,7 @@ public final class CosmeticAhMenu extends Menu {
                 "<#FFD54F>⛃ " + Format.full(data.get(Currency.CREDITS)),
                 "",
                 "<gray>Listings: <white>" + list.size() + " <dark_gray>• <gray>page " + (page + 1) + "/" + pages), false));
-        set(50, Items.icon(Material.WRITABLE_BOOK, "<#00E5FF><bold>My Listings", List.of(
+        set(50, Items.icon(Material.WRITABLE_BOOK, "<#5EE6B0><bold>My Listings", List.of(
                 "<gray>Listed: <white>" + ah.of(viewer.getUniqueId()).size() + "<dark_gray>/" + ah.maxListings(),
                 "", "<yellow>➜ Click to see / take down")), e -> {
             click();

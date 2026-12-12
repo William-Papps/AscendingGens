@@ -18,7 +18,7 @@ public final class VaultMenu extends Menu {
     private static final int[] SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
 
     public VaultMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 4, Text.parse("<gradient:#00E5FF:#7C4DFF><bold>Player Vaults"));
+        super(plugin, viewer, 4, Text.parse("<gradient:#5EE6B0:#7C4DFF><bold>Player Vaults"));
     }
 
     @Override
@@ -37,7 +37,7 @@ public final class VaultMenu extends Menu {
         info.add("<gray>You have: <white>" + allowed + " <gray>vault" + (allowed == 1 ? "" : "s"));
         info.add("<dark_gray>Quick open: /pv <number>");
         info.add(LINE);
-        set(4, Items.icon(Material.ENDER_CHEST, "<#00E5FF><bold>Your Vaults", info, false));
+        set(4, Items.icon(Material.ENDER_CHEST, "<#5EE6B0><bold>Your Vaults", info, false));
 
         for (int i = 0; i < SLOTS.length; i++) {
             int n = i + 1;
@@ -56,7 +56,7 @@ public final class VaultMenu extends Menu {
                 lore.add("<dark_gray>Ranks: /store");
             }
             set(SLOTS[i], Items.icon(open ? (used[i] > 0 ? Material.CHEST : Material.ENDER_CHEST) : Material.GRAY_STAINED_GLASS_PANE,
-                    (open ? "<#00E5FF><bold>" : "<dark_gray><bold>") + "Vault #" + n, lore, false), ev -> {
+                    (open ? "<#5EE6B0><bold>" : "<dark_gray><bold>") + "Vault #" + n, lore, false), ev -> {
                 if (!open) {
                     deny();
                     return;

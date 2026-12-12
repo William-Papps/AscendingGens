@@ -37,7 +37,7 @@ public final class PerkMenu extends Menu {
     public PerkMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
         // v11: one perk list for every tool, so the menu is just "Perks"
         super(plugin, viewer, 5, plugin.models().gui().title("perks", "Perks"),
-                Text.parse("<gradient:#B388FF:#00E5FF><bold>Perks</bold></gradient>"));
+                Text.parse("<gradient:#B388FF:#5EE6B0><bold>Perks</bold></gradient>"));
         this.mode = mode;
     }
 

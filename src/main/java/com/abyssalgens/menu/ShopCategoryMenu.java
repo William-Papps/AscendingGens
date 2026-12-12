@@ -72,9 +72,9 @@ public final class ShopCategoryMenu extends Menu {
             set(SLOTS[i], Items.icon(mat, "<white><lang:" + mat.translationKey() + ">", List.of(
                     "<gray>Price: <#3DDC84>$" + Format.compact(category.price) + " <gray>each",
                     "",
-                    "<#00B4FF>Left-click <gray>buy 1",
-                    "<#00B4FF>Right-click <gray>buy 16",
-                    "<#00B4FF>Shift-click <gray>buy 64"), false), e -> buy(data, mat, e));
+                    "<#2FBF8A>Left-click <gray>buy 1",
+                    "<#2FBF8A>Right-click <gray>buy 16",
+                    "<#2FBF8A>Shift-click <gray>buy 64"), false), e -> buy(data, mat, e));
         }
         set(49, Items.icon(Material.ARROW, "<gray>Back", List.of()), e -> {
             click();

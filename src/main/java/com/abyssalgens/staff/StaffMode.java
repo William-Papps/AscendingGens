@@ -47,7 +47,7 @@ import java.util.logging.Level;
 
 /**
  * Phase 33D: staff mode. Entering saves the staff member's inventory, location, game mode and flight to
- * plugins/AbyssalGens/staffmode/<uuid>.yml (straight away, so a crash can't lose it), clears the inventory and gives
+ * plugins/AscendingGens/staffmode/<uuid>.yml (straight away, so a crash can't lose it), clears the inventory and gives
  * the staff hotbar (slot 8 stays empty: the menu compass lives there). Leaving (or joining again after a logout or crash) puts everything back and deletes the file.
  * While in staff mode: adventure mode with flight, no damage, no breaking, placing, dropping or picking up.
  */
@@ -214,7 +214,7 @@ public final class StaffMode implements Listener {
         p.getInventory().setItem(1, tool("random", Material.ENDER_EYE, "<#FF5252><bold>Random Teleport", "Right-click: go to a random player."));
         p.getInventory().setItem(2, tool("inspect", Material.BOOK, "<#FF5252><bold>Inspect", "Right-click a player: open their profile."));
         p.getInventory().setItem(3, tool("invsee", Material.CHEST, "<#FF5252><bold>Inventory", "Right-click a player: see their inventory."));
-        if (st.can(p, "freeze")) p.getInventory().setItem(4, tool("freeze", Material.PACKED_ICE, "<#00E5FF><bold>Freeze", "Right-click a player: freeze / unfreeze."));
+        if (st.can(p, "freeze")) p.getInventory().setItem(4, tool("freeze", Material.PACKED_ICE, "<#5EE6B0><bold>Freeze", "Right-click a player: freeze / unfreeze."));
         if (st.can(p, "vanish")) p.getInventory().setItem(6, tool("vanish", Material.ENDER_PEARL, "<#B388FF><bold>Vanish", "Right-click: vanish on / off."));
         if (st.can(p, "spectate")) p.getInventory().setItem(7, tool("spectate", Material.PHANTOM_MEMBRANE, "<white><bold>Spectator",
                 "Right-click: spectator mode. /staff spectate to come back."));
@@ -281,7 +281,7 @@ public final class StaffMode implements Listener {
                     return;
                 }
                 boolean on = st.toggleFreeze(target);
-                st.notifyStaff("<white><by> " + (on ? "<#00E5FF>froze" : "<#3DDC84>unfroze") + " <white><name>",
+                st.notifyStaff("<white><by> " + (on ? "<#5EE6B0>froze" : "<#3DDC84>unfroze") + " <white><name>",
                         Text.ph("by", p.getName()), Text.ph("name", target.getName()));
             }
             case "vanish" -> {

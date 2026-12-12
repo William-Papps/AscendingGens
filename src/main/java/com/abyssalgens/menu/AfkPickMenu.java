@@ -25,7 +25,7 @@ public final class AfkPickMenu extends Menu {
         int mine = data == null ? 0 : data.afkLevel(ToolMode.PICKAXE);
         int farm = data == null ? 0 : data.afkLevel(ToolMode.HOE);
 
-        set(11, Items.icon(Material.DIAMOND_PICKAXE, "<#00B4FF><bold>AFK Mining", List.of(
+        set(11, Items.icon(Material.DIAMOND_PICKAXE, "<#2FBF8A><bold>AFK Mining", List.of(
                 LINE,
                 "<gray>Stand on the red carpet by the Mine",
                 "<gray>and keep mining while you're away.",

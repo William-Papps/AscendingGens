@@ -16,7 +16,7 @@ import java.util.logging.Level;
 
 /**
  * Phase 33A: one line per staff action (punishments, inventory restores, notes, later report resolutions),
- * appended to plugins/AbyssalGens/staff-log.txt as "time | ACTION | staff | target | details".
+ * appended to plugins/AscendingGens/staff-log.txt as "time | ACTION | staff | target | details".
  * The newest lines are kept in memory for the Staff Log menu.
  */
 public final class StaffLog {

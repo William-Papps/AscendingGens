@@ -38,7 +38,7 @@ public final class PetUpgradeMenu extends Menu {
         if (data == null) return;
         PetManager pets = plugin.pets();
 
-        set(4, Items.icon(Material.NETHER_STAR, "<gradient:#00F5FF:#B388FF><bold>Pet Multi x" + Format.compact(pets.multi(data)), List.of(
+        set(4, Items.icon(Material.NETHER_STAR, "<gradient:#7DF0C4:#B388FF><bold>Pet Multi x" + Format.compact(pets.multi(data)), List.of(
                 LINE,
                 "<gray>Your Pearls: <#C77DFF>◉ " + Format.compact(data.get(Currency.PEARLS)),
                 "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",

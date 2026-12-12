@@ -19,7 +19,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * When each player last claimed each kit (plugins/AbyssalGens/kit-claims.yml). Saved straight after every claim
+ * When each player last claimed each kit (plugins/AscendingGens/kit-claims.yml). Saved straight after every claim
  * (written off the main thread, one write at a time, through a temp file), so a restart never resets a cooldown.
  * Kept apart from the player files, so /wipe doesn't reset kit cooldowns.
  */
@@ -30,7 +30,7 @@ public final class KitClaims {
     private final Map<UUID, Map<String, Long>> claims = new ConcurrentHashMap<>();
     private final Map<UUID, String> names = new ConcurrentHashMap<>();
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "AbyssalGens-kit-claims");
+        Thread t = new Thread(r, "AscendingGens-kit-claims");
         t.setDaemon(true);
         return t;
     });
@@ -94,7 +94,7 @@ public final class KitClaims {
     /** Builds the file now and writes it in the background (in order). */
     public void save() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(java.util.List.of("Abyssal Gens kit claims: when each player last claimed each kit (ms since 1970).",
+        y.options().setHeader(java.util.List.of("AscendingGens kit claims: when each player last claimed each kit (ms since 1970).",
                 "Written by /kit. To reset someone: /kit reset <player> [kit|all]."));
         for (Map.Entry<UUID, Map<String, Long>> e : claims.entrySet()) {
             for (Map.Entry<String, Long> k : e.getValue().entrySet()) y.set("claims." + e.getKey() + "." + k.getKey(), k.getValue());

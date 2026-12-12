@@ -90,14 +90,14 @@ public final class ProcMessages {
         b.entries.clear();
         b.lastSent = Bukkit.getCurrentTick();
 
-        StringBuilder line = new StringBuilder("<gradient:#00F5FF:#B388FF><bold>✦ Procs</bold></gradient> <dark_gray>»");
+        StringBuilder line = new StringBuilder("<gradient:#7DF0C4:#B388FF><bold>✦ Procs</bold></gradient> <dark_gray>»");
         for (int i = 0; i < list.size() && i < ON_LINE; i++) {
             line.append(i == 0 ? " " : " <dark_gray>| ").append(describe(list.get(i), false));
         }
         if (list.size() > ON_LINE) line.append(" <dark_gray>| <gray>+").append(list.size() - ON_LINE).append(" more <dark_gray><italic>(hover)");
 
         List<String> hover = new ArrayList<>();
-        hover.add("<gradient:#00F5FF:#B388FF><bold>Enchant procs</bold></gradient>");
+        hover.add("<gradient:#7DF0C4:#B388FF><bold>Enchant procs</bold></gradient>");
         hover.add("");
         for (Entry e : list) hover.add(describe(e, true));
         hover.add("");

@@ -201,7 +201,7 @@ public final class Leveling implements Listener {
                 lastLevelMessage.put(player.getUniqueId(), now);
                 int gained = level - startLevel;
                 player.sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
-                                + "<gradient:#3DDC84:#00E5FF><bold>LEVEL UP!</bold></gradient> <gray>You are now <white>Level <lvl>"
+                                + "<gradient:#3DDC84:#5EE6B0><bold>LEVEL UP!</bold></gradient> <gray>You are now <white>Level <lvl>"
                                 + (gained > 1 ? " <dark_gray>(+<n>)" : ""),
                         Text.ph("lvl", Format.full(level)), Text.ph("n", Format.full(gained))));
             }
@@ -216,7 +216,7 @@ public final class Leveling implements Listener {
             data.prestigeReady(true);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
             player.showTitle(Title.title(
-                    Text.parse("<gradient:#00F5FF:#B388FF><bold>PRESTIGE READY"),
+                    Text.parse("<gradient:#7DF0C4:#B388FF><bold>PRESTIGE READY"),
                     Text.parse("<gray>Type <white>/prestige<gray> to rank up")));
         } else if (!ready) {
             data.prestigeReady(false);
@@ -259,7 +259,7 @@ public final class Leveling implements Listener {
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, auto ? 0.5f : 1f, 1f);
         player.showTitle(Title.title(
-                Text.parse("<gradient:#00F5FF:#B388FF:#0066FF><bold>PRESTIGE <p>", Text.ph("p", Format.full(p))),
+                Text.parse("<gradient:#7DF0C4:#B388FF:#F2C14E><bold>PRESTIGE <p>", Text.ph("p", Format.full(p))),
                 Text.parse(done > 1 ? "<gray>+<white><n><gray> prestiges · rewards <white>x<mult>"
                                 : "<gray>All rewards are now <white>x<mult>",
                         Text.ph("n", Format.full(done)), Text.ph("mult", Format.compact(prestigeMultiplier(p)))),
@@ -267,7 +267,7 @@ public final class Leveling implements Listener {
         // auto prestige would flood chat: it announces round numbers only (every 10 early, every 1,000 / 100,000 later)
         if (!auto || announceStep(start) < announceStep(p)) {
             com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.PRESTIGE_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
-                            + "<#00E5FF><player> <gray>reached <gradient:#00F5FF:#0066FF><bold>Prestige <p></bold></gradient><gray>!",
+                            + "<#5EE6B0><player> <gray>reached <gradient:#7DF0C4:#F2C14E><bold>Prestige <p></bold></gradient><gray>!",
                     Text.ph("player", player.getName()), Text.ph("p", Format.full(p))));
         }
         if (!auto) {
@@ -279,7 +279,7 @@ public final class Leveling implements Listener {
                     Text.ph("amount", Format.full(points)), Text.ph("s", points == 1 ? "" : "s"));
         }
         if (slots > 0 && data.on(com.abyssalgens.data.Toggle.GEN_SLOT_MESSAGES)) { // off by default (/toggles)
-            Text.send(plugin, player, "<gray>Prestige reward: <#00E5FF>+<amount> Generator Slot<s> <dark_gray>(<max> total)",
+            Text.send(plugin, player, "<gray>Prestige reward: <#5EE6B0>+<amount> Generator Slot<s> <dark_gray>(<max> total)",
                     Text.ph("amount", slots), Text.ph("s", slots == 1 ? "" : "s"), Text.ph("max", data.genSlotsTotal()));
         }
         autoSelect(player, data, start, p);
@@ -309,7 +309,7 @@ public final class Leveling implements Listener {
             if (now == null || now == before) continue;
             data.select(mode, now.id());
             changed = true;
-            Text.send(plugin, player, "<gray>Unlocked and switched to <#00E5FF><tier><gray>! <dark_gray>(/toggles to turn off)",
+            Text.send(plugin, player, "<gray>Unlocked and switched to <#5EE6B0><tier><gray>! <dark_gray>(/toggles to turn off)",
                     Text.ph("tier", now.name()));
         }
         if (changed) plugin.views().refresh(player);

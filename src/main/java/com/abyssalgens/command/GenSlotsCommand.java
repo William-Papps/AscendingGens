@@ -83,7 +83,7 @@ public final class GenSlotsCommand implements TabExecutor {
     }
 
     private void show(CommandSender sender, PlayerData data, String owner) {
-        Text.send(plugin, sender, "<gray><owner> Gen Slots: <#00E5FF><used><dark_gray>/<#00B4FF><max>",
+        Text.send(plugin, sender, "<gray><owner> Gen Slots: <#5EE6B0><used><dark_gray>/<#2FBF8A><max>",
                 Text.ph("owner", owner), Text.ph("used", data.genSlotsUsed()), Text.ph("max", data.genSlotsTotal()));
     }
 

@@ -263,7 +263,7 @@ public final class IslandListener implements Listener {
                         Text.ph("put", Format.full(put)), Text.ph("rest", Format.full(rest)));
             }
             player.playSound(block.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
-            player.sendActionBar(Text.parse("<#00E5FF>Placed <white><name> <dark_gray>× <#00E5FF><amount>",
+            player.sendActionBar(Text.parse("<#5EE6B0>Placed <white><name> <dark_gray>× <#5EE6B0><amount>",
                     Text.ph("name", genTier.name()), Text.ph("amount", Format.full(put))));
             return;
         }
@@ -283,7 +283,7 @@ public final class IslandListener implements Listener {
         }
         islands.placeGen(island, block, genTier, 1);
         player.playSound(block.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
-        player.sendActionBar(Text.parse("<#00E5FF>Placed <white><name><gray> · right-click it to upgrade or add more",
+        player.sendActionBar(Text.parse("<#5EE6B0>Placed <white><name><gray> · right-click it to upgrade or add more",
                 Text.ph("name", genTier.name())));
     }
 
@@ -303,7 +303,7 @@ public final class IslandListener implements Listener {
 
     private void stacked(Player player, GenTier tier, GenStack stack) {
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.6f);
-        player.sendActionBar(Text.parse("<#00E5FF>Stacked! <white><name> <dark_gray>× <#00E5FF><amount>",
+        player.sendActionBar(Text.parse("<#5EE6B0>Stacked! <white><name> <dark_gray>× <#5EE6B0><amount>",
                 Text.ph("name", tier.name()), Text.ph("amount", stack.amount())));
     }
 
@@ -383,7 +383,7 @@ public final class IslandListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) return;
 
         if (!island.isMember(player.getUniqueId())) {
-            player.sendActionBar(Text.parse("<gray>This belongs to <#00E5FF><owner><gray>'s island.",
+            player.sendActionBar(Text.parse("<gray>This belongs to <#5EE6B0><owner><gray>'s island.",
                     Text.ph("owner", island.ownerName())));
             return;
         }

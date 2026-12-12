@@ -81,7 +81,7 @@ public final class PlayerWarpCommand implements TabExecutor {
                 Text.send(plugin, p, "<gray>Your player warps <dark_gray>(" + mine.size() + "/" + limit + ")<gray>:");
                 for (PlayerWarps.Warp w : mine) {
                     boolean on = pw.active(w);
-                    Text.send(plugin, p, " <dark_gray>• " + (on ? "<#00E5FF>" : "<dark_gray><st>") + "<warp>" + (on ? "" : "</st> (off: over your limit)")
+                    Text.send(plugin, p, " <dark_gray>• " + (on ? "<#5EE6B0>" : "<dark_gray><st>") + "<warp>" + (on ? "" : "</st> (off: over your limit)")
                             + " <gray>" + w.visits() + " visits", Text.ph("warp", w.name()));
                 }
             }
@@ -115,7 +115,7 @@ public final class PlayerWarpCommand implements TabExecutor {
     }
 
     private void help(CommandSender sender) {
-        Text.send(plugin, sender, "<gradient:#00E5FF:#7C4DFF><bold>Player Warps</bold></gradient>");
+        Text.send(plugin, sender, "<gradient:#5EE6B0:#7C4DFF><bold>Player Warps</bold></gradient>");
         Text.send(plugin, sender, " <white>/pwarps <gray>browse every warp");
         Text.send(plugin, sender, " <white>/pwarp <name> <gray>visit a warp");
         Text.send(plugin, sender, " <white>/pwarp set <name> <gray>set one where you stand (your island only)");

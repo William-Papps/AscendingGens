@@ -92,7 +92,7 @@ public final class GensCommand implements TabExecutor {
         }
         GenTier genTier = plugin.islands().settings().tier(tier);
         plugin.islands().give(target, genTier, amount);
-        Text.send(plugin, sender, "<gray>Gave <white><amount>x <tier></white> to <#00E5FF><name><gray>.",
+        Text.send(plugin, sender, "<gray>Gave <white><amount>x <tier></white> to <#5EE6B0><name><gray>.",
                 Text.ph("amount", amount), Text.ph("tier", genTier.name()), Text.ph("name", target.getName()));
     }
 

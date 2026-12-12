@@ -14,7 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
-/** Phase 33A: private staff notes per player, saved in plugins/AbyssalGens/staff-notes.yml. */
+/** Phase 33A: private staff notes per player, saved in plugins/AscendingGens/staff-notes.yml. */
 public final class StaffNotes {
 
     /** One note. id is unique per player (the time it was written). */
@@ -66,7 +66,7 @@ public final class StaffNotes {
 
     private void save() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Abyssal Gens staff notes (33A). Written in /staff -> player -> Staff Notes."));
+        y.options().setHeader(List.of("AscendingGens staff notes (33A). Written in /staff -> player -> Staff Notes."));
         for (Map.Entry<UUID, List<Note>> e : notes.entrySet()) {
             List<Map<String, Object>> out = new ArrayList<>();
             for (Note n : e.getValue()) {

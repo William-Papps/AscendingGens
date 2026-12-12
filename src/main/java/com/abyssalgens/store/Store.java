@@ -161,7 +161,7 @@ public final class Store {
         // the real webstore link, set once in files that still have the old placeholder (a link the owner set is kept)
         if (!yaml.getBoolean("patches.store-url-tebex", false)) {
             String url = yaml.getString("store-url", "");
-            if (url.isBlank() || url.contains("YOUR-STORE-LINK")) yaml.set("store-url", "https://abyssal-gens.tebex.store/");
+            if (url.isBlank() || url.contains("YOUR-STORE-LINK")) yaml.set("store-url", "https://ascendinggens.tebex.io/");
             yaml.set("patches.store-url-tebex", true);
             file.save();
         }
@@ -187,7 +187,7 @@ public final class Store {
                 ConfigurationSection r = rs.getConfigurationSection(id);
                 if (r == null) continue;
                 List<String> colors = new ArrayList<>(r.getStringList("colors"));
-                if (colors.isEmpty()) colors.add("#00E5FF");
+                if (colors.isEmpty()) colors.add("#5EE6B0");
                 if (colors.size() == 1) colors.add(colors.get(0));
                 String name = r.getString("name", id);
                 String group = r.getString("group");

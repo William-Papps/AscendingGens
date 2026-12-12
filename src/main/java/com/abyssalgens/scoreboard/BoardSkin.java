@@ -19,7 +19,7 @@ import java.util.List;
  * 45: the textured sidebar. Every piece is a glyph of the pack's font abyssal:board (drawn by
  * resourcepack/icons/BoardGen.java, listed in board-skin.yml):
  * <ul>
- *   <li>the title is the big "ABYSSAL GENS" logo, one glyph per animation frame. Its advance is fixed (glyph width - 4),
+ *   <li>the title is the big "ASCENDING GENS" logo, one glyph per animation frame. Its advance is fixed (glyph width - 4),
  *   and the game makes the sidebar as wide as its title or widest line, so the box always has the same width and
  *   every piece below lines up with it;</li>
  *   <li>each line starts with its own slice of the panel (row N covers line N's 9 px, row 0 also the pixel above),

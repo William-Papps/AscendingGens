@@ -53,7 +53,7 @@ public final class PlayerListener implements Listener {
         if (economyMigration) {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!player.isOnline()) return;
-                com.abyssalgens.util.Text.send(plugin, player, "<gradient:#00F5FF:#B388FF><bold>ECONOMY UPDATE</bold></gradient> "
+                com.abyssalgens.util.Text.send(plugin, player, "<gradient:#7DF0C4:#B388FF><bold>ECONOMY UPDATE</bold></gradient> "
                         + "<gray>Enchants were rebuilt with new mechanics (/enchants).");
                 if (economyRefund > 0) com.abyssalgens.util.Text.send(plugin, player, "<gray>Every enchant level you bought was refunded: "
                         + "<#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(economyRefund) + " Tokens<gray>.");

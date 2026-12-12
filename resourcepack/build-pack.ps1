@@ -1,6 +1,6 @@
 # Builds the Abyssal Gens resource pack: 28 skins each for the Omnitool's pickaxe, hoe and rod (one per tool upgrade tool).
 # Original 16x16 pixel art, recoloured per theme. Run:  powershell -File resourcepack\build-pack.ps1
-# Output: resourcepack\AbyssalGens-Pack.zip and its SHA-1 (paste both into config.yml -> resource-pack).
+# Output: resourcepack\AscendingGens-Pack.zip and its SHA-1 (paste both into config.yml -> resource-pack).
 # Your own art goes in resourcepack\custom\ (kept between builds) - see CUSTOM_ART_GUIDE.md.
 param([string]$Root = $PSScriptRoot)
 Add-Type -AssemblyName System.Drawing
@@ -154,7 +154,7 @@ New-Item -ItemType Directory -Force $tex, $mdl, $itm | Out-Null
 # Works on 1.20.6 (format 32) up to the newest versions. Clients before 1.21.9 read pack_format/supported_formats;
 # 1.21.9+ read min_format/max_format, so both are written. 1.21.4+ use assets/abyssal/items (item_model);
 # 1.20.6-1.21.3 (formats 32-45) also load the "legacy" overlay: custom_model_data overrides on the vanilla tools.
-Write-Json (Join-Path $work 'pack.mcmeta') ('{"pack":{"description":"Abyssal Gens - Omnitool skins","pack_format":32,"supported_formats":[32,99],"min_format":32,"max_format":99},' +
+Write-Json (Join-Path $work 'pack.mcmeta') ('{"pack":{"description":"AscendingGens - From Mortal to Divine","pack_format":32,"supported_formats":[32,99],"min_format":32,"max_format":99},' +
     '"overlays":{"entries":[{"formats":[32,45],"min_format":32,"max_format":45,"directory":"legacy"},' +
     '{"formats":[64,64],"min_format":64,"max_format":64,"directory":"chatfx_64"},' +
     '{"formats":[69,75],"min_format":69,"max_format":75,"directory":"chatfx_69"}]}}')
@@ -526,7 +526,7 @@ $g.DrawImage($icon, 0, 0, 128, 128)
 $g.Dispose(); $icon.Dispose()
 $big.Save((Join-Path $work 'pack.png'), [System.Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
 
-$zip = Join-Path $Root 'AbyssalGens-Pack.zip'
+$zip = Join-Path $Root 'AscendingGens-Pack.zip'
 if (Test-Path $zip) { Remove-Item -Force $zip }
 # Write entries by hand: Windows PowerShell's CreateFromDirectory stores "assets\..." with backslashes,
 # which Minecraft can't read (every model shows as the purple/black missing texture).
@@ -540,6 +540,6 @@ try {
     }
 } finally { $archive.Dispose() }
 $sha = (Get-FileHash $zip -Algorithm SHA1).Hash.ToLower()
-Set-Content -Path (Join-Path $Root 'AbyssalGens-Pack.sha1.txt') -Value $sha -Encoding ascii
+Set-Content -Path (Join-Path $Root 'AscendingGens-Pack.sha1.txt') -Value $sha -Encoding ascii
 "Built $zip"
 "SHA-1: $sha"

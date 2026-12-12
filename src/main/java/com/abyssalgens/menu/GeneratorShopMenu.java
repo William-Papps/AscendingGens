@@ -39,7 +39,7 @@ public final class GeneratorShopMenu extends Menu {
 
     /** page -1 = the page with the best generator the player can buy. */
     public GeneratorShopMenu(AbyssalGens plugin, Player viewer, int page) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#00F5FF:#0066FF><bold>Generator Shop"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#7DF0C4:#F2C14E><bold>Generator Shop"));
         this.page = page;
     }
 
@@ -79,14 +79,14 @@ public final class GeneratorShopMenu extends Menu {
             lore.add("<gray>Price: <#3DDC84>$" + Format.compact(tier.price()));
             lore.add("");
             if (unlocked) {
-                lore.add("<#00B4FF>Left-click <gray>buy 1");
-                lore.add("<#00B4FF>Right-click <gray>buy 16");
-                lore.add("<#00B4FF>Shift-click <gray>buy 64");
+                lore.add("<#2FBF8A>Left-click <gray>buy 1");
+                lore.add("<#2FBF8A>Right-click <gray>buy 16");
+                lore.add("<#2FBF8A>Shift-click <gray>buy 64");
             } else {
                 lore.add("<red>🔒 Requires Prestige " + Format.full(tier.prestige()));
             }
             Material icon = unlocked ? tier.block() : Material.GRAY_DYE;
-            set(slots[i], Items.icon(icon, (unlocked ? "<#00E5FF>" : "<red>") + "<bold><name>", lore, false,
+            set(slots[i], Items.icon(icon, (unlocked ? "<#5EE6B0>" : "<red>") + "<bold><name>", lore, false,
                     Text.ph("name", tier.name()), Text.ph("drop", tier.dropName())), e -> buy(data, tier, e));
         }
 
@@ -121,12 +121,12 @@ public final class GeneratorShopMenu extends Menu {
         List<String> info = new ArrayList<>();
         info.add("<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
         info.add("<gray>Money Multi: <#3DDC84>x" + Format.compact(mult));
-        info.add("<gray>Gen Slots: <#00E5FF>" + data.genSlotsUsed() + "<dark_gray>/<#00B4FF>" + data.genSlotsTotal());
+        info.add("<gray>Gen Slots: <#5EE6B0>" + data.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + data.genSlotsTotal());
         info.add("");
         info.add(island == null ? "<red>You need an island first: <white>/is create <name>"
                 : "<gray>Drops go straight into your Collector.");
         if (island != null) info.add("<gray>Right-click a generator to upgrade it.");
-        set(4, Items.icon(Material.HOPPER, "<gradient:#00F5FF:#0066FF><bold>" + s.pageName(page), info, true));
+        set(4, Items.icon(Material.HOPPER, "<gradient:#7DF0C4:#F2C14E><bold>" + s.pageName(page), info, true));
         // economy overhaul: Generator Overclock
         var oc = plugin.islands().settings().overclock();
         if (oc.enabled()) {

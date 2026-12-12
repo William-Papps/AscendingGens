@@ -114,7 +114,7 @@ public final class Warps implements Listener {
         player.setFallDistance(0);
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.3f);
         Teleports.send(plugin, player, to);
-        Text.send(plugin, player, "<gray>Warped to <#00E5FF>" + display(id) + "<gray>.");
+        Text.send(plugin, player, "<gray>Warped to <#5EE6B0>" + display(id) + "<gray>.");
     }
 
     /** The warp closest to this spot (used when someone falls into the void). */

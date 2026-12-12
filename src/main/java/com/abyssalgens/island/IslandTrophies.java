@@ -120,7 +120,7 @@ public final class IslandTrophies {
                 && plugin.getConfig().getBoolean("trophies.announce-new-top", true)) {
             Entry top = ranking.get(0);
             Bukkit.broadcast(Text.parse(plugin.getConfig().getString("prefix", "")
-                    + "<gold>🏆 <#00E5FF><island> <gray>is the new <gold><bold>#1 Island</bold> <gray>with <white><t> Points<gray>! <dark_gray>(/istop)",
+                    + "<gold>🏆 <#5EE6B0><island> <gray>is the new <gold><bold>#1 Island</bold> <gray>with <white><t> Points<gray>! <dark_gray>(/istop)",
                     Text.ph("island", top.island().name()), Text.ph("t", top.total())));
         }
     }

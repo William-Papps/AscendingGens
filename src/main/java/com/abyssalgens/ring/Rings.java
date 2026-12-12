@@ -203,8 +203,8 @@ public final class Rings {
             lore.add("<gray>Cost: " + shards.tag() + shards.symbol() + " " + Format.compact(cost) + " Shards");
             lore.add("<gray>You have: " + shards.tag() + shards.symbol() + " " + Format.compact(data.get(shards)));
             lore.add("");
-            lore.add(data.has(shards, cost) ? "<#00B4FF>Click <gray>buy 1 · <#00B4FF>Right-click <gray>buy 10" : "<red>Not enough Shards");
-            lore.add("<#00B4FF>Shift-click <gray>buy as many as you can");
+            lore.add(data.has(shards, cost) ? "<#2FBF8A>Click <gray>buy 1 · <#2FBF8A>Right-click <gray>buy 10" : "<red>Not enough Shards");
+            lore.add("<#2FBF8A>Shift-click <gray>buy as many as you can");
         }
         ItemStack item = Items.icon(Material.SPYGLASS, "<#FF5C8A><bold>Ring Finder", lore, max);
         return plugin.models().apply(item, ui("finder"));
@@ -274,7 +274,7 @@ public final class Rings {
         return p.result();
     }
 
-    /** Each zone's colour, cyan through blue, purple and pink to gold: "#00E5FF". */
+    /** Each zone's colour, cyan through blue, purple and pink to gold: "#5EE6B0". */
     public String zoneColor(int zone) {
         double t = zones.size() <= 1 ? 0 : (zone - 1) / (double) (zones.size() - 1);
         return hex(hsv((185 + t * 225) % 360, 0.72, 1));

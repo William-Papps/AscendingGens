@@ -149,7 +149,7 @@ public final class StaffTools implements Listener {
     /** Writes punishments.yml (main thread). */
     public void save() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Abyssal Gens punishments (26A). Edited by /s; you don't need to touch this."));
+        y.options().setHeader(List.of("AscendingGens punishments (26A). Edited by /s; you don't need to touch this."));
         writeActive(y, "mutes", mutes);
         writeActive(y, "bans", bans);
         for (Map.Entry<UUID, String> e : names.entrySet()) y.set("names." + e.getKey(), e.getValue());
@@ -501,11 +501,11 @@ public final class StaffTools implements Listener {
     /** The screen a banned player sees. */
     public Component banScreen(Active a) {
         String appeal = plugin.getConfig().getString("staff-tools.appeal", "");
-        return Text.parse("<gradient:#FF1744:#FF8A80><bold>You are banned from Abyssal Gens</bold></gradient>\n\n"
+        return Text.parse("<gradient:#FF1744:#FF8A80><bold>You are banned from AscendingGens</bold></gradient>\n\n"
                         + "<gray>Reason: <white><reason>\n"
                         + "<gray>" + (a.permanent() ? "Length: <red>Permanent" : "Ends in: <white>" + formatDuration(a.left())) + "\n"
                         + "<gray>Banned by: <white><by>"
-                        + (appeal.isEmpty() ? "" : "\n\n<#00E5FF>" + appeal),
+                        + (appeal.isEmpty() ? "" : "\n\n<#5EE6B0>" + appeal),
                 Text.ph("reason", a.reason()), Text.ph("by", a.by()));
     }
 
@@ -583,7 +583,7 @@ public final class StaffTools implements Listener {
     }
 
     private void showFrozen(Player p) {
-        p.showTitle(Title.title(Text.parse("<#00E5FF><bold>❄ FROZEN ❄"), Text.parse("<white>Don't log out. <gray>A staff member will talk to you."),
+        p.showTitle(Title.title(Text.parse("<#5EE6B0><bold>❄ FROZEN ❄"), Text.parse("<white>Don't log out. <gray>A staff member will talk to you."),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(2500), Duration.ofMillis(200))));
     }
 
@@ -705,7 +705,7 @@ public final class StaffTools implements Listener {
         if (frozen.contains(p.getUniqueId()) && !isStaff(p)
                 && !plugin.getConfig().getStringList("staff-tools.frozen-commands").contains(label)) {
             event.setCancelled(true);
-            p.sendMessage(Text.parse("<#00E5FF>You are frozen: <gray>you can't use commands right now."));
+            p.sendMessage(Text.parse("<#5EE6B0>You are frozen: <gray>you can't use commands right now."));
             return;
         }
         if (mute(p.getUniqueId()) != null && plugin.getConfig().getStringList("staff-tools.muted-commands").contains(label)) {
@@ -756,7 +756,7 @@ public final class StaffTools implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, this::hideVanished, 2L);
         if (frozen.contains(p.getUniqueId())) {
             showFrozen(p);
-            notifyStaff("<#00E5FF><name> <gray>joined again and is still <#00E5FF>frozen<gray>.", Text.ph("name", p.getName()));
+            notifyStaff("<#5EE6B0><name> <gray>joined again and is still <#5EE6B0>frozen<gray>.", Text.ph("name", p.getName()));
         }
     }
 

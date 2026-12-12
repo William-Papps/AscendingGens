@@ -38,7 +38,7 @@ public final class MultiMenu extends Menu {
     }
 
     public MultiMenu(AbyssalGens plugin, Player viewer, UUID target, String targetName) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#00F5FF:#B388FF><bold>Multipliers"
+        super(plugin, viewer, 6, Text.parse("<gradient:#7DF0C4:#B388FF><bold>Multipliers"
                 + (viewer.getUniqueId().equals(target) ? "" : " <dark_gray>» <white>" + targetName)));
         this.target = target;
         this.targetName = targetName;
@@ -101,7 +101,7 @@ public final class MultiMenu extends Menu {
         head.add("<gray>Every source <white>multiplies<gray> together.");
         head.add("<gray>Click a currency to see its breakdown.");
         head.add(LINE);
-        set(4, Items.icon(Material.BEACON, "<gradient:#00F5FF:#B388FF><bold>" + targetName + "'s Multis", head, true));
+        set(4, Items.icon(Material.BEACON, "<gradient:#7DF0C4:#B388FF><bold>" + targetName + "'s Multis", head, true));
 
         // ---- one button per currency ----
         for (int i = 0; i < SHOWN.length; i++) {

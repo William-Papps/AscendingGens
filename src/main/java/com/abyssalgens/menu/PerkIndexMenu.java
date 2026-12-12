@@ -24,7 +24,7 @@ public final class PerkIndexMenu extends Menu {
     private final ToolMode mode;
 
     public PerkIndexMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#B388FF:#00E5FF><bold>Perk Index</bold></gradient>"));
+        super(plugin, viewer, 5, Text.parse("<gradient:#B388FF:#5EE6B0><bold>Perk Index</bold></gradient>"));
         this.mode = mode;
     }
 

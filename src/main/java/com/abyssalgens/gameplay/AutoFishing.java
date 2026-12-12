@@ -195,7 +195,7 @@ public final class AutoFishing implements Listener {
         double pearls = (hot ? s().hotspotPearls : 1) * rarityPearls;
         StringBuilder tag = new StringBuilder();
         if (rarity != FishRarity.COMMON) tag.append(rarity.styled()).append(" <white>x").append(Format.compact(rarityPearls)).append(" ");
-        if (eventMulti > 1) tag.append("<#00E5FF>🎣x").append(Format.compact(eventMulti)).append(" ");
+        if (eventMulti > 1) tag.append("<#5EE6B0>🎣x").append(Format.compact(eventMulti)).append(" ");
         if (hot) tag.append("<#FF6E40>🔥Hotspot ");
         if (luck > 0) tag.append("<#5CE0A0>🍀+").append(Format.compact(luck * 100)).append("%");
 
@@ -242,7 +242,7 @@ public final class AutoFishing implements Listener {
         player.playSound(player.getLocation(), rarity == FishRarity.SECRET ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.ENTITY_PLAYER_LEVELUP, 0.9f, 1.2f);
         if (rarity == FishRarity.SECRET && plugin.getConfig().getBoolean("fishing-luck.announce-secret", true)) {
             Bukkit.broadcast(Text.parse(plugin.getConfig().getString("prefix", "")
-                    + "<gradient:#FF40FF:#40C4FF>🎣</gradient> <#00E5FF><player> <gray>pulled a " + rarity.styled()
+                    + "<gradient:#FF40FF:#40C4FF>🎣</gradient> <#5EE6B0><player> <gray>pulled a " + rarity.styled()
                     + " <#FF40FF>" + rarity.name(plugin.getConfig()) + " <gray>out of the water! " + amount + " <gray>Pearls",
                     Text.ph("player", player.getName())));
             for (Player p : Bukkit.getOnlinePlayers()) p.playSound(p.getLocation(), Sound.BLOCK_END_PORTAL_SPAWN, 0.4f, 1.6f);
@@ -376,8 +376,8 @@ public final class AutoFishing implements Listener {
         eventMulti = multi > 0 ? multi : rollMultiplier();
         eventLength = Math.max(1, Math.round((minutes > 0 ? minutes : s().eventMinutes) * 60 * 20));
         eventEnds = tick + eventLength;
-        String color = eventMulti >= 10 ? "<gradient:#FF4081:#FFD740>" : eventMulti >= 6 ? "<gradient:#E040FB:#00E5FF>"
-                : eventMulti >= 4 ? "<gradient:#40C4FF:#B388FF>" : "<gradient:#00F5FF:#0066FF>";
+        String color = eventMulti >= 10 ? "<gradient:#FF4081:#FFD740>" : eventMulti >= 6 ? "<gradient:#E040FB:#5EE6B0>"
+                : eventMulti >= 4 ? "<gradient:#40C4FF:#B388FF>" : "<gradient:#7DF0C4:#F2C14E>";
         com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.EVENT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
                 + color + "<bold>FISHING FRENZY x<m>!</bold></gradient> <gray>All fishing rewards are <white>x<m><gray> for <white><min> min<gray>. Get to the pond!",
                 Text.ph("m", Format.compact(eventMulti)), Text.ph("min", Format.compact(Math.round((eventEnds - tick) / 1200.0)))));
@@ -411,7 +411,7 @@ public final class AutoFishing implements Listener {
             if (eventBar != null && tick % 20 == 0) {
                 eventBar.progress((float) Math.max(0, Math.min(1, left / (double) eventLength)));
                 long secs = left / 20;
-                eventBar.name(Text.parse("<#00E5FF><bold>🎣 Fishing Frenzy x" + Format.compact(eventMulti)
+                eventBar.name(Text.parse("<#5EE6B0><bold>🎣 Fishing Frenzy x" + Format.compact(eventMulti)
                         + "</bold> <gray>· <white>" + (secs / 60) + ":" + String.format("%02d", secs % 60) + " <gray>left"));
                 for (Player p : Bukkit.getOnlinePlayers()) p.showBossBar(eventBar); // late joiners
             }

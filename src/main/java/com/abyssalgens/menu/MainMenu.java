@@ -27,7 +27,7 @@ public final class MainMenu extends Menu {
     /** One row of buttons: its pack emblem (gui_cat_<id>), label colour, name, the glass on the sides, and a short line about it. */
     private record Category(String id, String color, String name, Material glass, String about) {}
 
-    private static final Category TRAVEL = new Category("travel", "#00E5FF", "Getting Around", Material.LIGHT_BLUE_STAINED_GLASS_PANE, "Warps to every part of the server.");
+    private static final Category TRAVEL = new Category("travel", "#5EE6B0", "Getting Around", Material.LIGHT_BLUE_STAINED_GLASS_PANE, "Warps to every part of the server.");
     private static final Category ISLAND = new Category("island", "#3DDC84", "Your Island", Material.LIME_STAINED_GLASS_PANE, "Generators, selling and your team.");
     private static final Category TOOL = new Category("tool", "#B388FF", "Your Tool", Material.PURPLE_STAINED_GLASS_PANE, "Omnitool, enchants, pets and armor.");
     private static final Category PROGRESS = new Category("progress", "#FFC83D", "Progress", Material.YELLOW_STAINED_GLASS_PANE, "Levels, prestige, multis and crates.");
@@ -121,8 +121,8 @@ public final class MainMenu extends Menu {
     }
 
     public MainMenu(AbyssalGens plugin, Player viewer, int page) {
-        super(plugin, viewer, 6, plugin.models().gui().title("main_" + (Math.max(0, Math.min(PAGES.size() - 1, page)) + 1), "Abyssal Gens"),
-                Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ Abyssal Gens</bold></gradient> <dark_gray>· " + (page + 1) + "/" + PAGES.size()));
+        super(plugin, viewer, 6, plugin.models().gui().title("main_" + (Math.max(0, Math.min(PAGES.size() - 1, page)) + 1), "AscendingGens"),
+                Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ AscendingGens</bold></gradient> <dark_gray>· " + (page + 1) + "/" + PAGES.size()));
         this.page = Math.max(0, Math.min(PAGES.size() - 1, page));
     }
 
@@ -144,7 +144,7 @@ public final class MainMenu extends Menu {
         stats.add("");
         stats.add("<gray>Prestige: <white>" + Format.full(data.prestige()) + " <dark_gray>· <gray>Level <white>" + data.level());
         stats.add("<dark_gray><strikethrough>                         </strikethrough>");
-        ItemStack head = Items.icon(Material.PLAYER_HEAD, "<#00E5FF><bold>" + viewer.getName(), stats, false);
+        ItemStack head = Items.icon(Material.PLAYER_HEAD, "<#5EE6B0><bold>" + viewer.getName(), stats, false);
         head.editMeta(SkullMeta.class, m -> m.setOwningPlayer(viewer));
         set(4, head);
 
@@ -164,11 +164,11 @@ public final class MainMenu extends Menu {
 
         // ---- bottom bar ----
         if (page > 0) {
-            set(45, look(Items.icon(Material.ARROW, "<#00E5FF><bold>← Previous page", List.of("<gray>Page " + page + "/" + PAGES.size()
+            set(45, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>← Previous page", List.of("<gray>Page " + page + "/" + PAGES.size()
                     + ": " + names(page - 1))), "prev"), e -> { click(); new MainMenu(plugin, viewer, page - 1).open(); });
         }
         if (page < PAGES.size() - 1) {
-            set(53, look(Items.icon(Material.ARROW, "<#00E5FF><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + PAGES.size()
+            set(53, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>Next page →", List.of("<gray>Page " + (page + 2) + "/" + PAGES.size()
                     + ": " + names(page + 1))), "next"), e -> { click(); new MainMenu(plugin, viewer, page + 1).open(); });
         }
         for (int p = 0; p < PAGES.size(); p++) {                // page dots either side of Close
@@ -176,8 +176,8 @@ public final class MainMenu extends Menu {
             boolean here = p == page;
             int slot = DOTS[p];
             ItemStack dot = Items.icon(here ? Material.LIGHT_BLUE_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
-                    (here ? "<#00E5FF><bold>● " : "<gray>○ ") + "Page " + (p + 1) + "<dark_gray> · <gray>" + names(p),
-                    here ? List.of("<dark_gray>You're here") : List.of("<#00B4FF>Click <gray>to go there"), false);
+                    (here ? "<#5EE6B0><bold>● " : "<gray>○ ") + "Page " + (p + 1) + "<dark_gray> · <gray>" + names(p),
+                    here ? List.of("<dark_gray>You're here") : List.of("<#2FBF8A>Click <gray>to go there"), false);
             plugin.models().apply(dot, plugin.models().guiIcon(here ? "dot_on" : "dot_off"));
             set(slot, dot, e -> { if (target != page) { click(); new MainMenu(plugin, viewer, target).open(); } });
         }
@@ -218,7 +218,7 @@ public final class MainMenu extends Menu {
             case "gen_slots" -> {
                 PlayerData owner = island == null ? data : plugin.islands().ownerData(island);
                 if (owner == null) owner = data;
-                out.add("<gray>Used: <#00E5FF>" + Format.full(owner.genSlotsUsed()) + "<dark_gray>/<#00B4FF>" + Format.full(owner.genSlotsTotal()));
+                out.add("<gray>Used: <#5EE6B0>" + Format.full(owner.genSlotsUsed()) + "<dark_gray>/<#2FBF8A>" + Format.full(owner.genSlotsTotal()));
             }
             case "level" -> out.add("<gray>Level <white>" + data.level() + " <dark_gray>· <gray>Prestige <white>" + Format.full(data.prestige()));
             case "prestige" -> out.add("<gray>Your prestige: <#FFD54F>" + Format.full(data.prestige()));
@@ -247,11 +247,11 @@ public final class MainMenu extends Menu {
 
     private List<String> clicks(Button b) {
         return switch (b.id()) {
-            case "afk" -> List.of("<dark_gray>/afk", "<#00B4FF>Click <gray>to pick an AFK zone");
-            case "pay" -> List.of("<dark_gray>/pay", "<#00B4FF>Click <gray>to type a /pay in chat");
-            case "balances" -> List.of("<dark_gray>/money /tokens /pearls /shards /credits", "<#00B4FF>Click <gray>to show them in chat");
-            case "commands" -> List.of("<#00B4FF>Click <gray>to show them in chat");
-            default -> List.of("<dark_gray>/" + b.command(), "<#00B4FF>Click <gray>to open");
+            case "afk" -> List.of("<dark_gray>/afk", "<#2FBF8A>Click <gray>to pick an AFK zone");
+            case "pay" -> List.of("<dark_gray>/pay", "<#2FBF8A>Click <gray>to type a /pay in chat");
+            case "balances" -> List.of("<dark_gray>/money /tokens /pearls /shards /credits", "<#2FBF8A>Click <gray>to show them in chat");
+            case "commands" -> List.of("<#2FBF8A>Click <gray>to show them in chat");
+            default -> List.of("<dark_gray>/" + b.command(), "<#2FBF8A>Click <gray>to open");
         };
     }
 
@@ -262,23 +262,23 @@ public final class MainMenu extends Menu {
             case "pay" -> {
                 viewer.closeInventory();
                 viewer.sendMessage(Text.parse("<gray>Send money, Tokens, Pearls, Shards or Credits: "
-                        + "<click:suggest_command:'/pay '><hover:show_text:'<gray>Click to start typing'><#00E5FF><u>/pay \\<player> \\<amount> [currency]</u></hover></click>"));
+                        + "<click:suggest_command:'/pay '><hover:show_text:'<gray>Click to start typing'><#5EE6B0><u>/pay \\<player> \\<amount> [currency]</u></hover></click>"));
                 viewer.sendMessage(Text.parse("<dark_gray>e.g. /pay Steve 1.5m · /pay Steve 500 tokens"));
             }
             case "balances" -> {
                 viewer.closeInventory();
                 PlayerData data = plugin.data().get(viewer.getUniqueId());
                 if (data == null) return;
-                Text.send(plugin, viewer, "<gradient:#00F5FF:#B388FF><bold>Your balances</bold></gradient>");
+                Text.send(plugin, viewer, "<gradient:#7DF0C4:#B388FF><bold>Your balances</bold></gradient>");
                 for (Currency c : Currency.values()) {
                     viewer.sendMessage(Text.parse("<dark_gray> ▪ <gray>" + c.displayName() + ": " + c.tag() + c.symbol() + Format.full(data.get(c))));
                 }
             }
             case "commands" -> {
                 viewer.closeInventory();
-                Text.send(plugin, viewer, "<gradient:#00F5FF:#B388FF><bold>Commands</bold></gradient>");
+                Text.send(plugin, viewer, "<gradient:#7DF0C4:#B388FF><bold>Commands</bold></gradient>");
                 for (String[] c : COMMANDS) {
-                    viewer.sendMessage(Text.parse("<dark_gray> ▪ <#00E5FF><cmd> <dark_gray>- <gray><desc>",
+                    viewer.sendMessage(Text.parse("<dark_gray> ▪ <#5EE6B0><cmd> <dark_gray>- <gray><desc>",
                             Text.ph("cmd", c[0]), Text.ph("desc", c[1])));
                 }
             }

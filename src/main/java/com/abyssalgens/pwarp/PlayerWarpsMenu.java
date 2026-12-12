@@ -28,7 +28,7 @@ public final class PlayerWarpsMenu extends Menu {
     private boolean onlyMine;
 
     public PlayerWarpsMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#00E5FF:#7C4DFF><bold>Player Warps"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#5EE6B0:#7C4DFF><bold>Player Warps"));
     }
 
     @Override
@@ -56,7 +56,7 @@ public final class PlayerWarpsMenu extends Menu {
             lore.add("");
             lore.add("<yellow>➜ Click to warp");
             if (deletable) lore.add("<red>Shift + right-click to delete" + (mine ? "" : admin ? " <dark_gray>(admin)" : " <dark_gray>(your island)"));
-            ItemStack icon = Items.icon(ICONS[Math.floorMod(w.id().hashCode(), ICONS.length)], (mine ? "<green>" : "<#00E5FF>") + "<bold><warp>",
+            ItemStack icon = Items.icon(ICONS[Math.floorMod(w.id().hashCode(), ICONS.length)], (mine ? "<green>" : "<#5EE6B0>") + "<bold><warp>",
                     lore, mine, Text.ph("warp", w.name()), Text.ph("owner", w.ownerName()),
                     Text.ph("island", island == null ? "?" : island.name() == null ? island.ownerName() : island.name()));
             set(i, icon, e -> {
@@ -93,7 +93,7 @@ public final class PlayerWarpsMenu extends Menu {
                 e -> { page++; click(); redraw(); });
         int limit = pw.limit(viewer);
         int have = pw.owned(viewer.getUniqueId()).size();
-        set(49, Items.icon(Material.LODESTONE, "<gradient:#00E5FF:#7C4DFF><bold>Your Warps", List.of(
+        set(49, Items.icon(Material.LODESTONE, "<gradient:#5EE6B0:#7C4DFF><bold>Your Warps", List.of(
                 "<gray>You have <white>" + have + "<dark_gray>/" + limit + " <gray>player warps.",
                 "",
                 "<white>/pwarp set <name> <gray>on your island",
@@ -102,7 +102,7 @@ public final class PlayerWarpsMenu extends Menu {
                 "",
                 limit <= 0 ? "<gold>Player warps come with store ranks <gray>(/store)." : "<dark_gray>Ranks give more warps (/store).")));
         set(48, Items.icon(onlyMine ? Material.ENDER_EYE : Material.ENDER_PEARL, onlyMine ? "<green><bold>Showing: Your warps"
-                : "<#00E5FF><bold>Showing: All warps", List.of("<yellow>➜ Click to show " + (onlyMine ? "all warps" : "only yours"))), e -> {
+                : "<#5EE6B0><bold>Showing: All warps", List.of("<yellow>➜ Click to show " + (onlyMine ? "all warps" : "only yours"))), e -> {
             onlyMine = !onlyMine;
             page = 0;
             click();

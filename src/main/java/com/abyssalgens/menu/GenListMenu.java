@@ -37,7 +37,7 @@ public final class GenListMenu extends Menu {
     private long confirmPickup;
 
     public GenListMenu(AbyssalGens plugin, Player viewer, Island island) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#00F5FF:#0066FF><bold>Your Generators"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#7DF0C4:#F2C14E><bold>Your Generators"));
         this.island = island;
     }
 
@@ -69,15 +69,15 @@ public final class GenListMenu extends Menu {
         List<String> info = new ArrayList<>();
         info.add(LINE);
         info.add("<gray>Generators: <white>" + Format.full(island.totalGenerators()) + " <dark_gray>in " + stacks.size() + " stacks");
-        if (owner != null) info.add("<gray>Gen Slots: <#00E5FF>" + owner.genSlotsUsed() + "<dark_gray>/<#00B4FF>" + owner.genSlotsTotal());
+        if (owner != null) info.add("<gray>Gen Slots: <#5EE6B0>" + owner.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + owner.genSlotsTotal());
         if (!byTier.isEmpty()) info.add("");
         int shown = 0;
         for (Map.Entry<Integer, Integer> e : byTier.entrySet()) {
             if (shown++ >= 8) { info.add("<dark_gray>..."); break; }
-            info.add(" <dark_gray>• <white>" + Format.full(e.getValue()) + "x <#00E5FF>" + s.tier(e.getKey()).name());
+            info.add(" <dark_gray>• <white>" + Format.full(e.getValue()) + "x <#5EE6B0>" + s.tier(e.getKey()).name());
         }
         info.add(LINE);
-        set(4, Items.icon(Material.BEACON, "<#00E5FF><bold>" + island.name(), info, false));
+        set(4, Items.icon(Material.BEACON, "<#5EE6B0><bold>" + island.name(), info, false));
 
         // ---- the stacks ----
         for (int i = 0; i < LIST.length; i++) {
@@ -92,9 +92,9 @@ public final class GenListMenu extends Menu {
             if (!tier.isMax()) lore.add("<gray>Upgrade: <#3DDC84>$" + Format.compact(tier.upgrade() * g.amount()));
             else lore.add("<green>✔ Highest tier");
             lore.add("");
-            lore.add("<#00B4FF>Click <gray>open this stack");
-            lore.add("<#00B4FF>Right-click <gray>pick up the whole stack");
-            set(LIST[i], Items.icon(tier.block(), "<#00E5FF><bold>" + tier.name() + " <white>×" + Format.full(g.amount()), lore, false), e -> {
+            lore.add("<#2FBF8A>Click <gray>open this stack");
+            lore.add("<#2FBF8A>Right-click <gray>pick up the whole stack");
+            set(LIST[i], Items.icon(tier.block(), "<#5EE6B0><bold>" + tier.name() + " <white>×" + Format.full(g.amount()), lore, false), e -> {
                 if (!valid() || !island.gens().contains(g)) { redraw(); return; }
                 if (e.isRightClick()) {
                     if (islands().loadWorld(island) == null) { deny(); return; }
@@ -127,14 +127,14 @@ public final class GenListMenu extends Menu {
         up.add(LINE);
         up.add("<gray>Upgrades your <white>lowest <gray>generators first,");
         up.add("<gray>one tier at a time, until they catch up");
-        up.add("<gray>to your best tier" + (top > 0 ? " <dark_gray>(<#00E5FF>" + s.tier(top).name() + "<dark_gray>)" : "") + "<gray>.");
+        up.add("<gray>to your best tier" + (top > 0 ? " <dark_gray>(<#5EE6B0>" + s.tier(top).name() + "<dark_gray>)" : "") + "<gray>.");
         up.add("<gray>Your best generators are never upgraded.");
         up.add("");
         up.add(behind > 0 ? "<gray>Behind: <white>" + Format.full(behind) + " <gray>gens · all caught up: <#3DDC84>$" + Format.compact(toEven)
                 : "<green>All your generators are the same tier");
         up.add("<gray>Your money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
         up.add(LINE);
-        up.add("<#00B4FF>Click <gray>upgrade the lowest as far as your money goes");
+        up.add("<#2FBF8A>Click <gray>upgrade the lowest as far as your money goes");
         set(48, Items.icon(Material.EXPERIENCE_BOTTLE, "<#B388FF><bold>Catch Up Lowest", up, behind > 0), this::upgradeAll);
 
         // ---- 25D: once every generator is the same tier, upgrade them all together ----
@@ -150,7 +150,7 @@ public final class GenListMenu extends Menu {
         pick.add("<gray>More: bundles of up to <white>" + islands().maxBundle() + "<gray>, then the rest");
         pick.add("<dark_gray>(e.g. 700 = a ×512 and a ×188 bundle).");
         pick.add(LINE);
-        pick.add(confirming ? "<red><bold>Click again to pick up everything!" : "<#00B4FF>Click <gray>pick up all");
+        pick.add(confirming ? "<red><bold>Click again to pick up everything!" : "<#2FBF8A>Click <gray>pick up all");
         set(50, Items.icon(confirming ? Material.RED_STAINED_GLASS : Material.HOPPER,
                 "<#FFD54F><bold>Pick Up All", pick, confirming), this::pickUpAll);
 
@@ -238,7 +238,7 @@ public final class GenListMenu extends Menu {
         GenTier next = s.tier(top + 1);
         double cost = cur.upgrade() * gens;
         lore.add("<gray>Upgrades <white>every <gray>generator one tier:");
-        lore.add(" <#00E5FF>" + cur.name() + " <dark_gray>→ <#00E5FF>" + next.name());
+        lore.add(" <#5EE6B0>" + cur.name() + " <dark_gray>→ <#5EE6B0>" + next.name());
         lore.add("<gray>Generators: <white>" + Format.full(gens));
         lore.add("");
         lore.add("<gray>Cost: <#3DDC84>$" + Format.compact(cost));
@@ -248,8 +248,8 @@ public final class GenListMenu extends Menu {
         if (locked) lore.add("<red>🔒 " + next.name() + " needs Prestige " + Format.full(next.prestige()));
         else lore.add("<gray>You can afford: <white>" + can + " <gray>tier" + (can == 1 ? "" : "s"));
         lore.add(LINE);
-        lore.add("<#00B4FF>Click <gray>everything up 1 tier");
-        lore.add("<#00B4FF>Right-click <gray>up as many tiers as you can afford");
+        lore.add("<#2FBF8A>Click <gray>everything up 1 tier");
+        lore.add("<#2FBF8A>Right-click <gray>up as many tiers as you can afford");
         return Items.icon(Material.BEACON, "<#3DDC84><bold>Upgrade All", lore, !locked && can > 0);
     }
 
@@ -301,7 +301,7 @@ public final class GenListMenu extends Menu {
         }
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.8f);
         Text.send(plugin, viewer, "<gray>Upgraded all <white><gens></white> generators <white><n></white> tier" + (done == 1 ? "" : "s")
-                        + " to <#00E5FF><tier></#00E5FF> for <#3DDC84>$<cost><gray>.",
+                        + " to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>$<cost><gray>.",
                 Text.ph("gens", Format.full(gens)), Text.ph("n", Format.full(done)),
                 Text.ph("tier", s.tier(tier).name()), Text.ph("cost", Format.compact(spent)));
         redraw();

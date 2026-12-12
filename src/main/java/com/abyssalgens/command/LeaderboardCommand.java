@@ -65,7 +65,7 @@ public final class LeaderboardCommand implements TabExecutor {
             Entry e = list.get(i);
             String place = i < 3 ? MEDALS[i] : "<white>#" + (i + 1);
             boolean you = sender instanceof Player p && p.getUniqueId().equals(e.id());
-            sender.sendMessage(Text.parse("  " + place + " <reset>" + (you ? "<#00E5FF><bold>" : "<white>") + "<name><reset> <dark_gray>- "
+            sender.sendMessage(Text.parse("  " + place + " <reset>" + (you ? "<#5EE6B0><bold>" : "<white>") + "<name><reset> <dark_gray>- "
                     + board.format(e.value()), Text.ph("name", e.name())));
         }
         if (sender instanceof Player player) {

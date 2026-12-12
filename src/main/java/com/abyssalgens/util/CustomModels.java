@@ -14,7 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Custom resource-pack looks from plugins/AbyssalGens/custom-models.yml. resourcepack/build-pack.ps1 writes this
+ * Custom resource-pack looks from plugins/AscendingGens/custom-models.yml. resourcepack/build-pack.ps1 writes this
  * file from the art in resourcepack/custom/ (tools, enchant icons, pets). Models are only used while
  * config.yml resource-pack.enabled is true, so players never see missing-model cubes when the pack is off.
  */

@@ -78,7 +78,7 @@ public final class SetRankCommand implements TabExecutor {
                 }
             }
         }
-        Text.send(plugin, sender, "<#00E5FF>Set <white><name></white>'s rank: " + result, Text.ph("name", name));
+        Text.send(plugin, sender, "<#5EE6B0>Set <white><name></white>'s rank: " + result, Text.ph("name", name));
         Player online = target.getPlayer();
         if (online != null && !online.equals(sender)) {
             Text.send(plugin, online, "<gray>Your rank was set to " + result + "<gray>.");

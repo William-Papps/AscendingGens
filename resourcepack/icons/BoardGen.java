@@ -8,10 +8,11 @@ import java.util.*;
 import java.util.List;
 
 /**
- * 45: the textured sidebar. A carved Atlantis tablet behind the scoreboard: a big animated "ABYSSAL GENS" logo in
- * bubble letters (glowing teal letters with a gold rim, gold GENS between two tridents, rising bubbles, a shine that
- * sweeps across, twinkling sparkles), a gold rope frame with pearl studs down both sides, deep water behind the lines
- * and a gold bottom edge with a shell pendant and pearl drops.
+ * The textured sidebar. A celestial jade tablet behind the scoreboard: a big animated "ASCENDING GENS" logo in
+ * bubble letters (glowing jade letters with a gold rim, gold GENS between two crossed jian swords, rising qi motes, a
+ * shine that sweeps across, twinkling stars), a gold-and-jade frame with jade beads down both sides, a starry
+ * celestial-purple night sky behind the lines and a gold bottom edge with a lotus pendant and jade drops.
+ * AscendingGens palette: jade green, gold, ivory, celestial purple.
  *
  * In game everything is a glyph of the font abyssal:board, drawn by the plugin (scoreboard/BoardSkin):
  *  - the sidebar title is the logo (one glyph per animation frame). Its advance fixes the sidebar's width, so the
@@ -35,9 +36,11 @@ public class BoardGen {
     static final int CREST_TOP = 5;
 
     // ================================================================== palette
-    static final int GOLD_HI = 0xFFE7A0, GOLD = 0xE2B048, GOLD_MID = 0xB98327, GOLD_LO = 0x7A5418, INK = 0x02070B;
-    static final int NAVY = 0x03101C, INNER = 0x061520, PEARL = 0xEAF6FA;
-    static final int[] TEAL_LETTER = {0xE6FFFA, 0x7CF6EC, 0x2FD9E0, 0x1593CF, 0x0B4A93};
+    static final int GOLD_HI = 0xFFE7A0, GOLD = 0xE2B048, GOLD_MID = 0xB98327, GOLD_LO = 0x7A5418, INK = 0x07040E;
+    static final int NAVY = 0x0B0618, INNER = 0x120B26, PEARL = 0xF4EBD9;          // PEARL is the ivory highlight
+    static final int JADE_HI = 0xB8F5D8, JADE = 0x3FCB8E, JADE_MID = 0x1E9A68, JADE_LO = 0x0D5E40;
+    static final int CELESTIAL = 0xA57BFF, CELESTIAL_DEEP = 0x5B34B8, BLOSSOM = 0xF6B6CF;
+    static final int[] JADE_LETTER = {0xF0FFF7, 0xA6F2CF, 0x45D69A, 0x1E9E6B, 0x0E5C3F};
     static final int[] GOLD_LETTER = {0xFFF8D6, 0xFFE17A, 0xF2B93E, 0xC98522, 0x8A5512};
 
     // ================================================================== colour
@@ -50,7 +53,7 @@ public class BoardGen {
         t = Math.max(0, Math.min(1, t));
         return rgb(r(a) + (r(b) - r(a)) * t, g(a) + (g(b) - g(a)) * t, b(a) + (b(b) - b(a)) * t);
     }
-    static int sh(int c, double k) { return k >= 0 ? mix(c, 0xFFFFF8, Math.min(1, k)) : mix(c, 0x050A12, Math.min(1, -k)); }
+    static int sh(int c, double k) { return k >= 0 ? mix(c, 0xFFFFF8, Math.min(1, k)) : mix(c, 0x08050F, Math.min(1, -k)); }
     static double hash(int x, int y, int s) {
         long h = x * 374761393L + y * 668265263L + s * 1442695040888963407L;
         h = (h ^ (h >>> 13)) * 1274126177L;
@@ -157,14 +160,24 @@ public class BoardGen {
         boolean[] m = M(s);
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (m[y * W + x]) blend(x, y, c, a);
     }
+    /** a polished jade bead (was a pearl in the ocean theme) */
     static void pearl(double cx, double cy, double rad) {
-        P(circ(cx, cy, rad), PEARL);
-        set((int) Math.floor(cx - rad * 0.35), (int) Math.floor(cy - rad * 0.4), 0xFFFFFF);
+        P(circ(cx, cy, rad), JADE);
+        set((int) Math.floor(cx - rad * 0.35), (int) Math.floor(cy - rad * 0.4), JADE_HI);
     }
+    /** a rising mote of qi: a soft jade glow with a bright ivory core */
     static void bubble(double cx, double cy, double rad, double a) {
-        A(ring(cx, cy, rad, Math.max(0.1, rad - 1)), 0xC8F8FF, 0.6 * a);
-        A(circ(cx, cy, Math.max(0.1, rad - 1)), 0x7FE3F0, 0.15 * a);
-        blend((int) Math.round(cx - rad * 0.45), (int) Math.round(cy - rad * 0.5), 0xFFFFFF, 0.9 * a);
+        A(circ(cx, cy, rad + 0.6), JADE, 0.22 * a);
+        A(circ(cx, cy, Math.max(0.6, rad - 0.4)), JADE_HI, 0.55 * a);
+        blend((int) Math.round(cx), (int) Math.round(cy), 0xFFFFF4, 0.95 * a);
+    }
+    /** a five-petal blossom */
+    static void blossom(double cx, double cy, double rad) {
+        for (int k = 0; k < 5; k++) {
+            double ang = Math.toRadians(-90 + k * 72);
+            P(circ(cx + Math.cos(ang) * rad * 0.62, cy + Math.sin(ang) * rad * 0.62, rad * 0.55), BLOSSOM, false);
+        }
+        set((int) Math.round(cx), (int) Math.round(cy), GOLD_HI);
     }
     /** a 4-point twinkle, size 0..3 */
     static void sparkle(int x, int y, int size) {
@@ -181,7 +194,7 @@ public class BoardGen {
     // ================================================================== bubble letters
     /**
      * One bubble letter: its skeleton stroked fat with round ends and corners. (x, y) is the letter's top-left,
-     * w x h its size and s the stroke. Only the letters of "ABYSSAL GENS" are drawn.
+     * w x h its size and s the stroke. Only the letters of "ASCENDING GENS" (and the old "ABYSSAL") are drawn.
      */
     static Shape letter(char c, double x, double y, double w, double h, double s) {
         double i = s / 2, L = x + i, R = x + w - i, T = y + i, B = y + h - i, M = y + h / 2, cx = x + w / 2;
@@ -221,6 +234,13 @@ public class BoardGen {
                 p.moveTo(L, M); p.lineTo(R - 1, M);
             }
             case 'N' -> { p.moveTo(L, B); p.lineTo(L, T); p.lineTo(R, B); p.lineTo(R, T); }
+            case 'C' -> p.append(new Arc2D.Double(L, T, R - L, B - T, 48, 264, Arc2D.OPEN), false);
+            case 'I' -> { p.moveTo(cx, T); p.lineTo(cx, B); }
+            case 'D' -> {
+                double r = (R - L) * 0.62;
+                p.moveTo(L, T); p.lineTo(R - r, T); p.quadTo(R, T, R, T + r); p.lineTo(R, B - r);
+                p.quadTo(R, B, R - r, B); p.lineTo(L, B); p.closePath();
+            }
             default -> throw new IllegalArgumentException("no bubble letter for " + c);
         }
         return stroke(p, s);
@@ -309,34 +329,41 @@ public class BoardGen {
     static boolean[] tablet;
     static int[] depth;
 
-    /** the deep water behind everything: Y is the panel's y (negative in the logo) */
+    /** the celestial night sky behind everything: Y is the panel's y (negative in the logo) */
     static int water(int x, int Y, int phase) {
         double t;
         int base;
         if (Y < 0) {
             t = (Y + LOGO_H) / (double) LOGO_H;
-            base = mix(0x1F6F8E, 0x10354C, Math.pow(t, 0.9));
+            base = mix(0x3B2472, 0x221445, Math.pow(t, 0.9));
         } else {
             t = Y / (double) (PANEL_H - 1);
-            base = mix(0x10354C, 0x050F18, t);
+            base = mix(0x221445, 0x0C0819, Math.pow(t, 0.8));
         }
-        int c = sh(base, (hash(x, Y, 3) - 0.5) * 0.05);
-        // light ripples, stronger near the surface
+        int c = sh(base, (hash(x, Y, 3) - 0.5) * 0.04);
+        // a slow jade aurora drifting across the top
         double ph = phase * Math.PI * 2 / FRAMES;
-        double w1 = Math.sin(x * 0.23 + Math.sin(Y * 0.13 + ph) * 2.4) * Math.sin(Y * 0.21 + Math.sin(x * 0.09 - ph) * 2.0);
-        double near = Y < 0 ? 1 : Math.max(0.2, 0.5 - Y / 200.0);
-        c = mix(c, 0x8FF4FF, Math.pow(Math.max(0, w1), 5) * 0.2 * near);
-        // slanted sun beams
-        double ray = Math.pow(Math.max(0, Math.sin((x + Y * 0.42) * 0.05 + 1.3)), 14);
-        c = mix(c, 0xD8FCFF, ray * 0.09 * (Y < 0 ? 1 : Math.max(0, 1 - Y / 110.0)));
+        double band = Math.sin(x * 0.045 + Y * 0.11 + ph) * 0.5 + Math.sin(x * 0.11 - Y * 0.05 - ph * 0.5) * 0.5;
+        double near = Y < 0 ? 1 : Math.max(0, 0.55 - Y / 160.0);
+        c = mix(c, 0x3FCB8E, Math.pow(Math.max(0, band), 4) * 0.16 * near);
+        // a faint celestial-purple nebula lower down
+        double neb = Math.pow(Math.max(0, Math.sin(x * 0.06 + 0.8) * Math.sin(Y * 0.035 + 1.7)), 3);
+        c = mix(c, 0x7A52D6, neb * 0.14);
+        // stars: sparse, a few bright; in the logo some twinkle with the phase
+        double s = hash(x, Y, 77);
+        if (s > 0.985) {
+            double tw = Y < 0 ? 0.55 + 0.45 * Math.sin(ph * 2 + hash(x, Y, 5) * 6.28) : 0.8;
+            c = mix(c, s > 0.996 ? 0xFFF6D8 : 0xCDBDF5, (0.35 + (s - 0.985) * 40) * tw);
+        }
         return c;
     }
 
+    /** the frame: a gold outer band with a carved notch every 6 px, a jade inlay, a darker gold inner lip */
     static int rope(int x, int Y, int layer) {
-        int k = Math.floorMod(x + Y, 4);
-        int c = switch (k) { case 0 -> GOLD_HI; case 1, 2 -> GOLD; default -> GOLD_MID; };
-        if (layer == 3) c = sh(c, -0.25);
-        if (layer == 1) c = sh(c, 0.08);
+        if (layer == 2) return Math.floorMod(x + Y, 5) == 0 ? JADE_HI : JADE;
+        int k = Math.floorMod(x + Y, 6);
+        int c = k == 0 ? GOLD_HI : k == 3 ? GOLD_MID : GOLD;
+        if (layer == 3) c = sh(c, -0.28);
         return c;
     }
 
@@ -388,105 +415,96 @@ public class BoardGen {
         }
     }
 
-    /** the static carvings on the panel part: a big faint trident, pearl studs, little bubbles near the right side */
+    /** the static carvings on the panel part: an engraved jian, jade beads on the frame, a constellation, qi motes */
     static void panelDecor() {
-        // engraved trident watermark down the right side
+        // engraved jian (straight sword) watermark down the right side, point up
         int tx = 129;
-        Shape trident = add(
-                line(tx, TOP + 22, tx, TOP + PANEL_H - 8, 2.2),
-                line(tx - 7, TOP + 14, tx - 7, TOP + 22, 2), line(tx + 7, TOP + 14, tx + 7, TOP + 22, 2),
-                stroke(new QuadCurve2D.Double(tx - 7, TOP + 22, tx, TOP + 27, tx + 7, TOP + 22), 2),
-                line(tx, TOP + 6, tx, TOP + 22, 2),
-                poly(tx - 3.5, TOP + 9, tx, TOP + 2, tx + 3.5, TOP + 9),
-                poly(tx - 10, TOP + 16, tx - 7, TOP + 10, tx - 4, TOP + 16),
-                poly(tx + 4, TOP + 16, tx + 7, TOP + 10, tx + 10, TOP + 16),
-                circ(tx, TOP + PANEL_H - 8, 2.6),
-                line(tx - 3, TOP + 40, tx + 3, TOP + 40, 1.6), line(tx - 3, TOP + 44, tx + 3, TOP + 44, 1.6));
-        boolean[] face = M(trident);
-        boolean[] groove = M(AffineTransform.getTranslateInstance(1, 1).createTransformedShape(trident));
+        Shape sword = add(
+                poly(tx - 2.2, TOP + 12, tx, TOP + 4, tx + 2.2, TOP + 12),        // the point
+                rect(tx - 2.2, TOP + 12, 4.4, PANEL_H - 44),                     // the blade
+                rect(tx - 8, TOP + PANEL_H - 32, 16, 3),                          // the guard
+                rect(tx - 1.5, TOP + PANEL_H - 29, 3, 13),                        // the grip
+                circ(tx, TOP + PANEL_H - 14, 2.8));                               // the pommel
+        boolean[] face = M(sword);
+        boolean[] groove = M(AffineTransform.getTranslateInstance(1, 1).createTransformedShape(sword));
+        boolean[] ridge = M(line(tx, TOP + 10, tx, TOP + PANEL_H - 33, 0.6));
         for (int y = TOP; y < H; y++) for (int x = 0; x < W; x++) {
             if (depth[y * W + x] < 7) continue;
-            if (in(face, x, y)) set(x, y, mix(sh(get(x, y), 0.16), 0x3FE0D0, 0.1));
+            if (in(ridge, x, y)) set(x, y, mix(sh(get(x, y), 0.1), 0xB8F5D8, 0.22));
+            else if (in(face, x, y)) set(x, y, mix(sh(get(x, y), 0.05), 0x3FCB8E, 0.16));
             else if (in(groove, x, y)) set(x, y, sh(get(x, y), -0.28));
         }
-        // pearl studs on both ropes, between the lines
+        // jade beads in gold settings on both sides, between the lines
         for (int Y = 13; Y < PANEL_H - 4; Y += 27) {
             for (double sx : new double[]{2.5, LW - 2.5}) {
                 P(circ(sx, TOP + Y + 0.5, 2.6), GOLD_MID);
                 pearl(sx, TOP + Y + 0.5, 1.6);
             }
         }
-        // small fish gliding past on the right, where lines rarely reach
-        int[][] fish = {{112, 31, 1}, {96, 74, -1}, {118, 112, 1}, {104, 118, 1}};
-        for (int[] f : fish) {
-            double fx = f[0], fy = TOP + f[1] + 0.5;
-            int dir = f[2];
-            Shape body = add(new Ellipse2D.Double(fx - 3, fy - 1.5, 6, 3),
-                    poly(fx + dir * 2.5, fy, fx + dir * 5.5, fy - 2, fx + dir * 5.5, fy + 2));
-            A(body, 0x2C8FA8, 0.28);
-            blend((int) Math.round(fx - dir * 1.5), (int) fy, 0xBFF6FF, 0.35);
+        // a small constellation on the right, where lines rarely reach
+        int[][] stars = {{104, 28}, {113, 36}, {108, 47}, {117, 58}, {100, 104}, {110, 112}, {104, 121}};
+        int[][] links = {{0, 1}, {1, 2}, {2, 3}, {4, 5}, {5, 6}};
+        for (int[] l : links) A(line(stars[l[0]][0] + 0.5, TOP + stars[l[0]][1] + 0.5, stars[l[1]][0] + 0.5, TOP + stars[l[1]][1] + 0.5, 0.7), 0xB79BFF, 0.22);
+        for (int[] s : stars) {
+            blend(s[0], TOP + s[1], 0xFFF6D8, 0.7);
+            blend(s[0] - 1, TOP + s[1], 0xB79BFF, 0.25); blend(s[0] + 1, TOP + s[1], 0xB79BFF, 0.25);
+            blend(s[0], TOP + s[1] - 1, 0xB79BFF, 0.25); blend(s[0], TOP + s[1] + 1, 0xB79BFF, 0.25);
         }
-        // little bubbles rising by the right rope
+        // qi motes drifting up by the right side
         for (int Y = 4; Y < PANEL_H - 3; Y += 5) {
             double hx = hash(Y, 1, 17);
-            if (hx < 0.45) continue;
+            if (hx < 0.5) continue;
             double x = 141 + hash(Y, 2, 17) * 6;
-            double rad = 1 + hash(Y, 3, 17) * 0.8;
-            bubble(x, TOP + Y + 0.5, rad, 0.75 - Y / (double) PANEL_H * 0.4);
+            double rad = 0.8 + hash(Y, 3, 17) * 0.6;
+            bubble(x, TOP + Y + 0.5, rad, 0.6 - Y / (double) PANEL_H * 0.35);
         }
     }
 
     // ------------------------------------------------------------------ the logo's static parts
     static void logoDecor() {
-        // pearls strung along the top rope
+        // jade beads strung along the top
         for (int x = 14; x <= LW - 14; x += 9) pearl(x + 0.5, CREST_TOP + 2.5, 1.3);
-        // gold medallions with a sea-glass gem in the top corners
+        // gold medallions with a celestial gem in the top corners
         for (double cx : new double[]{7.5, LW - 7.5}) {
             P(circ(cx, CREST_TOP + 7.5, 5.2), GOLD);
-            P(circ(cx, CREST_TOP + 7.5, 2.6), 0x2FD9E0);
-            set((int) cx - 1, CREST_TOP + 6, 0xE6FFFA);
+            P(circ(cx, CREST_TOP + 7.5, 2.6), CELESTIAL);
+            set((int) cx - 1, CREST_TOP + 6, 0xE9DEFF);
         }
-        // seaweed swaying up both sides behind the letters
+        // cherry-blossom twigs reaching up both sides behind the letters
         for (int side = 0; side < 2; side++) {
-            for (int k = 0; k < 2; k++) {
-                double bx = side == 0 ? 8 + k * 4 : LW - 9 - k * 4;
-                int col = k == 0 ? 0x2E9E6A : 0x3FC08A;
-                for (int y = 41; y >= 15 + k * 3; y--) {
-                    double x = bx + Math.sin(y * 0.55 + side * 2 + k) * 1.2;
-                    int xi = (int) Math.round(x);
-                    set(xi, y, (y % 3 == 0) ? sh(col, 0.2) : col);
-                    blend(xi + 1, y, sh(col, -0.35), 0.8);
-                }
-            }
+            double sx = side == 0 ? 9 : LW - 10, dir = side == 0 ? 1 : -1;
+            Shape twig = stroke(new QuadCurve2D.Double(sx, 41, sx + dir * 5, 28, sx + dir * 1, 15), 1.3);
+            P(twig, 0x5A3A2E, false);
+            P(line(sx + dir * 3, 31, sx + dir * 7, 26, 1.0), 0x5A3A2E, false);
+            blossom(sx + dir * 1.5, 16, 2.6);
+            blossom(sx + dir * 7.5, 25.5, 2.3);
+            blossom(sx + dir * 3.5, 35, 2.0);
         }
     }
 
-    // ------------------------------------------------------------------ the tridents beside GENS
+    // ------------------------------------------------------------------ the jian swords beside GENS
     static void tridents(int gensLeft, int gensRight, int y) {
         for (int side = 0; side < 2; side++) {
-            Shape t = trident(gensLeft - 4, y);
-            if (side == 1) t = AffineTransform.getTranslateInstance(gensRight + gensLeft, 0)
-                    .createTransformedShape(new AffineTransform(-1, 0, 0, 1, 0, 0).createTransformedShape(t));
-            P(t, GOLD);
+            AffineTransform flip = side == 0 ? new AffineTransform()
+                    : new AffineTransform(-1, 0, 0, 1, gensRight + gensLeft, 0);
+            P(flip.createTransformedShape(blade(gensLeft - 4, y)), 0xDCE6EE);
+            P(flip.createTransformedShape(hilt(gensLeft - 4, y)), GOLD);
+            // a jade tassel hanging from the pommel
+            P(flip.createTransformedShape(add(line(gensLeft - 3.5, y + 1.5, gensLeft - 3.5, y + 5.5, 1.0),
+                    poly(gensLeft - 5, y + 5, gensLeft - 2, y + 5, gensLeft - 3.5, y + 8.5))), JADE);
         }
-        // pearls where the shafts end
-        pearl(gensLeft - 3.5, y + 0.5, 1.6);
-        pearl(gensRight + 3.5, y + 0.5, 1.6);
     }
 
-    /** a horizontal trident pointing left, its shaft ending at x end */
-    static Shape trident(double end, double y) {
-        double head = 22;
-        return add(
-                line(head, y + 0.5, end, y + 0.5, 1.6),
-                line(head, y - 3.5, head, y + 4.5, 1.6),
-                line(head, y - 3.5, head - 6, y - 3.5, 1.4),
-                line(head, y + 4.5, head - 6, y + 4.5, 1.4),
-                line(head, y + 0.5, head - 7, y + 0.5, 1.6),
-                poly(head - 6, y - 5.5, head - 10, y - 3.5, head - 6, y - 1.5),
-                poly(head - 6, y + 2.5, head - 10, y + 4.5, head - 6, y + 6.5),
-                poly(head - 7, y - 1.5, head - 12, y + 0.5, head - 7, y + 2.5),
-                line(head + 3, y - 1.5, head + 3, y + 2.5, 1.4));
+    /** a horizontal jian blade pointing left; the grip ends at x end */
+    static Shape blade(double end, double y) {
+        double tip = 18, guard = end - 8;
+        return add(poly(tip, y + 0.5, tip + 4, y - 1, guard, y - 1, guard, y + 2, tip + 4, y + 2));
+    }
+    static Shape hilt(double end, double y) {
+        double guard = end - 8;
+        return add(rect(guard, y - 3, 2, 7),                 // guard
+                rect(guard + 2, y - 0.5, end - guard - 3.5, 2.2),   // grip
+                circ(end - 1, y + 0.6, 1.7));                // pommel
     }
 
     // ================================================================== the pieces
@@ -501,7 +519,7 @@ public class BoardGen {
         panelDecor();
         base = px.clone();
         // the words (fixed for every frame)
-        abyssal = word("ABYSSAL", new double[]{17, 15, 17, 15, 15, 17, 13}, 5, 19, 5, 1);
+        abyssal = word("ASCENDING", new double[]{15, 13, 13, 12, 14, 14, 5, 14, 14}, 5, 19, 4.6, 1.4);
         gens = word("GENS", new double[]{13, 11, 13, 12}, 27, 12, 3, 2);
         gensLeft = W; gensRight = 0;
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (gens.body()[y * W + x]) { gensLeft = Math.min(gensLeft, x); gensRight = Math.max(gensRight, x); }
@@ -515,7 +533,7 @@ public class BoardGen {
         // keep the panel part identical to the slices (phase 0)
         for (int i = TOP * W; i < px.length; i++) px[i] = base[i];
         logoDecor();
-        // bubbles rising at the sides (behind the letters)
+        // qi motes rising at the sides (behind the letters)
         double[][] bubbles = {{11, 0.0, 1.6}, {14.5, 0.37, 1.1}, {LW - 11, 0.55, 1.6}, {LW - 15, 0.12, 1.1},
                 {35, 0.7, 1.0}, {118, 0.25, 1.0}, {58, 0.85, 0.9}, {96, 0.45, 0.9}};
         for (double[] bb : bubbles) {
@@ -524,13 +542,13 @@ public class BoardGen {
             double x = bb[0] + Math.sin(prog * Math.PI * 4 + bb[0]) * 1.0;
             if (y > CREST_TOP + 4) bubble(x, y, bb[2], prog < 0.1 ? prog * 10 : 1);
         }
-        // ABYSSAL: the shine crosses in the first 14 frames
+        // ASCENDING: the shine crosses in the first 14 frames
         double shine = f < 14 ? -14 + f * (LW + 28) / 13.0 : Double.NaN;
-        paintWord(abyssal, TEAL_LETTER, GOLD, 0x2FE6E0, 0.42, shine);
+        paintWord(abyssal, JADE_LETTER, GOLD, 0x3FCB8E, 0.42, shine);
         // GENS and its tridents
         tridents(gensLeft, gensRight, 32);
         double gShine = f >= 15 && f < 23 ? gensLeft - 12 + (f - 15) * (gensRight - gensLeft + 30) / 7.0 : Double.NaN;
-        paintWord(gens, GOLD_LETTER, 0x1C8FB8, 0xFFD54F, 0.18, gShine);
+        paintWord(gens, GOLD_LETTER, CELESTIAL_DEEP, 0xFFD54F, 0.18, gShine);
         // twinkles
         int[][] spots = {{17, 4, 0}, {136, 7, 5}, {52, 2, 10}, {101, 3, 15}, {30, 27, 20}, {124, 27, 25}, {77, 1, 8}};
         for (int[] s : spots) {
@@ -568,11 +586,11 @@ public class BoardGen {
         for (int dx : new int[]{-38, 38}) {
             Shape dia = poly(c0 + dx + 0.5, y - 2.5, c0 + dx + 3.5, y + 0.5, c0 + dx + 0.5, y + 3.5, c0 + dx - 2.5, y + 0.5);
             P(dia, GOLD);
-            set(c0 + dx, y, 0x2FD9E0);
+            set(c0 + dx, y, CELESTIAL);
         }
-        // a pearl in a gold ring in the middle, with two curls
-        P(ring(c0 + 0.5, y + 0.5, 4.4, 2.6), GOLD);
-        pearl(c0 + 0.5, y + 0.5, 2.4);
+        // a jade bi disc (a ring with a hole) set in gold in the middle, with two curls
+        P(ring(c0 + 0.5, y + 0.5, 4.4, 3.2), GOLD);
+        P(ring(c0 + 0.5, y + 0.5, 3.2, 1.1), JADE);
         P(add(line(c0 - 5, y + 0.5, c0 - 8, y - 1.5, 1.1), line(c0 + 6, y + 0.5, c0 + 9, y - 1.5, 1.1)), GOLD);
         px[LW - 1] = 0x01000000;            // keeps the glyph's advance at LW + 1 (invisible)
         return px.clone();
@@ -587,7 +605,7 @@ public class BoardGen {
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
             if (!m[y * W + x]) continue;
             boolean edge = !in(m, x - 1, y) || !in(m, x + 1, y);
-            int c = mix(0x0A2E44, 0x04121D, y / 8.0);
+            int c = mix(0x2A1856, 0x120B26, y / 8.0);
             if (edge) c = y <= 4 ? GOLD_HI : GOLD_MID;
             else if (!in(m, x - 2, y) || !in(m, x + 2, y)) c = GOLD_LO;
             set(x, y, c);
@@ -619,28 +637,22 @@ public class BoardGen {
             for (int k = 0; k < len; k++) set(cx, top + 5 + k, k % 2 == 0 ? GOLD : GOLD_LO);
             pearl(cx + 0.5, top + 6 + len + 0.5, 1.6);
         }
-        // the shell pendant in the middle
+        // the golden lotus pendant in the middle: three petals up, two out, on a gold base, a jade drop below
         double cx = LW / 2.0, sy = top + 4;
-        Path2D.Double fan = new Path2D.Double();
-        fan.moveTo(cx, sy + 9);
-        fan.append(new Arc2D.Double(cx - 7, sy - 2, 14, 14, 180, -180, Arc2D.OPEN), true);
-        fan.closePath();
-        Shape shell = sub(new Area(fan), rect(cx - 8, sy + 9, 16, 6));
-        P(shell, GOLD);
-        // the shell's ribs
-        for (int k = -3; k <= 3; k++) {
-            double ax = cx + k * 1.9, ay = sy + 0.5;
-            Shape rib = line(cx, sy + 8.5, ax, ay + Math.abs(k) * 0.6, 0.8);
-            boolean[] m = M(rib);
-            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (m[y * W + x] && opaque(x, y)) shade(x, y, -0.22);
+        AffineTransform rot;
+        Shape petal = poly(cx, sy - 2, cx + 3, sy + 3, cx, sy + 9, cx - 3, sy + 3);
+        for (double deg : new double[]{-75, 75, -38, 38, 0}) {
+            rot = AffineTransform.getRotateInstance(Math.toRadians(deg), cx, sy + 8);
+            P(rot.createTransformedShape(petal), deg == 0 ? GOLD_HI : Math.abs(deg) == 30 ? GOLD : GOLD_MID);
         }
-        P(rect(cx - 2.5, sy + 8, 5, 2), GOLD_MID);
+        P(rect(cx - 4.5, sy + 8, 9, 2), GOLD_MID);
+        set((int) cx, (int) sy + 3, 0xFFF8D6);
         pearl(cx, sy + 12.5, 2.2);
         // gold medallions with a gem on both bottom corners
         for (double mx : new double[]{6.5, LW - 6.5}) {
             P(circ(mx, top + 2.5, 4.6), GOLD);
-            P(circ(mx, top + 2.5, 2.2), 0x2FD9E0);
-            set((int) mx - 1, top + 1, 0xE6FFFA);
+            P(circ(mx, top + 2.5, 2.2), CELESTIAL);
+            set((int) mx - 1, top + 1, 0xE9DEFF);
         }
         return px.clone();
     }

@@ -20,7 +20,7 @@ public final class PerkConfirmMenu extends Menu {
     private final ToolMode mode;
 
     public PerkConfirmMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#B388FF:#00E5FF><bold>Perks</bold></gradient> <dark_gray>» <gray>Confirmations"));
+        super(plugin, viewer, 3, Text.parse("<gradient:#B388FF:#5EE6B0><bold>Perks</bold></gradient> <dark_gray>» <gray>Confirmations"));
         this.mode = mode;
     }
 

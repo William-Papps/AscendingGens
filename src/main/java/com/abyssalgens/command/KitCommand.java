@@ -87,7 +87,7 @@ public final class KitCommand implements TabExecutor {
     private void list(Player p) {
         Kits kits = plugin.kits();
         Store.Rank best = kits.eligible(p);
-        Text.send(plugin, p, "<gradient:#00E5FF:#7C4DFF><bold>Rank Kits</bold></gradient> <dark_gray>· <gray>your rank: "
+        Text.send(plugin, p, "<gradient:#5EE6B0:#7C4DFF><bold>Rank Kits</bold></gradient> <dark_gray>· <gray>your rank: "
                 + (best == null ? "<red>none" : best.styled()));
         for (Kits.Kit kit : kits.all()) {
             Kits.Status s = kits.status(p, kit, best);

@@ -70,7 +70,7 @@ public final class CurrencyCommand implements TabExecutor {
         }
         String name = Targets.nameOf(target, args[0]);
         plugin.data().edit(target.getUniqueId(), name, data ->
-                Text.send(plugin, sender, "<#00E5FF><name><gray>'s " + amountTag() + currency.displayName() + "<gray> balance: " + amountTag() + "<amount>",
+                Text.send(plugin, sender, "<#5EE6B0><name><gray>'s " + amountTag() + currency.displayName() + "<gray> balance: " + amountTag() + "<amount>",
                         Text.ph("name", name), Text.ph("amount", currency.symbol() + Format.full(data.get(currency)))));
         return true;
     }
@@ -123,9 +123,9 @@ public final class CurrencyCommand implements TabExecutor {
         from.set(currency, from.get(currency) - amount); // paying someone isn't "spending" (/spenttop)
         to.set(currency, to.get(currency) + amount); // not "earned" (doesn't count for /istop)
         String shown = currency.symbol() + Format.full(amount);
-        Text.send(plugin, player, "<gray>You sent " + amountTag() + "<amount> <gray>to <#00E5FF><name><gray>.",
+        Text.send(plugin, player, "<gray>You sent " + amountTag() + "<amount> <gray>to <#5EE6B0><name><gray>.",
                 Text.ph("amount", shown), Text.ph("name", target.getName()));
-        Text.send(plugin, target, "<#00E5FF><name> <gray>sent you " + amountTag() + "<amount><gray>.",
+        Text.send(plugin, target, "<#5EE6B0><name> <gray>sent you " + amountTag() + "<amount><gray>.",
                 Text.ph("amount", shown), Text.ph("name", player.getName()));
         return true;
     }
@@ -155,7 +155,7 @@ public final class CurrencyCommand implements TabExecutor {
             }
             result[0] = data.get(currency);
         });
-        Text.send(plugin, sender, "<gray>Done. <#00E5FF><name><gray> now has " + amountTag() + "<amount><gray>.",
+        Text.send(plugin, sender, "<gray>Done. <#5EE6B0><name><gray> now has " + amountTag() + "<amount><gray>.",
                 Text.ph("name", name), Text.ph("amount", currency.symbol() + Format.full(result[0])));
         return true;
     }

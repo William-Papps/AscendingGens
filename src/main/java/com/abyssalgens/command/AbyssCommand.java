@@ -38,7 +38,7 @@ public final class AbyssCommand implements TabExecutor {
         switch (sub) {
             case "reload" -> {
                 plugin.reloadAll();
-                Text.send(plugin, sender, "<#00E5FF>Reloaded config, gameplay, enchants, perks, selectors, islands and generators.");
+                Text.send(plugin, sender, "<#5EE6B0>Reloaded config, gameplay, enchants, perks, selectors, islands and generators.");
             }
             case "pack" -> plugin.resourcePack().check(sender, true); // 24B
             case "ambience" -> ambience(sender, args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "");
@@ -69,19 +69,19 @@ public final class AbyssCommand implements TabExecutor {
                 }
                 String id = com.abyssalgens.world.Warps.normalize(args[1]);
                 plugin.warps().set(id, player.getLocation());
-                Text.send(plugin, sender, "<#00E5FF>Warp <white>" + id + "<#00E5FF> set to where you stand.");
+                Text.send(plugin, sender, "<#5EE6B0>Warp <white>" + id + "<#5EE6B0> set to where you stand.");
             }
             case "npcs" -> {
                 World world = spawnWorld(sender);
                 if (world == null) return true;
                 SelectorNpcs.spawnDefaults(plugin, world);
-                Text.send(plugin, sender, "<#00E5FF>Placed the Ore, Crop and Fish Selector NPCs, the Ring Zones NPC and the Ring Forger on their pedestals.");
+                Text.send(plugin, sender, "<#5EE6B0>Placed the Ore, Crop and Fish Selector NPCs, the Ring Zones NPC and the Ring Forger on their pedestals.");
             }
             case "npc" -> moveNpc(sender, args, label);
             case "eggs" -> {
                 if (args.length > 1 && args[1].equalsIgnoreCase("reset")) plugin.petEggs().resetPositions();
                 else plugin.petEggs().spawnAll();
-                Text.send(plugin, sender, "<#00E5FF>Respawned the Pet Egg.");
+                Text.send(plugin, sender, "<#5EE6B0>Respawned the Pet Egg.");
             }
             case "egg" -> moveEgg(sender, args, label);
             case "givepet" -> givePet(sender, args, label);
@@ -101,7 +101,7 @@ public final class AbyssCommand implements TabExecutor {
                 String hs = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
                 if (hs.equals("stop")) {
                     fishing.endHotspot(true);
-                    Text.send(plugin, sender, "<#00E5FF>Stopped the hotspot. <gray>Next: " + fishing.hotspotStatus());
+                    Text.send(plugin, sender, "<#5EE6B0>Stopped the hotspot. <gray>Next: " + fishing.hotspotStatus());
                     return true;
                 }
                 if (hs.equals("status")) {
@@ -115,7 +115,7 @@ public final class AbyssCommand implements TabExecutor {
                 }
                 var at = fishing.hotspot();
                 Text.send(plugin, sender, at == null ? "<red>No water found in the pond region (is it loaded?). It will keep trying."
-                        : "<#00E5FF>Hotspot at <white>" + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ()
+                        : "<#5EE6B0>Hotspot at <white>" + at.getBlockX() + " " + at.getBlockY() + " " + at.getBlockZ()
                         + " <gray>(" + fishing.hotspotStatus() + ")");
             }
             default -> {
@@ -151,7 +151,7 @@ public final class AbyssCommand implements TabExecutor {
         String name = plugin.getConfig().getString("spawn-world.name", "spawn");
         World world = Bukkit.getWorld(name);
         if (world == null) {
-            Text.send(plugin, sender, "<red>The world '<name>' isn't loaded. Create it first: /mv create <name> normal -g AbyssalGens",
+            Text.send(plugin, sender, "<red>The world '<name>' isn't loaded. Create it first: /mv create <name> normal -g AscendingGens",
                     Text.ph("name", name));
         }
         return world;
@@ -167,7 +167,7 @@ public final class AbyssCommand implements TabExecutor {
         if (args.length < 2 || !args[1].equalsIgnoreCase("confirm")) {
             Text.send(plugin, sender, "<gray>This builds the reef canyon spawn in <white><world></white> (plaza, cliffs, corals, island portal, warp pads, sky logo) plus the big Mine (x 490..710), Farm (x -750..-450) and Lake (z -710..-490) zones with their AFK pads, NPCs and the Pet Egg, <red>wipes everything else in those areas</red>, and moves the mine/farm/lake regions and warps to match.",
                     Text.ph("world", world.getName()));
-            Text.send(plugin, sender, "<gray>Type <#00E5FF>/<label> buildspawn confirm</#00E5FF> to start.", Text.ph("label", label));
+            Text.send(plugin, sender, "<gray>Type <#5EE6B0>/<label> buildspawn confirm</#5EE6B0> to start.", Text.ph("label", label));
             return;
         }
         SpawnBuilder.start(plugin, world, sender);
@@ -186,7 +186,7 @@ public final class AbyssCommand implements TabExecutor {
         Location at = player.getLocation();
         at.setPitch(0);
         SelectorNpcs.place(plugin, type, at);
-        Text.send(plugin, sender, "<#00E5FF>Moved the <type> NPC here.", Text.ph("type", type));
+        Text.send(plugin, sender, "<#5EE6B0>Moved the <type> NPC here.", Text.ph("type", type));
     }
 
     private void moveEgg(CommandSender sender, String[] args, String label) {
@@ -195,7 +195,7 @@ public final class AbyssCommand implements TabExecutor {
             return;
         }
         plugin.petEggs().move(player.getLocation());
-        Text.send(plugin, sender, "<#00E5FF>Moved the Pet Egg here.");
+        Text.send(plugin, sender, "<#5EE6B0>Moved the Pet Egg here.");
     }
 
     private void givePet(CommandSender sender, String[] args, String label) {
@@ -221,7 +221,7 @@ public final class AbyssCommand implements TabExecutor {
         plugin.data().edit(target.getUniqueId(), name, data -> plugin.pets().give(data, pet, level, amount));
         Player online = target.getPlayer();
         if (online != null) plugin.followers().refresh(online);
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount>x <pet> (level <level>).",
+        Text.send(plugin, sender, "<#5EE6B0>Gave <name> <amount>x <pet> (level <level>).",
                 Text.ph("name", name), Text.ph("amount", amount), Text.ph("pet", pet.name()), Text.ph("level", level));
     }
 
@@ -257,7 +257,7 @@ public final class AbyssCommand implements TabExecutor {
         String name = Targets.nameOf(target, args[1]);
         int n = amount;
         plugin.data().edit(target.getUniqueId(), name, data -> rings.give(data, ring, n));
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount>x <ring>.", Text.ph("name", name), Text.ph("amount", amount),
+        Text.send(plugin, sender, "<#5EE6B0>Gave <name> <amount>x <ring>.", Text.ph("name", name), Text.ph("amount", amount),
                 net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.component("ring", Text.parse(rings.name(ring))));
     }
 
@@ -281,7 +281,7 @@ public final class AbyssCommand implements TabExecutor {
         if (item == null) return;
         item.setAmount(amount);
         plugin.crateItems().give(target, item);
-        Text.send(plugin, sender, "<#00E5FF>Gave " + target.getName() + " " + amount + "x " + plugin.rings().boxName(tier) + "<#00E5FF>.");
+        Text.send(plugin, sender, "<#5EE6B0>Gave " + target.getName() + " " + amount + "x " + plugin.rings().boxName(tier) + "<#5EE6B0>.");
     }
 
     private void toolLevel(CommandSender sender, String[] args, String label) {
@@ -302,7 +302,7 @@ public final class AbyssCommand implements TabExecutor {
         plugin.data().edit(target.getUniqueId(), name, data -> data.toolLevel(mode, value));
         Player online = target.getPlayer();
         if (online != null) plugin.tools().refresh(online);
-        Text.send(plugin, sender, "<#00E5FF>Set <name>'s <mode> to level <level>.", Text.ph("name", name),
+        Text.send(plugin, sender, "<#5EE6B0>Set <name>'s <mode> to level <level>.", Text.ph("name", name),
                 Text.ph("mode", mode.display()), Text.ph("level", value));
     }
 
@@ -317,7 +317,7 @@ public final class AbyssCommand implements TabExecutor {
         String what = args[1].toLowerCase(Locale.ROOT);
         if (what.equals("stop")) {
             fishing.endEvent(true);
-            Text.send(plugin, sender, "<#00E5FF>Stopped the fishing event.");
+            Text.send(plugin, sender, "<#5EE6B0>Stopped the fishing event.");
             return;
         }
         double multi = 0;
@@ -336,7 +336,7 @@ public final class AbyssCommand implements TabExecutor {
             } catch (NumberFormatException ignored) { }
         }
         fishing.startEvent(multi, minutes);
-        Text.send(plugin, sender, "<#00E5FF>Started a fishing event: <white>" + fishing.eventStatus());
+        Text.send(plugin, sender, "<#5EE6B0>Started a fishing event: <white>" + fishing.eventStatus());
     }
 
     private void perkRolls(CommandSender sender, String[] args, String label) {
@@ -358,7 +358,7 @@ public final class AbyssCommand implements TabExecutor {
             data.perkRolls(data.perkRolls() + add);
             now[0] = data.perkRolls();
         });
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount> Perk Tickets (now <now>).", Text.ph("name", name),
+        Text.send(plugin, sender, "<#5EE6B0>Gave <name> <amount> Perk Tickets (now <now>).", Text.ph("name", name),
                 Text.ph("amount", add), Text.ph("now", now[0]));
     }
 
@@ -393,7 +393,7 @@ public final class AbyssCommand implements TabExecutor {
             Text.send(plugin, sender, "<red>Momentum isn't set up in enchants.yml for that tool.");
             return;
         }
-        Text.send(plugin, sender, "<#00E5FF>Set <white><name><#00E5FF>'s Momentum to <white><pct>%<#00E5FF> on <white><tools><#00E5FF>.",
+        Text.send(plugin, sender, "<#5EE6B0>Set <white><name><#5EE6B0>'s Momentum to <white><pct>%<#5EE6B0> on <white><tools><#5EE6B0>.",
                 Text.ph("name", name), Text.ph("pct", amount), Text.ph("tools", which.equals("all") ? "every tool" : which));
         if (target instanceof Player online) {
             Text.send(plugin, online, "<#FF9E40>⚡ Your Momentum is back at <white><pct>%<#FF9E40>!", Text.ph("pct", amount));
@@ -420,7 +420,7 @@ public final class AbyssCommand implements TabExecutor {
             data.prestigePoints(data.prestigePoints() + add);
             now[0] = data.prestigePoints();
         });
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount> Prestige Points (now <now>).", Text.ph("name", name),
+        Text.send(plugin, sender, "<#5EE6B0>Gave <name> <amount> Prestige Points (now <now>).", Text.ph("name", name),
                 Text.ph("amount", add), Text.ph("now", now[0]));
     }
 
@@ -443,7 +443,7 @@ public final class AbyssCommand implements TabExecutor {
         if (sub.equals("stop")) {
             String which = args.length > 2 ? args[2] : "all";
             int stopped = global.stopBooster(which.equalsIgnoreCase("all") ? null : which);
-            Text.send(plugin, sender, "<#00E5FF>Stopped <n> booster(s).", Text.ph("n", stopped));
+            Text.send(plugin, sender, "<#5EE6B0>Stopped <n> booster(s).", Text.ph("n", stopped));
             return;
         }
         var booster = global.booster(sub);
@@ -459,7 +459,7 @@ public final class AbyssCommand implements TabExecutor {
         }
         global.activate(booster, by, minutes);
         if (!(sender instanceof Player) || !sender.getName().equals(by)) {
-            Text.send(plugin, sender, "<#00E5FF>Started <id> for <by>.", Text.ph("id", booster.id()), Text.ph("by", by));
+            Text.send(plugin, sender, "<#5EE6B0>Started <id> for <by>.", Text.ph("id", booster.id()), Text.ph("by", by));
         }
     }
 
@@ -477,7 +477,7 @@ public final class AbyssCommand implements TabExecutor {
         }
         String name = Targets.nameOf(target, args[1]);
         plugin.data().edit(target.getUniqueId(), name, data -> plugin.store().setRank(data, rank));
-        Text.send(plugin, sender, "<#00E5FF>Set <name>'s rank to <rank>.", Text.ph("name", name),
+        Text.send(plugin, sender, "<#5EE6B0>Set <name>'s rank to <rank>.", Text.ph("name", name),
                 Text.ph("rank", rank == null ? "none" : rank.name()));
         Player online = target.getPlayer();
         if (online != null && rank != null) {
@@ -499,7 +499,7 @@ public final class AbyssCommand implements TabExecutor {
             if (remove) plugin.store().revoke(data, pass);
             else plugin.store().grant(data, pass);
         });
-        Text.send(plugin, sender, "<#00E5FF><action> <pass> <dir> <name>.", Text.ph("action", remove ? "Removed" : "Gave"),
+        Text.send(plugin, sender, "<#5EE6B0><action> <pass> <dir> <name>.", Text.ph("action", remove ? "Removed" : "Gave"),
                 Text.ph("pass", pass.name()), Text.ph("dir", remove ? "from" : "to"), Text.ph("name", name));
         Player online = target.getPlayer();
         if (online != null && !remove) {
@@ -529,7 +529,7 @@ public final class AbyssCommand implements TabExecutor {
             }
         });
         String what = ability == null ? "every ability" : ability.display;
-        Text.send(plugin, sender, "<#00E5FF>" + (remove ? "Removed " : "Gave ") + what + (remove ? " from " : " to ") + "<name>.",
+        Text.send(plugin, sender, "<#5EE6B0>" + (remove ? "Removed " : "Gave ") + what + (remove ? " from " : " to ") + "<name>.",
                 Text.ph("name", name));
         Player online = target.getPlayer();
         if (online != null && !remove) {
@@ -551,7 +551,7 @@ public final class AbyssCommand implements TabExecutor {
         Block target = player.getTargetBlockExact(8);
         if (target == null) target = player.getLocation().getBlock();
         plugin.gameplay().setCorner(args[1], Integer.parseInt(args[2]), target);
-        Text.send(plugin, sender, "<#00E5FF>Set <area> corner <c> to <x>, <y>, <z>.",
+        Text.send(plugin, sender, "<#5EE6B0>Set <area> corner <c> to <x>, <y>, <z>.",
                 Text.ph("area", args[1]), Text.ph("c", args[2]),
                 Text.ph("x", target.getX()), Text.ph("y", target.getY()), Text.ph("z", target.getZ()));
     }
@@ -560,11 +560,11 @@ public final class AbyssCommand implements TabExecutor {
         switch (action) {
             case "respawn" -> {
                 plugin.ambience().start();
-                Text.send(plugin, sender, "<#00E5FF>Respawned <count> sea creatures.", Text.ph("count", plugin.ambience().count()));
+                Text.send(plugin, sender, "<#5EE6B0>Respawned <count> sea creatures.", Text.ph("count", plugin.ambience().count()));
             }
             case "clear" -> {
                 plugin.ambience().stop();
-                Text.send(plugin, sender, "<#00E5FF>Removed all flying sea creatures until the next restart/respawn.");
+                Text.send(plugin, sender, "<#5EE6B0>Removed all flying sea creatures until the next restart/respawn.");
             }
             case "setcenter" -> {
                 if (!(sender instanceof Player player)) {
@@ -572,7 +572,7 @@ public final class AbyssCommand implements TabExecutor {
                     return;
                 }
                 plugin.ambience().setCenter(player.getLocation());
-                Text.send(plugin, sender, "<#00E5FF>Sea life now circles your position.");
+                Text.send(plugin, sender, "<#5EE6B0>Sea life now circles your position.");
             }
             default -> Text.send(plugin, sender, "<red>Usage: /abyss ambience <respawn|clear|setcenter>");
         }

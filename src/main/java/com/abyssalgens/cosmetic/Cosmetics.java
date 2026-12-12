@@ -161,7 +161,7 @@ public final class Cosmetics implements Listener {
         // 18H: Christmas Omnitool skins, won from the case
         skin("candy_cane_hoe", "Candy Cane Hoe", com.abyssalgens.tool.ToolMode.HOE, Material.DIAMOND_HOE, "#FF1744", "#FFFFFF");
         skin("reindeer_pickaxe", "Rudolph Pickaxe", com.abyssalgens.tool.ToolMode.PICKAXE, Material.DIAMOND_PICKAXE, "#8D5524", "#FF1744", "#D7B98E");
-        skin("lights_rod", "Christmas Lights Rod", com.abyssalgens.tool.ToolMode.ROD, Material.FISHING_ROD, "#43A047", "#FFEA00", "#FF1744", "#00E5FF");
+        skin("lights_rod", "Christmas Lights Rod", com.abyssalgens.tool.ToolMode.ROD, Material.FISHING_ROD, "#43A047", "#FFEA00", "#FF1744", "#5EE6B0");
         totalWeight = sets.values().stream().mapToDouble(s -> s.rarity().weight).sum();
     }
 

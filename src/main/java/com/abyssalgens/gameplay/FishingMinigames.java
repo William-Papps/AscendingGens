@@ -152,10 +152,10 @@ public final class FishingMinigames implements Listener {
         PlayerData data = plugin.data().get(player.getUniqueId());
         Currency c = Reward.PEARLS.currency();
         String worth = data == null ? "" : " <gray>Worth up to " + c.tag() + Format.compact(worth(player, data) * 1.25) + " " + c.symbol() + " <gray>Pearls.";
-        player.showTitle(Title.title(Text.parse("<gradient:#00E5FF:#69F0AE><bold>🎣 MINIGAME!</bold></gradient>"),
+        player.showTitle(Title.title(Text.parse("<gradient:#5EE6B0:#69F0AE><bold>🎣 MINIGAME!</bold></gradient>"),
                 Text.parse(type.styled() + " <dark_gray>• <white>Sneak <gray>to play"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2500), Duration.ofMillis(400))));
-        Text.send(plugin, player, "<#00E5FF>🎣 A fishing minigame appeared: " + type.styled() + "<gray>! <white>Sneak<gray> or "
+        Text.send(plugin, player, "<#5EE6B0>🎣 A fishing minigame appeared: " + type.styled() + "<gray>! <white>Sneak<gray> or "
                 + "<click:run_command:'/fishgame play'><hover:show_text:'<gray>Start " + type.display + "'><#69F0AE><bold>[PLAY]</bold></hover></click>"
                 + " <gray>within " + offerSeconds() + "s." + worth);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.4f);

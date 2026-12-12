@@ -103,7 +103,7 @@ public final class StoreMenu extends Menu {
         long boosters = plugin.boosters() == null ? 0 : plugin.boosters().boosters().size();
         category(19, Tab.CREDITS, Material.GOLD_INGOT, "<#FFD54F>", "Credits", store.packs().size(),
                 "Credit packs from the webstore.", "Credits buy everything in here.");
-        category(20, Tab.RANKS, Material.NAME_TAG, "<#00E5FF>", "Ranks", store.ranks().size(),
+        category(20, Tab.RANKS, Material.NAME_TAG, "<#5EE6B0>", "Ranks", store.ranks().size(),
                 "Ocean ranks with Money, Token,", "Pearl and XP multis and a chat tag.");
         category(21, Tab.GAMEPASSES, Material.TOTEM_OF_UNDYING, "<gold>", "Gamepasses", passes,
                 "Permanent boosts, pet slots", "and an extra ring slot.");
@@ -218,7 +218,7 @@ public final class StoreMenu extends Menu {
                 viewer.sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
                                 + "<gray>Buy <#FFD54F>⛃ <total> Credits</#FFD54F> for <green><price></green> at ", Text.ph("total", Format.full(p.total())),
                         Text.ph("price", p.price()))
-                        .append(Text.parse("<#00E5FF><u><url>", Text.ph("url", url)).clickEvent(ClickEvent.openUrl(url))));
+                        .append(Text.parse("<#5EE6B0><u><url>", Text.ph("url", url)).clickEvent(ClickEvent.openUrl(url))));
             });
         }
     }

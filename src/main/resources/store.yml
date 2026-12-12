@@ -1,4 +1,4 @@
-# Abyssal Gens - store, ranks and gamepasses
+# AscendingGens - store, ranks and gamepasses
 #
 # Real money never goes through this plugin. Sell Credit packs (and ranks if you want) on your
 # Minehut store / Tebex and make the store run a console command when someone pays:
@@ -12,15 +12,15 @@ version: 1
 multi-stacking: ADD
 
 # Shown when someone clicks a credit pack in /store
-store-url: "https://abyssal-gens.tebex.store/"
+store-url: "https://ascendinggens.tebex.io/"
 
 # /buy (/donate, /webstore): these lines in chat; <url> = store-url. Every line is clickable and opens the store.
 buy-command:
   lines:
     - ""
-    - "<gradient:#FFD54F:#FF9100><bold>✦ ABYSSAL GENS STORE ✦</bold></gradient>"
+    - "<gradient:#FFD54F:#FF9100><bold>✦ ASCENDINGGENS STORE ✦</bold></gradient>"
     - "<gray>Ranks, Credits, gamepasses and more!"
-    - "<gray>Click: <#00E5FF><u><url></u></#00E5FF>"
+    - "<gray>Click: <#5EE6B0><u><url></u></#5EE6B0>"
     - ""
 
 credit-packs:
@@ -70,7 +70,7 @@ ranks:
       commands: [fly, feed, nick, sell.hand, fix.hand, fix.all, enderchest, craft]
   riptide:
     name: "Riptide"
-    colors: ["#00E5FF", "#1DE9B6"]
+    colors: ["#5EE6B0", "#1DE9B6"]
     icon: PRISMARINE_CRYSTALS
     price: 2500
     money: 1.75
@@ -230,10 +230,10 @@ chat-bubbles:
 #   credits give {username} 5000
 #   storeannounce {username} 5,000x Credits
 purchase-announce:
-  top: "<gradient:#FF1744:#FFEA00:#00E676:#00E5FF:#D500F9><strikethrough>                                                  </strikethrough></gradient>"
+  top: "<gradient:#FF1744:#FFEA00:#00E676:#5EE6B0:#D500F9><strikethrough>                                                  </strikethrough></gradient>"
   lines:
     - ""
-    - "<gray>Thank you <#00E5FF><player></#00E5FF> for"
+    - "<gray>Thank you <#5EE6B0><player></#5EE6B0> for"
     - "<gray>supporting the server!"
     - ""
     - "<gray>They purchased <bold><gradient:#FFD54F:#FF9100><item></gradient></bold>"

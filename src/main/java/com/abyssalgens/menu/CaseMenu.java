@@ -118,13 +118,13 @@ public final class CaseMenu extends Menu {
             }
             new CaseSpinMenu(plugin, viewer, prize).open();
         });
-        set(45, Items.icon(Material.ENDER_PEARL, "<#00E5FF><bold>Go to the Case", List.of(
+        set(45, Items.icon(Material.ENDER_PEARL, "<#5EE6B0><bold>Go to the Case", List.of(
                 "<gray>Warp to the Christmas Case room.", "", "<yellow>➜ Click to warp")), e -> {
             click();
             viewer.closeInventory();
             plugin.warps().warp(viewer, "case");
         });
-        set(53, Items.icon(Material.ARMOR_STAND, "<#00E5FF><bold>Your Cosmetics", List.of(
+        set(53, Items.icon(Material.ARMOR_STAND, "<#5EE6B0><bold>Your Cosmetics", List.of(
                 "<gray>Wear or sell your skins.", "", "<yellow>➜ Click to open /cosmetics")), e -> {
             click();
             new CosmeticsMenu(plugin, viewer).open();

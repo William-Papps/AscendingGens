@@ -36,7 +36,7 @@ public final class CollectorMenu extends Menu {
     }
 
     public CollectorMenu(AbyssalGens plugin, Player viewer, Island island, int page) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#00F5FF:#0066FF><bold>Infinite Collector"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#7DF0C4:#F2C14E><bold>Infinite Collector"));
         this.island = island;
         this.page = page;
     }
@@ -67,7 +67,7 @@ public final class CollectorMenu extends Menu {
                     "<gray>Worth: <#3DDC84>$" + Format.compact(worth),
                     "<dark_gray>from <from> (tier " + tierLevel + ")",
                     "",
-                    "<#00B4FF>Click to sell"
+                    "<#2FBF8A>Click to sell"
             ), false, Text.ph("drop", tier.dropName()), Text.ph("from", tier.name())), ev -> {
                 double earned = islands().sell(island, data, tierLevel);
                 sold(earned);
@@ -83,10 +83,10 @@ public final class CollectorMenu extends Menu {
         }
 
         // ---- bottom row ----
-        set(45, Items.icon(Material.HEART_OF_THE_SEA, "<#00E5FF><bold>Generator Shop", List.of("<#00B4FF>Click to open <gray>(/gens)")),
+        set(45, Items.icon(Material.HEART_OF_THE_SEA, "<#5EE6B0><bold>Generator Shop", List.of("<#2FBF8A>Click to open <gray>(/gens)")),
                 e -> new GeneratorShopMenu(plugin, viewer).open());
 
-        set(46, Items.icon(Material.HOPPER, "<#00E5FF><bold>Your Collector", List.of(
+        set(46, Items.icon(Material.HOPPER, "<#5EE6B0><bold>Your Collector", List.of(
                 "<gray>Right-click a block on your island",
                 "<gray>with the Collector item to place it",
                 "<gray>(the item is used up). Right-click the",
@@ -105,7 +105,7 @@ public final class CollectorMenu extends Menu {
                         "<gray>When off, drops pile up here (no limit)",
                         "<gray>until you sell them.",
                         "",
-                        "<#00B4FF>Click to turn " + (on ? "off" : "on")
+                        "<#2FBF8A>Click to turn " + (on ? "off" : "on")
                 ), on), e -> {
             island.autosell(!island.autosell());
             click();
@@ -126,7 +126,7 @@ public final class CollectorMenu extends Menu {
                 mult > 1.0001 ? "<dark_gray>includes your x" + Format.compact(mult) + " money multi" : "",
                 "<gray>Page <white>" + (page + 1) + "<dark_gray>/" + pages,
                 "",
-                "<#00B4FF>Click to sell"
+                "<#2FBF8A>Click to sell"
         ), total > 0), e -> {
             if (total <= 0) { deny(); return; }
             sold(islands().sell(island, data, 0));
@@ -140,7 +140,7 @@ public final class CollectorMenu extends Menu {
             });
         }
 
-        set(51, Items.icon(Material.BOOK, "<#00E5FF><bold>Stats", List.of(
+        set(51, Items.icon(Material.BOOK, "<#5EE6B0><bold>Stats", List.of(
                 "<gray>Generators: <white>" + Format.full(island.totalGenerators()) + " <dark_gray>(" + island.stackCount() + " stacks)",
                 "<gray>Making: <#3DDC84>$" + Format.compact(islands().perMinute(island, data)) + "<gray>/min",
                 "<gray>Sold in total: <#3DDC84>$" + Format.compact(island.earned()),

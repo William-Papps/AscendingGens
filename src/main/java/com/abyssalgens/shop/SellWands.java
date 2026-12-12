@@ -85,9 +85,9 @@ public final class SellWands {
         List<String> lore = new ArrayList<>();
         lore.add("<gray>Sells at <white>" + multi + "x <gray>your Money multi.");
         lore.add("");
-        lore.add("<#00B4FF>Right-click <gray>the air to sell");
+        lore.add("<#2FBF8A>Right-click <gray>the air to sell");
         lore.add("<gray>  the drops in your <white>inventory <gray>and <white>Collector<gray>.");
-        lore.add("<#00B4FF>Right-click <gray>a <white>chest <gray>on your island");
+        lore.add("<#2FBF8A>Right-click <gray>a <white>chest <gray>on your island");
         lore.add("<gray>  to sell the generator drops inside.");
         lore.add("");
         lore.add("<gray>Uses left: <white>" + uses + "<dark_gray>/" + USES);

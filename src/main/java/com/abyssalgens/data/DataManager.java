@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 
 /**
- * Loads and saves one YAML file per player in plugins/AbyssalGens/players/.
+ * Loads and saves one YAML file per player in plugins/AscendingGens/players/.
  * All disk access runs on a single background thread, so a save always finishes
  * before the next load of the same player (no lost money on quick rejoin).
  */
@@ -34,7 +34,7 @@ public final class DataManager {
     private final File folder;
     private final Map<UUID, PlayerData> cache = new ConcurrentHashMap<>();
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "AbyssalGens-IO");
+        Thread t = new Thread(r, "AscendingGens-IO");
         t.setDaemon(true);
         return t;
     });
