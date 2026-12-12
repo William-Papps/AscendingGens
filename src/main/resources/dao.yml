@@ -1,0 +1,37 @@
+# =========================================================
+#              ASCENDINGGENS - Dao Mastery  (/dao)
+# Passive mastery from normal play: nothing to manage. Each Dao grows from one activity and boosts one thing.
+# Opens at Foundation Establishment (realms.yml features: [dao]). Assets: dao.<key> (assets.yml).
+# =========================================================
+# PROVISIONAL numbers.
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+afk-factor: 0.25      # Dao XP from AFK pads
+max-level: 100
+base-xp: 100          # XP from level L to L+1 = base-xp x growth^L
+growth: 1.12
+
+# source: mining | farming | fishing | selling | runes | generators | procs
+#   mining/farming/fishing: XP = blocks/crops/fish paid x xp-scale     selling: XP = log10(1 + money) x xp-scale
+#   runes: XP = runes rolled x xp-scale    generators: XP = tier-levels upgraded x xp-scale    procs: XP = procs x xp-scale
+# stat: a reward (money, tokens, pearls, shards, xp), generator_value (generator drops sell for more),
+#   proc_chance (every enchant proc chance; still capped by enchants.yml proc-boost-cap) or rune_luck.
+# per-level: bonus per level (fraction: 0.01 = +1%; for rune_luck: added to the luck multiplier).
+daos:
+  - {key: earth, name: "Dao of Earth", color: "#C4943A", source: mining, stat: tokens, per-level: 0.01, xp-scale: 1}
+  - {key: life, name: "Dao of Life", color: "#9CCC65", source: farming, stat: xp, per-level: 0.01, xp-scale: 1}
+  - {key: fortune, name: "Dao of Fortune", color: "#F2C14E", source: selling, stat: money, per-level: 0.01, xp-scale: 10}
+  - {key: fate, name: "Dao of Fate", color: "#C9A8FF", source: runes, stat: rune_luck, per-level: 0.01, xp-scale: 2}
+  - {key: creation, name: "Dao of Creation", color: "#7DF0C4", source: generators, stat: generator_value, per-level: 0.01, xp-scale: 20}
+  - {key: destruction, name: "Dao of Destruction", color: "#E0566A", source: procs, stat: proc_chance, per-level: 0.003, xp-scale: 5}
+
+tiers:
+  - {level: 0, name: "Unawakened"}
+  - {level: 1, name: "Glimpse"}
+  - {level: 10, name: "Insight"}
+  - {level: 25, name: "Comprehension"}
+  - {level: 50, name: "Mastery"}
+  - {level: 75, name: "Sagehood"}
+  - {level: 100, name: "Dao Lord"}

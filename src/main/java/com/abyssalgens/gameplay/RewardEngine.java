@@ -289,6 +289,8 @@ public final class RewardEngine implements Listener {
             }
         }
         procFactor *= eventProc;
+        // AscendingGens: proc-chance bonuses (Dao of Destruction ...); still bounded by proc-boost-cap per enchant
+        procFactor *= plugin.multipliers().engine().factor(data, "proc_chance", com.ascendinggens.modifier.Activity.ANY, now);
         if (procFactor != 1) {
             mods = new Mods(mods.boost(), mods.procMultiplier() * procFactor, mods.radius(), mods.extraCatch(),
                     mods.lure(), mods.discount());

@@ -745,6 +745,8 @@ public final class IslandManager {
         double m = settings.sellMultiplier;
         if (data == null) return m;
         m *= plugin.multipliers().total(data, Reward.MONEY);
+        // AscendingGens: generator drop value (Dao of Creation, generator mutations ...)
+        m *= plugin.multipliers().engine().factor(data, "generator_value", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
         if (!settings.prestigeBoost) m /= plugin.leveling().prestigeMultiplier(data.prestige());
         return m;
     }

@@ -115,6 +115,7 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.showroom.Showroom showroom;
     private com.ascendinggens.technique.bukkit.Techniques techniques;
     private com.ascendinggens.rune.bukkit.Runes runes;
+    private com.ascendinggens.dao.bukkit.Daos daos;
 
     @Override
     public void onLoad() {
@@ -406,6 +407,12 @@ public final class AbyssalGens extends JavaPlugin {
         runes.start();
         register("runes", new com.ascendinggens.rune.bukkit.RuneCommand(this));
         runes.registerShowroom(showroom);
+        // AscendingGens: Dao Mastery (/dao), Phase 2
+        daos = new com.ascendinggens.dao.bukkit.Daos(this);
+        daos.load();
+        daos.start();
+        register("dao", daos.command());
+        daos.registerShowroom(showroom);
         // AscendingGens: spiritual techniques (animations over enchant procs, techniques.yml)
         techniques = new com.ascendinggens.technique.bukkit.Techniques(this);
         techniques.load();
@@ -547,6 +554,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.showroom.Showroom showroom() { return showroom; }
     public com.ascendinggens.technique.bukkit.Techniques techniques() { return techniques; }
     public com.ascendinggens.rune.bukkit.Runes runes() { return runes; }
+    public com.ascendinggens.dao.bukkit.Daos daos() { return daos; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

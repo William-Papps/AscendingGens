@@ -208,3 +208,20 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 | `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | placeholder |
 | `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | not delivered |
 | `gui.rune_family.background` | Rune family collection background (4 rows) | glyph 176×186 | none | not delivered |
+
+## 7. Dao Mastery
+
+`dao.yml`, code `com.ascendinggens.dao`. Menu **dao** (layouts.yml: info, daos[6], back, close). Previews:
+`/showroom interface dao`, `/showroom dao set <dao> <level>`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `dao.earth` | Dao of Earth (mining → Tokens) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | COARSE_DIRT | placeholder |
+| `dao.life` | Dao of Life (farming → XP) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | OAK_SAPLING | placeholder |
+| `dao.fortune` | Dao of Fortune (selling → Money) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | GOLD_NUGGET | placeholder |
+| `dao.fate` | Dao of Fate (rune rolls → rune luck) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | ENDER_EYE | placeholder |
+| `dao.creation` | Dao of Creation (generator upgrades → generator drop value) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | CRAFTER | placeholder |
+| `dao.destruction` | Dao of Destruction (enchant procs → proc chance) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | TNT | placeholder |
+| `ui.dao.info` | Dao Mastery overview | item icon | KNOWLEDGE_BOOK | placeholder |
+| `ui.dao.locked` | Dao not unlocked yet | item icon | BARRIER | placeholder |
+| `gui.dao.background` | Dao Mastery menu background (4 rows) | glyph 176×186 | none | not delivered |
