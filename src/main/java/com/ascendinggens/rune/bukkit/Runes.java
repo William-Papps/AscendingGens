@@ -120,7 +120,9 @@ public final class Runes {
         if (plugin.bus() != null) plugin.bus().publishRunes(p, found.size());
         RuneMath.Found best = found.get(0);
         for (RuneMath.Found f : found) if (f.rarity().index() > best.rarity().index()) best = f;
-        for (RuneMath.Found f : found) if (f.rarity().announce()) announce(p, f);
+        // one announcement per roll (the best find), however many announce-worthy runes a bulk roll found
+        long notable = found.stream().filter(f -> f.rarity().announce()).count();
+        if (best.rarity().announce()) announce(p, best, notable - 1);
         if (!quiet || best.rarity().index() >= 3) {
             p.playSound(p.getLocation(), best.rarity().index() >= 4 ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.BLOCK_AMETHYST_BLOCK_CHIME,
                     0.7f, 1.0f + 0.1f * best.rarity().index());
@@ -132,8 +134,9 @@ public final class Runes {
         return found;
     }
 
-    private void announce(Player p, RuneMath.Found f) {
-        String name = "<" + f.rarity().color() + "><bold>" + f.rarity().name() + "</bold> " + f.family().name().replace(" Runes", "") + " Rune";
+    private void announce(Player p, RuneMath.Found f, long more) {
+        String name = "<" + f.rarity().color() + "><bold>" + f.rarity().name() + "</bold> " + f.family().name().replace(" Runes", "") + " Rune"
+                + (more > 0 ? " <gray>(and " + more + " more rare runes)" : "");
         p.showTitle(net.kyori.adventure.title.Title.title(Text.parse(name), Text.parse("<gray>A rare discovery!")));
         if (plugin.fx() != null) plugin.fx().play(RuneDiscoveryFx.create(f), p, p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(2.5)));
         Notify.broadcast(plugin, Toggle.JACKPOT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")

@@ -129,7 +129,10 @@ public final class Realms {
                 Text.parse("<gray>Breakthrough!" + (skipped > 1 ? " <dark_gray>(+" + (skipped - 1) + " realms passed)" : "")
                         + (realm.unlocks().isBlank() ? "" : " <dark_gray>· <white>" + realm.unlocks())),
                 Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3200), Duration.ofMillis(900))));
-        if (animation && plugin.fx() != null) {
+        int idx = ladder.indexOf(realm.key());
+        if (animation && plugin.fx() != null && plugin.tribulations() != null && plugin.tribulations().isTribulation(idx)) {
+            plugin.tribulations().trial(player, realm, idx, where, !broadcast);       // AscendingGens: Heavenly Tribulation
+        } else if (animation && plugin.fx() != null) {
             plugin.fx().play(BreakthroughFx.create(realm), player, where);
         } else {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.8f);

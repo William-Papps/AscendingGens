@@ -90,6 +90,12 @@ Animations are choreographed in code (`com.ascendinggens.fx`: anticipation → m
 use display entities whose look comes from these assets. Timings, paths and scales are fixed by the code; the art
 must fit the sizes given.
 
+### Heavenly Tribulation (entering Foundation Establishment or higher) — `com.ascendinggens.tribulation.Tribulations`
+
+Anticipation 2.5 s: a dark vortex gathers 14 blocks up. Manifestation: 2–8 waves (16 ticks apart) of lightning
+(vanilla lightning effect + particle bolts) closing in, the last on the cultivator. Impact 0.4 s: heavenly beam, flash,
+the formation seal expands. Aftermath 2 s. Previews: `/showroom tribulation play <realm>`.
+
 ### Breakthrough (entering a new realm) — `com.ascendinggens.realm.bukkit.BreakthroughFx`
 
 Total 4.5 s. Anticipation 1.5 s: qi motes spiral in around the player. Manifestation 1.5 s: the seal rises from the
@@ -99,6 +105,7 @@ ground under the player and turns; a pillar of light grows upward. Impact 0.25 s
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
 | `fx.breakthrough.pillar` | Pillar of heavenly light (block display, scaled to 0.6 × 6 × 0.6 blocks, centred on the player) | block/item model, translucent, unlit (full brightness); ideally a soft vertical beam texture | WHITE_STAINED_GLASS | placeholder |
+| `fx.tribulation.formation` | Heavenly Tribulation: the formation seal that locks under the cultivator at the heavenly beam (item display lying flat, scaled 0 → 5 blocks while it turns half a circle, then fades). A circular formation with transparency; emissive | flat item model | ENCHANTING_TABLE | placeholder |
 | `fx.breakthrough.seal` | The formation seal under the player (block display, scaled to 3 × 0.05 × 3 blocks, rotating about Y) | flat model or a block whose top face is a circular formation texture with transparency | GOLD_BLOCK | placeholder |
 
 ## 5. Spiritual techniques

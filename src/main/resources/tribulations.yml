@@ -1,0 +1,24 @@
+# =========================================================
+#              ASCENDINGGENS - Heavenly Tribulations
+# Entering a major realm (from `from-realm-index` on; 0 = Mortal, 2 = Foundation Establishment) is a tribulation:
+# a storm gathers, lightning waves strike around you, a heavenly beam descends. Surviving grants a Tribulation
+# Blessing; players nearby who witness it get a share. Lightning is visual only. Assets: fx.tribulation.* (assets.yml).
+# Preview: /showroom tribulation play <realm>
+# =========================================================
+# PROVISIONAL numbers.
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+from-realm-index: 2
+
+waves:
+  base: 2            # waves at the first tribulation realm
+  per-realm: 1       # +1 wave per realm above it (Divinity: 8)
+  ticks-between: 16
+
+blessing:
+  per-realm: 0.15    # +15% rewards per tribulation realm reached (Foundation +15%, Core +30% ... Divinity +105%)
+  seconds: 120
+  witness-share: 0.25
+  witness-radius: 24

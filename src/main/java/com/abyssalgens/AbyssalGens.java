@@ -117,6 +117,9 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.rune.bukkit.Runes runes;
     private com.ascendinggens.dao.bukkit.Daos daos;
     private com.ascendinggens.mutation.bukkit.Mutations mutations;
+    private com.ascendinggens.tribulation.Tribulations tribulations;
+    private com.ascendinggens.devtools.DevProfiles devProfiles;
+    private final java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks = new java.util.ArrayList<>();
 
     @Override
     public void onLoad() {
@@ -401,6 +404,11 @@ public final class AbyssalGens extends JavaPlugin {
         showroom = new com.ascendinggens.showroom.Showroom();
         register("showroom", showroom);
         com.ascendinggens.realm.bukkit.RealmShowroom.register(this, showroom);
+        // AscendingGens: Heavenly Tribulations (major breakthroughs), Phase 2
+        tribulations = new com.ascendinggens.tribulation.Tribulations(this);
+        tribulations.load();
+        tribulations.start();
+        tribulations.registerShowroom(showroom);
         com.ascendinggens.ui.Layouts.load(this);
         // AscendingGens: Spiritual Runes (/runes), Phase 2
         runes = new com.ascendinggens.rune.bukkit.Runes(this);
@@ -427,6 +435,9 @@ public final class AbyssalGens extends JavaPlugin {
         techniques.registerShowroom(showroom);
         showroom.register("fx", "formation", "The FX framework test formation", (p, a) -> fx.play(
                 com.ascendinggens.fx.bukkit.FormationTestFx.create(), p, p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(4))));
+        // AscendingGens: developer profiles (/showroom profile apply early|mid|end|reset)
+        devProfiles = new com.ascendinggens.devtools.DevProfiles(this);
+        devProfiles.registerShowroom(showroom);
         getLogger().info("AscendingGens core enabled. From Mortal to Divine.");
     }
 
@@ -563,6 +574,8 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.rune.bukkit.Runes runes() { return runes; }
     public com.ascendinggens.dao.bukkit.Daos daos() { return daos; }
     public com.ascendinggens.mutation.bukkit.Mutations mutations() { return mutations; }
+    public com.ascendinggens.tribulation.Tribulations tribulations() { return tribulations; }
+    public java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks() { return devProfileHooks; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }
