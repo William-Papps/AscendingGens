@@ -1009,8 +1009,9 @@ public final class IslandManager {
         GenTier tier = settings.tier(s.tier());
         net.kyori.adventure.text.Component base = Text.parse(settings.hologram, Text.ph("amount", Format.compact(s.amount())),
                 Text.ph("name", tier.name()), Text.ph("tier", tier.level()));
-        // AscendingGens: a mutated stack shows its mutation
-        return s.mutation == null ? base : base.append(net.kyori.adventure.text.Component.newline()).append(Text.parse(s.mutation + " Mutation"));
+        // AscendingGens: a mutated stack shows its mutation on the name line (an extra line would make the hologram
+        // taller and collide with the name tags of the drops lying on the generator)
+        return s.mutation == null ? base : base.append(Text.parse("<dark_gray> · " + s.mutation));
     }
 
     private TextDisplay spawnText(World world, int x, int y, int z, net.kyori.adventure.text.Component text) {
@@ -1027,7 +1028,8 @@ public final class IslandManager {
         });
     }
 
-    private void refreshHologram(GenStack s) {
+    /** Updates a stack's hologram text now (public for AscendingGens mutations). */
+    public void refreshHologram(GenStack s) {
         if (s.hologram != null && s.hologram.isValid()) s.hologram.text(hologramText(s));
         // otherwise the hologram task spawns it within 2 seconds
     }

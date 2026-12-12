@@ -91,6 +91,9 @@ _Last updated: 2026-12-13 (realms milestone)_
 * The production spawn map is not in the repository. The dev server uses a flat world named `spawn`, so the mine,
   farm and pond regions from `gameplay.yml` are not built there.
 * LuckPerms and Multiverse-Core are not installed on the dev server (both are soft dependencies).
+* Drops piling on a generator without a collector show their name tags near the generator hologram (inherited).
+* Generator mutations were checked on a real Domain (forced Celestial/Voidborn/Golden: particles, multiplier,
+  hologram label, persistence over a restart). Natural mutation chance was covered by unit tests only.
 
 ## Direction changes (2026-12-13)
 
@@ -101,9 +104,11 @@ _Last updated: 2026-12-13 (realms milestone)_
 
 ## Continue from here
 
-1. **More techniques:** bind the remaining pickaxe procs (chain_reaction → Spirit Wolves, echo → Soul Echo,
-   overcharge → Phoenix Rebirth, treasure_hunter → Jade Fortune, wisdom_sprout → Spirit Touch), then hoe and rod.
-   Each: a `*Fx` class, `technique.<id>.*` assets + spec rows, a techniques.yml entry, a showroom check.
-2. Phase 2: Spiritual Runes (luck, bulk, speed, mastery, families, auto/bulk rolling) gated at Qi Awakening;
-   Heavenly Tribulations built on BreakthroughFx; Generator Mutations; Dao Mastery; more techniques.
-3. Rebrand leftovers in text: ocean content names (ranks Tide…Leviathan, zones, sea-life ambience, Atlantis armour).
+The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
+visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
+
+1. Extend `gradlew simulate` with runes, Dao, collections, constellations, companions and artefacts, then retune
+   mid-season pace (last run ~2x faster than target around day 10).
+2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
+3. Rename the remaining ocean-themed player text (ranks Tide…Leviathan, zones, Atlantis armour) together with the
+   visual session's new names.

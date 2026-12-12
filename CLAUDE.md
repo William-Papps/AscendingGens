@@ -92,6 +92,8 @@ recommended redesign order). No long progress reports in between; keep the statu
   ethical-monetisation rules and working rules. Source of truth.
 * **[`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md)** — what is done, partial and next, with exact
   continuation steps. Keep it current with every milestone.
+* **[`docs/TECHNICAL_HANDOVER.md`](docs/TECHNICAL_HANDOVER.md)** — architecture, showroom reference, pack integration
+  and redesign order for the visual workflow; **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)** — running a real server.
 
 Working rules in short: continue through the phases without asking between ordinary milestones; ask only for real
 blockers, missing permissions, irreversible decisions or changes to the approved design. Commit and push meaningful

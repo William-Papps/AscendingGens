@@ -82,7 +82,7 @@ public final class Mutations {
             }
         }
         MutationCore.Mutation cur = config.get(st.stacks.get(key));
-        s.mutation = cur == null ? null : "<" + cur.color() + ">" + cur.name();
+        label(s, cur);
         if (cur != null && loaded && world != null) {
             Color c = Color.fromRGB(Integer.parseInt(cur.color().replace("#", ""), 16));
             world.spawnParticle(Particle.DUST, s.x() + 0.5, s.y() + 0.6, s.z() + 0.5, 6 + cur.index() * 2, 0.4, 0.4, 0.4, 0,
@@ -103,6 +103,14 @@ public final class Mutations {
         }
     }
 
+    /** Sets the stack's hologram label, refreshing the hologram when it changed. */
+    private void label(GenStack s, MutationCore.Mutation cur) {
+        String label = cur == null ? null : "<" + cur.color() + ">" + cur.name();
+        if (java.util.Objects.equals(label, s.mutation)) return;
+        s.mutation = label;
+        plugin.islands().refreshHologram(s);
+    }
+
     /** A stack was removed: forget its mutation. */
     public void forget(UUID owner, GenStack s) {
         if (state(owner).stacks.remove(String.valueOf(s.key())) != null) plugin.profiles().markDirty(owner);
@@ -116,6 +124,7 @@ public final class Mutations {
             st.stacks.put(String.valueOf(s.key()), mutation);
             st.discovered.add(mutation);
         }
+        label(s, config.get(mutation));
         plugin.profiles().markDirty(owner);
     }
 
@@ -134,6 +143,19 @@ public final class Mutations {
             force(p.getUniqueId(), stack, key);
             p.sendActionBar(Text.parse("<green>Generator: " + (key == null ? "normal" : key)));
         }, keys);
+        showroom.register("domain", "generator", "Place a generator stack on your Domain where you look", (p, a) -> {
+            Island island = plugin.islands().islandOf(p.getUniqueId());
+            if (island == null) throw new IllegalArgumentException("make a Domain first (/domain create <name>)");
+            Block b = p.getTargetBlockExact(8);
+            if (b == null || !b.getWorld().getName().equals(island.worldName())) throw new IllegalArgumentException("look at a block on your Domain");
+            var settings = plugin.islands().settings();
+            int level = a.length > 0 ? Integer.parseInt(a[0]) : 1;
+            int amount = a.length > 1 ? Integer.parseInt(a[1]) : 1;
+            var tier = settings.tier(level);
+            if (tier == null) throw new IllegalArgumentException("unknown generator tier " + level);
+            plugin.islands().placeGen(island, b.getRelative(org.bukkit.block.BlockFace.UP), tier, amount);
+            p.sendActionBar(Text.parse("<green>Placed " + amount + "x tier " + level + " generator"));
+        }, "[tier]", "[amount]");
         showroom.register("interface", "mutations", "Open the Generator Mutations menu", (p, a) -> new MutationMenu(plugin, p).open());
     }
 
