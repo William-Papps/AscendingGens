@@ -45,6 +45,20 @@ public final class Techniques implements Listener {
     private final Map<String, String> sequenceOf = new LinkedHashMap<>();
     private final com.ascendinggens.fx.bukkit.FxSequences sequences;
     private TechniqueThrottle throttle = new TechniqueThrottle(6, 100);
+    /** activations needed for evolution stages 1, 2, 3 */
+    private java.util.List<Integer> masteryStages = java.util.List.of(100, 1000, 10000);
+
+    /** Technique mastery (profile section "technique_mastery"): activations per technique. */
+    public static final com.ascendinggens.profile.ProfileComponent<Map<String, Long>> MASTERY = new com.ascendinggens.profile.ProfileComponent<>() {
+        @Override public String key() { return "technique_mastery"; }
+        @Override public Map<String, Long> fresh() { return new java.util.concurrent.ConcurrentHashMap<>(); }
+        @Override public Map<String, Long> read(org.bukkit.configuration.ConfigurationSection in) {
+            Map<String, Long> m = new java.util.concurrent.ConcurrentHashMap<>();
+            if (in != null) for (String k : in.getKeys(false)) m.put(k, Math.max(0, in.getLong(k)));
+            return m;
+        }
+        @Override public void write(Map<String, Long> s, org.bukkit.configuration.ConfigurationSection out) { s.forEach(out::set); }
+    };
     private boolean enabled = true, afkPads = false;
 
     public Techniques(AbyssalGens plugin) {
@@ -61,6 +75,7 @@ public final class Techniques implements Listener {
         enabled = y.getBoolean("enabled", true);
         afkPads = y.getBoolean("afk-pads", false);
         throttle = new TechniqueThrottle(y.getInt("player-gap-ticks", 6), y.getInt("ultimate-priority", 100));
+        if (!y.getIntegerList("mastery-stages").isEmpty()) masteryStages = y.getIntegerList("mastery-stages");
         byId.clear();
         byEnchant.clear();
         ConfigurationSection s = y.getConfigurationSection("techniques");
@@ -85,7 +100,22 @@ public final class Techniques implements Listener {
         plugin.getLogger().info("techniques.yml: " + byId.size() + " spiritual techniques.");
     }
 
+    public void start() { plugin.profiles().register(MASTERY); }
+
     public Technique technique(String id) { return byId.get(id); }
+
+    public long mastery(java.util.UUID player, String technique) {
+        return plugin.profiles().state(player, MASTERY).getOrDefault(technique, 0L);
+    }
+
+    /** Evolution stage 0..3 from activations. */
+    public int stage(long activations) {
+        int st = 0;
+        for (int i = 0; i < masteryStages.size(); i++) if (activations >= masteryStages.get(i)) st = i + 1;
+        return st;
+    }
+
+    public java.util.List<Integer> masteryStages() { return masteryStages; }
 
     public Map<String, Technique> all() { return byId; }
 
@@ -104,11 +134,22 @@ public final class Techniques implements Listener {
             triggers.add(new TechniqueThrottle.Trigger(t, f.magnitude()));
             source.putIfAbsent(t, f);
         }
+        // mastery: every technique that fired counts, whether or not its animation plays
+        if (!triggers.isEmpty() && plugin.profiles() != null) {
+            Map<String, Long> m = plugin.profiles().state(player.getUniqueId(), MASTERY);
+            for (TechniqueThrottle.Trigger t : triggers) {
+                long before = m.getOrDefault(t.technique().id(), 0L);
+                m.put(t.technique().id(), before + 1);
+                if (stage(before + 1) > stage(before)) evolved(player, t.technique(), stage(before + 1));
+            }
+            plugin.profiles().markDirty(player.getUniqueId());
+        }
         TechniqueThrottle.Trigger chosen = throttle.choose(player.getUniqueId(), triggers, Bukkit.getCurrentTick());
         if (chosen == null) return;
         Location target = center != null ? center : player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(3));
         Fired f = source.get(chosen.technique());
-        play(new TechniqueCast(chosen.technique(), player, target, player.getLocation().getDirection(), f.magnitude()), f.radius());
+        play(new TechniqueCast(chosen.technique(), player, target, player.getLocation().getDirection(), f.magnitude(),
+                stage(mastery(player.getUniqueId(), chosen.technique().id()))), f.radius());
     }
 
     /** Plays a technique's choreography (also used by the showroom). */
@@ -121,10 +162,51 @@ public final class Techniques implements Listener {
             case "dragons_descent" -> DragonsDescentFx.create(cast);
             default -> {
                 String seq = sequenceOf.get(cast.technique().id());
-                yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing()));
+                yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
             }
         };
         if (c != null) plugin.fx().play(c, cast.caster(), cast.target());
+    }
+
+    private void evolved(Player p, Technique t, int stage) {
+        p.showTitle(net.kyori.adventure.title.Title.title(com.abyssalgens.util.Text.parse("<gold><bold>" + t.name()),
+                com.abyssalgens.util.Text.parse("<gray>evolved to stage <white>" + com.ascendinggens.realm.RealmLadder.roman(stage + 1))));
+        p.playSound(p.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.3f);
+    }
+
+    public org.bukkit.command.TabExecutor command() { return com.ascendinggens.core.Commands.forPlayer(p -> new MasteryMenu(p).open()); }
+
+    /** /techniques: every technique with its mastery and evolution stage. Elements: info, techniques[], back, close. */
+    public final class MasteryMenu extends com.ascendinggens.ui.AscendMenu {
+        MasteryMenu(Player viewer) { super(Techniques.this.plugin, viewer, "techniques", 5, "Technique Mastery"); }
+
+        @Override
+        protected void draw() {
+            fillBackground(45);
+            var data = plugin.data().get(viewer.getUniqueId());
+            set(slot("info", 4), com.ascendinggens.ui.UiItems.of("ui.techniques.info", "<white><bold>Technique Mastery", java.util.List.of(
+                    "<gray>Every activation of a technique counts.",
+                    "<gray>Techniques evolve at " + masteryStages.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(", ")) + " activations:",
+                    "<gray>their animations grow stronger and change.", "<dark_gray>Learn techniques in /enchants.")));
+            java.util.List<Integer> slots = slots("techniques", java.util.List.of(10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34));
+            int i = 0;
+            for (Technique t : byId.values()) {
+                if (i >= slots.size()) break;
+                long n = mastery(viewer.getUniqueId(), t.id());
+                int st = stage(n);
+                boolean learned = data != null && data.enchant(t.enchant()) > 0;
+                java.util.List<String> lore = new java.util.ArrayList<>();
+                lore.add("<gray>Stage <white>" + com.ascendinggens.realm.RealmLadder.roman(st + 1) + "<dark_gray>/IV · <gray>activations <white>" + com.abyssalgens.util.Format.full(n));
+                if (st < masteryStages.size()) {
+                    long next = masteryStages.get(st);
+                    lore.add(com.ascendinggens.ui.UiItems.bar(n / (double) next, 16, "#F2C14E", "#3A3A3A") + " <gray>next at " + com.abyssalgens.util.Format.full(next));
+                } else lore.add("<gold>Fully evolved");
+                if (!learned) lore.add("<dark_gray>Not learned (enchant " + t.enchant() + ")");
+                set(slots.get(i++), com.ascendinggens.ui.UiItems.of(t.iconAsset(), (learned ? "<gold>" : "<gray>") + "<bold>" + t.name(), lore, st >= 3));
+            }
+            set(slot("back", 36), com.ascendinggens.ui.UiItems.of("ui.common.back", "<gray>Back", java.util.List.of()), e -> { click(); com.ascendinggens.ui.Hub.open(plugin, viewer); });
+            set(slot("close", 40), com.ascendinggens.ui.UiItems.of("ui.common.close", "<red>Close", java.util.List.of()), e -> viewer.closeInventory());
+        }
     }
 
     @EventHandler
@@ -142,8 +224,10 @@ public final class Techniques implements Listener {
             Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(7));
             Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             double radius = a.length > 1 ? Double.parseDouble(a[1]) : 3;
-            play(new TechniqueCast(t, p, block, p.getLocation().getDirection(), 1), radius);
-        }, ids, "[radius]");
+            int stage = a.length > 2 ? Integer.parseInt(a[2]) : 0;
+            play(new TechniqueCast(t, p, block, p.getLocation().getDirection(), 1, stage), radius);
+        }, ids, "[radius]", "[stage 0-3]");
+        showroom.register("interface", "techniques", "Open the technique mastery menu", (p, a) -> new MasteryMenu(p).open());
         showroom.register("technique", "all", "Play every technique in turn, 7 s apart", (p, a) -> {
             int i = 0;
             for (String id : byId.keySet()) {

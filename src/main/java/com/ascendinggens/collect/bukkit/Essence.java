@@ -69,7 +69,7 @@ public final class Essence {
     private void onAction(GameAction a) {
         if (!plugin.realms().unlocked(a.data(), requiredFeature)) return;
         double c = chance * (a.passive() ? afkFactor : 1)
-                * plugin.multipliers().engine().factor(a.data(), "essence_find", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
+                * plugin.multipliers().stat(a.data(), "essence_find");
         if (ThreadLocalRandom.current().nextDouble() >= c) return;
         add(a.player().getUniqueId(), perFind);
         a.player().sendActionBar(Text.parse("<#B39DDB>+" + (int) perFind + " Spirit Essence <dark_gray>(" + (int) amount(a.player().getUniqueId()) + ")"));

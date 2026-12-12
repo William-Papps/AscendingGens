@@ -51,6 +51,13 @@ public final class FxKit {
         });
     }
 
+    /** As {@link #item}, using the asset's evolution-stage variant when one is registered. */
+    public static ItemDisplay item(WorldFx fx, Location at, String assetId, Transformation start, Display.Billboard billboard, int stage) {
+        ItemDisplay d = item(fx, at, assetId, start, billboard);
+        if (d != null && stage > 0) d.setItemStack(Assets.get().staged(assetId, stage));
+        return d;
+    }
+
     /** A block display of the asset's placeholder block, full-bright. */
     public static BlockDisplay block(WorldFx fx, Location at, String assetId, Transformation start) {
         return fx.spawn(at, BlockDisplay.class, e -> {

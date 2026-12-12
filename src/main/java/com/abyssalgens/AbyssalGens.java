@@ -460,6 +460,8 @@ public final class AbyssalGens extends JavaPlugin {
         // AscendingGens: spiritual techniques (animations over enchant procs, techniques.yml)
         techniques = new com.ascendinggens.technique.bukkit.Techniques(this);
         techniques.load();
+        techniques.start();
+        register("techniques", techniques.command());
         getServer().getPluginManager().registerEvents(techniques, this);
         techniques.registerShowroom(showroom);
         showroom.register("fx", "formation", "The FX framework test formation", (p, a) -> fx.play(

@@ -31,6 +31,12 @@ public final class Hub extends AscendMenu {
 
     public static void open(AbyssalGens plugin, Player p) { new Hub(plugin, p).open(); }
 
+    /** {name, command, description} of the system behind a realms.yml feature, or null. */
+    public static String[] describe(String feature) {
+        for (Link l : LINKS) if (feature.equals(l.feature())) return new String[]{l.name(), l.command(), l.desc()};
+        return null;
+    }
+
     @Override
     protected void draw() {
         PlayerData d = plugin.data().get(viewer.getUniqueId());

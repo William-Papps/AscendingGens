@@ -42,7 +42,10 @@ public final class DragonsDescentFx {
     static final int STEP = 2;
 
     public static Choreography create(TechniqueCast cast) {
-        Particle.DustOptions jade = dust(0x3FCB8E, 1.4f), light = dust(0x9FEBC6, 1.0f), gold = dust(0xF2C14E, 1.2f);
+        // evolution: spirit serpent (0) -> jade dragon (1) -> golden celestial dragon (2) -> primordial dragon (3)
+        int stage = Math.max(0, Math.min(3, cast.stage()));
+        int[] trailColor = {0x3FCB8E, 0x7DF0C4, 0xF2C14E, 0xFF4FD8};
+        Particle.DustOptions jade = dust(trailColor[stage], 1.4f + 0.2f * stage), light = dust(0x9FEBC6, 1.0f), gold = dust(0xF2C14E, 1.2f);
         Location t0 = cast.target();
         double startAngle = Math.atan2(-cast.facing().getZ(), -cast.facing().getX()); // starts behind the target, as seen by the caster
         DragonFlightPath path = DragonFlightPath.standard(startAngle);
@@ -68,7 +71,7 @@ public final class DragonsDescentFx {
                 })
                 .at(Stage.ANTICIPATION, 18, (ctx, t) -> w(ctx).sound(Sound.ENTITY_ENDER_DRAGON_GROWL, t0, 0.5f, 1.4f))
                 // ---------------------------------------------------------------- the flight (manifestation .. aftermath)
-                .at(Stage.MANIFESTATION, 0, (ctx, t) -> spawnDragon(ctx, cast, path, t0))
+                .at(Stage.MANIFESTATION, 0, (ctx, t) -> spawnDragon(ctx, cast, path, t0, stage))
                 .during(Stage.MANIFESTATION, 0, 59, STEP, Quality.MINIMAL, (ctx, t) -> fly(ctx, path, t0, t, jade))
                 .during(Stage.IMPACT, 0, 5, STEP, Quality.MINIMAL, (ctx, t) -> fly(ctx, path, t0, 60 + t, jade))
                 .during(Stage.AFTERMATH, 0, 33, STEP, Quality.MINIMAL, (ctx, t) -> fly(ctx, path, t0, 66 + t, jade))
@@ -92,21 +95,22 @@ public final class DragonsDescentFx {
                 .build();
     }
 
-    private static int segments(FxContext ctx) { return q(ctx, 14, 9, 5); }
+    private static int segments(FxContext ctx, int stage) { return q(ctx, 14, 9, 5) + stage * q(ctx, 2, 1, 0); }
 
     /** Path-time gap between neighbouring segments (the body spans about 0.075 of the flight). */
     private static double gap(int segments) { return 0.075 / Math.max(1, segments - 1); }
 
-    private static void spawnDragon(FxContext ctx, TechniqueCast cast, DragonFlightPath path, Location t0) {
+    private static void spawnDragon(FxContext ctx, TechniqueCast cast, DragonFlightPath path, Location t0, int stage) {
         WorldFx fx = w(ctx);
-        int n = segments(ctx);
+        int n = segments(ctx, stage);
+        fx.put("dragonScale", 1 + 0.2 * stage);
         List<Entity> body = fx.group("dragon");
         double[] s = path.at(0);
         Location start = t0.clone().add(s[0], s[1], s[2]);
         for (int k = 0; k < n; k++) {
             String asset = k == 0 ? "technique.dragons_descent.head" : k == n - 1 ? "technique.dragons_descent.tail" : "technique.dragons_descent.body";
             float size = k == 0 ? 1.6f : (float) (1.25 - 0.75 * k / (double) (n - 1));
-            ItemDisplay seg = item(fx, start, asset, scaled(size), Display.Billboard.FIXED);
+            ItemDisplay seg = item(fx, start, asset, scaled(size), Display.Billboard.FIXED, stage);
             if (seg != null) body.add(seg);
             else body.add(null);                                      // keep indices aligned if the budget refused one
         }
@@ -124,6 +128,8 @@ public final class DragonsDescentFx {
                 : DragonFlightPath.IMPACT + (tick - 60) / (double) (FLIGHT - 60) * (1 - DragonFlightPath.IMPACT);
         double g = gap(n);
         double fade = head > 0.9 ? Math.max(0.01, (1 - head) / 0.1) : 1;   // shrinks away at the very end
+        Object sc = fx.get("dragonScale");
+        fade *= sc instanceof Double dsc ? dsc : 1;
         for (int k = 0; k < n; k++) {
             Entity e = body.get(k);
             if (!(e instanceof ItemDisplay d) || !d.isValid()) continue;

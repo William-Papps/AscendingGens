@@ -100,6 +100,13 @@ public final class Realms {
             case REALM -> {
                 List<Realm> entered = ladder.realmsEntered(before, after);
                 breakthrough(player, entered.get(entered.size() - 1), entered.size(), ladder.at(after), true);
+                // onboarding: introduce every system the new realm(s) opened
+                for (Realm r : entered) for (String f : r.features()) {
+                    String[] d = com.ascendinggens.ui.Hub.describe(f);
+                    if (d == null) continue;
+                    player.sendMessage(Text.parse("<gold>✦ New: <white><bold>" + d[0] + "</bold> <gray>- " + d[2]
+                            + ". <yellow><click:run_command:/" + d[1] + ">[/" + d[1] + "]</click> <dark_gray>· all systems: /ascend"));
+                }
             }
             case STAGE -> stageUp(player, ladder.at(after), auto);
             default -> { }

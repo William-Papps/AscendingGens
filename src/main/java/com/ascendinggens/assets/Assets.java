@@ -122,6 +122,12 @@ public final class Assets {
         return item;
     }
 
+    /** The item of an evolution-stage variant ({@code id.s<stage>}) when registered, else of {@code id}. */
+    public ItemStack staged(String id, int stage) {
+        if (stage > 0 && catalog.item(id + ".s" + stage) != null) return item(id + ".s" + stage);
+        return item(id);
+    }
+
     /** The placeholder material alone (e.g. for blocks in the world). */
     public Material material(String id) {
         AssetCatalog.ItemAsset a = catalog.item(id);

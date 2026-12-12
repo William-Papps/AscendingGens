@@ -48,7 +48,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Spiritual Bloodlines | **done (functional, checked in-game)** | `bloodlines.yml` on the shared `CollectionSystem` (`com.ascendinggens.collect`): 6 bloodlines awakened with essence (rising cost), one active (5 min switch cooldown), mastery levels 1–50 from actions while active, stat bonuses per level (group `bloodlines`, capped). |
 | Spirit Companions | **done (functional, checked in-game)** | `companions.yml`: 7 companions, 1 active slot (2 from Immortal), levels 1–60 with 5 evolution stages, follower item display beside the player (stage models `companion.<key>.s<n>`), abilities: strike (Spirit Serpent), burst (Phoenix), sale (Jade Qilin), find (Void Spirit), stat companions (Fox, Tiger, Tortoise). Abilities grant fixed shares of the triggering action / sale directly (no loops). |
 | Divine Artefacts | **done (functional, checked in-game)** | `artefacts.yml`: 7 artefacts found as rare drops (duplicates refine to level 10), 2/3/4 slots at Immortal/Sovereign/Divinity; Mirror of Souls (`mirror_chance`, max 50%, repeats the biggest proc once, never itself), Primordial Core (`mutation_chance`), Book of Fate (`rune_energy`), Eye of Heaven (`rune_luck`), Hourglass (`generator_value`), Emperor's Seal (money), Lotus of Eternity (active ability: +100% rewards 60 s, 15 min cooldown, group `lotus`). |
-| Evolving techniques | not started | per-technique mastery and stage-variant models |
+| Evolving techniques | **done (functional)** | Technique mastery (activations per player, profile `technique_mastery`), stages I–IV at 100/1,000/10,000 (`techniques.yml mastery-stages`), evolution title, stage passed to choreographies (Dragon's Descent grows segments/size/colour per stage; data-driven models +15% per stage), stage model variants `<asset>.s<stage>`. `/techniques` mastery menu. |
 | More rune families / collection milestones | partial | 6 families; collection milestones not yet |
 
 ## Phase 4 — Advanced Progression and Presentation
@@ -66,6 +66,9 @@ _Last updated: 2026-12-13 (realms milestone)_
 Not started.
 
 ## Shared foundations
+
+* Onboarding: a breakthrough that opens a system announces it with a clickable command and points to /ascend.
+* Performance: `Multipliers.stat(data, stat)` caches every engine stat per player for 10 ticks (hot paths).
 
 * Profile store (`com.ascendinggens.profile`): per-player files, typed components, atomic writes, backups, corrupt-file quarantine.
 * ActionBus (`com.ascendinggens.core`): actions, sales, generator upgrades, rune rolls.

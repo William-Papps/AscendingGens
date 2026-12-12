@@ -7,9 +7,15 @@ import org.bukkit.util.Vector;
 
 /**
  * One use of a technique: who cast it, where it lands (the struck block's centre), which way the caster faces
- * (horizontal unit vector) and how big the proc was (units for destruction, the multiplier for jackpots/ultimates).
+ * (horizontal unit vector), how big the proc was (units for destruction, the multiplier for jackpots/ultimates) and the
+ * technique's evolution stage for this caster (0-3, from technique mastery; choreographies grow with it).
  */
-public record TechniqueCast(Technique technique, Player caster, Location target, Vector facing, double magnitude) {
+public record TechniqueCast(Technique technique, Player caster, Location target, Vector facing, double magnitude, int stage) {
+
+    /** A cast at evolution stage 0. */
+    public TechniqueCast(Technique technique, Player caster, Location target, Vector facing, double magnitude) {
+        this(technique, caster, target, facing, magnitude, 0);
+    }
 
     public TechniqueCast {
         target = target.clone();

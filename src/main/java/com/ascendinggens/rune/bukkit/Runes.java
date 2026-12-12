@@ -78,7 +78,7 @@ public final class Runes {
 
     public double luck(PlayerData data) {
         // engine stat rune_luck (Dao of Fate, Eye of Heaven, constellations ...): its additive bonus adds to luck
-        double extra = plugin.multipliers().engine().factor(data, "rune_luck", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis()) - 1;
+        double extra = plugin.multipliers().stat(data, "rune_luck") - 1;
         for (var s : luckSources) extra += s.applyAsDouble(data);
         return RuneMath.luck(config, state(data.uuid()), extra);
     }
@@ -88,7 +88,7 @@ public final class Runes {
     private void onAction(GameAction a) {
         if (!unlocked(a.data())) return;
         double e = config.energyPerAction() * (a.passive() ? config.afkEnergyFactor() : 1)
-                * plugin.multipliers().engine().factor(a.data(), "rune_energy", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
+                * plugin.multipliers().stat(a.data(), "rune_energy");
         for (var s : energySources) e *= Math.max(0, s.applyAsDouble(a.data()));
         RuneState st = state(a.player().getUniqueId());
         long before = st.rolls;

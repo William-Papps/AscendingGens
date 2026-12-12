@@ -39,7 +39,9 @@ import java.util.logging.Logger;
 public final class FxSequences {
 
     /** Where a cast happens: the target, and the caster's horizontal facing. */
-    public record Frame(Location target, Vector forward) {
+    public record Frame(Location target, Vector forward, int stage) {
+        public Frame(Location target, Vector forward) { this(target, forward, 0); }
+
         Vector right() { return forward.clone().crossProduct(new Vector(0, 1, 0)).normalize(); }
 
         Location at(List<Double> off) {
@@ -127,7 +129,7 @@ public final class FxSequences {
             case "model" -> {
                 ItemDisplay d = FxKit.item(fx, at, str(m, "asset", "ui.common.info"),
                         FxKit.of(new Vector3f(), new Quaternionf().rotateY(-f.yaw()), (float) dbl(m, "scale", 1)),
-                        Display.Billboard.valueOf(str(m, "billboard", "fixed").toUpperCase(Locale.ROOT)));
+                        Display.Billboard.valueOf(str(m, "billboard", "fixed").toUpperCase(Locale.ROOT)), f.stage());
                 if (d != null) fx.group(str(m, "group", "main")).add(d);
             }
             case "block" -> {
@@ -140,7 +142,8 @@ public final class FxSequences {
                 for (Entity e : fx.group(str(m, "group", "main"))) {
                     if (!(e instanceof Display d)) continue;
                     Quaternionf rot = new Quaternionf().rotateY(-f.yaw() + (float) Math.toRadians(dbl(m, "spin", 0)));
-                    FxKit.move(d, num(m, "ticks", 5), FxKit.of(new Vector3f(to).sub(fromEntity(d, f)), rot, (float) dbl(m, "scale", 1)));
+                    float scale = (float) (dbl(m, "scale", 1) * (1 + dbl(m, "stage-scale", 0.15) * f.stage()));
+                    FxKit.move(d, num(m, "ticks", 5), FxKit.of(new Vector3f(to).sub(fromEntity(d, f)), rot, scale));
                 }
             }
             case "remove" -> {

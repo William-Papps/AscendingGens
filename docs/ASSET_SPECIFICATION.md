@@ -365,3 +365,18 @@ close). Previews: `/showroom interface constellations`, `/showroom profile apply
 | `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | placeholder |
 | `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | placeholder |
 | `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | not delivered |
+
+## 12. Evolving techniques
+
+Techniques evolve with mastery (activations per player; `techniques.yml` `mastery-stages: [100, 1000, 10000]`):
+stage I–IV (0–3). Every technique model looks for **`<asset>.s<stage>`** first (e.g.
+`technique.dragons_descent.head.s3` for the primordial dragon) and falls back to the base asset; register the stage
+variants in assets.yml when they exist. Data-driven sequences scale their models +15% per stage (`stage-scale` per
+cue). Dragon's Descent: spirit serpent (I) → jade dragon (II) → golden celestial dragon (III) → primordial dragon
+(IV): +2 segments and +20% size per stage, trail jade → bright jade → gold → primordial pink.
+Preview: `/showroom technique play <id> [radius] [stage 0-3]`, `/showroom interface techniques`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `ui.techniques.info` | Technique mastery overview | item icon | ENCHANTED_BOOK | placeholder |
+| `gui.techniques.background` | Technique mastery menu (5 rows) | glyph 176×204 | none | not delivered |

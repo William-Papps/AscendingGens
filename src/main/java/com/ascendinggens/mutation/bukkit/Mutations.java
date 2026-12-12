@@ -72,7 +72,7 @@ public final class Mutations {
         if (data != null && plugin.realms().unlocked(data, FEATURE)) {
             String before = st.stacks.get(key);
             // engine stat mutation_chance (Primordial Core, constellations ...) scales the chance
-            double boost = plugin.multipliers().engine().factor(data, "mutation_chance", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
+            double boost = plugin.multipliers().stat(data, "mutation_chance");
             MutationCore.Mutation m = MutationCore.step(config, st, key, (long) Math.min(Long.MAX_VALUE / 4, s.amount() * Math.max(1, boost)), cycles, random);
             String after = st.stacks.get(key);
             if (m != null || !java.util.Objects.equals(before, after)) {

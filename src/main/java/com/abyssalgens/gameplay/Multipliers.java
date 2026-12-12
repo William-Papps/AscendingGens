@@ -181,6 +181,25 @@ public final class Multipliers {
     /** Forget a player's cached totals (after a purchase, so the new multi shows at once). */
     public void invalidate(PlayerData data) {
         cache.remove(data);
+        statCache.remove(data);
+    }
+
+    private final Map<PlayerData, Map<String, double[]>> statCache = new java.util.WeakHashMap<>();
+
+    /**
+     * AscendingGens: the factor of any engine stat (docs/STATS.md), cached for CACHE_TICKS per player on the main
+     * thread (hot paths ask for several stats on every action). Off the main thread it is computed directly.
+     */
+    public double stat(PlayerData data, String stat) {
+        if (!org.bukkit.Bukkit.isPrimaryThread()) return engine.factor(data, stat, com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
+        int now = org.bukkit.Bukkit.getCurrentTick();
+        Map<String, double[]> m = statCache.computeIfAbsent(data, d -> new java.util.HashMap<>());
+        double[] c = m.get(stat);
+        if (c == null || now - (int) c[1] >= CACHE_TICKS || now < (int) c[1]) {
+            c = new double[]{engine.factor(data, stat, com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis()), now};
+            m.put(stat, c);
+        }
+        return c[0];
     }
 
     private double compute(PlayerData data, Reward reward) {

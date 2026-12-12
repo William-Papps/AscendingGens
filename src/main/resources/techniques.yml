@@ -6,7 +6,7 @@
 # =========================================================
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-version: 2
+version: 3
 
 enabled: true
 # Play animations for actions made on AFK pads too (off: AFK pads stay cheap and quiet).
@@ -15,6 +15,9 @@ afk-pads: false
 player-gap-ticks: 6
 # Techniques with this priority or more ignore the gap (ultimates).
 ultimate-priority: 100
+# Technique mastery: activations at which a technique evolves to stage II, III and IV (its animation grows; models
+# technique.<id>.<part>.s<stage> are used when registered).
+mastery-stages: [100, 1000, 10000]
 
 # id: {name, enchant (whose procs trigger it), priority (one animation per action: the highest plays),
 #      cooldown-ticks (least ticks between two animations of this technique for one player),
