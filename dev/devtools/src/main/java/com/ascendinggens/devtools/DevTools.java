@@ -53,7 +53,10 @@ public final class DevTools extends JavaPlugin {
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "e2e" -> {
                 String suite = args.length > 2 ? args[2] : "loop";
-                new com.ascendinggens.devtools.e2e.E2E(this, p, suite).start();
+                var e2e = new com.ascendinggens.devtools.e2e.E2E(this, p, suite);
+                if (args.length > 3) e2e.loadSeconds = Integer.parseInt(args[3]);
+                if (args.length > 4) e2e.loadAps = Double.parseDouble(args[4]);
+                e2e.start();
                 sender.sendMessage("e2e " + suite + " started for " + p.getName() + " (see plugins/AscendingGensDevTools/e2e.log)");
             }
             case "sudo" -> {

@@ -122,7 +122,7 @@ def cmd_setup(_args: list[str]) -> None:
         "rcon.password": secret_file.read_text(encoding="utf-8").strip(),
         "broadcast-rcon-to-ops": "false",
         "spawn-protection": "0",
-        "max-players": "4",
+        "max-players": "120",   # room for the dev/bots load tests
         "view-distance": "10",
         "simulation-distance": "8",
         "motd": "AscendingGens dev server",
@@ -487,14 +487,39 @@ def cmd_kill(args: list[str]) -> None:
         log(f"hard-killed the dev server (pid {pid})")
 
 
+def cmd_bots(args: list[str]) -> None:
+    """bots <n> [seconds=900] [prefix=Bot]: whitelists and starts n Mineflayer bots (dev/bots, `npm install` there
+    once) against the dev server; their events go to run/bots.log. `bots stop` ends them."""
+    pidf = RUN / "bots.pid"
+    if args and args[0] == "stop":
+        if pidf.exists():
+            subprocess.run(["taskkill", "/PID", pidf.read_text().strip(), "/T", "/F"], capture_output=True)
+            pidf.unlink()
+            log("bots stopped")
+        return
+    n = int(args[0]) if args else 1
+    seconds = args[1] if len(args) > 1 else "900"
+    prefix = args[2] if len(args) > 2 else "Bot"
+    for i in range(1, n + 1):
+        rcon(f"whitelist add {prefix}{i:02d}")
+    logf = open(RUN / "bots.log", "w", encoding="utf-8")
+    flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+    proc = subprocess.Popen(["node", str(ROOT / "dev" / "bots" / "bots.js"), str(n), prefix, seconds, "127.0.0.1", str(GAME_PORT)],
+                            cwd=ROOT / "dev" / "bots", stdout=logf, stderr=subprocess.STDOUT, stdin=subprocess.PIPE, creationflags=flags)
+    pidf.write_text(str(proc.pid))
+    log(f"started {n} bots (pid {proc.pid}), events in run/bots.log")
+
+
 def cmd_e2e(args: list[str]) -> None:
     """e2e [loop|verify] [player] [--timeout=s]: runs an end-to-end suite (dev/devtools e2e/E2E) and waits for it."""
-    suite = args[0] if args and not args[0].startswith("--") else "loop"
-    player = args[1] if len(args) > 1 and not args[1].startswith("--") else TEST_PLAYER
+    pos = [a for a in args if not a.startswith("--")]
+    suite = pos[0] if pos else "loop"
+    extras = " ".join(pos[1:])           # e.g. `e2e load 60 8` = 60 s at 8 actions/s per player
+    player = TEST_PLAYER
     timeout = int(next((a.split("=", 1)[1] for a in args if a.startswith("--timeout=")), "600"))
     logf = SERVER / "plugins" / "AscendingGensDevTools" / "e2e.log"
     start = logf.stat().st_size if logf.exists() else 0
-    print(rcon(f"agdev e2e {player} {suite}"))
+    print(rcon(f"agdev e2e {player} {suite} {extras}".strip()))
     deadline = time.time() + timeout
     seen = start
     while time.time() < deadline:
@@ -513,7 +538,7 @@ def cmd_e2e(args: list[str]) -> None:
 
 COMMANDS = {
     "setup": cmd_setup, "deploy": cmd_deploy, "server": cmd_server, "client": cmd_client,
-    "rcon": cmd_rcon, "e2e": cmd_e2e, "kill": cmd_kill, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
+    "rcon": cmd_rcon, "e2e": cmd_e2e, "kill": cmd_kill, "bots": cmd_bots, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
     "packserve": cmd_packserve,
 }
 

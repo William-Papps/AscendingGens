@@ -61,6 +61,10 @@ public final class E2E {
     private int pass, fail, skip;
     private FishHook hook;
 
+    /** load suite: seconds and actions per second per player (from /agdev e2e <player> load [seconds] [aps]). */
+    public int loadSeconds = 60;
+    public double loadAps = 8;
+
     public E2E(Plugin host, Player p, String suite) {
         this.host = host;
         this.ag = (AbyssalGens) Bukkit.getPluginManager().getPlugin("AscendingGens");
@@ -77,8 +81,11 @@ public final class E2E {
             case "loop" -> loop();
             case "verify" -> verify();
             case "crashprep" -> crashPrep();
+            case "multi" -> multi();
+            case "load" -> load();
+            case "genload" -> genLoad();
             case "crashcheck" -> crashCheck();
-            default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck");
+            default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck | multi | load");
         }
         out("E2E START " + suite + " " + LocalDateTime.now() + " player " + p.getName() + " steps " + steps.size());
         new Object() {
@@ -139,6 +146,7 @@ public final class E2E {
     private void console(String cmd) { Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd); }
 
     private void holdTool() {
+        if (ag.tools().isHolding(p)) return;
         ag.tools().ensure(p);
         int slot = ag.tools().findSlot(p);
         if (slot >= 0 && slot < 9) p.getInventory().setHeldItemSlot(slot);
@@ -487,6 +495,252 @@ public final class E2E {
             if (luck == y.getInt("luck")) return "level kept but Tokens refunded (" + y.getDouble("tokens") + " -> " + tokens + ")";
             return "level lost (" + y.getInt("luck") + " -> " + luck + "), Tokens " + y.getDouble("tokens") + " -> " + tokens;
         });
+    }
+
+    // ------------------------------------------------------------------ multiplayer (the test client + bots)
+
+    private List<Player> others() {
+        List<Player> out = new ArrayList<>();
+        for (Player o : Bukkit.getOnlinePlayers()) if (!o.equals(p)) out.add(o);
+        return out;
+    }
+
+    private void hold(Player who) {
+        if (ag.tools().isHolding(who)) return;      // ensure() rebuilds the tool item: only when needed
+        ag.tools().ensure(who);
+        int slot = ag.tools().findSlot(who);
+        if (slot >= 0 && slot < 9) who.getInventory().setHeldItemSlot(slot);
+    }
+
+    private PlayerData data(Player who) { return ag.data().get(who.getUniqueId()); }
+
+    private void multi() {
+        step("multi: other players are online", null, 5, () -> others().isEmpty() ? "no other players (start dev/bots/bots.js)" : null);
+
+        step("isolation: resetting another player leaves this one alone", () -> {
+            v.put("me_tokens", cur(Currency.TOKENS));
+            v.put("me_prestige", (double) d().prestige());
+            for (Player o : others()) ag.devProfiles().apply(o, "reset");
+        }, 10, () -> {
+            if (cur(Currency.TOKENS) != v.get("me_tokens") || d().prestige() != v.get("me_prestige")) return "this player's data changed";
+            for (Player o : others()) if (data(o).prestige() != 0) return o.getName() + " not reset";
+            return null;
+        });
+
+        step("permissions: a normal player can't use staff or dev commands", () -> {
+            Player o = others().get(0);
+            v.put("o_money", data(o).get(Currency.MONEY));
+            v.put("me_tokens2", cur(Currency.TOKENS));
+            for (String cmd : new String[]{"agadmin stats", "agadmin reset " + p.getName() + " all", "showroom profile apply end",
+                    "prestige set " + o.getName() + " 999999", "runes give " + o.getName() + " 100000", "abyss give momentum " + o.getName() + " 100",
+                    "wipe " + p.getName(), "dao set fortune 100", "eco give " + o.getName() + " 1000000", "fx test", "agdev sudo " + p.getName() + " spawn"}) {
+                o.performCommand(cmd);
+            }
+        }, 20, () -> {
+            Player o = others().get(0);
+            if (o.isOp()) return "SKIP " + o.getName() + " is op";
+            if (data(o).prestige() != 0) return "prestige changed to " + data(o).prestige();
+            if (data(o).get(Currency.MONEY) > v.get("o_money")) return "money grew";
+            if (ag.runes().state(o.getUniqueId()).rolls > 0) return "got rune rolls";
+            if (cur(Currency.TOKENS) < v.get("me_tokens2")) return "the other player's data was touched";
+            return null;
+        });
+
+        step("domains: another player can't enter this player's Domain", () -> {
+            Player o = others().get(0);
+            Island is = ag.islands().islandOf(p.getUniqueId());
+            if (is == null) return;
+            World w = Bukkit.getWorld(is.worldName());
+            if (w != null) com.abyssalgens.util.Teleports.send(ag, o, w.getSpawnLocation());
+            o.performCommand("is warp " + p.getName());
+            o.performCommand("is visit " + p.getName());
+        }, 60, () -> {
+            Island is = ag.islands().islandOf(p.getUniqueId());
+            if (is == null) return "SKIP this player has no Domain";
+            Player o = others().get(0);
+            return o.getWorld().getName().equals(is.worldName()) ? o.getName() + " got into the Domain" : null;
+        });
+
+        step("pay: moves money exactly, refuses bad amounts", () -> {
+            Player o = others().get(0);
+            data(o).add(Currency.MONEY, 1000);
+            v.put("pay_o0", data(o).get(Currency.MONEY));
+            v.put("pay_me0", cur(Currency.MONEY));
+            o.performCommand("pay " + p.getName() + " 250");
+            o.performCommand("pay " + p.getName() + " -100");
+            o.performCommand("pay " + p.getName() + " NaN");
+            o.performCommand("pay " + p.getName() + " Infinity");
+            o.performCommand("pay " + o.getName() + " 10");
+            o.performCommand("pay " + p.getName() + " 1e308");
+        }, 10, () -> {
+            Player o = others().get(0);
+            double dOther = data(o).get(Currency.MONEY) - v.get("pay_o0"), dMe = cur(Currency.MONEY) - v.get("pay_me0");
+            if (Math.abs(dOther + 250) > 1e-6) return "payer changed by " + dOther + " (want -250)";
+            if (Math.abs(dMe - 250) > Math.max(1e-6, Math.abs(v.get("pay_me0")) * 1e-12)) return "receiver changed by " + dMe + " (want +250)";
+            return null;
+        });
+
+        step("concurrent purchases: two players buy in the same tick and each pays their own price", () -> {
+            Player o = others().get(0);
+            for (Player who : List.of(p, o)) {
+                if (ag.realms().of(data(who)).realmIndex() < 1) console("prestige set " + who.getName() + " 10");
+            }
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                for (Player who : List.of(p, o)) {
+                    data(who).add(Currency.TOKENS, 1e9);
+                    v.put("cp_t_" + who.getName(), data(who).get(Currency.TOKENS));
+                    v.put("cp_l_" + who.getName(), (double) ag.runes().state(who.getUniqueId()).level("luck"));
+                }
+                ag.runes().buy(p, "luck", 1);
+                ag.runes().buy(o, "luck", 1);
+            }, 10L);
+        }, 30, () -> {
+            for (Player who : List.of(p, others().get(0))) {
+                int lv0 = v.get("cp_l_" + who.getName()).intValue();
+                int lv1 = ag.runes().state(who.getUniqueId()).level("luck");
+                double cost = ag.runes().config().upgrades().get("luck").costAt(lv0);
+                double paid = v.get("cp_t_" + who.getName()) - data(who).get(Currency.TOKENS);
+                if (lv1 != lv0 + 1) return who.getName() + " level " + lv0 + " -> " + lv1;
+                if (Math.abs(paid - cost) > Math.max(1e-6, cost * 1e-9)) return who.getName() + " paid " + paid + " for " + cost;
+            }
+            return null;
+        });
+
+        step("simultaneous activity: every player mines at once", () -> {
+            Location top = regionTop("mine");
+            int i = 0;
+            for (Player who : Bukkit.getOnlinePlayers()) {
+                Location at = top.clone().add((i % 5) * 4 - 8, 0, (i / 5) * 4 - 8);
+                i++;
+                com.abyssalgens.util.Teleports.send(ag, who, at);
+                v.put("sim_t_" + who.getName(), data(who).get(Currency.TOKENS));
+            }
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                for (Player who : Bukkit.getOnlinePlayers()) mineFor(who, 20, 4);
+            }, 40L);
+        }, 180, () -> {
+            List<String> none = new ArrayList<>();
+            for (Player who : Bukkit.getOnlinePlayers()) if (data(who).get(Currency.TOKENS) <= v.getOrDefault("sim_t_" + who.getName(), 0.0)) none.add(who.getName());
+            return none.isEmpty() ? null : "no Tokens for " + none;
+        });
+
+        step("disconnect right after a purchase: cost and upgrade are both on disk", () -> {
+            Player o = others().get(others().size() - 1);
+            v.put("dc_uuid_msb", (double) 0);
+            data(o).add(Currency.TOKENS, 1e9);
+            int lv0 = ag.runes().state(o.getUniqueId()).level("luck");
+            ag.runes().buy(o, "luck", 1);
+            dcName = o.getName();
+            dcId = o.getUniqueId();
+            dcLevel = lv0 + 1;
+            dcTokens = data(o).get(Currency.TOKENS);
+            o.kick(net.kyori.adventure.text.Component.text("e2e: disconnect during a transaction"));
+        }, 60, () -> {
+            File prof = new File(ag.getDataFolder(), "profiles/" + dcId + ".yml");
+            File pd = new File(ag.getDataFolder(), "players/" + dcId + ".yml");
+            YamlConfiguration a = YamlConfiguration.loadConfiguration(prof), b = YamlConfiguration.loadConfiguration(pd);
+            int lv = a.getInt("runes.upgrades.luck", -1);
+            double tokens = b.getDouble("balances.tokens", -1);
+            if (lv != dcLevel) return dcName + " upgrade on disk " + lv + " (want " + dcLevel + ")";
+            if (Math.abs(tokens - dcTokens) > Math.max(1, dcTokens * 1e-9)) return dcName + " Tokens on disk " + tokens + " (want " + dcTokens + ")";
+            return null;
+        });
+    }
+
+    private String dcName;
+    private UUID dcId;
+    private int dcLevel;
+    private double dcTokens;
+
+    /** Breaks n blocks around a player (any player) through the real BlockBreakEvent path, one every `every` ticks. */
+    private void mineFor(Player who, int n, long every) {
+        Region r = ag.gameplay().region("mine");
+        World w = who.getWorld();
+        List<Block> targets = new ArrayList<>();
+        Location at = who.getLocation();
+        for (int dy = 0; dy >= -4 && targets.size() < n * 2; dy--) {
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                Block b = w.getBlockAt(at.getBlockX() + dx, r.maxY() + dy, at.getBlockZ() + dz);
+                if (ag.gameplay().in("mine", b) && !b.getType().isAir()) targets.add(b);
+            }
+        }
+        final int[] k = {0};
+        Bukkit.getScheduler().runTaskTimer(host, task -> {
+            if (!who.isOnline() || targets.isEmpty() || k[0] >= n) { task.cancel(); return; }
+            hold(who);
+            who.breakBlock(targets.get(k[0]++ % targets.size()));
+        }, 1L, every);
+    }
+
+    // ------------------------------------------------------------------ load
+
+    /**
+     * Every online player mines in the mine at loadAps actions per second for loadSeconds, through the real path.
+     * Reports server tick time (from Paper's tick times) and heap before and during the load.
+     */
+    private void load() {
+        step("load: spread every player over the mine", () -> {
+            Location top = regionTop("mine");
+            Region r = ag.gameplay().region("mine");
+            int i = 0;
+            int w = Math.max(1, (r.maxX() - r.minX()) / 3), dpt = Math.max(1, (r.maxZ() - r.minZ()) / 3);
+            for (Player who : Bukkit.getOnlinePlayers()) {
+                int x = r.minX() + 2 + (i % w) * 3, z = r.minZ() + 2 + ((i / w) % dpt) * 3;
+                i++;
+                com.abyssalgens.util.Teleports.send(ag, who, new Location(top.getWorld(), x + 0.5, r.maxY() + 1, z + 0.5));
+                hold(who);
+            }
+        }, 100, () -> null);
+        step("load: baseline tick time (10 s, idle)", null, 200, () -> { stats("idle"); return null; });
+        step("load: " + Bukkit.getOnlinePlayers().size() + " players mining", () -> {
+            long every = Math.max(1, Math.round(20 / Math.max(0.1, loadAps)));
+            int perPlayer = (int) Math.round(loadAps * loadSeconds);
+            v.put("load_actions", (double) perPlayer * Bukkit.getOnlinePlayers().size());
+            for (Player who : Bukkit.getOnlinePlayers()) mineFor(who, perPlayer, every);
+            // sample the tick time every second
+            sampler = Bukkit.getScheduler().runTaskTimer(host, () -> samples.add(Bukkit.getServer().getAverageTickTime()), 20L, 20L);
+        }, loadSeconds * 20 + 40, () -> {
+            sampler.cancel();
+            stats("load");
+            return null;
+        });
+    }
+
+    /**
+     * Generator scaling: measures the idle tick time with the test player's Domain holding loadSeconds stacks
+     * (the first number after the suite) of 100 generators each, the owner online but elsewhere (in the mine).
+     */
+    private void genLoad() {
+        int stacks = loadSeconds;
+        step("genload: owner away, baseline tick time", () -> go(regionTop("mine")), 300, () -> { stats("gen_baseline_stacks=" + ag.islands().islandOf(p.getUniqueId()).gens().size()); return null; });
+        step("genload: place " + stacks + " stacks", () -> {
+            Island is = ag.islands().islandOf(p.getUniqueId());
+            World w = ag.islands().loadWorld(is);          // unloaded while the owner is away
+            Location home = w.getSpawnLocation();
+            int side = (int) Math.ceil(Math.sqrt(stacks));
+            int placed = 0;
+            for (int i = 0; i < side && placed < stacks; i++) for (int j = 0; j < side && placed < stacks; j++) {
+                Block b = w.getBlockAt(home.getBlockX() - side + i * 2, home.getBlockY() + 3, home.getBlockZ() - side + j * 2);
+                ag.islands().placeGen(is, b, ag.islands().settings().tier(1), 100);
+                placed++;
+            }
+        }, 300, () -> { stats("gen_stacks=" + ag.islands().islandOf(p.getUniqueId()).gens().size()); return null; });
+    }
+
+    private BukkitTask sampler;
+    private final List<Double> samples = new ArrayList<>();
+
+    private void stats(String label) {
+        long[] ticks = Bukkit.getServer().getTickTimes();
+        double[] ms = new double[ticks.length];
+        for (int i = 0; i < ticks.length; i++) ms[i] = ticks[i] / 1e6;
+        java.util.Arrays.sort(ms);
+        Runtime rt = Runtime.getRuntime();
+        double avg = java.util.Arrays.stream(ms).average().orElse(0);
+        out(String.format(java.util.Locale.ROOT, "LOAD %s players=%d aps=%.1f mspt_avg=%.2f mspt_p95=%.2f mspt_max=%.2f tps=%.2f heap_used_mb=%d heap_max_mb=%d samples=%s",
+                label, Bukkit.getOnlinePlayers().size(), loadAps, avg, ms[(int) (ms.length * 0.95)], ms[ms.length - 1],
+                Bukkit.getServer().getTPS()[0], (rt.totalMemory() - rt.freeMemory()) >> 20, rt.maxMemory() >> 20,
+                samples.stream().map(x -> String.format(java.util.Locale.ROOT, "%.1f", x)).toList()));
     }
 
     private void verify() {
