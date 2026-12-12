@@ -318,7 +318,7 @@ public final class PetManager {
 
     /** 29C: "x9 Tokens | x3 Money" for menus. */
     public String multiText(double tokenMulti) {
-        return "<#4FC3F7>x" + com.abyssalgens.util.Format.compact(tokenMulti) + " Tokens <dark_gray>| <#3DDC84>x"
+        return "<#4FC3F7>x" + com.abyssalgens.util.Format.compact(tokenMulti) + " Qi <dark_gray>| <#3DDC84>x"
                 + com.abyssalgens.util.Format.compact(moneyMulti(tokenMulti)) + " Money";
     }
 

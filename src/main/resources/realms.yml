@@ -1,0 +1,98 @@
+# =========================================================
+#        ASCENDINGGENS - Cultivation Realms
+# A player's realm is worked out from their Ascension count (the number shown as "Ascension", stored as prestige).
+# Nothing extra is saved per player, so these numbers can be re-tuned at any time without a migration.
+#
+# PROVISIONAL (see docs/PROGRESSION.md and docs/DECISIONS.md D-004): thresholds are placed against the 14-day
+# simulation in docs/legacy/economy/ECONOMY_SIMULATION.md so that a casual player reaches Core Formation, a regular
+# player Immortal and a competitive player Divinity by the end of a season. Change them freely.
+#
+#   threshold : Ascension at which the realm begins (the first realm must be 0)
+#   layers    : stages inside the realm (Layer I .. IX); spaced so each layer is the same relative step
+#   bonus     : +fraction to every reward while in this realm or above (adds up; one "Realm" multiplier in /multi)
+#   unlocks   : feature ids this realm unlocks (see docs/PROGRESSION.md for the list)
+# =========================================================
+version: 1
+
+# After the last realm, layers keep coming: each needs this many times the Ascensions of the previous one.
+final-layer-growth: 1.5
+
+# Breakthroughs into a new realm play the breakthrough animation and announce it to everyone. A player who has seen
+# a realm's breakthrough before (e.g. after a season reset) gets the short version.
+breakthrough:
+  announce: true
+  effect: true
+
+realms:
+  mortal:
+    name: "Mortal"
+    color: "#D9D4C7"
+    threshold: 0
+    layers: 9
+    bonus: 0
+    unlocks: [generators, techniques]
+    blurb: "Every cultivator starts as a mortal. Mine, harvest and build your first generators."
+  qi_awakening:
+    name: "Qi Awakening"
+    color: "#7FE0B0"
+    threshold: 10
+    layers: 9
+    bonus: 0.10
+    unlocks: [runes]
+    blurb: "You sense the Qi around you. Spiritual Runes can now be found."
+  foundation_establishment:
+    name: "Foundation Establishment"
+    color: "#3FBF8F"
+    threshold: 100
+    layers: 9
+    bonus: 0.10
+    unlocks: [dao]
+    blurb: "Your foundation is laid. Dao Mastery now grows from everything you do."
+  core_formation:
+    name: "Core Formation"
+    color: "#E8C15A"
+    threshold: 1000
+    layers: 9
+    bonus: 0.15
+    unlocks: [companions]
+    blurb: "A golden core forms within you. Spirit Companions answer your call."
+  nascent_soul:
+    name: "Nascent Soul"
+    color: "#F2D98A"
+    threshold: 5000
+    layers: 9
+    bonus: 0.15
+    unlocks: [mutations]
+    blurb: "Your soul takes shape. Generators can now mutate into rare forms."
+  spirit_ascension:
+    name: "Spirit Ascension"
+    color: "#B48CFF"
+    threshold: 25000
+    layers: 9
+    bonus: 0.20
+    unlocks: [bloodlines]
+    blurb: "Your spirit rises. Ancient bloodlines awaken within you."
+  immortal:
+    name: "Immortal"
+    color: "#8E6BFF"
+    threshold: 100000
+    layers: 9
+    bonus: 0.20
+    unlocks: [artefacts]
+    blurb: "You have shed mortality. Divine Artefacts reveal themselves."
+  celestial_sovereign:
+    name: "Celestial Sovereign"
+    color: "#6F4BD8"
+    threshold: 400000
+    layers: 9
+    bonus: 0.25
+    unlocks: [constellations]
+    blurb: "The heavens bow. The Heavenly Constellations open to you."
+  divinity:
+    name: "Divinity"
+    color: "#FFF6DA"
+    threshold: 1000000
+    layers: 9
+    bonus: 0.25
+    unlocks: [divine_ascension]
+    blurb: "From mortal to divine. Every further layer is a step beyond the heavens."

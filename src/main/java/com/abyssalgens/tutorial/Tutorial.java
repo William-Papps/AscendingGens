@@ -57,23 +57,23 @@ public final class Tutorial implements Listener {
                 "<gray>Right-click your generator and click <white>Upgrade<gray>.", null, (t, p) -> t.firstGen(p)),
         COLLECTOR("Open your Collector", "<gray>While you're away, drops go into the Infinite Collector.",
                 "<gray>Right-click it to sell them or turn on auto-sell.", "/collector", null),
-        GO_MINE("Go to the Mine", "<gray>Mining with your Omnitool gives <#4FC3F7>Tokens<gray> for enchants.",
+        GO_MINE("Go to the Mine", "<gray>Mining with your Omnitool gives <#4FC3F7>Qi<gray> for enchants.",
                 "<gray>Follow the arrow, or click <click:run_command:'/mine'><#00E5FF><u>/mine</u></#00E5FF></click><gray>.", "/mine", (t, p) -> t.center(p, "mine")),
-        MINE("Mine 25 blocks", "<gray>Every block pays <#4FC3F7>Tokens<gray>. Spend them on enchants:",
+        MINE("Mine 25 blocks", "<gray>Every block pays <#4FC3F7>Qi<gray>. Spend them on enchants:",
                 "<gray>right-click your Omnitool and pick Enchants.", null, (t, p) -> t.center(p, "mine")),
         GO_FARM("Go to the Farm", "<gray>Farming gives <#3DDC84>XP<gray>. XP gives Levels, and Levels let you prestige.",
                 "<gray>Follow the arrow, or click <click:run_command:'/farm'><#00E5FF><u>/farm</u></#00E5FF></click><gray>.", "/farm", (t, p) -> t.center(p, "farm")),
         FARM("Harvest 25 crops", "<gray>Hit crops with your Omnitool (it turns into a hoe by itself).",
                 "<gray>Watch your Level go up on the XP bar.", null, (t, p) -> t.center(p, "farm")),
-        PRESTIGE("Learn about Prestige", "<gray>At a high enough Level you can <white>Prestige<gray>: rewards x1.01 each time,",
+        PRESTIGE("Learn about Ascension", "<gray>At a high enough Level you can <white>Ascension<gray>: rewards x1.01 each time,",
                 "<gray>better ores, crops and fish, and Gen Slots. Click <click:run_command:'/prestige'><#00E5FF><u>/prestige</u></#00E5FF></click><gray>.", "/prestige", null),
-        GO_LAKE("Go to the Lake", "<gray>Fishing gives <#C77DFF>Pearls<gray>, which hatch pets.",
+        GO_LAKE("Go to the Lake", "<gray>Fishing gives <#C77DFF>Jade<gray>, which hatch pets.",
                 "<gray>Follow the arrow, or click <click:run_command:'/lake'><#00E5FF><u>/lake</u></#00E5FF></click><gray>.", "/lake", (t, p) -> t.center(p, "pond")),
         FISH("Catch 5 fish", "<gray>Right-click the water with your Omnitool once:",
                 "<gray>it keeps catching by itself.", null, (t, p) -> t.center(p, "pond")),
-        PET_EGG("Visit the Pet Egg", "<gray>Spend Pearls on the big egg by the lake to hatch pets.",
+        PET_EGG("Visit the Pet Egg", "<gray>Spend Jade on the big egg by the lake to hatch pets.",
                 "<gray>Click the egg to open it.", null, (t, p) -> t.egg(p)),
-        PETS("Look at your pets", "<gray>Pets boost your Tokens and Money. Equip your best ones,",
+        PETS("Look at your pets", "<gray>Pets boost your Qi and Money. Equip your best ones,",
                 "<gray>and forge duplicates into stronger pets. Click <click:run_command:'/pets'><#00E5FF><u>/pets</u></#00E5FF></click><gray>.", "/pets", null);
 
         final String title, line1, line2, command;
@@ -210,7 +210,7 @@ public final class Tutorial implements Listener {
                 Text.parse("<gray>Have fun in the Abyss")));
         player.sendMessage(Text.parse(""));
         player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ You finished the tutorial! ✦"));
-        player.sendMessage(Text.parse(" <gray>Generators → <#3DDC84>Money<gray>  ·  Mining → <#4FC3F7>Tokens<gray>  ·  Farming → <#3DDC84>XP<gray>  ·  Fishing → <#C77DFF>Pearls"));
+        player.sendMessage(Text.parse(" <gray>Generators → <#3DDC84>Money<gray>  ·  Mining → <#4FC3F7>Qi<gray>  ·  Farming → <#3DDC84>XP<gray>  ·  Fishing → <#C77DFF>Jade"));
         player.sendMessage(Text.parse(" <gray>Everything is in the <white>Menu compass<gray> (hotbar slot 9). Replay with <#00E5FF>/tutorial<gray>."));
     }
 
@@ -224,7 +224,7 @@ public final class Tutorial implements Listener {
             return;
         }
         player.sendMessage(Text.parse(""));
-        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ Welcome to Abyssal Gens! ✦"));
+        player.sendMessage(Text.parse("<gradient:#00F5FF:#B388FF><bold>✦ Welcome to AscendingGens! ✦"));
         player.sendMessage(Text.parse(" <gray>New here? A quick tutorial shows you around: your island, the shop, the worlds, prestige and pets."));
         player.sendMessage(Text.parse(" <click:run_command:'/tutorial start'><hover:show_text:'<gray>Start the tutorial'><green><bold>[Start Tutorial]</bold></green></hover></click>"
                 + "   <click:run_command:'/tutorial skip'><hover:show_text:'<gray>You can start it later with /tutorial'><red>[Skip]</red></hover></click>"));

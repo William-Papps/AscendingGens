@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 import java.util.logging.Level;
 
 /**
- * Loads and saves one YAML file per player in plugins/AbyssalGens/players/.
+ * Loads and saves one YAML file per player in plugins/AscendingGens/players/.
  * All disk access runs on a single background thread, so a save always finishes
  * before the next load of the same player (no lost money on quick rejoin).
  */
@@ -346,6 +346,7 @@ public final class DataManager {
         if (yaml.getBoolean("store.ranks-in-luckperms", false)) data.ranksInLuckPerms(true);
         for (String id : yaml.getStringList("store.gamepasses")) data.addGamepass(id);
         // starter gens: only brand-new players (no data file yet) get them, not everyone who played before this update
+        data.realmSeen(yaml.getInt("cultivation.realm-seen", -1));
         data.starterGiven(yaml.contains("starter.given") ? yaml.getBoolean("starter.given") : !yaml.getKeys(false).isEmpty());
         data.clean();
         return data;
@@ -495,6 +496,7 @@ public final class DataManager {
         }
         yaml.set("store.gamepasses", new ArrayList<>(data.gamepasses()));
         yaml.set("starter.given", data.starterGiven());
+        yaml.set("cultivation.realm-seen", data.realmSeen());
         return yaml;
     }
 

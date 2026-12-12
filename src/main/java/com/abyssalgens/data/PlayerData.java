@@ -544,6 +544,11 @@ public final class PlayerData {
     public boolean starterGiven() { return starterGiven; }
     public void starterGiven(boolean given) { starterGiven = given; dirty = true; }
 
+    /** AscendingGens: the highest realm whose full breakthrough sequence this player has seen (-1 = none). Kept over wipes. */
+    private int realmSeen = -1;
+    public int realmSeen() { return realmSeen; }
+    public void realmSeen(int realm) { realmSeen = realm; dirty = true; }
+
     /** Old seasonal ranks (Frostbite...). No longer used: crates give 1-week real ranks now. */
     public Set<String> seasonalRanks() { return Collections.unmodifiableSet(seasonalRanks); }
     public boolean addSeasonalRank(String id) {

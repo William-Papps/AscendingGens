@@ -6,7 +6,7 @@
 # Don't change this: it lets the plugin update this file when a new version needs to.
 config-version: 16
 
-prefix: "<gradient:#00F5FF:#0066FF><bold>ABYSSAL</bold></gradient> <dark_gray>»</dark_gray> "
+prefix: "<gradient:#3FBF8F:#E8C15A><bold>ASCENDING</bold></gradient> <dark_gray>»</dark_gray> "
 
 # Players who can fly (/fly) keep flying after a teleport or a world change (spawn <-> islands).
 keep-flight-on-teleport: true
@@ -59,7 +59,7 @@ resource-pack:
   url: ""
   sha1: ""
   required: false
-  prompt: "<gradient:#00F5FF:#0066FF><bold>Abyssal Gens</bold></gradient> <gray>uses a small pack for the Omnitool skins."
+  prompt: "<gradient:#00F5FF:#0066FF><bold>AscendingGens</bold></gradient> <gray>uses a small pack for the Omnitool skins."
 
 # ---------------------------------------------------------
 # Spawn world settings (applied every time the plugin starts)
@@ -103,7 +103,7 @@ staff-tools:
   # Frozen players can only use these.
   frozen-commands: [msg, tell, w, r, reply, m]
 
-# 33A Staff Suite: inventory snapshots (plugins/AbyssalGens/inventories/<uuid>.yml)
+# 33A Staff Suite: inventory snapshots (plugins/AscendingGens/inventories/<uuid>.yml)
 staff-suite:
   snapshots:
     every-minutes: 10       # autosave, only if the inventory changed since the last one
@@ -122,41 +122,41 @@ reports:
 # ---------------------------------------------------------
 scoreboard:
   enabled: true
-  title-text: "ABYSSAL GENS"
-  # Gradient colours. Repeat the first colour at the end so the loop is seamless.
-  title-colors: ["#00F5FF", "#00B4FF", "#0047FF", "#00B4FF", "#00F5FF"]
+  title-text: "ASCENDINGGENS"
+  # Gradient colours (jade -> gold -> ivory -> gold -> jade). Repeat the first colour at the end so the loop is seamless.
+  title-colors: ["#3FBF8F", "#E8C15A", "#F5F0E1", "#E8C15A", "#3FBF8F"]
   title-bold: true
   title-frames: 40          # more frames = smoother/slower wave
   title-interval-ticks: 2   # ticks between frames (20 ticks = 1 second)
   line-interval-ticks: 10
-  # Placeholders: <player> <rank> <slots_used> <slots_max> <money> <tokens> <pearls> <shards> <credits>
-  #               <level> <xp> (XP to next level) <prestige> <prestige_pct> <money_multi> <token_multi> <pearl_multi> <xp_multi> <shard_multi>
-  #               <istop_place> (#3, Unranked, No island) <istop_trophies> (Island Top trophies, max 300)
+  # Placeholders: <player> <rank> <slots_used> <slots_max> <money> <tokens> (Qi) <pearls> (Jade) <shards> (Star Shards)
+  #               <credits> <level> <xp> <prestige> (Ascension) <prestige_pct> <realm> (e.g. "Qi Awakening III")
+  #               <money_multi> <token_multi> <pearl_multi> <xp_multi> <shard_multi>
+  #               <istop_place> (#3, Unranked, No domain) <istop_trophies> (Domain Top trophies, max 300)
   # Max 15 lines. Lines are shown top to bottom.
-  # 45: with the texture on (below), start a line with [center] to centre it, or [header] for a centred section title on
-  # a dark plaque. Lines that are only strikethrough (the dividers) become a gold rule with a pearl.
+  # With the texture on (below), start a line with [center] to centre it, or [header] for a centred section title.
   # Without the texture these markers are just left out.
   lines:
     - "<dark_gray><st>                         </st>"
-    - "<white>Welcome, <#00E5FF><player>"
-    - "<dark_gray>▪ <gray>Rank: <rank>"
-    - "<dark_gray>▪ <gray>Prestige: <#B388FF><prestige> <dark_gray>| <gray>Lvl <#B388FF><level>"
-    - "<dark_gray>▪ <gray>Gen Slots: <#00E5FF><slots_used><dark_gray>/<#00B4FF><slots_max>"
-    - "<dark_gray>▪ <gray>Multi: <#3DDC84>x<money_multi>"
-    - "<dark_gray>▪ <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>"
-    - "[header]<gradient:#00F5FF:#0066FF><bold>Currencies</bold></gradient>"
+    - "<#F5F0E1>Welcome, <#7FE0B0><player>"
+    - "<dark_gray>▪ <gray>Realm: <realm>"
+    - "<dark_gray>▪ <gray>Ascension: <#B48CFF><prestige> <dark_gray>| <gray>Lvl <#B48CFF><level>"
+    - "<dark_gray>▪ <gray>Gen Slots: <#7FE0B0><slots_used><dark_gray>/<#3FBF8F><slots_max>"
+    - "<dark_gray>▪ <gray>Multi: <#E8C15A>x<money_multi>"
+    - "[header]<gradient:#3FBF8F:#E8C15A><bold>Treasury</bold></gradient>"
     - "<#3DDC84>$ <gray>Money: <#3DDC84><money>"
-    - "<#4FC3F7>⛃ <gray>Tokens: <#4FC3F7><tokens>"
-    - "<#C77DFF>◉ <gray>Pearls: <#C77DFF><pearls>"
-    - "<#FF5C8A>❖ <gray>Shards: <#FF5C8A><shards>"
+    - "<#4FC3F7>⛃ <gray>Qi: <#4FC3F7><tokens>"
+    - "<#C77DFF>◉ <gray>Jade: <#C77DFF><pearls>"
+    - "<#FF5C8A>❖ <gray>Star Shards: <#FF5C8A><shards>"
     - "<#FFD54F>✦ <gray>Credits: <#FFD54F><credits>"
     - "<dark_gray><st>                         </st><reset> "
-    - "[center]<#00B4FF>abyssalxgens.minehut.gg"
+    - "[center]<gradient:#3FBF8F:#E8C15A>From Mortal to Divine"
   # 45: the Atlantis sidebar (needs resource-pack.enabled): the title becomes a big animated "ABYSSAL GENS" logo and the
   # lines sit on a gold-framed tablet. A player gets it once their game has loaded the pack; players without it
   # (declined, failed, Bedrock) keep the plain sidebar above. The logo moves at title-interval-ticks.
+  # The old "Atlantis" textured sidebar is ocean-themed art; off until the AscendingGens pack replaces it.
   texture:
-    enabled: true
+    enabled: false
 
 # ---------------------------------------------------------
 # Player Vaults (/pv): 54 slots each, max 10. How many each rank gets.
@@ -167,10 +167,11 @@ vaults:
   ranks: {tide: 2, coral: 3, riptide: 4, tsunami: 5, kraken: 7, leviathan: 10}
 
 # ---------------------------------------------------------
-# Flying ocean life that circles above spawn
+# Flying ocean life that circles above spawn (legacy Abyssal theme: off. To be replaced by cultivation ambience,
+# e.g. drifting petals and spirit lights, in Phase 4.)
 # ---------------------------------------------------------
 ambience:
-  enabled: true
+  enabled: false
   world: spawn
   center: {x: 0.5, y: 118, z: 0.5}
   update-ticks: 2

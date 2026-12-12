@@ -259,7 +259,7 @@ public final class BoardManager {
     static {
         java.util.Set<String> names = new java.util.HashSet<>(List.of("player", "rank", "slots_used", "slots_max",
                 "prestige", "xp", "level", "prestige_points", "prestige_pct", "money_multi", "token_multi", "pearl_multi",
-                "xp_multi", "shard_multi", "istop_place", "istop_trophies"));
+                "xp_multi", "shard_multi", "istop_place", "istop_trophies", "realm"));
         for (Currency c : Currency.values()) {
             names.add(c.key());
             if (c.legacyKey() != null) names.add(c.legacyKey());
@@ -290,6 +290,7 @@ public final class BoardManager {
             case "slots_used": return String.valueOf(data.genSlotsUsed());
             case "slots_max": return String.valueOf(data.genSlotsTotal());
             case "prestige": return Format.full(data.prestige());
+            case "realm": return plugin.realms() == null ? Component.empty() : com.abyssalgens.util.Text.parse(plugin.realms().label(data));
             case "xp": return Format.compact(data.xp());
             case "level": return Format.full(data.level());
             case "prestige_points": return Format.compact(data.prestigePoints());
@@ -317,7 +318,7 @@ public final class BoardManager {
 
     /** Pre-renders every frame of the shifting gradient once, instead of every tick. */
     private List<Component> buildTitleFrames(FileConfiguration config) {
-        String text = config.getString("scoreboard.title-text", "ABYSSAL GENS");
+        String text = config.getString("scoreboard.title-text", "ASCENDINGGENS");
         List<String> colors = config.getStringList("scoreboard.title-colors");
         if (colors.size() < 2) colors = List.of("#00F5FF", "#0047FF", "#00F5FF");
         boolean bold = config.getBoolean("scoreboard.title-bold", true);

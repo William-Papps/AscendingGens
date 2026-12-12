@@ -83,7 +83,7 @@ public final class GeneratorShopMenu extends Menu {
                 lore.add("<#00B4FF>Right-click <gray>buy 16");
                 lore.add("<#00B4FF>Shift-click <gray>buy 64");
             } else {
-                lore.add("<red>🔒 Requires Prestige " + Format.full(tier.prestige()));
+                lore.add("<red>🔒 Requires Ascension " + Format.full(tier.prestige()));
             }
             Material icon = unlocked ? tier.block() : Material.GRAY_DYE;
             set(slots[i], Items.icon(icon, (unlocked ? "<#00E5FF>" : "<red>") + "<bold><name>", lore, false,
@@ -102,8 +102,8 @@ public final class GeneratorShopMenu extends Menu {
             lore.add("<gray>Tiers <white>" + first + "-" + last);
             if (firstTier.prestige() > 0) {
                 lore.add(data.prestige() >= firstTier.prestige()
-                        ? "<gray>Unlocked from <green>Prestige " + Format.full(firstTier.prestige())
-                        : "<gray>Unlocks from <red>Prestige " + Format.full(firstTier.prestige()));
+                        ? "<gray>Unlocked from <green>Ascension " + Format.full(firstTier.prestige())
+                        : "<gray>Unlocks from <red>Ascension " + Format.full(firstTier.prestige()));
             }
             lore.add("");
             lore.add(selected ? "<green>✓ Viewing" : "<yellow>➜ Click to view");
@@ -133,7 +133,7 @@ public final class GeneratorShopMenu extends Menu {
             List<String> ocLore = new ArrayList<>();
             ocLore.add("<gray>Every generator earns more Money.");
             ocLore.add("<gray>Level <white>" + data.genOverclock() + "<dark_gray>/" + oc.cap(data) + " <dark_gray>· <#3DDC84>x" + Format.compact(oc.multi(data)));
-            ocLore.add(data.prestige() < oc.unlockPrestige() ? "<red>Unlocks at Prestige " + Format.full(oc.unlockPrestige()) : "<yellow>➜ Click to open");
+            ocLore.add(data.prestige() < oc.unlockPrestige() ? "<red>Unlocks at Ascension " + Format.full(oc.unlockPrestige()) : "<yellow>➜ Click to open");
             set(8, Items.icon(Material.BLAST_FURNACE, "<gradient:#FFD54F:#FF6D00><bold>Overclock", ocLore, data.genOverclock() > 0), e -> {
                 click();
                 new OverclockMenu(plugin, viewer).open();
@@ -145,7 +145,7 @@ public final class GeneratorShopMenu extends Menu {
     private void buy(PlayerData data, GenTier tier, InventoryClickEvent e) {
         if (data.prestige() < tier.prestige()) {
             deny();
-            Text.send(plugin, viewer, "<red><tier> unlocks at Prestige <p>.",
+            Text.send(plugin, viewer, "<red><tier> unlocks at Ascension <p>.",
                     Text.ph("tier", tier.name()), Text.ph("p", Format.full(tier.prestige())));
             return;
         }

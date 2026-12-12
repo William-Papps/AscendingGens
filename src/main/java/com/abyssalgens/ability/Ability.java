@@ -19,15 +19,15 @@ public enum Ability {
             "Spawns 5 clones of you that farm",
             "with you, proccing all your hoe",
             "enchants and earning you XP."),
-    TOKEN_BOOSTER(ToolMode.PICKAXE, "Token Booster", "#4FC3F7", Material.SUNFLOWER, 30, 180, 2.0,
-            "Doubles every Token you earn."),
+    TOKEN_BOOSTER(ToolMode.PICKAXE, "Qi Booster", "#4FC3F7", Material.SUNFLOWER, 30, 180, 2.0,
+            "Doubles every Qi you earn."),
     DRAGON_FURY(ToolMode.PICKAXE, "Dragon Fury", "#FF6D00", Material.DRAGON_BREATH, 15, 180, 3.0,
             "Your pickaxe enchants proc",
             "3x more often."),
     TIDAL_WAVE(ToolMode.ROD, "Tidal Wave", "#00B0FF", Material.HEART_OF_THE_SEA, 30, 300, 3.0,
             "You catch fish 3x faster."),
     LUCK_OF_THE_SEA(ToolMode.ROD, "Luck of the Sea", "#C77DFF", Material.NAUTILUS_SHELL, 15, 180, 7.5,
-            "Every catch is worth 7.5x Pearls.");
+            "Every catch is worth 7.5x Jade.");
 
     public final ToolMode mode;
     public final String display;

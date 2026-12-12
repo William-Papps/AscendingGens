@@ -37,7 +37,7 @@ public final class MilestonesMenu extends Menu {
             List<String> lore = new ArrayList<>();
             lore.add("<gray>Claimed: <white>" + claimed + "<dark_gray>/" + c.size());
             lore.add(Milestones.bar(claimed / (double) Math.max(1, c.size())));
-            lore.add("<gray>You have: <white>" + (c.id().equals("prestige") ? "Prestige " + Milestones.amount(have)
+            lore.add("<gray>You have: <white>" + (c.id().equals("prestige") ? "Ascension " + Milestones.amount(have)
                     : Milestones.amount(have) + " <gray>" + c.unit()));
             int next = -1;
             for (int n = 0; n < c.size(); n++) if (have < c.goal(n)) { next = n; break; }
@@ -63,7 +63,7 @@ public final class MilestonesMenu extends Menu {
         info.add("<gray>Credits from milestones:");
         info.add("<#FFD54F>⛃ " + Format.full(earned) + " <dark_gray>/ ⛃ " + Format.full(total));
         info.add(Milestones.bar(earned / (double) total));
-        info.add("<dark_gray>Plus boosters, Perk Tickets, Shards,");
+        info.add("<dark_gray>Plus boosters, Perk Tickets, Star Shards,");
         info.add("<dark_gray>Gen Slots, Ring Boxes and crate keys.");
         info.add("");
         info.addAll(ms.summary(data));

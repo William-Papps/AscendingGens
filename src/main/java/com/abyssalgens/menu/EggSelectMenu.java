@@ -57,9 +57,9 @@ public final class EggSelectMenu extends Menu {
         head.add("<gray>have much stronger pets.");
         head.add("");
         head.add("<gray>Selected: " + selected.tag() + selected.name());
-        head.add("<gray>Your Prestige: <white>" + Format.full(data.prestige()));
+        head.add("<gray>Your Ascension: <white>" + Format.full(data.prestige()));
         head.add("<gray>Unlocked: <white>" + unlocked + "<dark_gray>/" + eggs.size());
-        if (next != null) head.add("<gray>Next: " + next.tag() + next.name() + " <gray>at Prestige <white>" + Format.full(next.prestige()));
+        if (next != null) head.add("<gray>Next: " + next.tag() + next.name() + " <gray>at Ascension <white>" + Format.full(next.prestige()));
         head.add(LINE);
         set(4, ui(Items.icon(Material.SPYGLASS, "<aqua><bold>Egg Selector" + (pages > 1 ? " <dark_gray>(" + (page + 1) + "/" + pages + ")" : ""),
                 head, false), "selector"));
@@ -112,10 +112,10 @@ public final class EggSelectMenu extends Menu {
         List<String> lore = new ArrayList<>();
         lore.add("<dark_gray>Egg " + (egg.index() + 1) + " of " + pets.eggs().size());
         lore.add(LINE);
-        lore.add("<gray>Price: <#C77DFF>◉ " + Format.compact(egg.price()) + " Pearls <gray>per hatch");
-        lore.add(egg.prestige() <= 0 ? "<gray>Prestige: <green>✔ none needed"
-                : open ? "<gray>Prestige: <green>✔ " + Format.full(egg.prestige())
-                : "<gray>Prestige: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(" + Format.full(egg.prestige() - data.prestige()) + " to go)");
+        lore.add("<gray>Price: <#C77DFF>◉ " + Format.compact(egg.price()) + " Jade <gray>per hatch");
+        lore.add(egg.prestige() <= 0 ? "<gray>Ascension: <green>✔ none needed"
+                : open ? "<gray>Ascension: <green>✔ " + Format.full(egg.prestige())
+                : "<gray>Ascension: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(" + Format.full(egg.prestige() - data.prestige()) + " to go)");
         if (top != null) lore.add("<gray>Best pet: " + pets.multiText(top.multi()));
         if (huge != null) lore.add("<gray>Huge pet: " + pets.multiText(huge.multi()));
         lore.add("<gray>Pets found: <white>" + found + "<dark_gray>/" + egg.pets().size());

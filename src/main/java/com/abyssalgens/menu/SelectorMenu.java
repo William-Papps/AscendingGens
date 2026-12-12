@@ -55,7 +55,7 @@ public final class SelectorMenu extends Menu {
             // 43: the state first, so it can't be missed
             if (selected) lore.add("<green><bold>✔ SELECTED</bold> <gray>(you're " + verbing() + " this)");
             else if (unlocked) lore.add("<#3FE0D0><bold>UNLOCKED</bold>");
-            else lore.add("<red><bold>🔒 LOCKED</bold> <gray>(Prestige " + Format.full(tier.prestige()) + ", you're "
+            else lore.add("<red><bold>🔒 LOCKED</bold> <gray>(Ascension " + Format.full(tier.prestige()) + ", you're "
                     + Format.full(data.prestige()) + ")");
             lore.add("");
             if (tier.zone() != null) lore.add("<dark_aqua>🌊 Zone: <aqua>" + tier.zone());
@@ -71,7 +71,7 @@ public final class SelectorMenu extends Menu {
             lore.add("");
             if (selected) lore.add("<green>✔ Selected");
             else if (unlocked) lore.add("<#00B4FF>➜ Click to select");
-            else lore.add("<red>🔒 Requires Prestige " + Format.full(tier.prestige()));
+            else lore.add("<red>🔒 Requires Ascension " + Format.full(tier.prestige()));
 
             String look = plugin.models().zone(mode, tier, selected ? "selected" : unlocked ? "open" : "locked");
             Material icon = unlocked ? tier.icon() : Material.GRAY_DYE; // what clients without the pack see
@@ -81,7 +81,7 @@ public final class SelectorMenu extends Menu {
             set(i, item, e -> {
                 if (!plugin.selectors().unlocked(data, tier)) {
                     deny();
-                    Text.send(plugin, viewer, "<red><tier> unlocks at Prestige <p>.",
+                    Text.send(plugin, viewer, "<red><tier> unlocks at Ascension <p>.",
                             Text.ph("tier", tier.name()), Text.ph("p", tier.prestige()));
                     return;
                 }
@@ -99,9 +99,9 @@ public final class SelectorMenu extends Menu {
         String currentLook = plugin.models().zone(mode, current, "selected");
         ItemStack info = Items.icon(current.icon(), "<aqua><bold>Selected: " + current.name(), List.of(
                 "<gray>Unlocked: <white>" + unlockedCount + "<dark_gray>/" + tiers.size(),
-                next == null ? "<gold>Everything unlocked!" : "<gray>Next: <white>" + next.name() + " <dark_gray>(Prestige " + Format.full(next.prestige()) + ")",
+                next == null ? "<gold>Everything unlocked!" : "<gray>Next: <white>" + next.name() + " <dark_gray>(Ascension " + Format.full(next.prestige()) + ")",
                 "",
-                "<gray>Prestige to unlock more with <white>/prestige"), currentLook == null);
+                "<gray>Ascension to unlock more with <white>/prestige"), currentLook == null);
         if (currentLook != null) plugin.models().apply(info, currentLook);
         set(49, info);
         // 43: a key to the three looks
@@ -110,7 +110,7 @@ public final class SelectorMenu extends Menu {
                 "<gray>  what you're " + verbing() + " right now.",
                 "<#3FE0D0><bold>Unlocked</bold> <gray>teal rim: click to switch to it.",
                 "<red><bold>🔒 Locked</bold> <gray>dark with a padlock:",
-                "<gray>  reach its Prestige to unlock it.",
+                "<gray>  reach its Ascension to unlock it.",
                 "",
                 "<gray>Deeper zones pay more.")), plugin.models().guiIcon("selector_key")));
         fill(Material.CYAN_STAINED_GLASS_PANE);

@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  */
 public final class Respread {
 
-    // ---- the tuning knobs (documented in docs/ECONOMY_REDESIGN.md) ----
+    // ---- the tuning knobs (documented in docs/legacy/economy/ECONOMY_REDESIGN.md) ----
     static final double ORE_FIRST = 10, ORE_LAST = 800_000, ORE_GROWTH = 1.5;
     static final double FISH_FIRST = 8, FISH_LAST = 800_000, FISH_GROWTH = 1.42;
     static final double GEN_FIRST = 3, GEN_LAST = 900_000;

@@ -200,10 +200,10 @@ public final class Rings {
             lore.add("<gray>Best: <white>1 in " + Format.full(bestChance) + " <dark_gray>(level " + finderMax + ")");
             lore.add("");
             double cost = finderCost(level);
-            lore.add("<gray>Cost: " + shards.tag() + shards.symbol() + " " + Format.compact(cost) + " Shards");
+            lore.add("<gray>Cost: " + shards.tag() + shards.symbol() + " " + Format.compact(cost) + " Star Shards");
             lore.add("<gray>You have: " + shards.tag() + shards.symbol() + " " + Format.compact(data.get(shards)));
             lore.add("");
-            lore.add(data.has(shards, cost) ? "<#00B4FF>Click <gray>buy 1 · <#00B4FF>Right-click <gray>buy 10" : "<red>Not enough Shards");
+            lore.add(data.has(shards, cost) ? "<#00B4FF>Click <gray>buy 1 · <#00B4FF>Right-click <gray>buy 10" : "<red>Not enough Star Shards");
             lore.add("<#00B4FF>Shift-click <gray>buy as many as you can");
         }
         ItemStack item = Items.icon(Material.SPYGLASS, "<#FF5C8A><bold>Ring Finder", lore, max);
@@ -218,7 +218,7 @@ public final class Rings {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.6f, 1f);
             if (finderLevel(data) < finderMax) {
                 Text.send(plugin, player, "<red>You need " + com.abyssalgens.currency.Currency.SHARDS.tag() + "❖ "
-                        + Format.compact(finderCost(finderLevel(data))) + " Shards<red> for the next Ring Finder level.");
+                        + Format.compact(finderCost(finderLevel(data))) + " Star Shards<red> for the next Ring Finder level.");
             }
             return false;
         }

@@ -112,7 +112,7 @@ public final class ResourcePack implements Listener {
                     .required(plugin.getConfig().getBoolean("resource-pack.required", false))
                     .replace(true)
                     .prompt(Text.parse(plugin.getConfig().getString("resource-pack.prompt",
-                            "<gradient:#00F5FF:#0066FF><bold>Abyssal Gens</bold></gradient> <gray>uses a small pack for the Omnitool skins.")))
+                            "<gradient:#00F5FF:#0066FF><bold>AscendingGens</bold></gradient> <gray>uses a small pack for the Omnitool skins.")))
                     .build());
         } catch (Exception e) {
             plugin.getLogger().warning("Could not send the resource pack (" + url() + "): " + e.getMessage());

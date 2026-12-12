@@ -122,7 +122,7 @@ public final class AbyssCommand implements TabExecutor {
                 Text.send(plugin, sender, "<gray>/" + label + " fishevent [x2|x4|x6|x10|random|stop] [minutes] <dark_gray>- fishing frenzy");
                 Text.send(plugin, sender, "<gray>/" + label + " hotspot [start [minutes]|stop|status] <dark_gray>- start the pond hotspot (or move it if it is up)");
                 Text.send(plugin, sender, "<gray>/" + label + " booster <id> [player] [minutes] | stop <id|all> | list <dark_gray>- global boosters");
-                Text.send(plugin, sender, "<gray>/" + label + " ppoints <player> <amount> <dark_gray>- give Prestige Points (negative takes)");
+                Text.send(plugin, sender, "<gray>/" + label + " ppoints <player> <amount> <dark_gray>- give Ascension Points (negative takes)");
                 Text.send(plugin, sender, "<gray>/" + label + " perkrolls <player> <amount> <dark_gray>- give Perk Tickets (negative takes)");
                 Text.send(plugin, sender, "<gray>/" + label + " give momentum <player> <percent> [pickaxe|hoe|rod|all] <dark_gray>- set their Momentum back to that %");
                 Text.send(plugin, sender, "<gray>/" + label + " toollevel <player> <pickaxe|hoe|rod> <level 0-50> <dark_gray>- set Tool Upgrades");
@@ -420,7 +420,7 @@ public final class AbyssCommand implements TabExecutor {
             data.prestigePoints(data.prestigePoints() + add);
             now[0] = data.prestigePoints();
         });
-        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount> Prestige Points (now <now>).", Text.ph("name", name),
+        Text.send(plugin, sender, "<#00E5FF>Gave <name> <amount> Ascension Points (now <now>).", Text.ph("name", name),
                 Text.ph("amount", add), Text.ph("now", now[0]));
     }
 

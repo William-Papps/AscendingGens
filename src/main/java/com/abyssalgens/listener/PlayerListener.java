@@ -56,7 +56,7 @@ public final class PlayerListener implements Listener {
                 com.abyssalgens.util.Text.send(plugin, player, "<gradient:#00F5FF:#B388FF><bold>ECONOMY UPDATE</bold></gradient> "
                         + "<gray>Enchants were rebuilt with new mechanics (/enchants).");
                 if (economyRefund > 0) com.abyssalgens.util.Text.send(plugin, player, "<gray>Every enchant level you bought was refunded: "
-                        + "<#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(economyRefund) + " Tokens<gray>.");
+                        + "<#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(economyRefund) + " Qi<gray>.");
             }, 80L);
         }
         // 20A: the potion-effect enchants were removed (Tokens paid back), and pets from removed eggs change
@@ -66,7 +66,7 @@ public final class PlayerListener implements Listener {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!player.isOnline()) return;
                 if (refund > 0) com.abyssalgens.util.Text.send(plugin, player, "<gray>The potion-effect enchants were removed. "
-                        + "You got back <#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(refund) + " Tokens<gray> you spent on them.");
+                        + "You got back <#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(refund) + " Qi<gray> you spent on them.");
                 if (movedPets > 0) com.abyssalgens.util.Text.send(plugin, player, "<gray>The pet eggs were remade: <white>" + movedPets
                         + " <gray>of your pets from removed eggs became pets of the same rarity from the new eggs. <white>/pets");
             }, 60L);

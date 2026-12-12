@@ -20,10 +20,10 @@ public final class ArmorMenu extends Menu {
 
     private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
     private static final int[] PIECE_SLOTS = {19, 21, 23, 25};
-    private static final String SHARD = "<#FF5C8A>â– ";
+    private static final String SHARD = "<#FF5C8A>❖ ";
 
     public ArmorMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#FF5C8A:#B388FF><bold>Shard Armor"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#FF5C8A:#B388FF><bold>Star Shard Armor"));
     }
 
     @Override
@@ -41,13 +41,13 @@ public final class ArmorMenu extends Menu {
         head.add(LINE);
         head.add("<gray>Set: " + set.styled() + " <dark_gray>(" + (set.index() + 1) + "/" + armor.sets().size() + ")");
         head.add("<gray>Levels: <white>" + Format.full(levels) + "<dark_gray>/" + Format.full(armor.totalLevels()));
-        head.add("<gray>Shards: " + SHARD + Format.compact(data.get(Currency.SHARDS)));
+        head.add("<gray>Star Shards: " + SHARD + Format.compact(data.get(Currency.SHARDS)));
         head.add("");
         head.add("<gray>Level every piece to <white>" + max + "<gray> to");
-        head.add("<gray>unlock the next set. Shards come");
+        head.add("<gray>unlock the next set. Star Shards come");
         head.add("<gray>from <white>farming<gray> only.");
         head.add(LINE);
-        set(4, Items.icon(Material.NETHERITE_CHESTPLATE, "<gradient:#FF5C8A:#B388FF><bold>Shard Armor", head, true));
+        set(4, Items.icon(Material.NETHERITE_CHESTPLATE, "<gradient:#FF5C8A:#B388FF><bold>Star Shard Armor", head, true));
 
         // ---- the 4 pieces ----
         for (Armor.Piece piece : Armor.Piece.values()) {
@@ -59,7 +59,7 @@ public final class ArmorMenu extends Menu {
             lore.add("<gray>Level: <white>" + lvl + "<dark_gray>/" + max + " " + bar(lvl, max));
             lore.add("");
             if (maxed) {
-                lore.add(allMaxed ? "<gold>âœ” Every set is maxed!" : "<green>âœ” Maxed for this set");
+                lore.add(allMaxed ? "<gold>✔ Every set is maxed!" : "<green>✔ Maxed for this set");
                 if (!allMaxed) lore.add("<gray>Max the other pieces to unlock");
                 if (!allMaxed) lore.add("<gray>the next set.");
             } else {
@@ -67,7 +67,7 @@ public final class ArmorMenu extends Menu {
                         + (data.has(Currency.SHARDS, cost) ? "" : " <red>(need more)"));
                 lore.add("<gray>Each level raises every armor multi.");
                 lore.add("");
-                lore.add("<yellow>âžœ <gray>Left <white>+1 <dark_gray>Â· <gray>Right <white>max this piece");
+                lore.add("<yellow>➜ <gray>Left <white>+1 <dark_gray>· <gray>Right <white>max this piece");
             }
             lore.add(LINE);
             ItemStack item = armor.piece(set, piece);
@@ -87,7 +87,7 @@ public final class ArmorMenu extends Menu {
                 int bought = armor.buy(viewer, data, piece, want);
                 if (bought <= 0) {
                     deny();
-                    Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Shards<red>. <gray>Mine to get more!",
+                    Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Star Shards<red>. <gray>Mine to get more!",
                             Text.ph("cost", Format.compact(armor.cost(armor.levels(data)))));
                     return;
                 }
@@ -119,16 +119,16 @@ public final class ArmorMenu extends Menu {
         double finish = armor.costToFinishSet(data);
         List<String> maxLore = new ArrayList<>();
         maxLore.add(LINE);
-        maxLore.add("<gray>Buys as many levels as your Shards");
+        maxLore.add("<gray>Buys as many levels as your Star Shards");
         maxLore.add("<gray>allow, lowest piece first, and moves");
         maxLore.add("<gray>on to the next sets by itself.");
         maxLore.add("");
-        if (allMaxed) maxLore.add("<gold>âœ” Everything is maxed!");
+        if (allMaxed) maxLore.add("<gold>✔ Everything is maxed!");
         else {
             maxLore.add("<gray>To finish this set: " + SHARD + Format.compact(finish));
             maxLore.add("<gray>You have: " + SHARD + Format.compact(data.get(Currency.SHARDS)));
             maxLore.add("");
-            maxLore.add("<yellow>âžœ Click to buy max");
+            maxLore.add("<yellow>➜ Click to buy max");
         }
         maxLore.add(LINE);
         set(40, Items.icon(Material.EMERALD_BLOCK, "<green><bold>Buy Max <gray>(all armor)", maxLore, !allMaxed), e -> {
@@ -136,11 +136,11 @@ public final class ArmorMenu extends Menu {
             int bought = armor.buyMax(viewer, data);
             if (bought <= 0) {
                 deny();
-                if (!armor.maxed(data)) Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Shards<red> for the next level.",
+                if (!armor.maxed(data)) Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Star Shards<red> for the next level.",
                         Text.ph("cost", Format.compact(armor.cost(armor.levels(data)))));
                 return;
             }
-            Text.send(plugin, viewer, "<gray>Bought <white><n></white> armor level<s>. <dark_gray>(<from> â†’ <to>)",
+            Text.send(plugin, viewer, "<gray>Bought <white><n></white> armor level<s>. <dark_gray>(<from> → <to>)",
                     Text.ph("n", Format.full(bought)), Text.ph("s", bought == 1 ? "" : "s"),
                     Text.ph("from", Format.full(levelsBefore)), Text.ph("to", Format.full(armor.levels(data))));
             redraw();
@@ -150,7 +150,7 @@ public final class ArmorMenu extends Menu {
         set(38, Items.icon(Material.ARMOR_STAND, "<#B388FF><bold>View All Sets", List.of(
                 "<gray>Every one of the <white>" + armor.sets().size() + "<gray> armor sets,",
                 "<gray>what they look like and what",
-                "<gray>maxing each one gives.", "", "<yellow>âžœ Click to open")), e -> {
+                "<gray>maxing each one gives.", "", "<yellow>➜ Click to open")), e -> {
             click();
             new ArmorSetsMenu(plugin, viewer).open();
         });
@@ -163,8 +163,8 @@ public final class ArmorMenu extends Menu {
             });
             set(42, preview);
         }
-        set(49, Items.icon(Material.ECHO_SHARD, SHARD + "<bold>Shards: " + Format.compact(data.get(Currency.SHARDS)), List.of(
-                "<gray>Shards come from the Shard", "<gray>enchants on your pickaxe.")));
+        set(49, Items.icon(Material.ECHO_SHARD, SHARD + "<bold>Star Shards: " + Format.compact(data.get(Currency.SHARDS)), List.of(
+                "<gray>Star Shards come from the Star Shard", "<gray>enchants on your pickaxe.")));
         fill(Material.PINK_STAINED_GLASS_PANE);
     }
 
@@ -172,7 +172,7 @@ public final class ArmorMenu extends Menu {
         StringBuilder sb = new StringBuilder("<#FF5C8A>");
         for (int i = 0; i < max; i++) {
             if (i == lvl) sb.append("<dark_gray>");
-            sb.append("â– ");
+            sb.append("■");
         }
         return sb.toString();
     }

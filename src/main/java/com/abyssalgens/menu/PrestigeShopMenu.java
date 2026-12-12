@@ -20,7 +20,7 @@ public final class PrestigeShopMenu extends Menu {
     private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
 
     public PrestigeShopMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#FFB74D:#B388FF><bold>Prestige Shop"));
+        super(plugin, viewer, 3, Text.parse("<gradient:#FFB74D:#B388FF><bold>Ascension Shop"));
     }
 
     @Override
@@ -29,10 +29,10 @@ public final class PrestigeShopMenu extends Menu {
         if (data == null) return;
         PrestigeShop shop = plugin.prestigeShop();
 
-        set(4, Items.icon(Material.NETHER_STAR, "<gradient:#FFB74D:#B388FF><bold>Prestige Points", List.of(
+        set(4, Items.icon(Material.NETHER_STAR, "<gradient:#FFB74D:#B388FF><bold>Ascension Points", List.of(
                 LINE,
                 "<gray>You have: <#FFB74D>✪ " + Format.full(data.prestigePoints()),
-                "<gray>Prestige: <#B388FF>" + Format.full(data.prestige()),
+                "<gray>Ascension: <#B388FF>" + Format.full(data.prestige()),
                 "",
                 "<gray>Every <white>" + Format.full(plugin.gameplay().prestigePointsEvery) + "<gray> prestiges give <#FFB74D>"
                         + Format.full(plugin.gameplay().prestigePoints) + " ✪<gray>.",
@@ -106,7 +106,7 @@ public final class PrestigeShopMenu extends Menu {
         resetArmed = 0;
         long refund = plugin.prestigeShop().reset(data);
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 1.2f);
-        Text.send(plugin, viewer, "<gray>Prestige Shop reset. <#FFB74D>+✪ <n> <gray>points back (you have <#FFB74D>✪ <total><gray>).",
+        Text.send(plugin, viewer, "<gray>Ascension Shop reset. <#FFB74D>+✪ <n> <gray>points back (you have <#FFB74D>✪ <total><gray>).",
                 Text.ph("n", Format.full(refund)), Text.ph("total", Format.full(data.prestigePoints())));
         plugin.tools().refresh(viewer);
         redraw();
@@ -129,7 +129,7 @@ public final class PrestigeShopMenu extends Menu {
             deny();
             int level = plugin.prestigeShop().level(data, u);
             if (level >= u.maxLevel()) Text.send(plugin, viewer, "<gold>" + u.name() + " is maxed out!");
-            else Text.send(plugin, viewer, "<red>You need <#FFB74D>✪ <cost></#FFB74D> Prestige Points. <gray>Prestige to earn more!",
+            else Text.send(plugin, viewer, "<red>You need <#FFB74D>✪ <cost></#FFB74D> Ascension Points. <gray>Ascension to earn more!",
                     Text.ph("cost", Format.full(u.cost(level))));
             return;
         }

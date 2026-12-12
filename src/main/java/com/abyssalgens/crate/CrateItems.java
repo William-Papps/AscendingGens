@@ -180,7 +180,7 @@ public final class CrateItems implements Listener {
                 base = com.abyssalgens.ring.Rings.boxIcon(tier);
                 lore.add("<gray>Right-click to open: you get");
                 lore.add("<gray>" + rings.boxText(tier) + "<gray>.");
-                lore.add("<dark_gray>Its type is random (Money, Tokens, Pearls ...).");
+                lore.add("<dark_gray>Its type is random (Money, Qi, Jade ...).");
                 lore.add("<dark_gray>It goes into /rings, and is equipped if a slot is free.");
             }
             default -> {

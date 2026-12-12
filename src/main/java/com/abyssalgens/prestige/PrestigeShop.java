@@ -50,7 +50,7 @@ public final class PrestigeShop {
         this.plugin = plugin;
         this.file = new ConfigFile(plugin, "prestigeshop.yml");
         plugin.multipliers().register(new Multipliers.Source() {
-            @Override public String name() { return "Prestige Shop"; }
+            @Override public String name() { return "Ascension Shop"; }
             @Override public double get(PlayerData data, Reward reward) {
                 double m = 1;
                 for (Upgrade u : upgrades) if (u.reward() == reward) m *= u.multi(level(data, u));

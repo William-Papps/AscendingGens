@@ -93,7 +93,7 @@ public final class IslandCommand implements TabExecutor {
                 else new com.abyssalgens.menu.IslandUpgradeMenu(plugin, player, island).open();
             }
             case "top", "leaderboard", "lb" -> new com.abyssalgens.menu.IslandTopMenu(plugin, player).open();
-            case "visit", "warp" -> Text.send(plugin, player, "<red>Islands are private: only an island's team can go there.");
+            case "visit", "warp" -> Text.send(plugin, player, "<red>Domains are private: only an island's team can go there.");
             case "rename", "name" -> rename(player, own, args);
             case "delete" -> delete(player, own, island, args, label);
             default -> help(player, label);
@@ -102,7 +102,7 @@ public final class IslandCommand implements TabExecutor {
     }
 
     private void help(Player player, String label) {
-        Text.send(plugin, player, "<gradient:#00F5FF:#0066FF><bold>Islands</bold></gradient>");
+        Text.send(plugin, player, "<gradient:#00F5FF:#0066FF><bold>Domains</bold></gradient>");
         String[][] lines = {
                 {"create <name>", "Make your island (its own world)"},
                 {"home", "Teleport to your island"},
@@ -111,9 +111,9 @@ public final class IslandCommand implements TabExecutor {
                 {"invite <player>", "Invite someone to your team"},
                 {"accept / deny", "Answer an invite"},
                 {"kick <player> / leave", "Remove a member / leave a team"},
-                {"upgrades", "Pearl skill tree: Money, Tokens, Pearls, Gen Speed"},
-                {"top", "Islands ranked by Money / Tokens / Pearls earned"},
-                {"info [player]", "Island stats"},
+                {"upgrades", "Jade skill tree: Money, Qi, Jade, Gen Speed"},
+                {"top", "Domains ranked by Money / Qi / Jade earned"},
+                {"info [player]", "Domain stats"},
                 {"rename <name>", "Rename your island"},
                 {"delete", "Delete your island"},
         };
@@ -128,7 +128,7 @@ public final class IslandCommand implements TabExecutor {
         String name = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
         int min = islands().settings().nameMin, max = islands().settings().nameMax;
         if (name.length() < min || name.length() > max || !NAME.matcher(name).matches()) {
-            Text.send(plugin, player, "<red>Island names must be <min>-<max> characters: letters, numbers, spaces and _ ' - !",
+            Text.send(plugin, player, "<red>Domain names must be <min>-<max> characters: letters, numbers, spaces and _ ' - !",
                     Text.ph("min", min), Text.ph("max", max));
             return null;
         }
@@ -174,7 +174,7 @@ public final class IslandCommand implements TabExecutor {
             return;
         }
         islands().setHome(own, player.getLocation());
-        Text.send(plugin, player, "<#00E5FF>Island home set.");
+        Text.send(plugin, player, "<#00E5FF>Domain home set.");
     }
 
     // ================================================================= team

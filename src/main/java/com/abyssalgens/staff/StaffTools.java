@@ -149,7 +149,7 @@ public final class StaffTools implements Listener {
     /** Writes punishments.yml (main thread). */
     public void save() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Abyssal Gens punishments (26A). Edited by /s; you don't need to touch this."));
+        y.options().setHeader(List.of("AscendingGens punishments (26A). Edited by /s; you don't need to touch this."));
         writeActive(y, "mutes", mutes);
         writeActive(y, "bans", bans);
         for (Map.Entry<UUID, String> e : names.entrySet()) y.set("names." + e.getKey(), e.getValue());
@@ -501,7 +501,7 @@ public final class StaffTools implements Listener {
     /** The screen a banned player sees. */
     public Component banScreen(Active a) {
         String appeal = plugin.getConfig().getString("staff-tools.appeal", "");
-        return Text.parse("<gradient:#FF1744:#FF8A80><bold>You are banned from Abyssal Gens</bold></gradient>\n\n"
+        return Text.parse("<gradient:#FF1744:#FF8A80><bold>You are banned from AscendingGens</bold></gradient>\n\n"
                         + "<gray>Reason: <white><reason>\n"
                         + "<gray>" + (a.permanent() ? "Length: <red>Permanent" : "Ends in: <white>" + formatDuration(a.left())) + "\n"
                         + "<gray>Banned by: <white><by>"

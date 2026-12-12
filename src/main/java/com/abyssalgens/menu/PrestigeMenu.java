@@ -26,7 +26,7 @@ public final class PrestigeMenu extends Menu {
     private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
 
     public PrestigeMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#00F5FF:#B388FF><bold>Prestige"));
+        super(plugin, viewer, 5, Text.parse("<gradient:#00F5FF:#B388FF><bold>Ascension"));
     }
 
     @Override
@@ -45,10 +45,10 @@ public final class PrestigeMenu extends Menu {
         // ---- you
         ItemStack head = Items.icon(Material.PLAYER_HEAD, "<gradient:#00F5FF:#B388FF><bold>" + viewer.getName(), List.of(
                 LINE,
-                "<gray>Prestige: <white>" + Format.full(p),
+                "<gray>Ascension: <white>" + Format.full(p),
                 "<gray>Level: <#B388FF>" + Format.full(data.level()),
-                "<gray>Prestige multi: <#00E5FF>x" + Format.compact(lv.prestigeMultiplier(p)),
-                "<gray>Prestige Points: <#FFB74D>✪ " + Format.full(data.prestigePoints()),
+                "<gray>Ascension multi: <#00E5FF>x" + Format.compact(lv.prestigeMultiplier(p)),
+                "<gray>Ascension Points: <#FFB74D>✪ " + Format.full(data.prestigePoints()),
                 LINE), false);
         if (head.getItemMeta() instanceof SkullMeta sm) {
             sm.setOwningPlayer(viewer);
@@ -84,10 +84,10 @@ public final class PrestigeMenu extends Menu {
             pr.add(" " + (money >= mc ? "<green>✔ " : "<red>✘ ") + "<#3DDC84>$" + Format.compact(mc)
                     + " <dark_gray>(you have $" + Format.compact(money) + ")");
             pr.add(" " + (tokens >= tc ? "<green>✔ " : "<red>✘ ") + tok.tag() + tok.symbol() + Format.compact(tc)
-                    + " Tokens <dark_gray>(you have " + Format.compact(tokens) + ")");
+                    + " Qi <dark_gray>(you have " + Format.compact(tokens) + ")");
             pr.add(" " + (lv.levelReady(data) ? "<green>✔ " : "<red>✘ ") + "<#B388FF>Level " + Format.full(need));
             pr.add("");
-            pr.add("<dark_gray>Money comes from your gens, Tokens from mining.");
+            pr.add("<dark_gray>Money comes from your gens, Qi from mining.");
             pr.add(LINE);
             if (can > 0) {
                 pr.add("<#00E5FF>You can prestige <white>" + Format.full(can) + "<#00E5FF> time" + (can == 1 ? "" : "s") + " now!");
@@ -97,7 +97,7 @@ public final class PrestigeMenu extends Menu {
             }
         }
         set(22, Items.icon(can > 0 ? Material.NETHER_STAR : Material.FIREWORK_STAR,
-                "<gradient:#00F5FF:#B388FF><bold>PRESTIGE", pr, can > 0), this::prestige);
+                "<gradient:#00F5FF:#B388FF><bold>ASCENSION", pr, can > 0), this::prestige);
 
         // ---- costs ahead
         List<String> costs = new ArrayList<>();
@@ -116,23 +116,23 @@ public final class PrestigeMenu extends Menu {
             costs.add("<dark_gray>Levels are needed too (see Level Progress).");
         }
         costs.add(LINE);
-        set(24, Items.icon(Material.GOLD_INGOT, "<#FFD54F><bold>Prestige Costs", costs, false));
+        set(24, Items.icon(Material.GOLD_INGOT, "<#FFD54F><bold>Ascension Costs", costs, false));
 
         // ---- rewards
-        set(31, Items.icon(Material.CHEST, "<#3DDC84><bold>Prestige Rewards", List.of(
+        set(31, Items.icon(Material.CHEST, "<#3DDC84><bold>Ascension Rewards", List.of(
                 LINE,
                 "<gray>Every prestige:",
                 " <dark_gray>• <#00E5FF>+" + Format.full(plugin.gameplay().prestigeMultiplier) + "% <gray>prestige multi",
                 " <dark_gray>• <gray>unlocks new ores, crops, fish and eggs",
                 "<gray>Every <white>3<gray> prestiges: <white>+1 Gen Slot",
                 "<gray>Every <white>" + Format.full(plugin.gameplay().prestigePointsEvery) + "<gray> prestiges: <#FFB74D>+"
-                        + Format.full(plugin.gameplay().prestigePoints) + " ✪ Prestige Point",
+                        + Format.full(plugin.gameplay().prestigePoints) + " ✪ Ascension Point",
                 LINE), false));
 
         // ---- auto prestige
         boolean auto = lv.autoPrestige(data);
         set(29, Items.icon(auto ? Material.LIME_DYE : Material.GRAY_DYE,
-                "<white><bold>Auto Prestige: " + (auto ? "<green>ON" : "<red>OFF"), List.of(
+                "<white><bold>Auto Ascension: " + (auto ? "<green>ON" : "<red>OFF"), List.of(
                         LINE,
                         "<gray>When on, you prestige by yourself",
                         "<gray>while you play, as many times as",
@@ -141,10 +141,10 @@ public final class PrestigeMenu extends Menu {
                         "<yellow>➜ Click to turn " + (auto ? "<red>off" : "<green>on")), auto), e -> toggleAuto());
 
         // ---- prestige shop
-        set(33, Items.icon(Material.ENCHANTED_BOOK, "<gradient:#FFB74D:#B388FF><bold>Prestige Shop", List.of(
+        set(33, Items.icon(Material.ENCHANTED_BOOK, "<gradient:#FFB74D:#B388FF><bold>Ascension Shop", List.of(
                 LINE,
-                "<gray>Spend Prestige Points on permanent",
-                "<gray>Money, Token, Pearl and Shard multis.",
+                "<gray>Spend Ascension Points on permanent",
+                "<gray>Money, Qi, Jade and Star Shard multis.",
                 "",
                 "<gray>You have: <#FFB74D>✪ " + Format.full(data.prestigePoints()),
                 LINE,

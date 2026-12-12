@@ -48,7 +48,7 @@ public final class Multipliers {
     public Multipliers(AbyssalGens plugin) {
         this.plugin = plugin;
         register(new Source() {
-            @Override public String name() { return "Prestige"; }
+            @Override public String name() { return "Ascension"; }
             @Override public double get(PlayerData data, Reward reward) {
                 if (reward == Reward.CREDITS || reward == Reward.SHARDS) return 1;
                 return plugin.leveling().prestigeMultiplier(data.prestige());

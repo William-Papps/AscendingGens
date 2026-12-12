@@ -151,7 +151,7 @@ public final class FishingMinigames implements Listener {
         offers.put(player.getUniqueId(), new Offer(type, water.clone(), System.currentTimeMillis() + offerSeconds() * 1000L));
         PlayerData data = plugin.data().get(player.getUniqueId());
         Currency c = Reward.PEARLS.currency();
-        String worth = data == null ? "" : " <gray>Worth up to " + c.tag() + Format.compact(worth(player, data) * 1.25) + " " + c.symbol() + " <gray>Pearls.";
+        String worth = data == null ? "" : " <gray>Worth up to " + c.tag() + Format.compact(worth(player, data) * 1.25) + " " + c.symbol() + " <gray>Jade.";
         player.showTitle(Title.title(Text.parse("<gradient:#00E5FF:#69F0AE><bold>🎣 MINIGAME!</bold></gradient>"),
                 Text.parse(type.styled() + " <dark_gray>• <white>Sneak <gray>to play"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2500), Duration.ofMillis(400))));
@@ -256,7 +256,7 @@ public final class FishingMinigames implements Listener {
         String head = fraction >= 1.25 ? "<gradient:#FFD740:#FF6E40><bold>PERFECT!</bold></gradient>"
                 : fraction >= 1 ? "<#69F0AE><bold>NICE CATCH!</bold>"
                 : fraction > 0 ? "<#FFD740><bold>NOT BAD!</bold>" : "<red><bold>IT GOT AWAY!</bold>";
-        String got = pearls > 0 ? c.tag() + "+" + Format.compact(pearls) + " " + c.symbol() + " <gray>Pearls" : "<gray>No Pearls this time";
+        String got = pearls > 0 ? c.tag() + "+" + Format.compact(pearls) + " " + c.symbol() + " <gray>Jade" : "<gray>No Jade this time";
         player.showTitle(Title.title(Text.parse(head), Text.parse(got),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2200), Duration.ofMillis(500))));
         Text.send(plugin, player, g.type.styled() + " <dark_gray>» <white>" + g.result() + " <dark_gray>(" + Math.round(fraction * 100) + "%) <dark_gray>» " + got);

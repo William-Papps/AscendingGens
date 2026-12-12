@@ -255,7 +255,7 @@ public final class Crates {
             }
             case SHARDS -> {
                 data.add(Currency.SHARDS, p.value());
-                return "<#FF80AB>+" + Format.compact(p.value()) + " Shards";
+                return "<#FF80AB>+" + Format.compact(p.value()) + " Star Shards";
             }
             case CREDITS -> {
                 data.add(Currency.CREDITS, p.value());
@@ -380,7 +380,7 @@ public final class Crates {
     /** Lore line describing a prize (for the crate preview). */
     public String describe(Prize p) {
         return switch (p.type()) {
-            case SHARDS -> "<#FF80AB>" + Format.compact(p.value()) + " Shards";
+            case SHARDS -> "<#FF80AB>" + Format.compact(p.value()) + " Star Shards";
             case CREDITS -> "<#FFD54F>⛃ " + Format.compact(p.value()) + " Credits";
             case STORE_RANK -> {
                 var r = plugin.store().rank(p.rank());

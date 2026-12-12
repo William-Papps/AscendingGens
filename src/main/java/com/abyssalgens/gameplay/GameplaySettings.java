@@ -202,7 +202,7 @@ public final class GameplaySettings {
             y.set("fishing.hotspot.radius", hotspotRadius);
             y.set("patch", 5);
             file.save();
-            plugin.getLogger().info("gameplay.yml: the Pearl Hotspot now comes every 45 minutes with a 4x bigger ring.");
+            plugin.getLogger().info("gameplay.yml: the Jade Hotspot now comes every 45 minutes with a 4x bigger ring.");
         }
         // 29A (once): leveling grows half as steeply (XP only, money/token prestige costs are unchanged)
         if (y.getInt("patch", 0) < 6) {

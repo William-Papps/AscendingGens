@@ -50,7 +50,7 @@ public final class PlayerWarpsMenu extends Menu {
             boolean deletable = pw.canDelete(viewer, w);
             List<String> lore = new ArrayList<>();
             lore.add("<gray>By <white><owner>");
-            lore.add("<gray>Island: <white><island>");
+            lore.add("<gray>Domain: <white><island>");
             lore.add("<gray>Visits: <white>" + Format.full(w.visits()));
             lore.add("<dark_gray>Set " + date.format(new Date(w.created())));
             lore.add("");

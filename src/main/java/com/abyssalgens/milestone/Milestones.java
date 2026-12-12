@@ -50,7 +50,7 @@ public final class Milestones {
             new Base("mining", "Mining", "#00E5FF", Material.DIAMOND_PICKAXE, "blocks mined", PlayerData::blocksMined),
             new Base("farming", "Farming", "#3DDC84", Material.DIAMOND_HOE, "crops harvested", PlayerData::cropsHarvested),
             new Base("fishing", "Fishing", "#4FC3F7", Material.FISHING_ROD, "fish caught", PlayerData::fishCaught),
-            new Base("prestige", "Prestige", "#FFD54F", Material.NETHER_STAR, "prestige", PlayerData::prestige));
+            new Base("prestige", "Ascension", "#FFD54F", Material.NETHER_STAR, "prestige", PlayerData::prestige));
 
     private final AbyssalGens plugin;
     private final ConfigFile file;

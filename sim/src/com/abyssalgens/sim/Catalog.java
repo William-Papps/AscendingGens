@@ -11,7 +11,7 @@ import java.util.Locale;
 
 /**
  * Writes sim/results/catalog.md: every enchant's numbers at max level computed from enchants.yml with the shared
- * EnchantMath formulas (gradlew simulate --args="catalog"). Pasted into docs/ENCHANTMENT_CATALOG.md.
+ * EnchantMath formulas (gradlew simulate --args="catalog"). Pasted into docs/legacy/economy/ENCHANTMENT_CATALOG.md.
  */
 public final class Catalog {
 

@@ -47,7 +47,7 @@ import java.util.logging.Level;
 
 /**
  * Phase 33D: staff mode. Entering saves the staff member's inventory, location, game mode and flight to
- * plugins/AbyssalGens/staffmode/<uuid>.yml (straight away, so a crash can't lose it), clears the inventory and gives
+ * plugins/AscendingGens/staffmode/<uuid>.yml (straight away, so a crash can't lose it), clears the inventory and gives
  * the staff hotbar (slot 8 stays empty: the menu compass lives there). Leaving (or joining again after a logout or crash) puts everything back and deletes the file.
  * While in staff mode: adventure mode with flight, no damage, no breaking, placing, dropping or picking up.
  */

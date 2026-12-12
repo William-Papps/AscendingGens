@@ -127,7 +127,7 @@ public final class AcFlags {
     private void save(boolean sync) {
         dirty = false;
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Abyssal Gens anti-cheat flags for staff review (33C). Last " + PER_PLAYER + " per player."));
+        y.options().setHeader(List.of("AscendingGens anti-cheat flags for staff review (33C). Last " + PER_PLAYER + " per player."));
         for (Map.Entry<UUID, List<Flag>> e : flags.entrySet()) {
             List<Map<String, Object>> out = new ArrayList<>();
             synchronized (e.getValue()) {

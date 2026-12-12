@@ -104,7 +104,7 @@ public final class StoreMenu extends Menu {
         category(19, Tab.CREDITS, Material.GOLD_INGOT, "<#FFD54F>", "Credits", store.packs().size(),
                 "Credit packs from the webstore.", "Credits buy everything in here.");
         category(20, Tab.RANKS, Material.NAME_TAG, "<#00E5FF>", "Ranks", store.ranks().size(),
-                "Ocean ranks with Money, Token,", "Pearl and XP multis and a chat tag.");
+                "Ocean ranks with Money, Qi,", "Jade and XP multis and a chat tag.");
         category(21, Tab.GAMEPASSES, Material.TOTEM_OF_UNDYING, "<gold>", "Gamepasses", passes,
                 "Permanent boosts, pet slots", "and an extra ring slot.");
         category(23, Tab.BOOSTERS, Material.BEACON, "<#E040FB>", "Global Boosters", boosters,
@@ -294,8 +294,8 @@ public final class StoreMenu extends Menu {
     private static String multiLine(double money, double tokens, double pearls, double xp) {
         StringBuilder sb = new StringBuilder();
         if (money != 1) sb.append("<#3DDC84>x").append(Format.compact(money)).append(" Money  ");
-        if (tokens != 1) sb.append("<#4FC3F7>x").append(Format.compact(tokens)).append(" Tokens  ");
-        if (pearls != 1) sb.append("<#C77DFF>x").append(Format.compact(pearls)).append(" Pearls  ");
+        if (tokens != 1) sb.append("<#4FC3F7>x").append(Format.compact(tokens)).append(" Qi  ");
+        if (pearls != 1) sb.append("<#C77DFF>x").append(Format.compact(pearls)).append(" Jade  ");
         if (xp != 1) sb.append("<#B2FF59>x").append(Format.compact(xp)).append(" XP");
         return sb.isEmpty() ? "<dark_gray>No multis" : sb.toString().trim();
     }

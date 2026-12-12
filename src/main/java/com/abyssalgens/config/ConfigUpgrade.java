@@ -50,7 +50,7 @@ public final class ConfigUpgrade {
             if (!has) {
                 int at = -1;
                 for (int i = 0; i < lines.size(); i++) if (lines.get(i).contains("<pearls>")) at = i + 1;
-                String line = "<#FF5C8A>â– <gray>Shards: <#FF5C8A><shards>";
+                String line = "<#FF5C8A>❖ <gray>Star Shards: <#FF5C8A><shards>";
                 if (lines.size() < 15) { // the sidebar holds 15 lines at most
                     if (at < 0) lines.add(line); else lines.add(at, line);
                     config.set("scoreboard.lines", lines);
@@ -69,14 +69,14 @@ public final class ConfigUpgrade {
         if (version < 9) {
             java.util.List<String> lines = new java.util.ArrayList<>(config.getStringList("scoreboard.lines"));
             if (lines.stream().noneMatch(l -> l.contains("<istop_place>") || l.contains("<istop_trophies>"))) {
-                String line = "<dark_gray>â–ª <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>ðŸ† <istop_trophies>";
+                String line = "<dark_gray>▪ <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>";
                 int multi = -1;
                 for (int i = 0; i < lines.size(); i++) if (lines.get(i).contains("<money_multi>")) multi = i;
                 int blank = -1;
                 for (int i = Math.max(0, multi); i < lines.size(); i++) if (lines.get(i).isBlank()) { blank = i; break; }
                 if (blank >= 0) lines.set(blank, line);
                 else if (lines.size() < 15) lines.add(multi >= 0 ? multi + 1 : lines.size(), line);
-                else plugin.getLogger().warning("config.yml: the sidebar is full, so the Island Top line was not added. "
+                else plugin.getLogger().warning("config.yml: the sidebar is full, so the Domain Top line was not added. "
                         + "Use <istop_place> and <istop_trophies> in scoreboard.lines to add it yourself.");
                 config.set("scoreboard.lines", lines);
             }

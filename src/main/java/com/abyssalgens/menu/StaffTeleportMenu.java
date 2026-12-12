@@ -44,7 +44,7 @@ public final class StaffTeleportMenu extends Menu {
             lore.add(StaffUi.LINE);
             lore.add("<gray>World: <white>" + p.getWorld().getName());
             lore.add("<gray>At: <white>" + p.getLocation().getBlockX() + " " + p.getLocation().getBlockY() + " " + p.getLocation().getBlockZ());
-            lore.add("<gray>Prestige: <white>" + (data == null ? "?" : Format.full(data.prestige())));
+            lore.add("<gray>Ascension: <white>" + (data == null ? "?" : Format.full(data.prestige())));
             lore.add(StaffUi.LINE);
             lore.add("<yellow>Left-click <gray>teleport to them");
             if (spec) lore.add("<yellow>Right-click <gray>spectate them");

@@ -152,9 +152,9 @@ public record Enchant(
         return switch (kind) {
             case BOOST, PROC_BONUS -> reward == null ? "Bonus" : switch (reward) {
                 case XP -> "XP";
-                case TOKENS -> "Token";
-                case PEARLS -> "Pearl";
-                case SHARDS -> "Shard";
+                case TOKENS -> "Qi";
+                case PEARLS -> "Jade";
+                case SHARDS -> "Star Shard";
                 case MONEY -> "Money";
                 case CREDITS -> "Credit";
             };

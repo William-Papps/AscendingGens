@@ -20,11 +20,11 @@ public final class WarpMenu extends Menu {
         warp(10, "spawn", Material.HEART_OF_THE_SEA, "<gradient:#00F5FF:#0047FF><bold>Spawn", List.of(
                 "<gray>The reef canyon: warp pads", "<gray>and the island portal.", "", "<dark_gray>/warp spawn"));
         warp(12, "mine", Material.DIAMOND_PICKAXE, "<gradient:#00F5FF:#0066FF><bold>⛏ The Mine", List.of(
-                "<gray>Mine ores for <#4FC3F7>Tokens<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
+                "<gray>Mine ores for <#4FC3F7>Qi<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
         warp(14, "farm", Material.GOLDEN_HOE, "<gradient:#3DDC84:#00B4FF><bold>🌾 The Farm", List.of(
                 "<gray>Harvest crops for <#B388FF>XP<gray>.", "<gray>Pick your crop at the <white>Crop Selector<gray>.", "", "<dark_gray>/farm"));
         warp(16, "lake", Material.FISHING_ROD, "<gradient:#00E5FF:#3D5AFE><bold>🎣 The Lake", List.of(
-                "<gray>Fish for <#C77DFF>Pearls<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
+                "<gray>Fish for <#C77DFF>Jade<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
 
         warp(20, "afkmine", Material.RED_CARPET, "<gradient:#FF5252:#00B4FF><bold>💤 AFK Mining", List.of(
                 "<gray>The red carpet in the Mine.", "<gray>Earn blocks while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk mine"));
@@ -48,7 +48,7 @@ public final class WarpMenu extends Menu {
             plugin.warps().warp(viewer, "case");
         });
         var island = plugin.islands().islandOf(viewer.getUniqueId());
-        set(22, Items.icon(Material.GRASS_BLOCK, "<gradient:#B388FF:#7C4DFF><bold>Your Island", List.of(
+        set(22, Items.icon(Material.GRASS_BLOCK, "<gradient:#B388FF:#7C4DFF><bold>Your Domain", List.of(
                 island == null ? "<gray>You don't have an island yet." : "<gray>Go home to your generators.",
                 "",
                 island == null ? "<dark_gray>/is create <name>" : "<yellow>➜ Click to go")), e -> {

@@ -169,7 +169,7 @@ public final class RankDisplay implements Listener {
                 Text.ph("prestige", prestige),
                 // 10B: prestige in the player's rank colours (animated), purple with no rank. 18J: its shine
                 // sweeps a moment after the tag's, so the light runs down the tag line by line.
-                Placeholder.component("prestige_tag", store.fx(data, t - 5, "✦ Prestige " + prestige, false, "#B388FF")),
+                Placeholder.component("prestige_tag", store.fx(data, t - 5, "✦ Ascension " + prestige, false, "#B388FF")),
                 Placeholder.component("prestige_short", store.fx(data, t - 5, "P" + prestige, false, "#B388FF")),
                 Placeholder.component("rank_name", store.fx(data, t - 2, shownName(player, data), false, "#FFFFFF")),
                 Placeholder.component("halo", fancy ? SetFx.halo(theme, colors, t) : Component.empty()),
@@ -330,7 +330,7 @@ public final class RankDisplay implements Listener {
         for (int i = 0; i < Store.FRAMES; i++) {
             double phase = -1.0 + 2.0 * i / Store.FRAMES;
             out.add(Text.parse("<gradient:#00F5FF:#0047FF:#B388FF:#00F5FF:" + String.format(Locale.ROOT, "%.3f", phase)
-                    + "><bold>ABYSSAL GENS</bold></gradient>"));
+                    + "><bold>ASCENDINGGENS</bold></gradient>"));
         }
         return out;
     }
@@ -432,7 +432,7 @@ public final class RankDisplay implements Listener {
      * placeholders (so ranked players get their prestige in their rank's animated colours).
      */
     private static String rankStyled(String line) {
-        return line.replace("<#B388FF>✦ Prestige <prestige>", "<prestige_tag>")
+        return line.replace("<#B388FF>✦ Ascension <prestige>", "<prestige_tag>")
                 .replace("<#B388FF>P<prestige></#B388FF>", "<prestige_short>")
                 .replace("<white><name>", "<rank_name>");
     }

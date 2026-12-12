@@ -45,7 +45,7 @@ public final class StaffProfileMenu extends Menu {
         info.add(online != null ? "<green>● Online <dark_gray>(" + online.getWorld().getName() + ", "
                 + online.getLocation().getBlockX() + " " + online.getLocation().getBlockY() + " " + online.getLocation().getBlockZ() + ")"
                 : "<red>● Offline");
-        info.add("<gray>Prestige: <white>" + (prestige[0] < 0 ? "?" : Format.full(prestige[0])));
+        info.add("<gray>Ascension: <white>" + (prestige[0] < 0 ? "?" : Format.full(prestige[0])));
         if (op.getFirstPlayed() > 0) info.add("<gray>First joined: <white>" + StaffTools.date(op.getFirstPlayed()));
         if (online == null && op.getLastSeen() > 0) info.add("<gray>Last seen: <white>" + StaffTools.date(op.getLastSeen()));
         info.add("");

@@ -48,7 +48,7 @@ public final class RingZoneMenu extends Menu {
         head.add("");
         head.add("<gray>Zone 1 has the <white>weakest <gray>rings; every zone");
         head.add("<gray>after it makes <white>stronger " + RingType.XP.tag() + "EXP<gray>, " + RingType.MONEY.tag() + "Money<gray>,");
-        head.add(RingType.TOKENS.tag() + "Token<gray>, " + RingType.PEARLS.tag() + "Pearl <gray>and " + RingType.SHARDS.tag() + "Shard <gray>rings.");
+        head.add(RingType.TOKENS.tag() + "Qi<gray>, " + RingType.PEARLS.tag() + "Jade <gray>and " + RingType.SHARDS.tag() + "Star Shard <gray>rings.");
         head.add("<gray>Every ring type is <white>equally likely <gray>(1 in " + RingType.values().length + ").");
         head.add("");
         head.add("<gray>Each ring <white>rolls <gray>a boost in its zone's range:");
@@ -79,9 +79,9 @@ public final class RingZoneMenu extends Menu {
             boolean here = n == current;
             List<String> lore = new ArrayList<>();
             lore.add(LINE);
-            lore.add(z.prestige() <= 0 ? "<gray>Prestige: <green>✔ none needed"
-                    : open ? "<gray>Prestige: <green>✔ " + Format.full(z.prestige())
-                    : "<gray>Prestige: <red>🔒 " + Format.full(z.prestige()) + " <dark_gray>(" + Format.full(z.prestige() - data.prestige()) + " to go)");
+            lore.add(z.prestige() <= 0 ? "<gray>Ascension: <green>✔ none needed"
+                    : open ? "<gray>Ascension: <green>✔ " + Format.full(z.prestige())
+                    : "<gray>Ascension: <red>🔒 " + Format.full(z.prestige()) + " <dark_gray>(" + Format.full(z.prestige() - data.prestige()) + " to go)");
             lore.add("");
             lore.add("<gray>Ring boost: <white>" + rings.rangeText(n) + " <dark_gray>(every type)");
             lore.add("");
@@ -92,7 +92,7 @@ public final class RingZoneMenu extends Menu {
             lore.add(LINE);
             if (here) lore.add("<green>✔ Your rings come from here");
             else if (open) lore.add("<#00B4FF>Click <gray>to get rings from here");
-            else lore.add("<red>🔒 Unlocks at Prestige " + Format.full(z.prestige()));
+            else lore.add("<red>🔒 Unlocks at Ascension " + Format.full(z.prestige()));
             ItemStack item = Items.icon(open ? Material.ENDER_EYE : Material.GRAY_DYE,
                     (open ? rings.zoneTag(n) : "<dark_gray>") + "<bold>Zone " + n + (here ? " <green>✔" : ""), lore, here);
             item.setAmount(Math.max(1, Math.min(n, item.getMaxStackSize())));
@@ -100,7 +100,7 @@ public final class RingZoneMenu extends Menu {
             set(ZONES_FROM + n - 1, item, e -> {
                 if (!rings.unlocked(data, n)) {
                     deny();
-                    Text.send(plugin, viewer, "<red>Ring Zone " + n + " unlocks at Prestige " + Format.full(z.prestige()) + ".");
+                    Text.send(plugin, viewer, "<red>Ring Zone " + n + " unlocks at Ascension " + Format.full(z.prestige()) + ".");
                     return;
                 }
                 if (n == rings.current(data)) { deny(); return; }

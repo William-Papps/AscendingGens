@@ -64,7 +64,7 @@ public final class AntiCheatCommand implements TabExecutor {
                     Text.send(plugin, sender, " <dark_gray>• <white>" + c.display() + " <gray>VL <#FF5C5C>" + Format.full(Math.round(v * 10) / 10.0));
                 }
                 if (!any) Text.send(plugin, sender, " <green>Clean.");
-                Text.send(plugin, sender, "<dark_gray>Ping " + target.getPing() + "ms · full history in plugins/AbyssalGens/anticheat.log");
+                Text.send(plugin, sender, "<dark_gray>Ping " + target.getPing() + "ms · full history in plugins/AscendingGens/anticheat.log");
             }
             case "reset" -> {
                 Player target = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;

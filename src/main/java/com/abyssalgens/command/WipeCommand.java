@@ -26,7 +26,7 @@ import java.util.UUID;
  * /wipe <player> [confirm] - resets ALL of a player's stats and deletes their island.
  * /wipe all [confirm] - the same for every player who has ever joined (2 per tick).
  * Kept: store rank, staff rank, seasonal ranks and Credits. Pets, pet slots, gamepasses, armor and abilities are wiped.
- * Their data file and island are copied to plugins/AbyssalGens/wipes/ first.
+ * Their data file and island are copied to plugins/AscendingGens/wipes/ first.
  */
 public final class WipeCommand implements TabExecutor {
 
@@ -72,7 +72,7 @@ public final class WipeCommand implements TabExecutor {
         }
         pending.remove(key);
         wipe(id, name);
-        Text.send(plugin, sender, "<#00E5FF>Wiped <white><name></white>.<gray> Backup saved in plugins/AbyssalGens/wipes/.", Text.ph("name", name));
+        Text.send(plugin, sender, "<#00E5FF>Wiped <white><name></white>.<gray> Backup saved in plugins/AscendingGens/wipes/.", Text.ph("name", name));
         plugin.getLogger().info(sender.getName() + " wiped " + name + " (" + id + ").");
         return true;
     }
@@ -126,7 +126,7 @@ public final class WipeCommand implements TabExecutor {
                 cancel();
                 running = false;
                 String msg = "<#00E5FF>Wiped <white>" + done + "</white> players" + (failed > 0 ? " <red>(" + failed + " failed, see console)" : "")
-                        + "<gray>. Backups are in plugins/AbyssalGens/wipes/.";
+                        + "<gray>. Backups are in plugins/AscendingGens/wipes/.";
                 if (!(sender instanceof Player p) || p.isOnline()) Text.send(plugin, sender, msg);
                 plugin.getLogger().info("Wipe all finished: " + done + " wiped, " + failed + " failed.");
             }

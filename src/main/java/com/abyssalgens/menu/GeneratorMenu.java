@@ -77,7 +77,7 @@ public final class GeneratorMenu extends Menu {
             up.add("<gray>Cost: <#3DDC84>$" + Format.compact(cost) + " <dark_gray>(" + Format.compact(tier.upgrade()) + " × " + stack.amount() + ")");
             up.add("");
             if (data.prestige() < next.prestige()) {
-                up.add("<red>🔒 Requires Prestige " + next.prestige());
+                up.add("<red>🔒 Requires Ascension " + next.prestige());
                 upIcon = Material.GRAY_DYE;
             } else {
                 up.add("<#00B4FF>Click <gray>upgrade 1 tier");
@@ -93,7 +93,7 @@ public final class GeneratorMenu extends Menu {
         add.add("<gray>Room for: <white>" + (room == Integer.MAX_VALUE ? "∞" : Format.full(room)) + " <gray>more");
         add.add("");
         if (data.prestige() < tier.prestige()) {
-            add.add("<red>🔒 Requires Prestige " + tier.prestige());
+            add.add("<red>🔒 Requires Ascension " + tier.prestige());
         } else {
             add.add("<#00B4FF>Left-click <gray>add 1");
             add.add("<#00B4FF>Right-click <gray>add 10");
@@ -147,7 +147,7 @@ public final class GeneratorMenu extends Menu {
             if (s.tier(stack.tier()).isMax()) {
                 Text.send(plugin, viewer, "<red>This stack is already the highest tier.");
             } else if (data.prestige() < s.tier(stack.tier() + 1).prestige()) {
-                Text.send(plugin, viewer, "<red>The next tier unlocks at Prestige <p>.", Text.ph("p", s.tier(stack.tier() + 1).prestige()));
+                Text.send(plugin, viewer, "<red>The next tier unlocks at Ascension <p>.", Text.ph("p", s.tier(stack.tier() + 1).prestige()));
             } else {
                 Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> to upgrade this stack.",
                         Text.ph("cost", Format.compact(islands().upgradeCost(stack, 1))));
@@ -169,7 +169,7 @@ public final class GeneratorMenu extends Menu {
         GenTier tier = islands().settings().tier(stack.tier());
         if (data.prestige() < tier.prestige()) {
             deny();
-            Text.send(plugin, viewer, "<red><tier> unlocks at Prestige <p>.", Text.ph("tier", tier.name()), Text.ph("p", tier.prestige()));
+            Text.send(plugin, viewer, "<red><tier> unlocks at Ascension <p>.", Text.ph("tier", tier.name()), Text.ph("p", tier.prestige()));
             return;
         }
         PlayerData slots = islands().ownerData(island);

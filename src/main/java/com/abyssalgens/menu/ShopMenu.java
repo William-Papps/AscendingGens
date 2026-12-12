@@ -29,7 +29,7 @@ public final class ShopMenu extends Menu {
         if (data == null) return;
         set(4, Items.icon(Material.EMERALD, "<gradient:#FFD54F:#3DDC84><bold>Shop", List.of(
                 "<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)),
-                "<gray>Pearls: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS))), true));
+                "<gray>Jade: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS))), true));
 
         set(20, Items.icon(Material.HOPPER, "<gradient:#00F5FF:#0066FF><bold>Generators", List.of(
                 "<gray>Buy generators for your island.", "", "<yellow>➜ Click to open"), false), e -> {
@@ -68,7 +68,7 @@ public final class ShopMenu extends Menu {
         });
         set(33, Items.icon(Material.BLAZE_ROD, "<#FF8A65><bold>Sell Wands", List.of(
                 "<gray>1x - 5x wands with 10 uses.", "<gray>Sell your Collector or chests", "<gray>at a bonus multi.",
-                "<gray>Paid with <#C77DFF>Pearls<gray>.", "", "<yellow>➜ Click to open"), true), e -> {
+                "<gray>Paid with <#C77DFF>Jade<gray>.", "", "<yellow>➜ Click to open"), true), e -> {
             click();
             new SellWandMenu(plugin, viewer).open();
         });

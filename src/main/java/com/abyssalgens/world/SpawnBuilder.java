@@ -1245,18 +1245,18 @@ public final class SpawnBuilder {
         label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>ISLAND PORTAL</bold></gradient><newline><gray>Step on the pad to go to your island");
         label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
         label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
-        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");
+        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Qi<newline><dark_gray>/warps to leave");
         label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>XP<newline><dark_gray>/warps to leave");
         label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
-        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
-        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#00F5FF:#00B4FF:#0047FF><bold>ABYSSAL GENS</bold></gradient>");
+        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Jade<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
+        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#00F5FF:#00B4FF:#0047FF><bold>ASCENDINGGENS</bold></gradient>");
         skyLogo(key);
     }
 
     /** The big Abyssal Gens logo high above spawn: look up to see it. */
     private void skyLogo(NamespacedKey key) {
         world.spawn(new Location(world, 0.5, FLOOR + 52, 0.5), TextDisplay.class, d -> {
-            d.text(Text.parse("<gradient:#00F5FF:#00B4FF:#0047FF:#B388FF><bold>✦ ABYSSAL GENS ✦</bold></gradient><newline>"
+            d.text(Text.parse("<gradient:#00F5FF:#00B4FF:#0047FF:#B388FF><bold>✦ ASCENDINGGENS ✦</bold></gradient><newline>"
                     + "<#7FDBFF>abyssalxgens.minehut.gg"));
             d.setBillboard(Display.Billboard.CENTER);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);

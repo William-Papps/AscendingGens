@@ -9,9 +9,9 @@ import java.util.Locale;
 public enum RingType {
     XP("xp", "EXP", Reward.XP, "#9CF250", "✚", Material.EXPERIENCE_BOTTLE),
     MONEY("money", "Money", Reward.MONEY, "#3DDC84", "$", Material.EMERALD),
-    TOKENS("tokens", "Token", Reward.TOKENS, "#4FC3F7", "⛃", Material.PRISMARINE_CRYSTALS),
-    PEARLS("pearls", "Pearl", Reward.PEARLS, "#C77DFF", "◉", Material.ENDER_PEARL),
-    SHARDS("shards", "Shard", Reward.SHARDS, "#FF5C8A", "❖", Material.ECHO_SHARD);
+    TOKENS("tokens", "Qi", Reward.TOKENS, "#4FC3F7", "⛃", Material.PRISMARINE_CRYSTALS),
+    PEARLS("pearls", "Jade", Reward.PEARLS, "#C77DFF", "◉", Material.ENDER_PEARL),
+    SHARDS("shards", "Star Shard", Reward.SHARDS, "#FF5C8A", "❖", Material.ECHO_SHARD);
 
     public final String id;
     /** "EXP", "Money", "Token" ... as in "Token Ring". */

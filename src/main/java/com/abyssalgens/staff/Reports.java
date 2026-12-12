@@ -89,7 +89,7 @@ public final class Reports {
     /** Saves off the main thread; a newer save always wins. */
     public synchronized void save() {
         YamlConfiguration y = new YamlConfiguration();
-        y.options().setHeader(List.of("Abyssal Gens reports (33C). Managed in /staff -> Reports."));
+        y.options().setHeader(List.of("AscendingGens reports (33C). Managed in /staff -> Reports."));
         y.set("next-id", nextId);
         for (Report r : all()) {
             String b = "reports." + r.id + ".";

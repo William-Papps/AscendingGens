@@ -98,9 +98,9 @@ public final class ToolUpgradeMenu extends Menu {
                 "<gray>Buy them in order with <#3DDC84>Money<gray>.",
                 "<gray>Each one raises your multi:",
                 "",
-                "<white>Pickaxe <gray>➜ <#4FC3F7>Token multi",
+                "<white>Pickaxe <gray>➜ <#4FC3F7>Qi multi",
                 "<white>Hoe <gray>➜ <#3DDC84>Money <gray>+ <#B388FF>XP multi",
-                "<white>Rod <gray>➜ <#C77DFF>Pearl multi",
+                "<white>Rod <gray>➜ <#C77DFF>Jade multi",
                 "",
                 "<gray>Every upgrade has its own look.",
                 "<gray>Click one you own to wear it",
@@ -226,9 +226,9 @@ public final class ToolUpgradeMenu extends Menu {
 
     private String gainText() {
         return switch (mode) {
-            case PICKAXE -> "<#4FC3F7>Tokens <gray>from mining";
+            case PICKAXE -> "<#4FC3F7>Qi <gray>from mining";
             case HOE -> "<#3DDC84>Money <gray>and <#B388FF>XP <gray>from farming";
-            case ROD -> "<#C77DFF>Pearls <gray>from fishing";
+            case ROD -> "<#C77DFF>Jade <gray>from fishing";
         };
     }
 

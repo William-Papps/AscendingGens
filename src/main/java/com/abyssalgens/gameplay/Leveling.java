@@ -216,7 +216,7 @@ public final class Leveling implements Listener {
             data.prestigeReady(true);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.2f);
             player.showTitle(Title.title(
-                    Text.parse("<gradient:#00F5FF:#B388FF><bold>PRESTIGE READY"),
+                    Text.parse("<gradient:#00F5FF:#B388FF><bold>ASCENSION READY"),
                     Text.parse("<gray>Type <white>/prestige<gray> to rank up")));
         } else if (!ready) {
             data.prestigeReady(false);
@@ -259,7 +259,7 @@ public final class Leveling implements Listener {
 
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, auto ? 0.5f : 1f, 1f);
         player.showTitle(Title.title(
-                Text.parse("<gradient:#00F5FF:#B388FF:#0066FF><bold>PRESTIGE <p>", Text.ph("p", Format.full(p))),
+                Text.parse("<gradient:#00F5FF:#B388FF:#0066FF><bold>ASCENSION <p>", Text.ph("p", Format.full(p))),
                 Text.parse(done > 1 ? "<gray>+<white><n><gray> prestiges · rewards <white>x<mult>"
                                 : "<gray>All rewards are now <white>x<mult>",
                         Text.ph("n", Format.full(done)), Text.ph("mult", Format.compact(prestigeMultiplier(p)))),
@@ -267,23 +267,24 @@ public final class Leveling implements Listener {
         // auto prestige would flood chat: it announces round numbers only (every 10 early, every 1,000 / 100,000 later)
         if (!auto || announceStep(start) < announceStep(p)) {
             com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.PRESTIGE_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
-                            + "<#00E5FF><player> <gray>reached <gradient:#00F5FF:#0066FF><bold>Prestige <p></bold></gradient><gray>!",
+                            + "<#00E5FF><player> <gray>reached <gradient:#00F5FF:#0066FF><bold>Ascension <p></bold></gradient><gray>!",
                     Text.ph("player", player.getName()), Text.ph("p", Format.full(p))));
         }
         if (!auto) {
-            Text.send(plugin, player, "<gray>Prestige cost: <#3DDC84>$<m> <dark_gray>+ " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + "<t>",
+            Text.send(plugin, player, "<gray>Ascension cost: <#3DDC84>$<m> <dark_gray>+ " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + "<t>",
                     Text.ph("m", Format.compact(spentMoney)), Text.ph("t", Format.compact(spentTokens)));
         }
         if (points > 0 && !auto) {
-            Text.send(plugin, player, "<gray>Prestige reward: <#FFB74D>+<amount> Prestige Point<s> <dark_gray>(/pshop)",
+            Text.send(plugin, player, "<gray>Ascension reward: <#FFB74D>+<amount> Ascension Point<s> <dark_gray>(/pshop)",
                     Text.ph("amount", Format.full(points)), Text.ph("s", points == 1 ? "" : "s"));
         }
         if (slots > 0 && data.on(com.abyssalgens.data.Toggle.GEN_SLOT_MESSAGES)) { // off by default (/toggles)
-            Text.send(plugin, player, "<gray>Prestige reward: <#00E5FF>+<amount> Generator Slot<s> <dark_gray>(<max> total)",
+            Text.send(plugin, player, "<gray>Ascension reward: <#00E5FF>+<amount> Generator Slot<s> <dark_gray>(<max> total)",
                     Text.ph("amount", slots), Text.ph("s", slots == 1 ? "" : "s"), Text.ph("max", data.genSlotsTotal()));
         }
         autoSelect(player, data, start, p);
         if (plugin.rings() != null) plugin.rings().prestiged(player, data, start, p); // 25B: new ring zones
+        if (plugin.realms() != null) plugin.realms().ascended(player, data, start, p, auto); // AscendingGens: realm breakthroughs
         plugin.tools().refresh(player);
         updateBar(player, data, true);
         return done;
@@ -340,20 +341,20 @@ public final class Leveling implements Listener {
         int p = data.prestige();
         String text;
         if (p >= maxPrestige()) {
-            text = "<gold><bold>MAX PRESTIGE</bold> <gray>· Level <white>" + Format.full(data.level());
+            text = "<gold><bold>MAX ASCENSION</bold> <gray>· Level <white>" + Format.full(data.level());
         } else if (progress >= 1) {
-            text = "<green><bold>PRESTIGE READY!</bold> <gray>Level <white>" + Format.full(data.level())
+            text = "<green><bold>ASCENSION READY!</bold> <gray>Level <white>" + Format.full(data.level())
                     + " <dark_gray>· <yellow>/prestige";
         } else if (levelReady(data)) {
             // Phase 12A: level done, still saving up Money / Tokens
             double needM = Math.max(0, moneyCost(p) - data.get(Currency.MONEY));
             double needT = Math.max(0, tokenCost(p) - data.get(Currency.TOKENS));
-            text = "<#B388FF>Prestige <white>" + Format.full(p + 1) + " <dark_gray>· <green>Level ready <dark_gray>· <gray>Need"
+            text = "<#B388FF>Ascension <white>" + Format.full(p + 1) + " <dark_gray>· <green>Level ready <dark_gray>· <gray>Need"
                     + (needM > 0 ? " <#3DDC84>$" + Format.compact(needM) : "")
                     + (needT > 0 ? " " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + Format.compact(needT) : "")
                     + " <dark_gray>· <aqua>" + Format.compact(Math.floor(progress * 1000) / 10) + "%";
         } else {
-            text = "<#B388FF>Prestige <white>" + Format.full(p) + " <dark_gray>➜ <#B388FF>" + Format.full(p + 1)
+            text = "<#B388FF>Ascension <white>" + Format.full(p) + " <dark_gray>➜ <#B388FF>" + Format.full(p + 1)
                     + " <dark_gray>· <gray>Level <white>" + Format.full(data.level()) + "<dark_gray>/" + Format.full(levelFor(p))
                     + " <dark_gray>· <aqua>" + Format.compact(Math.floor(progress * 1000) / 10) + "%";
         }

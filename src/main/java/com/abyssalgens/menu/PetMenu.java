@@ -55,7 +55,7 @@ public final class PetMenu extends Menu {
         if (owned.isEmpty()) {
             set(22, ui(Items.icon(Material.SNIFFER_EGG, "<gray><bold>No pets yet", List.of(
                     "<gray>Hatch eggs at the <#00E5FF>Pet Egg <gray>at the <white>/lake",
-                    "<gray>with <#C77DFF>◉ Pearls <gray>from fishing.")), "pets"));
+                    "<gray>with <#C77DFF>◉ Jade <gray>from fishing.")), "pets"));
         }
 
         // ---- the pet slots: 8 cells, a second page (slots 9-14) once a rank gives more than 8 ----
@@ -158,14 +158,14 @@ public final class PetMenu extends Menu {
         });
         set(48, ui(Items.icon(Material.BLAZE_POWDER, "<gold><bold>Pet Upgrades", List.of(
                 "<gray>Pet Power and Golden / Rainbow /",
-                "<gray>Void hatch chances, for <#C77DFF>◉ Pearls<gray>.",
+                "<gray>Void hatch chances, for <#C77DFF>◉ Jade<gray>.",
                 "", "<yellow>➜ Click to open"), true), "upgrades"), e -> {
             click();
             new PetUpgradeMenu(plugin, viewer, true).open();
         });
         double multi = pets.multi(data);
         set(49, ui(Items.icon(Material.NETHER_STAR, "<gradient:#00F5FF:#B388FF><bold>Pet Multi x" + Format.compact(multi), List.of(
-                "<gray>Boosts <#4FC3F7>Tokens <gray>and <#3DDC84>Money<gray>.",
+                "<gray>Boosts <#4FC3F7>Qi <gray>and <#3DDC84>Money<gray>.",
                 "<gray>Equipped pets add together, then",
                 "<gray>multiply with all your other multis.",
                 "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",

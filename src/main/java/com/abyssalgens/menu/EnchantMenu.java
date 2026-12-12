@@ -88,9 +88,9 @@ public final class EnchantMenu extends Menu {
             boolean held = data.mode() == m;
             List<String> lore = new ArrayList<>();
             lore.add(switch (m) {
-                case PICKAXE -> "<gray>Gives <#4FC3F7>Tokens";
-                case HOE -> "<gray>Gives <#B388FF>XP <gray>(no Tokens)";
-                case ROD -> "<gray>Gives <#C77DFF>Pearls";
+                case PICKAXE -> "<gray>Gives <#4FC3F7>Qi";
+                case HOE -> "<gray>Gives <#B388FF>XP <gray>(no Qi)";
+                case ROD -> "<gray>Gives <#C77DFF>Jade";
             });
             lore.add("<gray>Used at the <white>" + m.area());
             lore.add("");
@@ -117,8 +117,8 @@ public final class EnchantMenu extends Menu {
             lore.add("<gray>" + list.size() + " enchants <dark_gray>· <gray>" + owned + " owned");
             if (minPrestige > 0) {
                 lore.add(data.prestige() >= minPrestige
-                        ? "<gray>Unlocks from <green>Prestige " + minPrestige
-                        : "<gray>Unlocks from <red>Prestige " + minPrestige);
+                        ? "<gray>Unlocks from <green>Ascension " + minPrestige
+                        : "<gray>Unlocks from <red>Ascension " + minPrestige);
             }
             lore.add("");
             lore.add(selected ? "<green>✓ Selected" : "<yellow>➜ Click to select");
@@ -265,7 +265,7 @@ public final class EnchantMenu extends Menu {
         lore.add(LINE);
         lore.add("<gray>A chat line when your enchants proc,");
         lore.add("<gray>showing how much each one gave you:");
-        lore.add("<dark_gray>  e.g. ✦ Procs » <#4FC3F7>Token Blast +1.2M ⛃");
+        lore.add("<dark_gray>  e.g. ✦ Procs » <#4FC3F7>Qi Blast +1.2M ⛃");
         lore.add("");
         lore.add("<gray>At most one line a second. Hover the");
         lore.add("<gray>line to see every enchant in full.");
@@ -336,12 +336,12 @@ public final class EnchantMenu extends Menu {
         int ep = data.enchantPrestige(e.id());
         boolean canPrestige = com.abyssalgens.enchant.EnchantPrestige.eligible(e);
         if (canPrestige) {
-            lore.add("<gray>Prestige: " + com.abyssalgens.enchant.EnchantPrestige.stars(ep)
+            lore.add("<gray>Ascension: " + com.abyssalgens.enchant.EnchantPrestige.stars(ep)
                     + (ep > 0 ? " <#FFD54F>+" + Format.full(Math.round(ep * com.abyssalgens.enchant.EnchantPrestige.PER_PRESTIGE * 100)) + "%" : ""));
         }
         lore.add(LINE);
         if (locked) {
-            lore.add("<red>🔒 Requires Prestige " + e.prestige());
+            lore.add("<red>🔒 Requires Ascension " + e.prestige());
             lore.add("<dark_gray>Keep prestiging to unlock!");
         } else if (maxed) {
             lore.add("<gold>✔ Maxed out");
@@ -414,7 +414,7 @@ public final class EnchantMenu extends Menu {
         if (data == null) return;
         if (data.prestige() < e.prestige()) {
             deny();
-            Text.send(plugin, viewer, "<red>" + e.name() + " unlocks at Prestige " + e.prestige() + ".");
+            Text.send(plugin, viewer, "<red>" + e.name() + " unlocks at Ascension " + e.prestige() + ".");
             return;
         }
         click();
@@ -436,7 +436,7 @@ public final class EnchantMenu extends Menu {
         int amount = Math.min(wanted, room);
         if (e.priceFor(level, amount, discount) > tokens) amount = e.maxAffordable(level, amount, tokens, discount);
         if (amount <= 0) {
-            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ <cost><red> Tokens for the next level.",
+            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ <cost><red> Qi for the next level.",
                     Text.ph("cost", Format.compact(e.priceFor(level, 1, discount))));
             return 0;
         }

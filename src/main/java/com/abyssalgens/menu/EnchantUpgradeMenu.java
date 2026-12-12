@@ -65,7 +65,7 @@ public final class EnchantUpgradeMenu extends Menu {
                 lore.add("<gray>Cost: " + (can ? tok : "<red>⛃ ") + Format.compact(cost));
                 if (n < wanted) lore.add("<dark_gray>(only " + n + " left to max)");
                 lore.add(LINE);
-                lore.add(can ? "<green>➜ Click to buy" : "<red>✘ Not enough Tokens");
+                lore.add(can ? "<green>➜ Click to buy" : "<red>✘ Not enough Qi");
                 item = Items.icon(can ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
                         (can ? "<green><bold>" : "<red><bold>") + "+" + wanted + " Level" + (wanted == 1 ? "" : "s"), lore, false);
             }
@@ -80,7 +80,7 @@ public final class EnchantUpgradeMenu extends Menu {
         if (room <= 0) {
             max.add("<gold>✔ Already max level");
         } else {
-            max.add("<gray>Buys as many levels as your Tokens allow.");
+            max.add("<gray>Buys as many levels as your Qi allow.");
             max.add("");
             max.add("<gray>You can buy: <white>" + Format.full(affordable) + " level" + (affordable == 1 ? "" : "s"));
             if (affordable > 0) {
@@ -90,7 +90,7 @@ public final class EnchantUpgradeMenu extends Menu {
             max.add("");
             max.add("<gray>To fully max (" + Format.full(room) + " levels): " + tok + Format.compact(e.priceFor(level, room, discount)));
             max.add(LINE);
-            max.add(affordable > 0 ? "<green>➜ Click to max upgrade" : "<red>✘ Not enough Tokens");
+            max.add(affordable > 0 ? "<green>➜ Click to max upgrade" : "<red>✘ Not enough Qi");
         }
         set(31, Items.icon(Material.NETHER_STAR, "<gradient:#FFD54F:#00E5FF><bold>Max Upgrade", max, affordable > 0),
                 ev -> buy(Integer.MAX_VALUE));
@@ -102,9 +102,9 @@ public final class EnchantUpgradeMenu extends Menu {
             click();
             new EnchantMenu(plugin, viewer, e.mode(), tier).open();
         });
-        set(44, Items.icon(Material.PRISMARINE_CRYSTALS, Currency.TOKENS.tag() + "<bold>Your Tokens", List.of(
+        set(44, Items.icon(Material.PRISMARINE_CRYSTALS, Currency.TOKENS.tag() + "<bold>Your Qi", List.of(
                 tok + "<white>" + Format.compact(tokens),
-                "<dark_gray>Mine to get more Tokens."), false));
+                "<dark_gray>Mine to get more Qi."), false));
         fill(Material.GRAY_STAINED_GLASS_PANE);
     }
 
@@ -141,12 +141,12 @@ public final class EnchantUpgradeMenu extends Menu {
         String currency = e.reward().tag() + e.reward().displayName();
         List<String> lore = new ArrayList<>();
         lore.add(LINE);
-        lore.add("<gray>Prestige this enchant up to <white>" + EnchantPrestige.MAX + "<gray> times.");
+        lore.add("<gray>Ascension this enchant up to <white>" + EnchantPrestige.MAX + "<gray> times.");
         lore.add("<gray>Each prestige makes it <#FFD54F>+25% <gray>stronger");
         lore.add("<gray>for " + currency + " <gray>for good <dark_gray>(P5 = +125%)<gray>.");
         lore.add("<red>It goes back to level 0<gray>: level it back up!");
         lore.add("");
-        lore.add("<gray>Prestige: " + EnchantPrestige.stars(p) + " <dark_gray>(" + p + "/" + EnchantPrestige.MAX + ")");
+        lore.add("<gray>Ascension: " + EnchantPrestige.stars(p) + " <dark_gray>(" + p + "/" + EnchantPrestige.MAX + ")");
         lore.add("<gray>Boost now: <#FFD54F>+" + Format.full(Math.round(p * EnchantPrestige.PER_PRESTIGE * 100)) + "%");
         boolean can = false;
         if (p >= EnchantPrestige.MAX) {
@@ -167,10 +167,10 @@ public final class EnchantUpgradeMenu extends Menu {
             lore.add("<gray>Total: " + tok + Format.compact(full + relevel));
             lore.add(LINE);
             if (!maxed) lore.add("<red>✘ Max the enchant first <dark_gray>(" + Format.full(level) + "/" + Format.full(e.max()) + ")");
-            else lore.add(can ? "<green>➜ Click to prestige" : "<red>✘ Not enough Tokens");
+            else lore.add(can ? "<green>➜ Click to prestige" : "<red>✘ Not enough Qi");
         }
         set(40, Items.icon(p >= EnchantPrestige.MAX ? Material.NETHER_STAR : Material.BEACON,
-                "<gradient:#FFD54F:#FF6E40><bold>★ Prestige Enchant", lore, can), ev -> prestige());
+                "<gradient:#FFD54F:#FF6E40><bold>★ Ascension Enchant", lore, can), ev -> prestige());
     }
 
     private void prestige() {
@@ -190,13 +190,13 @@ public final class EnchantUpgradeMenu extends Menu {
         double cost = EnchantPrestige.cost(e, p);
         if (!data.take(Currency.TOKENS, cost)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ " + Format.compact(cost) + "<red> Tokens to prestige " + e.name() + ".");
+            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ " + Format.compact(cost) + "<red> Qi to prestige " + e.name() + ".");
             return;
         }
         data.enchant(e.id(), 0);
         data.enchantPrestige(e.id(), p + 1);
         viewer.playSound(viewer.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.4f);
-        Text.send(plugin, viewer, "<#FFD54F>★ <white>" + e.name() + " <gray>is now <#FFD54F>Prestige " + (p + 1)
+        Text.send(plugin, viewer, "<#FFD54F>★ <white>" + e.name() + " <gray>is now <#FFD54F>Ascension " + (p + 1)
                 + " <gray>(+" + Format.full(Math.round((p + 1) * EnchantPrestige.PER_PRESTIGE * 100)) + "% " + e.reward().displayName()
                 + ")<gray>. Level it back up! <dark_gray>(-⛃" + Format.compact(cost) + ")");
         plugin.tools().refresh(viewer);

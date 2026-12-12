@@ -150,7 +150,7 @@ public final class ToolManager {
                 + "<dark_gray>/" + ToolUpgrades.TIERS_PER_TOOL + boost));
         lore.add(Text.item("<gray>" + mode.selectorName() + ": <white><tier>", Text.ph("tier", tier.name())));
         lore.add(Text.item("<gray>Perk: " + (perk == null ? "<dark_gray>None" : plugin.perks().display(perk))));
-        lore.add(Text.item("<gray>Prestige <white><prestige> <dark_gray>· <#B388FF>Level <xp>",
+        lore.add(Text.item("<gray>Ascension <white><prestige> <dark_gray>· <#B388FF>Level <xp>",
                 Text.ph("xp", com.abyssalgens.util.Format.full(data.level())),
                 Text.ph("prestige", com.abyssalgens.util.Format.full(data.prestige()))));
 

@@ -32,7 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Turns one action (a mined block, a harvested crop, a caught fish) into rewards:
  *   base (selected tier) x units x enchant boosts x momentum x every global multi x temporary effects, plus bonus procs.
  *
- * <p>Economy overhaul: enchants have distinct mechanics (see enchants.yml / docs/ENCHANTMENT_CATALOG.md):
+ * <p>Economy overhaul: enchants have distinct mechanics (see enchants.yml / docs/legacy/economy/ENCHANTMENT_CATALOG.md):
  * <ul>
  *   <li>destruction (EXPLOSION radius sphere, LAYER, CHAIN cascades) adds units of the whole block / crop / catch;</li>
  *   <li>JACKPOT pays a rare multiple with bad-luck protection;</li>

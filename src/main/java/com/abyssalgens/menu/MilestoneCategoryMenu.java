@@ -34,7 +34,7 @@ public final class MilestoneCategoryMenu extends Menu {
 
     /** "10,000 blocks mined" or "Prestige 250". */
     static String requirement(Category c, long goal) {
-        return c.id().equals("prestige") ? "Prestige " + Milestones.amount(goal) : Milestones.amount(goal) + " " + c.unit();
+        return c.id().equals("prestige") ? "Ascension " + Milestones.amount(goal) : Milestones.amount(goal) + " " + c.unit();
     }
 
     @Override
@@ -100,7 +100,7 @@ public final class MilestoneCategoryMenu extends Menu {
         int claimed = ms.claimed(data, category);
         int ready = ms.claimable(data, category);
         List<String> info = new ArrayList<>();
-        info.add("<gray>You have: <white>" + (category.id().equals("prestige") ? "Prestige " + Milestones.amount(have)
+        info.add("<gray>You have: <white>" + (category.id().equals("prestige") ? "Ascension " + Milestones.amount(have)
                 : Milestones.amount(have) + " <gray>" + category.unit()));
         info.add("<gray>Claimed: <white>" + claimed + "<dark_gray>/" + category.size());
         if (next >= 0) {

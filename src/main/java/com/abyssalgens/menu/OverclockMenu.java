@@ -41,9 +41,9 @@ public final class OverclockMenu extends Menu {
         long next = oc.nextCapPrestige(data);
         if (data.prestige() < oc.unlockPrestige()) {
             info.add("");
-            info.add("<red>Unlocks at Prestige " + Format.full(oc.unlockPrestige()));
+            info.add("<red>Unlocks at Ascension " + Format.full(oc.unlockPrestige()));
         } else if (next > 0) {
-            info.add("<dark_gray>The cap rises at Prestige " + Format.compact(next));
+            info.add("<dark_gray>The cap rises at Ascension " + Format.compact(next));
         }
         set(4, Items.icon(Material.BLAST_FURNACE, "<gradient:#FFD54F:#FF6D00><bold>Overclock", info, level > 0));
 

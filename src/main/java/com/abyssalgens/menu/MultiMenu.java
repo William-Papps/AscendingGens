@@ -47,17 +47,17 @@ public final class MultiMenu extends Menu {
     /** Where each source comes from (and how to raise it). */
     private static String[] info(String source) {
         return switch (source) {
-            case "Prestige" -> new String[]{"+1% for every prestige.", "/prestige"};
+            case "Ascension" -> new String[]{"+1% for every prestige.", "/prestige"};
             case "Pets" -> new String[]{"Your equipped pets.", "/pets"};
             case "Tools" -> new String[]{"Your Tool Upgrades (skins).", "Omnitool → Tool Upgrades"};
             case "Rank" -> new String[]{"Your store rank.", "/ranks"};
             case "Gamepasses" -> new String[]{"Gamepasses you own.", "/gamepasses"};
             case "Perks" -> new String[]{"Your equipped Perk.", "Omnitool → Perks"};
-            case "Prestige Shop" -> new String[]{"Multis bought with Prestige Points.", "/pshop"};
+            case "Ascension Shop" -> new String[]{"Multis bought with Ascension Points.", "/pshop"};
             case "Potions" -> new String[]{"Active potions from crates.", "/crates"};
             case "Seasonal Rank" -> new String[]{"Your best seasonal rank.", "/crates"};
             case "Global Booster" -> new String[]{"Server-wide boosters anyone can buy.", "/store boosters"};
-            case "Armor" -> new String[]{"Your Shard armor levels.", "/armor"};
+            case "Armor" -> new String[]{"Your Star Shard armor levels.", "/armor"};
             case "Rings" -> new String[]{"Your equipped rings, added together.", "/rings"};
             case "Admin" -> new String[]{"Given by an admin (/multi set).", ""};
             case "Permissions" -> new String[]{"From a LuckPerms permission", "(abyssalgens.multi.<type>.<multi>)."};
@@ -67,13 +67,13 @@ public final class MultiMenu extends Menu {
 
     private static Material icon(String source) {
         return switch (source) {
-            case "Prestige" -> Material.EXPERIENCE_BOTTLE;
+            case "Ascension" -> Material.EXPERIENCE_BOTTLE;
             case "Pets" -> Material.TURTLE_EGG;
             case "Tools" -> Material.DIAMOND_PICKAXE;
             case "Rank" -> Material.GOLDEN_HELMET;
             case "Gamepasses" -> Material.MAP;
             case "Perks" -> Material.EMERALD;
-            case "Prestige Shop" -> Material.NETHER_STAR;
+            case "Ascension Shop" -> Material.NETHER_STAR;
             case "Potions" -> Material.POTION;
             case "Seasonal Rank" -> Material.SNOWBALL;
             case "Global Booster" -> Material.BEACON;

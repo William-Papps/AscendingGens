@@ -229,7 +229,7 @@ public final class IslandListener implements Listener {
         // economy overhaul: a traded / gifted generator can't skip the prestige gate (prestige-locks)
         if (data.prestige() < genTier.prestige()) {
             event.setCancelled(true);
-            denyBar(player, "<red>" + genTier.name() + " needs Prestige " + com.abyssalgens.util.Format.full(genTier.prestige())
+            denyBar(player, "<red>" + genTier.name() + " needs Ascension " + com.abyssalgens.util.Format.full(genTier.prestige())
                     + " (the island owner's).");
             return;
         }

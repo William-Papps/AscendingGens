@@ -1,6 +1,6 @@
 # =========================================================
 #              ABYSSAL GENS - Omnitool Enchants  (v24: economy overhaul)
-# Every enchant now has its own MECHANIC, not just a bigger number. See docs/ENCHANTMENT_CATALOG.md.
+# Every enchant now has its own MECHANIC, not just a bigger number. See docs/legacy/economy/ENCHANTMENT_CATALOG.md.
 #   Pickaxe = destruction + jackpots (Tokens, Shards)    Hoe = growth, charge meters, temporary booms (XP, Tokens)
 #   Rod     = catches, rarity and luck (Pearls)          Every tool: Momentum, one Key Finder, one Credit enchant
 #
@@ -66,14 +66,14 @@ feedback:
 
 pickaxe:
   # ---- Tier 1 (Prestige 0) ----
-  - {id: token_greed, name: "Token Greed", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
-     desc: "Often finds a small pile of Tokens. Steady, cheap income.",
-     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Greedier"}, {level: 200, effect: CAP, value: 5, name: "Deep Pockets"}, {level: 300, effect: POWER, value: 2, name: "Token Hoard"}]}
+  - {id: token_greed, name: "Qi Greed", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
+     desc: "Often finds a small pile of Qi. Steady, cheap income.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Greedier"}, {level: 200, effect: CAP, value: 5, name: "Deep Pockets"}, {level: 300, effect: POWER, value: 2, name: "Qi Hoard"}]}
   - {id: explosive, name: "Explosive", tier: 1, kind: EXPLOSION, radius: 1, power: 1, max: 300, cost: 350, growth: 1.015, chance: 0.01, cap: 3,
      desc: "Blows up the ore around you. Every block in the blast pays.",
      milestones: [{level: 50, effect: RADIUS, value: 1, name: "Bigger Bang"}, {level: 150, effect: RADIUS, value: 1, name: "Breach Charge"}, {level: 300, effect: REPEAT, value: 1, name: "Aftershock"}]}
   - {id: wisdom_sprout, name: "Prospector", tier: 1, kind: PROC_BONUS, reward: SHARDS, max: 400, cost: 500, growth: 1.012, chance: 0.02, cap: 8, power: 6,
-     desc: "Digs up Shards for your armor.",
+     desc: "Digs up Star Shards for your armor.",
      milestones: [{level: 200, effect: POWER, value: 2, name: "Rich Seam"}, {level: 400, effect: POWER, value: 2, name: "Mother Lode"}]}
   - {id: momentum_pickaxe, name: "Momentum", tier: 1, kind: MOMENTUM, reward: TOKENS, max: 10, value: 0.25, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
      desc: "Builds up while you keep mining by hand (not on AFK pads)."}
@@ -99,7 +99,7 @@ pickaxe:
      desc: "When another enchant procs, it may echo and pay again.",
      milestones: [{level: 100, effect: CAP, value: 10, name: "Resonance"}, {level: 200, effect: REPEAT, value: 1, name: "Twin Echo"}]}
   - {id: treasure_hunter, name: "Treasure Hunter", tier: 3, kind: DISCOVERY, reward: PEARLS, power: 60, max: 200, cost: 1.0E+10, growth: 1.02, chance: 0.01, cap: 2, prestige: 20000,
-     desc: "Digs up sunken treasure full of Pearls (worth 60 catches of your fish).",
+     desc: "Digs up sunken treasure full of Jade (worth 60 catches of your fish).",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Shipwreck"}, {level: 200, effect: POWER, value: 2, name: "Lost City"}]}
   # ---- Tier 4 ----
   - {id: demolition, name: "Demolition Expert", tier: 4, kind: AMPLIFY, target: DESTRUCTION, value: 1, max: 300, cost: 1.0E+14, growth: 1.02, prestige: 80000,
@@ -115,8 +115,8 @@ hoe:
   - {id: green_thumb, name: "Green Thumb", tier: 1, kind: BOOST, reward: XP, value: 0.5, max: 400, cost: 200, growth: 1.012,
      desc: "Always on: +0.5% XP per level.",
      milestones: [{level: 200, effect: POWER, value: 1.25, name: "Lush"}, {level: 400, effect: POWER, value: 1.5, name: "Evergreen"}]}
-  - {id: token_seedling, name: "Token Seedling", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 240, cost: 300, growth: 1.012, chance: 0.05, cap: 12, power: 4,
-     desc: "Crops sometimes sprout Tokens (worth 4 of your ore)."}
+  - {id: token_seedling, name: "Qi Seedling", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 240, cost: 300, growth: 1.012, chance: 0.05, cap: 12, power: 4,
+     desc: "Crops sometimes sprout Qi (worth 4 of your ore)."}
   - {id: sweep, name: "Sweep", tier: 1, kind: LAYER, power: 12, max: 200, cost: 400, growth: 1.015, chance: 0.02, cap: 4,
      desc: "Harvests the whole row in front of you.",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Wide Sweep"}]}
@@ -140,7 +140,7 @@ hoe:
   - {id: bountiful, name: "Bountiful", tier: 3, kind: AMPLIFY, target: TEMPORARY, value: 1, max: 200, cost: 5.0E+9, growth: 1.02, prestige: 12000,
      desc: "+1% per level to the bonus of Fertilizer, Blood Moon and Harvest Festival."}
   - {id: seed_pouch, name: "Seed Pouch", tier: 3, kind: DISCOVERY, reward: SHARDS, power: 15, max: 200, cost: 8.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 20000,
-     desc: "Finds crystal seeds full of Shards (worth 15 of your ore's Shards)."}
+     desc: "Finds crystal seeds full of Star Shards (worth 15 of your ore's Star Shards)."}
   # ---- Tier 4 ----
   - {id: combine_harvester, name: "Combine Harvester", tier: 4, kind: LAYER, power: 600, max: 200, cost: 1.0E+14, growth: 1.02, chance: 0.002, cap: 0.4, prestige: 100000,
      desc: "Harvests the whole field at once.",
@@ -154,8 +154,8 @@ rod:
   # ---- Tier 1 ----
   - {id: lure, name: "Lure", tier: 1, kind: LURE, max: 40, value: 1.5, cost: 300, growth: 1.15,
      desc: "Fish bite 1.5% faster per level."}
-  - {id: ruby_greed, name: "Pearl Greed", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
-     desc: "Often finds a few extra Pearls."}
+  - {id: ruby_greed, name: "Jade Greed", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
+     desc: "Often finds a few extra Jade."}
   - {id: double_hook, name: "Double Hook", tier: 1, kind: MULTI_CATCH, power: 2, max: 200, cost: 300, growth: 1.015, chance: 0.05, cap: 10,
      desc: "Sometimes reels in 2 extra fish.",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Triple Hook"}]}
@@ -165,19 +165,19 @@ rod:
      desc: "Finds crate keys. Better keys unlock as it levels."}
   # ---- Tier 2 ----
   - {id: lucky_catch, name: "Rare Bait", tier: 2, kind: LUCK, value: 1, max: 200, cost: 40000, growth: 1.02, prestige: 150,
-     desc: "+1% fishing luck per level: rarer fish, bigger Pearl multis.",
+     desc: "+1% fishing luck per level: rarer fish, bigger Jade multis.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Golden Bait"}]}
-  - {id: credit_pearl, name: "Credit Pearl", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
+  - {id: credit_pearl, name: "Credit Jade", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
      desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
   - {id: feeding_frenzy, name: "Feeding Frenzy", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 30, max: 200, cost: 80000, growth: 1.02, chance: 0.01, cap: 2, prestige: 600,
-     desc: "The fish go wild: Pearls x2.5 for 30s.",
+     desc: "The fish go wild: Jade x2.5 for 30s.",
      milestones: [{level: 100, effect: DURATION, value: 15, name: "Shoal"}, {level: 200, effect: POWER, value: 1.4, name: "Frenzy"}]}
   # ---- Tier 3 ----
   - {id: net_cast, name: "Net Cast", tier: 3, kind: CHAIN, power: 5, links: 8, spread: 0.5, max: 200, cost: 2.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 5000,
      desc: "Hauls in a school of fish; each haul can bring in the next.",
      milestones: [{level: 100, effect: SPREAD, value: 0.15, name: "Trawl Net"}, {level: 200, effect: LINKS, value: 8, name: "Drift Net"}]}
   - {id: sunken_chest, name: "Sunken Chest", tier: 3, kind: DISCOVERY, reward: TOKENS, power: 20, max: 200, cost: 6.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 15000,
-     desc: "Reels in a chest of Tokens (worth 20 blocks of your ore).",
+     desc: "Reels in a chest of Qi (worth 20 blocks of your ore).",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Captain's Chest"}]}
   # ---- Tier 4 ----
   - {id: pirates_booty, name: "Pirate's Booty", tier: 4, kind: JACKPOT, max: 250, cost: 1.0E+14, growth: 1.02, chance: 0.0005, cap: 0.1, power: 800, pity: 2, pity-max: 3, prestige: 90000,
@@ -187,7 +187,7 @@ rod:
      desc: "When another rod enchant procs, the Siren may sing it again."}
   # ---- Tier 5 ----
   - {id: leviathans_call, name: "Leviathan's Call", tier: 5, kind: CHARGE, threshold: 3000, charge: 1, duration: 30, power: 5, proc-boost: 2, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 500000,
-     desc: "ULTIMATE. Catches call the Leviathan: Pearls x5 and procs x2 for 30s.",
+     desc: "ULTIMATE. Catches call the Leviathan: Jade x5 and procs x2 for 30s.",
      milestones: [{level: 50, effect: DURATION, value: 15, name: "Rising Tide"}, {level: 100, effect: POWER, value: 2, name: "Leviathan Wakes"}]}
 
 # Economy overhaul migration (players data version < 24): EVERY enchant level and enchant-prestige star a player bought

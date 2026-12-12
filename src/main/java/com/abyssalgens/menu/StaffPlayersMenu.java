@@ -33,7 +33,7 @@ public final class StaffPlayersMenu extends Menu {
             var st = plugin.staffTools();
             List<String> lore = new ArrayList<>();
             lore.add(StaffUi.LINE);
-            lore.add("<gray>Prestige: <white>" + (data == null ? "?" : Format.full(data.prestige())));
+            lore.add("<gray>Ascension: <white>" + (data == null ? "?" : Format.full(data.prestige())));
             lore.add("<gray>World: <white>" + p.getWorld().getName());
             lore.add("<gray>Ping: <white>" + p.getPing() + "ms");
             if (st.isStaff(p)) lore.add("<#FF5252>Staff");

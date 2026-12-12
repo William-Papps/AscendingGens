@@ -74,7 +74,7 @@ public final class IslandManager {
     private final GenDrops drops;
     private final File folder;
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "AbyssalGens-Islands");
+        Thread t = new Thread(r, "AbyssalGens-Domains");
         t.setDaemon(true);
         return t;
     });
@@ -311,7 +311,7 @@ public final class IslandManager {
     /** The island upgrades multiplier source for /multi and every reward. */
     public Multipliers.Source upgradeSource() {
         return new Multipliers.Source() {
-            @Override public String name() { return "Island Upgrades"; }
+            @Override public String name() { return "Domain Upgrades"; }
             @Override public double get(PlayerData data, Reward reward) {
                 if (reward != Reward.MONEY && reward != Reward.TOKENS && reward != Reward.PEARLS) return 1;
                 return IslandUpgrades.multi(islandOf(data.uuid()), reward);
@@ -422,7 +422,7 @@ public final class IslandManager {
                     try {
                         work.accept(new int[]{cx << 4, cz << 4});
                     } catch (Throwable t) {
-                        plugin.getLogger().log(Level.SEVERE, "Island chunk task failed", t);
+                        plugin.getLogger().log(Level.SEVERE, "Domain chunk task failed", t);
                     }
                     if (remaining.decrementAndGet() == 0) done.run();
                 }), tick++);
@@ -1107,7 +1107,7 @@ public final class IslandManager {
         UUID owner = UUID.fromString(y.getString("owner", ""));
         int index = y.getInt("index", -1);
         long created = y.getLong("created");
-        Island island = new Island(owner, y.getString("owner-name", "?"), y.getString("name", "Island"), index, created);
+        Island island = new Island(owner, y.getString("owner-name", "?"), y.getString("name", "Domain"), index, created);
         String world = y.getString("world");
         if (world == null || world.isBlank()) {
             // 14E: an island from the shared world. Same coordinates, in its own world; blocks are copied over at startup.
@@ -1255,7 +1255,7 @@ public final class IslandManager {
         }
         io.shutdown();
         try {
-            if (!io.awaitTermination(10, TimeUnit.SECONDS)) plugin.getLogger().warning("Island saving timed out!");
+            if (!io.awaitTermination(10, TimeUnit.SECONDS)) plugin.getLogger().warning("Domain saving timed out!");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

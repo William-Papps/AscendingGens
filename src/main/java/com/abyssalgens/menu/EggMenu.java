@@ -63,18 +63,18 @@ public final class EggMenu extends Menu {
         // ---- the egg ----
         List<String> info = new ArrayList<>();
         info.add(LINE);
-        info.add("<gray>Price: " + PEARL + Format.compact(egg.price()) + " Pearls <gray>per hatch");
-        info.add("<gray>Your Pearls: " + PEARL + Format.compact(pearls)
+        info.add("<gray>Price: " + PEARL + Format.compact(egg.price()) + " Jade <gray>per hatch");
+        info.add("<gray>Your Jade: " + PEARL + Format.compact(pearls)
                 + (open ? " <dark_gray>(" + (canHatch > 0 ? "<green>" + Format.compact(canHatch) + " hatch" + (canHatch == 1 ? "" : "es")
                 : "<red>not enough") + "<dark_gray>)" : ""));
-        info.add(egg.prestige() <= 0 ? "<gray>Prestige: <green>✔ none needed"
-                : open ? "<gray>Prestige: <green>✔ " + Format.full(egg.prestige())
-                : "<gray>Prestige: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(you have " + Format.full(data.prestige()) + ")");
+        info.add(egg.prestige() <= 0 ? "<gray>Ascension: <green>✔ none needed"
+                : open ? "<gray>Ascension: <green>✔ " + Format.full(egg.prestige())
+                : "<gray>Ascension: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(you have " + Format.full(data.prestige()) + ")");
         info.add("<gray>Pets found: <white>" + found(data) + "<dark_gray>/" + egg.pets().size());
         info.add(LINE);
         info.add("<gray>Every hatch gives you <white>1 random pet");
         info.add("<gray>from the 7 below. Rarer pets are");
-        info.add("<gray>stronger. Pets boost <#4FC3F7>Tokens <gray>and <#3DDC84>Money<gray>.");
+        info.add("<gray>stronger. Pets boost <#4FC3F7>Qi <gray>and <#3DDC84>Money<gray>.");
         set(4, open ? eggIcon(egg, egg.tag() + "<bold>" + egg.name(), info, true)
                 : lockedEggIcon(egg, egg.tag() + "<bold>" + egg.name(), info));
 
@@ -127,7 +127,7 @@ public final class EggMenu extends Menu {
             set(43, ui(Items.icon(Material.ARROW, "<white><bold>Next Egg ▶", List.of(
                     next.tag() + next.name(),
                     "<gray>Price: " + PEARL + Format.compact(next.price()),
-                    nextOpen ? "<green>✔ Unlocked" : "<red>🔒 Prestige " + Format.full(next.prestige()),
+                    nextOpen ? "<green>✔ Unlocked" : "<red>🔒 Ascension " + Format.full(next.prestige()),
                     "", nextOpen ? "<yellow>➜ Click to switch" : "<yellow>➜ Click to look inside")), "next"), e -> switchTo(data, next));
         }
 
@@ -176,7 +176,7 @@ public final class EggMenu extends Menu {
                         LINE,
                         "<gray>Hatches <white>x" + autoAmount + " <gray>over and over with",
                         "<gray>no delay until you run out of",
-                        "<gray>Pearls or pet storage.",
+                        "<gray>Jade or pet storage.",
                         "",
                         "<gray>Tip: click a pet above to <red>auto-delete",
                         "<gray>it so your storage doesn't fill up.",
@@ -189,7 +189,7 @@ public final class EggMenu extends Menu {
         });
         set(51, ui(Items.icon(Material.BLAZE_POWDER, "<gold><bold>Pet Upgrades", List.of(
                 LINE,
-                "<gray>Spend " + PEARL + "Pearls <gray>on Pet Power",
+                "<gray>Spend " + PEARL + "Jade <gray>on Pet Power",
                 "<gray>and Golden / Rainbow / Void",
                 "<gray>hatch chances.",
                 LINE,
@@ -275,13 +275,13 @@ public final class EggMenu extends Menu {
         List<String> lore = new ArrayList<>();
         lore.add(LINE);
         lore.add("<#FFD54F>1. Hatch <gray>- click a <white>Hatch <gray>button below.");
-        lore.add("<gray>   Each hatch costs " + PEARL + "Pearls <gray>and gives");
+        lore.add("<gray>   Each hatch costs " + PEARL + "Jade <gray>and gives");
         lore.add("<gray>   1 random pet from this egg.");
         lore.add("<#FFD54F>2. Equip <gray>- your first pets go on by");
         lore.add("<gray>   themselves. Swap them in <white>/pets<gray>.");
         lore.add("<#FFD54F>3. Boost <gray>- every equipped pet adds its");
         lore.add("<gray>   multi, and the total multiplies your");
-        lore.add("<gray>   <#4FC3F7>Tokens <gray>and <#3DDC84>Money<gray>. They follow you too!");
+        lore.add("<gray>   <#4FC3F7>Qi <gray>and <#3DDC84>Money<gray>. They follow you too!");
         lore.add("<#FFD54F>4. Forge <gray>- " + forge + " of the same pet make 1 of");
         StringBuilder chain = new StringBuilder("<gray>   the next level: ");
         List<ForgeLevel> levels = plugin.pets().levels();
@@ -349,10 +349,10 @@ public final class EggMenu extends Menu {
         for (Pet p : next.pets()) if (!p.huge() && (best == null || p.multi() > best.multi())) best = p;
         return lockedEggIcon(next, "<gray>Next egg: " + next.tag() + "<bold>" + next.name(), List.of(
                 LINE,
-                "<gray>Unlocks at Prestige <white>" + Format.full(next.prestige()),
+                "<gray>Unlocks at Ascension <white>" + Format.full(next.prestige()),
                 "<gray>You need <yellow>" + Format.full(next.prestige() - data.prestige()) + " <gray>more prestiges.",
                 "",
-                "<gray>Price: " + PEARL + Format.compact(next.price()) + " Pearls",
+                "<gray>Price: " + PEARL + Format.compact(next.price()) + " Jade",
                 best == null ? "" : "<gray>Best pet: " + pets.multiText(best.multi()),
                 LINE));
     }
@@ -364,7 +364,7 @@ public final class EggMenu extends Menu {
         boolean ok = open && pass && afford;
         List<String> lore = new ArrayList<>();
         lore.add(LINE);
-        lore.add("<gray>Cost: " + PEARL + Format.compact(cost) + " Pearls");
+        lore.add("<gray>Cost: " + PEARL + Format.compact(cost) + " Jade");
         lore.add("<gray>You get: <white>" + n + " random pet" + (n == 1 ? "" : "s"));
         lore.add(anim ? "<gray>Watch the egg crack open!" : "<gray>Hatches instantly (animation off).");
         if (n >= 9) {
@@ -372,9 +372,9 @@ public final class EggMenu extends Menu {
             if (!pass) lore.add("<gold>or the " + plugin.store().hatch9RankName() + " <gold>rank and up <gray>(/store)");
         }
         lore.add(LINE);
-        if (!open) lore.add("<red>🔒 Unlocks at Prestige " + Format.full(egg.prestige()));
+        if (!open) lore.add("<red>🔒 Unlocks at Ascension " + Format.full(egg.prestige()));
         else if (!pass) lore.add("<red>Locked: <gray>/store");
-        else if (!afford) lore.add("<red>You need " + PEARL + Format.compact(cost - data.get(Currency.PEARLS)) + " <red>more Pearls");
+        else if (!afford) lore.add("<red>You need " + PEARL + Format.compact(cost - data.get(Currency.PEARLS)) + " <red>more Jade");
         else lore.add("<yellow>➜ Click to hatch!");
         ItemStack button = ok ? eggIcon(egg, "<gradient:#FFD54F:#FF80AB><bold>✦ Hatch x" + n + " ✦", lore, true)
                 : !open ? lockedEggIcon(egg, "<red><bold>✦ Hatch x" + n + " ✦", lore)
@@ -461,7 +461,7 @@ public final class EggMenu extends Menu {
         PetManager pets = plugin.pets();
         if (!pets.canOpen(data, egg)) {
             deny();
-            Text.send(plugin, viewer, "<red>This egg unlocks at Prestige <p>.", Text.ph("p", Format.full(egg.prestige())));
+            Text.send(plugin, viewer, "<red>This egg unlocks at Ascension <p>.", Text.ph("p", Format.full(egg.prestige())));
             return false;
         }
         if (amount >= 9 && !plugin.store().canHatch9(data)) {
@@ -485,7 +485,7 @@ public final class EggMenu extends Menu {
         double cost = egg.price() * amount;
         if (!data.take(Currency.PEARLS, cost)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#C77DFF>◉ <cost> Pearls</#C77DFF>.", Text.ph("cost", Format.compact(cost)));
+            Text.send(plugin, viewer, "<red>You need <#C77DFF>◉ <cost> Jade</#C77DFF>.", Text.ph("cost", Format.compact(cost)));
             return false;
         }
         LAST_HATCH.put(viewer.getUniqueId(), now);

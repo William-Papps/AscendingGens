@@ -245,7 +245,7 @@ public final class GenListMenu extends Menu {
         lore.add("<gray>Your money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
         boolean locked = data.prestige() < next.prestige();
         int can = affordableTiers(data, s, top, gens, 1000);
-        if (locked) lore.add("<red>🔒 " + next.name() + " needs Prestige " + Format.full(next.prestige()));
+        if (locked) lore.add("<red>🔒 " + next.name() + " needs Ascension " + Format.full(next.prestige()));
         else lore.add("<gray>You can afford: <white>" + can + " <gray>tier" + (can == 1 ? "" : "s"));
         lore.add(LINE);
         lore.add("<#00B4FF>Click <gray>everything up 1 tier");
@@ -281,7 +281,7 @@ public final class GenListMenu extends Menu {
         while (done < want) {
             if (tier >= s.maxTier() || s.tier(tier).isMax()) break;
             if (data.prestige() < s.tier(tier + 1).prestige()) {
-                why = "<red>" + s.tier(tier + 1).name() + " needs Prestige " + Format.full(s.tier(tier + 1).prestige()) + ".";
+                why = "<red>" + s.tier(tier + 1).name() + " needs Ascension " + Format.full(s.tier(tier + 1).prestige()) + ".";
                 break;
             }
             double cost = s.tier(tier).upgrade() * gens;
