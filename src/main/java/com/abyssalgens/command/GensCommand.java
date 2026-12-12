@@ -42,6 +42,18 @@ public final class GensCommand implements TabExecutor {
             Text.send(plugin, sender, "<red>Run this in-game.");
             return true;
         }
+        // economy overhaul: /gens overclock [max]
+        if (command.getName().equals("gens") && args.length > 0 && args[0].equalsIgnoreCase("overclock")) {
+            var data = plugin.data().get(player.getUniqueId());
+            if (data != null && args.length > 1 && args[1].equalsIgnoreCase("max")) {
+                int bought = plugin.islands().settings().overclock().buy(data, Integer.MAX_VALUE);
+                Text.send(plugin, player, bought > 0 ? "<gray>Overclock <white>+" + bought + "<gray> (level <white>" + data.genOverclock() + "<gray>)."
+                        : "<red>You can't buy an Overclock level right now (Money or your prestige cap).");
+                return true;
+            }
+            new com.abyssalgens.menu.OverclockMenu(plugin, player).open();
+            return true;
+        }
         if (command.getName().equals("collector")) {
             Island island = plugin.islands().islandOf(player.getUniqueId());
             if (island == null) {

@@ -41,6 +41,24 @@ public final class PlayerListener implements Listener {
         plugin.boards().show(player);
         player.setFoodLevel(20);
         player.setSaturation(20f);
+        // Economy overhaul (v24): generator slots from prestige follow the new curve, and every old enchant level is
+        // refunded at its old price (the enchant list was rebuilt). Runs once per player.
+        boolean economyMigration = data.economyVersion() < plugin.enchants().migrationVersion();
+        if (economyMigration) {
+            int legacySlots = plugin.leveling().legacyGenSlotsFor(data.prestige());
+            int newSlots = plugin.leveling().genSlotsFor(data.prestige());
+            data.genSlotsMax(Math.max(0, data.genSlotsMax() - legacySlots + newSlots));
+        }
+        double economyRefund = plugin.enchants().migrateEconomy(data);
+        if (economyMigration) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline()) return;
+                com.abyssalgens.util.Text.send(plugin, player, "<gradient:#00F5FF:#B388FF><bold>ECONOMY UPDATE</bold></gradient> "
+                        + "<gray>Enchants were rebuilt with new mechanics (/enchants).");
+                if (economyRefund > 0) com.abyssalgens.util.Text.send(plugin, player, "<gray>Every enchant level you bought was refunded: "
+                        + "<#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(economyRefund) + " Tokens<gray>.");
+            }, 80L);
+        }
         // 20A: the potion-effect enchants were removed (Tokens paid back), and pets from removed eggs change
         double refund = plugin.enchants().refundRetired(data);
         int movedPets = plugin.pets().migrate(data);

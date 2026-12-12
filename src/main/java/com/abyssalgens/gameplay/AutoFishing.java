@@ -182,6 +182,7 @@ public final class AutoFishing implements Listener {
         }
         var rank = data == null ? null : plugin.store().rank(data);
         if (rank != null) pct += cfg.getDouble("fishing-luck.per-rank", 5) * (rank.index() + 1);
+        if (data != null) pct += plugin.rewards().enchantLuck(data) * 100; // economy overhaul: Rare Bait (LUCK)
         return Math.max(0, pct) / 100.0;
     }
 

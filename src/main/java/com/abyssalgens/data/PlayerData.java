@@ -87,7 +87,8 @@ public final class PlayerData {
     public double get(Currency c) { return balances.get(c); }
 
     public void set(Currency c, double amount) {
-        balances.put(c, Math.max(0, amount));
+        // economy overhaul: NaN / Infinity / negative never reach a balance (Math.max(0, NaN) is NaN)
+        balances.put(c, com.abyssalgens.economy.Num.balance(amount));
         dirty = true;
     }
 
@@ -96,12 +97,14 @@ public final class PlayerData {
     public static volatile EarnListener earnListener;
 
     public void add(Currency c, double amount) {
+        if (Double.isNaN(amount)) return;
         set(c, get(c) + amount);
         EarnListener l = earnListener;
         if (l != null && amount > 0) l.earned(uuid, c, amount);
     }
 
-    public boolean has(Currency c, double amount) { return get(c) >= amount; }
+    /** False for a cost that is NaN or Infinity (fails closed). */
+    public boolean has(Currency c, double amount) { return com.abyssalgens.economy.Num.ok(amount) && get(c) >= amount; }
 
     /** Removes the amount if the player can afford it. Returns false (and changes nothing) otherwise. */
     public boolean take(Currency c, double amount) {
@@ -141,7 +144,7 @@ public final class PlayerData {
     /** Whether the player was already told they can prestige (not saved). */
     public boolean prestigeReady() { return prestigeReady; }
     public void prestigeReady(boolean ready) { prestigeReady = ready; }
-    public void xp(double xp) { this.xp = Math.max(0, xp); dirty = true; }
+    public void xp(double xp) { this.xp = com.abyssalgens.economy.Num.balance(xp); dirty = true; }
     /** Level (never spent). xp() is the XP towards the next level. */
     public int level() { return level; }
     public void level(int level) { this.level = Math.max(0, level); dirty = true; }
@@ -566,6 +569,16 @@ public final class PlayerData {
     public boolean toolTaken() { return toolTaken; }
     public void toolTaken(boolean taken) { toolTaken = taken; dirty = true; }
 
+    // ---- economy overhaul ----
+    /** Which economy migration this player's data has had (24 = the v24 enchant / slot migration ran). */
+    private int economyVersion;
+    public int economyVersion() { return economyVersion; }
+    public void economyVersion(int v) { economyVersion = Math.max(0, v); dirty = true; }
+    /** Generator Overclock level (multiplies generator Money, see generators.yml overclock). */
+    private int genOverclock;
+    public int genOverclock() { return genOverclock; }
+    public void genOverclock(int v) { genOverclock = Math.max(0, v); dirty = true; }
+
     private int toolAscends;
     public int toolAscends() { return toolAscends; }
     public void toolAscends(int n) { toolAscends = Math.max(0, n); dirty = true; }
@@ -633,6 +646,7 @@ public final class PlayerData {
         toolSkins.clear();
         toolStages.clear();         // 41
         toolAscends = 0;            // 27B
+        genOverclock = 0;           // economy overhaul
         prestigePoints = 0;
         prestigeShop.clear();
         armorSet = 0;

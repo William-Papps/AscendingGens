@@ -25,11 +25,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Levels and prestige. Farming gives XP, XP gives Levels (never spent). Prestige 1 needs Level 20,
- * every next prestige needs 5 more (25, 30 ...), so a high level can prestige many times at once.
- * One prestige's levels take about cost-in-crops crops of your best crop (with your prestige multi),
- * more at high prestige (14A xp hardness); inside a prestige every level costs more than the last.
- * Prestige has no cap (14A).
+ * Levels and prestige. Farming gives XP, XP gives Levels (never spent). Every prestige needs one band of
+ * levels (gameplay.yml prestige.levels-per-prestige) plus Money and Tokens.
+ * Economy overhaul: all three costs come from {@link com.abyssalgens.economy.PrestigeCurve} (closed-form cumulative
+ * curves): a prestige's price no longer depends on your unlocked ore or prestige multi, and /prestige max prices and
+ * pays any number of prestiges in one O(log n) step. Prestige has no cap.
  * Also draws the boss bar with the % to the next prestige and puts the Level on the vanilla XP bar.
  */
 public final class Leveling implements Listener {
@@ -51,6 +51,11 @@ public final class Leveling implements Listener {
         return s().maxPrestige;
     }
 
+    /** Economy overhaul: every prestige cost (gameplay.yml prestige.curve). */
+    public com.abyssalgens.economy.PrestigeCurve curve() {
+        return s().curve;
+    }
+
     /** Multiplier on every reward from prestige (1.0 at P0). */
     public double prestigeMultiplier(int prestige) {
         return 1 + prestige * s().prestigeMultiplier / 100.0;
@@ -61,75 +66,27 @@ public final class Leveling implements Listener {
         return (long) (Math.max(0, prestige) / s().prestigePointsEvery) * s().prestigePoints;
     }
 
-    /** Generator slots earned from reaching `prestige` (1 every 3 prestiges by default). */
+    /** Generator slots earned from reaching `prestige` (economy overhaul: gameplay.yml prestige.slots). */
     public int genSlotsFor(int prestige) {
-        return Math.max(0, prestige) / s().prestigeSlotEvery * s().prestigeSlotReward;
+        return com.abyssalgens.economy.GenEconomy.prestigeSlots(s().slotMode, prestige, s().slotA, s().slotB);
+    }
+
+    /** The slots the OLD rule (1 every gen-slot-every prestiges) gave: used once to migrate players. */
+    public int legacyGenSlotsFor(int prestige) {
+        return com.abyssalgens.economy.GenEconomy.prestigeSlots(com.abyssalgens.economy.GenEconomy.SlotMode.LINEAR,
+                prestige, s().prestigeSlotReward, s().prestigeSlotEvery);
     }
 
     // ------------------------------------------------------------------ levels
 
-    /** Level needed to go from `prestige` to `prestige + 1` (20, 25, 30 ...). */
+    /** Levels in one prestige band (economy overhaul: the same for every prestige). */
     public int levelFor(int prestige) {
-        return s().firstLevel + s().levelStep * Math.max(0, prestige);
-    }
-
-    /** XP for one whole prestige's worth of levels, starting at `prestige`. */
-    private double bandCost(int prestige) {
-        List<Tier> crops = plugin.selectors().tiers(ToolMode.HOE);
-        double best = 0;
-        for (Tier t : crops) {
-            if (t.prestige() > prestige) break;
-            best = Math.max(best, t.reward(Reward.XP));
-        }
-        if (best <= 0) best = 1;
-        // 14A: high prestiges take more XP: x (1 + prestige / xp-hardness-scale) ^ xp-hardness-power
-        double hardness = Math.pow(1 + Math.max(0, prestige) / s().xpHardnessScale, s().xpHardnessPower);
-        // 29A: XP climbs hardness ^ xp-curve (0.5 = half as steeply as the money/token prestige costs)
-        return s().prestigeCostCrops * best * prestigeMultiplier(prestige) * hardness * Math.pow(hardness(prestige), s().xpCurve);
-    }
-
-    /**
-     * 16A: how much harder prestige `prestige` is than P0: (1 + p / ease) ^ (ease x ln(growth)).
-     * Each step starts at ~growth (1.3x) and slowly eases off, so P1,000,000 stays finite.
-     */
-    public double hardness(int prestige) {
-        double ease = s().hardnessEase;
-        return Math.pow(1 + Math.max(0, prestige) / ease, ease * Math.log(s().hardnessGrowth));
-    }
-
-    /**
-     * 14A: every level costs more than the one before it. Level L (0-based) of a prestige weighs
-     * 1 + level-growth x L / levels, so the last level costs (1 + level-growth) x the first one.
-     * XP of one weight unit at `prestige`.
-     */
-    private double unit(int prestige) {
-        int t = levelFor(prestige);
-        double sum = t + s().levelGrowth * (t - 1) / 2.0;
-        return bandCost(prestige) / Math.max(1, sum);
+        return curve().levels();
     }
 
     /** XP to go from `from` levels to `from + count` levels while at `prestige`. */
     public double levelsCost(int prestige, int from, long count) {
-        if (count <= 0) return 0;
-        return levelsCost(unit(prestige), levelFor(prestige), from, count);
-    }
-
-    private double levelsCost(double unit, double t, int from, long count) {
-        if (count <= 0) return 0;
-        double steps = count * (double) from + count * (count - 1) / 2.0;
-        return unit * (count + s().levelGrowth / t * steps);
-    }
-
-    /** How many levels `xp` buys starting at level `from` (at most `room`). */
-    private long affordable(int prestige, int from, double xp, long room) {
-        double unit = unit(prestige);
-        int t = levelFor(prestige);
-        long low = 0, high = Math.max(0, room);
-        while (low < high) {
-            long mid = (low + high + 1) >>> 1;
-            if (levelsCost(unit, t, from, mid) <= xp) low = mid; else high = mid - 1;
-        }
-        return low;
+        return curve().levelsXp(prestige, from, count);
     }
 
     /** XP for level `level` -> `level + 1` while at `prestige`. */
@@ -139,67 +96,40 @@ public final class Leveling implements Listener {
 
     /** XP for the player's next level. */
     public double xpForNext(PlayerData data) {
-        return xpForLevel(data.prestige(), data.level());
+        return xpForLevel(data.prestige(), Math.min(data.level(), levelFor(data.prestige()) - 1));
     }
 
-    // ------------------------------------------------------------------ Phase 12A: prestige costs
+    // ------------------------------------------------------------------ prestige costs
 
-    /**
-     * Money the prestige from `prestige` to `prestige + 1` costs.
-     * Slow curve: money-start x (1 + prestige / money-scale) ^ money-power  ($5 at P0, ~$500T at P100k).
-     */
+    /** Money the prestige from `prestige` to `prestige + 1` costs. */
     public double moneyCost(int prestige) {
-        if (s().prestigeMoneyStart <= 0) return 0;
-        return Math.ceil(s().prestigeMoneyStart * Math.pow(1 + prestige / s().prestigeMoneyScale, s().prestigeMoneyPower)
-                * hardness(prestige));
+        return curve().moneyCost(prestige);
     }
 
-    /** 16A: Tokens the prestige costs: token-blocks x best unlocked ore's Tokens x prestige multi x hardness. */
+    /** Tokens the prestige from `prestige` to `prestige + 1` costs. */
     public double tokenCost(int prestige) {
-        if (s().tokenCostBlocks <= 0) return 0;
-        double best = 0;
-        for (Tier t : plugin.selectors().tiers(ToolMode.PICKAXE)) {
-            if (t.prestige() > prestige) break;
-            best = Math.max(best, t.reward(Reward.TOKENS));
-        }
-        if (best <= 0) best = 1;
-        return Math.ceil(s().tokenCostBlocks * best * prestigeMultiplier(prestige) * hardness(prestige));
+        return curve().tokenCost(prestige);
     }
 
-    /** Money + Tokens for the next `count` prestiges starting at `from` (index 0 Money, 1 Tokens). */
+    /** Money + Tokens for the next `count` prestiges starting at `from` (index 0 Money, 1 Tokens). Exact, O(1). */
     public double[] costFor(int from, long count) {
-        double m = 0, t = 0;
-        for (long i = 0; i < count && from + i < maxPrestige(); i++) {
-            m += moneyCost((int) (from + i));
-            t += tokenCost((int) (from + i));
-        }
-        return new double[]{m, t};
+        long n = Math.max(0, Math.min(count, (long) maxPrestige() - from));
+        return new double[]{curve().moneyCurve().range(from, n), curve().tokenCurve().range(from, n)};
     }
 
-    /** How many prestiges in a row the player can do now (levels, Money and Tokens), at most 1000. */
+    /** What /prestige max would do right now (O(log n): safe for millions of prestiges). */
+    public com.abyssalgens.economy.PrestigeCurve.Plan plan(PlayerData data, long limit) {
+        return curve().plan(data.prestige(), clampLevel(data), data.xp(), data.get(Currency.MONEY), data.get(Currency.TOKENS),
+                Math.min(limit, (long) maxPrestige() - data.prestige()));
+    }
+
+    /** How many prestiges in a row the player can do now (levels, Money and Tokens). */
     public long available(PlayerData data) {
-        int p = data.prestige();
-        int level = data.level();
-        double xp = data.xp();
-        double money = data.get(Currency.MONEY), tokens = data.get(Currency.TOKENS);
-        long count = 0;
-        while (p < maxPrestige() && count < 1000) {
-            double mc = moneyCost(p), tc = tokenCost(p);
-            if (money < mc || tokens < tc) break;
-            int target = levelFor(p);
-            if (level < target) {
-                long more = affordable(p, level, xp, target - level);
-                xp -= levelsCost(p, level, more);
-                level += (int) more;
-            }
-            if (level < target) break;
-            money -= mc;
-            tokens -= tc;
-            count++;
-            p++;
-            level = 0;
-        }
-        return count;
+        return plan(data, Long.MAX_VALUE).count();
+    }
+
+    private int clampLevel(PlayerData data) {
+        return Math.max(0, Math.min(data.level(), levelFor(data.prestige())));
     }
 
     /** Whether the player has the level for the next prestige (costs not counted). */
@@ -208,47 +138,52 @@ public final class Leveling implements Listener {
     }
 
     public boolean canPrestige(PlayerData data) {
-        return available(data) > 0;
+        // fast path (this runs after rewards): one prestige must be affordable before sizing a bulk plan
+        int p = data.prestige();
+        if (p >= maxPrestige() || data.level() < levelFor(p)) return false;
+        if (!data.has(Currency.MONEY, moneyCost(p)) || !data.has(Currency.TOKENS, tokenCost(p))) return false;
+        return true;
     }
 
     public boolean autoPrestige(PlayerData data) {
         return data.autoPrestige() == null ? s().autoPrestigeDefault : data.autoPrestige();
     }
 
-    /** Progress to the next prestige, 0..1 (1 = ready). */
+    /** Progress to the next prestige, 0..1 (1 = ready): the slowest of Level, Money and Tokens. */
     public double progress(PlayerData data) {
         int p = data.prestige();
         if (p >= maxPrestige()) return 1;
         int target = levelFor(p);
         double band = levelsCost(p, 0, target);
         double levels = data.level() >= target ? 1
-                : (levelsCost(p, 0, data.level()) + Math.min(data.xp(), xpForNext(data))) / Math.max(1e-9, band);
-        // Phase 12A: the slowest of Level, Money and Tokens
+                : (levelsCost(p, 0, data.level()) + Math.min(data.xp(), xpForNext(data))) / Math.max(1e-300, band);
         double mc = moneyCost(p), tc = tokenCost(p);
         double money = mc <= 0 ? 1 : data.get(Currency.MONEY) / mc;
         double tokens = tc <= 0 ? 1 : data.get(Currency.TOKENS) / tc;
-        return Math.max(0, Math.min(1, Math.min(levels, Math.min(money, tokens))));
+        double v = Math.min(levels, Math.min(money, tokens));
+        return Double.isNaN(v) ? 0 : Math.max(0, Math.min(1, v));
     }
 
-    /** Turns XP into levels, up to the level the next prestige needs (extra XP is kept). */
+    /** Turns XP into levels, up to the level the next prestige needs (extra XP is kept). O(log levels). */
     private void levelUp(PlayerData data) {
         int p = data.prestige();
         int target = levelFor(p);
+        if (data.level() > target) data.level(target); // old saves had 20 + 5 x prestige levels per band
         if (data.level() >= target) {
             if (p >= maxPrestige()) data.xp(0);
             return;
         }
-        long more = affordable(p, data.level(), data.xp(), target - data.level());
+        int more = curve().levelsAffordable(p, data.level(), data.xp());
         if (more <= 0) return;
         double cost = levelsCost(p, data.level(), more);
-        data.level(data.level() + (int) more);
+        data.level(data.level() + more);
         data.xp(Math.max(0, data.xp() - cost));
         if (data.level() >= target && p >= maxPrestige()) data.xp(0);
     }
 
     public void addXp(Player player, PlayerData data, double amount) {
-        if (amount <= 0) return;
-        data.xp(data.xp() + amount);
+        if (!(amount > 0) || Double.isInfinite(amount)) return;
+        data.xp(com.abyssalgens.economy.Num.balance(data.xp() + amount));
         settle(player, data, true);
     }
 
@@ -272,7 +207,9 @@ public final class Leveling implements Listener {
             }
         }
 
-        boolean ready = canPrestige(data);
+        // Economy overhaul: the plan is O(log n), so checking it on every reward is cheap. Auto prestige only runs
+        // when the level band is full (the common case "still levelling" costs nothing).
+        boolean ready = levelReady(data) && canPrestige(data);
         if (ready && autoPrestige(data)) {
             prestige(player, data, Long.MAX_VALUE, true);
         } else if (ready && !data.prestigeReady()) {
@@ -288,28 +225,28 @@ public final class Leveling implements Listener {
     }
 
     /**
-     * Prestiges as many times as the player's level allows (at most `limit`). Returns how many were done.
+     * Prestiges as many times as the player can afford (at most `limit`), in ONE step: the whole bulk is priced with
+     * the closed-form curve and paid at once, so /prestige max with a million affordable prestiges costs the same
+     * few calculations as one. Returns how many were done.
      */
     public long prestige(Player player, PlayerData data, long limit, boolean auto) {
         int start = data.prestige();
-        long done = 0;
-        // one at a time: each prestige resets the level to 0, then leftover XP is turned into new levels
-        double spentMoney = 0, spentTokens = 0;
-        while (done < limit && data.prestige() < maxPrestige() && data.level() >= levelFor(data.prestige())) {
-            double mc = moneyCost(data.prestige()), tc = tokenCost(data.prestige());
-            if (!data.has(Currency.MONEY, mc) || !data.has(Currency.TOKENS, tc)) break;
-            data.take(Currency.MONEY, mc);
-            data.take(Currency.TOKENS, tc);
-            spentMoney += mc;
-            spentTokens += tc;
-            data.prestige(data.prestige() + 1);
-            data.level(0);
-            levelUp(data);
-            done++;
-        }
+        levelUp(data);
+        com.abyssalgens.economy.PrestigeCurve.Plan plan = plan(data, limit);
+        long done = plan.count();
         if (done <= 0) return 0;
+        // re-check and pay atomically: if anything can't be paid, nothing changes
+        if (!data.has(Currency.MONEY, plan.money()) || !data.has(Currency.TOKENS, plan.tokens()) || data.xp() < plan.xp()) return 0;
+        data.take(Currency.MONEY, plan.money());
+        data.take(Currency.TOKENS, plan.tokens());
+        data.xp(Math.max(0, data.xp() - plan.xp()));
+        data.prestige((int) Math.min(maxPrestige(), start + done));
+        data.level(0);
+        levelUp(data); // leftover XP becomes levels of the new band
+        double spentMoney = plan.money(), spentTokens = plan.tokens();
         int p = data.prestige();
         data.prestigeReady(false);
+        plugin.multipliers().invalidate(data);
 
         // Prestiges no longer give Credits: Credits come from milestones (and the store) only.
         long points = pointsFor(p) - pointsFor(start);
@@ -327,8 +264,8 @@ public final class Leveling implements Listener {
                                 : "<gray>All rewards are now <white>x<mult>",
                         Text.ph("n", Format.full(done)), Text.ph("mult", Format.compact(prestigeMultiplier(p)))),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(auto ? 1000 : 2000), Duration.ofMillis(300))));
-        // auto prestige would flood chat, so it only announces every 10th prestige
-        if (!auto || p / 10 > start / 10) {
+        // auto prestige would flood chat: it announces round numbers only (every 10 early, every 1,000 / 100,000 later)
+        if (!auto || announceStep(start) < announceStep(p)) {
             com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.PRESTIGE_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
                             + "<#00E5FF><player> <gray>reached <gradient:#00F5FF:#0066FF><bold>Prestige <p></bold></gradient><gray>!",
                     Text.ph("player", player.getName()), Text.ph("p", Format.full(p))));
@@ -350,6 +287,13 @@ public final class Leveling implements Listener {
         plugin.tools().refresh(player);
         updateBar(player, data, true);
         return done;
+    }
+
+    /** Which "round number" bucket a prestige is in for broadcasts: tens below 1K, thousands below 100K, then 100Ks. */
+    private static long announceStep(int p) {
+        if (p < 1_000) return p / 10;
+        if (p < 100_000) return 1_000 + p / 1_000;
+        return 2_000 + p / 100_000;
     }
 
     /** 16A: a prestige that unlocks a better ore / crop / fish switches to it (Toggle AUTO_SELECT, on by default). */

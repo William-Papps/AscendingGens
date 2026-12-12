@@ -1,0 +1,132 @@
+# =========================================================
+#            ABYSSAL GENS - Generators (Phase 4B)
+# Every interval each generator drops its item ON TOP of itself (or off the side if
+# something is on top, then it falls straight down). Phase 21: the island's team picks the
+# drops up (walk over them) and sells them with /sell or a Sell Wand. Drops that fall into the
+# Collector go into it. Generators in unloaded chunks (nobody on the island) go straight to
+# the Collector instead, so you keep earning while you're away.
+# =========================================================
+
+# Bumped when this file's layout changes. An older generators.yml is backed up and replaced automatically.
+# v4: v3's 1.08x drop ladder and cheaper gens were undone (back to the v2 values; bumped so servers that got v3 switch back).
+# v5: a Sandstone drop sells for $5 and every tier after sells for 1.92x the one before (drop-value-scale 1). Prices unchanged.
+version: 5
+# One-time fixes already applied to this file (do not change).
+patch: 1
+
+settings:
+  interval-seconds: 5
+  offline-generation: false   # true = gens keep working while the owner is offline (straight into the collector)
+  # What a Gen Slot counts:
+  #   GENERATORS -> every single generator uses a slot (a stack of 12 uses 12 slots)
+  #   STACKS     -> each placed stack uses one slot, no matter how many generators are in it
+  slots-count: GENERATORS
+  max-stack: 512              # max generators in one stack, 0 = no limit
+  auto-stack-radius: 0        # placing a gen within this many blocks of a same-tier stack merges into it (0 = off)
+  prestige-boost: true        # prestige multiplier also boosts collector sales
+  prestige-locks: false       # true = each tier needs its "prestige:" below to buy (false = anyone can buy any tier)
+  sell-multiplier: 1.0
+  upgrade-cost-multiplier: 2.5  # upgrading a gen to the next tier costs this x more (1 = the old price)
+  # Phase 31: every tier's price is multiplied by 1, 1.2, 1.5, 1.9, 2.4, 3.0 ... (each step 0.1 bigger than
+  # the last, so higher gens get much pricier: the 75th gen costs ~286x its listed price). 0 = listed prices.
+  price-scale-step: 0.1
+  # Every drop sells for its listed "value:" x this, the same in the Collector, a Sell Wand and /sell (your Money
+  # multi applies to all of them). 1 = the values listed below are the real sell prices.
+  drop-value-scale: 1
+  particle: BUBBLE_POP        # little effect on each gen every cycle (NONE to disable)
+  holograms: true
+  hologram: "<#00E5FF><bold>x<amount></bold><newline><white><name>"
+  drop-names: true            # show "Sand x1.2K" above dropped items
+  real-drops: true            # false = no items, everything goes straight into the Collector
+  per-page: 15                # generators per page in /gens (5 pages of 15)
+  pages: ["Shoreline", "Coral Reef", "Sunken Ship", "Deep Trench", "The Abyss"]
+
+# Order matters: upgrading moves a stack to the next tier in this list.
+# Never remove or reorder tiers once players own them (add new ones at the end).
+#   block    - the generator block
+#   drop     - the item it drops (must reach the collector hopper)
+#   value    - Money each drop sells for
+#   price    - Money to buy ONE generator of this tier in /gens
+#   upgrade  - (optional) Money per generator to upgrade to the next tier. Default = next price - this price
+#   prestige - prestige needed to buy or upgrade into this tier
+tiers:
+  # ---- Page 1 ----
+  - {name: "Sandstone Generator", block: SANDSTONE, drop: SAND, value: 5, price: 250, prestige: 0}
+  - {name: "Clay Generator", block: CLAY, drop: CLAY_BALL, value: 9.6, price: 540, prestige: 0}
+  - {name: "Mud Generator", block: MUD_BRICKS, drop: MUD, value: 18.4, price: 1200, prestige: 0}
+  - {name: "Kelp Generator", block: DRIED_KELP_BLOCK, drop: DRIED_KELP, value: 35.4, price: 2500, prestige: 2}
+  - {name: "Seagrass Generator", block: MOSS_BLOCK, drop: SEAGRASS, value: 67.9, price: 5300, prestige: 13}
+  - {name: "Bamboo Generator", block: BAMBOO_BLOCK, drop: BAMBOO, value: 130, price: 11000, prestige: 35}
+  - {name: "Driftwood Generator", block: STRIPPED_OAK_WOOD, drop: STICK, value: 250, price: 25000, prestige: 73}
+  - {name: "Seashell Generator", block: BONE_BLOCK, drop: BONE_MEAL, value: 481, price: 53000, prestige: 125}
+  - {name: "Pebble Generator", block: COBBLESTONE, drop: FLINT, value: 923, price: 110000, prestige: 200}
+  - {name: "Tide Pool Generator", block: CYAN_TERRACOTTA, drop: COD, value: 1770, price: 250000, prestige: 295}
+  - {name: "Starfish Generator", block: ORANGE_TERRACOTTA, drop: TROPICAL_FISH, value: 3400, price: 530000, prestige: 410}
+  - {name: "Turtle Generator", block: LIME_TERRACOTTA, drop: TURTLE_SCUTE, value: 6540, price: 1100000, prestige: 550}
+  - {name: "Pufferfish Generator", block: YELLOW_TERRACOTTA, drop: PUFFERFISH, value: 12500, price: 2400000, prestige: 720}
+  - {name: "Salmon Generator", block: RED_TERRACOTTA, drop: SALMON, value: 24100, price: 5200000, prestige: 910}
+  - {name: "Squid Ink Generator", block: BLACK_CONCRETE, drop: INK_SAC, value: 46300, price: 11000000, prestige: 1150}
+  # ---- Page 2 ----
+  - {name: "Prismarine Generator", block: PRISMARINE, drop: PRISMARINE_SHARD, value: 88800, price: 24000000, prestige: 1400}
+  - {name: "Prismarine Brick Generator", block: PRISMARINE_BRICKS, drop: PRISMARINE_CRYSTALS, value: 171000, price: 52000000, prestige: 1650}
+  - {name: "Dark Prismarine Generator", block: DARK_PRISMARINE, drop: GLOW_INK_SAC, value: 327000, price: 110000000, prestige: 2000}
+  - {name: "Lapis Generator", block: LAPIS_BLOCK, drop: LAPIS_LAZULI, value: 629000, price: 240000000, prestige: 2350}
+  - {name: "Sea Lantern Generator", block: SEA_LANTERN, drop: GLOWSTONE_DUST, value: 1210000, price: 520000000, prestige: 2700}
+  - {name: "Glacier Generator", block: PACKED_ICE, drop: SNOWBALL, value: 2320000, price: 1100000000, prestige: 3100}
+  - {name: "Blue Ice Generator", block: BLUE_ICE, drop: ICE, value: 4450000, price: 2400000000, prestige: 3600}
+  - {name: "Copper Generator", block: WAXED_COPPER_BLOCK, drop: RAW_COPPER, value: 8540000, price: 5200000000, prestige: 4050}
+  - {name: "Exposed Copper Generator", block: WAXED_EXPOSED_COPPER, drop: COPPER_INGOT, value: 16400000, price: 11000000000, prestige: 4600}
+  - {name: "Weathered Copper Generator", block: WAXED_WEATHERED_COPPER, drop: LIGHTNING_ROD, value: 31500000, price: 24000000000, prestige: 5150}
+  - {name: "Oxidized Copper Generator", block: WAXED_OXIDIZED_COPPER, drop: BRUSH, value: 60500000, price: 51000000000, prestige: 5750}
+  - {name: "Iron Generator", block: IRON_BLOCK, drop: IRON_INGOT, value: 116000000, price: 110000000000, prestige: 6400}
+  - {name: "Gold Generator", block: GOLD_BLOCK, drop: GOLD_INGOT, value: 223000000, price: 240000000000, prestige: 7100}
+  - {name: "Redstone Generator", block: REDSTONE_BLOCK, drop: REDSTONE, value: 428000000, price: 510000000000, prestige: 7850}
+  - {name: "Quartz Generator", block: QUARTZ_BLOCK, drop: QUARTZ, value: 822000000, price: 1100000000000, prestige: 8600}
+  # ---- Page 3 ----
+  - {name: "Ship Deck Generator", block: SPRUCE_PLANKS, drop: COMPASS, value: 1580000000, price: 2400000000000, prestige: 9450}
+  - {name: "Captain's Cabin Generator", block: DARK_OAK_PLANKS, drop: CLOCK, value: 3030000000, price: 5100000000000, prestige: 10500}
+  - {name: "Cannon Generator", block: POLISHED_BLACKSTONE_BRICKS, drop: GOLD_NUGGET, value: 5820000000, price: 11000000000000, prestige: 11000}
+  - {name: "Emerald Generator", block: EMERALD_BLOCK, drop: EMERALD, value: 11200000000, price: 23000000000000, prestige: 12000}
+  - {name: "Diamond Generator", block: DIAMOND_BLOCK, drop: DIAMOND, value: 21400000000, price: 50000000000000, prestige: 13000}
+  - {name: "Amethyst Generator", block: AMETHYST_BLOCK, drop: AMETHYST_SHARD, value: 41200000000, price: 110000000000000, prestige: 14000}
+  - {name: "Obsidian Generator", block: OBSIDIAN, drop: ENDER_PEARL, value: 79000000000, price: 230000000000000, prestige: 15500}
+  - {name: "Crying Obsidian Generator", block: CRYING_OBSIDIAN, drop: GHAST_TEAR, value: 152000000000, price: 500000000000000, prestige: 16500}
+  - {name: "Netherite Generator", block: NETHERITE_BLOCK, drop: NETHERITE_SCRAP, value: 291000000000, price: 1.1E+15, prestige: 17500}
+  - {name: "Gilded Generator", block: GILDED_BLACKSTONE, drop: GOLDEN_APPLE, value: 559000000000, price: 2.3E+15, prestige: 19000}
+  - {name: "Nautilus Generator", block: LIGHT_BLUE_GLAZED_TERRACOTTA, drop: NAUTILUS_SHELL, value: 1070000000000, price: 5.0E+15, prestige: 20000}
+  - {name: "Trident Generator", block: CYAN_GLAZED_TERRACOTTA, drop: TRIDENT, value: 2060000000000, price: 1.1E+16, prestige: 21500}
+  - {name: "Purpur Generator", block: PURPUR_BLOCK, drop: CHORUS_FRUIT, value: 3960000000000, price: 2.3E+16, prestige: 23000}
+  - {name: "End Stone Generator", block: END_STONE_BRICKS, drop: ENDER_EYE, value: 7600000000000, price: 4.9E+16, prestige: 24500}
+  - {name: "Conduit Generator", block: BLUE_GLAZED_TERRACOTTA, drop: CONDUIT, value: 14600000000000, price: 1.1E+17, prestige: 26000}
+  # ---- Page 4 ----
+  - {name: "Deepslate Generator", block: DEEPSLATE_TILES, drop: COAL, value: 28000000000000, price: 2.3E+17, prestige: 27500}
+  - {name: "Sculk Generator", block: SCULK, drop: SCULK_VEIN, value: 53800000000000, price: 4.9E+17, prestige: 29000}
+  - {name: "Sculk Catalyst Generator", block: SCULK_CATALYST, drop: ECHO_SHARD, value: 103000000000000, price: 1.1E+18, prestige: 31000}
+  - {name: "Reinforced Generator", block: REINFORCED_DEEPSLATE, drop: RECOVERY_COMPASS, value: 198000000000000, price: 2.3E+18, prestige: 32500}
+  - {name: "Ochre Froglight Generator", block: OCHRE_FROGLIGHT, drop: GLOW_BERRIES, value: 381000000000000, price: 4.9E+18, prestige: 34500}
+  - {name: "Verdant Froglight Generator", block: VERDANT_FROGLIGHT, drop: SLIME_BALL, value: 731000000000000, price: 1.0E+19, prestige: 36500}
+  - {name: "Pearlescent Froglight Generator", block: PEARLESCENT_FROGLIGHT, drop: PHANTOM_MEMBRANE, value: 1.4E+15, price: 2.3E+19, prestige: 38000}
+  - {name: "Magma Generator", block: MAGMA_BLOCK, drop: MAGMA_CREAM, value: 2.7E+15, price: 4.9E+19, prestige: 40000}
+  - {name: "Shroomlight Generator", block: SHROOMLIGHT, drop: BLAZE_POWDER, value: 5.18E+15, price: 1.0E+20, prestige: 42000}
+  - {name: "Crimson Generator", block: CRIMSON_HYPHAE, drop: NETHER_WART, value: 9.94E+15, price: 2.2E+20, prestige: 44500}
+  - {name: "Warped Generator", block: WARPED_HYPHAE, drop: WARPED_FUNGUS, value: 1.91E+16, price: 4.8E+20, prestige: 46500}
+  - {name: "Basalt Generator", block: SMOOTH_BASALT, drop: BLAZE_ROD, value: 3.66E+16, price: 1.0E+21, prestige: 48500}
+  - {name: "Calcite Generator", block: CALCITE, drop: AMETHYST_CLUSTER, value: 7.03E+16, price: 2.2E+21, prestige: 51000}
+  - {name: "Tuff Generator", block: TUFF_BRICKS, drop: ARMADILLO_SCUTE, value: 1.35E+17, price: 4.8E+21, prestige: 53500}
+  - {name: "Budding Amethyst Generator", block: BUDDING_AMETHYST, drop: SHULKER_SHELL, value: 2.59E+17, price: 1.0E+22, prestige: 56000}
+  # ---- Page 5 ----
+  - {name: "Respawn Anchor Generator", block: RESPAWN_ANCHOR, drop: END_CRYSTAL, value: 4.98E+17, price: 2.2E+22, prestige: 58000}
+  - {name: "Lodestone Generator", block: LODESTONE, drop: NETHERITE_INGOT, value: 9.56E+17, price: 4.8E+22, prestige: 61000}
+  - {name: "Dragon's Breath Generator", block: PURPUR_PILLAR, drop: DRAGON_BREATH, value: 1.84E+18, price: 1.0E+23, prestige: 63500}
+  - {name: "Sky Pillar Generator", block: CHISELED_QUARTZ_BLOCK, drop: ELYTRA, value: 3.52E+18, price: 2.2E+23, prestige: 66000}
+  - {name: "Undying Generator", block: CHISELED_DEEPSLATE, drop: TOTEM_OF_UNDYING, value: 6.76E+18, price: 4.7E+23, prestige: 69000}
+  - {name: "Nether Star Generator", block: CHISELED_TUFF_BRICKS, drop: NETHER_STAR, value: 1.3E+19, price: 1.0E+24, prestige: 71500}
+  - {name: "Golden Apple Generator", block: HONEYCOMB_BLOCK, drop: ENCHANTED_GOLDEN_APPLE, value: 2.49E+19, price: 2.2E+24, prestige: 74500}
+  - {name: "Heavy Core Generator", block: WAXED_CHISELED_COPPER, drop: HEAVY_CORE, value: 4.79E+19, price: 4.7E+24, prestige: 77500}
+  - {name: "Creaking Generator", block: CREAKING_HEART, drop: RESIN_CLUMP, value: 9.19E+19, price: 1.0E+25, prestige: 80500}
+  - {name: "Mace Generator", block: RAW_GOLD_BLOCK, drop: MACE, value: 1.77E+20, price: 2.2E+25, prestige: 83500}
+  - {name: "Experience Generator", block: DEEPSLATE_EMERALD_ORE, drop: EXPERIENCE_BOTTLE, value: 3.39E+20, price: 4.7E+25, prestige: 86500}
+  - {name: "Ancient Generator", block: ANCIENT_DEBRIS, drop: NETHERITE_UPGRADE_SMITHING_TEMPLATE, value: 6.51E+20, price: 1.0E+26, prestige: 90000}
+  - {name: "Dragon Egg Generator", block: BEDROCK, drop: DRAGON_EGG, value: 1.25E+21, price: 2.2E+26, prestige: 93000}
+  - {name: "Echo Generator", block: SCULK_SHRIEKER, drop: DISC_FRAGMENT_5, value: 2.4E+21, price: 4.7E+26, prestige: 96500}
+  - {name: "Leviathan Generator", block: BEACON, drop: HEART_OF_THE_SEA, value: 4.61E+21, price: 1.0E+27, prestige: 100000}

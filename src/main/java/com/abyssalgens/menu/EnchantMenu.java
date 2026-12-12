@@ -305,11 +305,19 @@ public final class EnchantMenu extends Menu {
 
         List<String> lore = new ArrayList<>();
         lore.add(LINE);
-        lore.addAll(e.describe(level, plugin.rewards().mods(data, mode).enchantMulti()));
+        lore.addAll(e.describe(level, plugin.rewards().mods(data, mode).enchantMulti(), plugin.enchants().boostCap()));
+        // economy overhaul: what one proc is worth right now, and live charge / effect state
+        String worth = level > 0 ? payNow(data, e) : null;
+        if (worth != null) lore.add(worth);
+        if (e.kind() == com.abyssalgens.enchant.EnchantKind.CHARGE && level > 0) {
+            double secs = plugin.rewards().secondsLeft(viewer.getUniqueId(), e);
+            double pct = plugin.rewards().chargeProgress(viewer.getUniqueId(), e);
+            lore.add(secs > 0 ? "<#B388FF>▲ Running: " + Format.compact(Math.ceil(secs)) + "s left"
+                    : "<gray>Charge: " + bar(pct) + " <white>" + Math.round(pct * 100) + "%");
+        }
         if (e.kind() == com.abyssalgens.enchant.EnchantKind.KEY_FINDER) {
             var key = plugin.crates().key(e.key());
-            lore.add("<gray>Finds: " + (key == null ? "<red>unknown key '" + e.key() + "'" : key.styled()));
-            lore.add("<dark_gray>You have " + (key == null ? 0 : Format.full(data.keys(key.id()))) + " · open them in /crates");
+            lore.add("<dark_gray>You have " + (key == null ? 0 : Format.full(data.keys(key.id()))) + " " + (key == null ? "" : key.name()) + "s · open them in /crates");
         }
         if (e.kind() == com.abyssalgens.enchant.EnchantKind.MOMENTUM) {
             var m = plugin.momentum();
@@ -354,26 +362,50 @@ public final class EnchantMenu extends Menu {
         return plugin.models().apply(Items.icon(material, name, lore, maxed), plugin.models().enchant(e.id()));
     }
 
-    /** "≈ +2.6K XP per proc right now" for enchants that pay a multiple of your ore/crop/fish reward. */
+    /**
+     * "≈ +2.6K Tokens per proc right now": what one proc of a paying enchant is worth with every current multi
+     * (economy overhaul: covers blasts, layers, chains, jackpots, discovery and temporary effects).
+     */
     private String payNow(PlayerData data, Enchant e) {
-        Reward r;
+        int level = Math.max(1, data.enchant(e.id()));
+        double pf = com.abyssalgens.enchant.EnchantPrestige.factor(data, e) * e.milestonePower(level);
+        Reward main = switch (mode) {
+            case PICKAXE -> Reward.TOKENS;
+            case HOE -> Reward.XP;
+            case ROD -> Reward.PEARLS;
+        };
+        Reward r = main;
+        double units;
         switch (e.kind()) {
             case PROC_BONUS -> {
-                if (e.flat()) return null;
+                if (e.flat() || e.reward() == null || e.reward() == Reward.CREDITS) return null;
                 r = e.reward();
+                units = e.power() * pf;
             }
-            case EXPLOSION, LAYER, MULTIPLIER, MULTI_CATCH -> r = switch (mode) {
-                case PICKAXE -> Reward.TOKENS;
-                case HOE -> Reward.XP;
-                case ROD -> Reward.PEARLS;
-            };
+            case EXPLOSION -> units = e.blastBlocks(level) * pf * (1 + e.repeats(level));
+            case LAYER, MULTI_CATCH -> units = e.power() * pf;
+            case CHAIN -> units = e.power() * pf * com.abyssalgens.economy.EnchantMath.chainExpected(e.spreadAt(level), e.linksAt(level));
+            case JACKPOT -> units = e.power() * pf * (1 + e.repeats(level));
+            case DISCOVERY -> {
+                if (e.reward() == null) return null;
+                double amount = e.power() * pf * plugin.rewards().discoveryWorth(data, e.reward()) * plugin.multipliers().total(data, e.reward());
+                return amount <= 0 ? null : "<dark_gray>≈ " + e.reward().tag() + "+" + Format.compact(amount) + " " + e.reward().displayName() + " <dark_gray>per find right now";
+            }
+            case OVERCHARGE, CHARGE -> {
+                double x = 1 + (e.power() * pf - 1);
+                return "<dark_gray>≈ every reward <white>x" + Format.compact(x) + " <dark_gray>while it runs";
+            }
             default -> { return null; }
         }
-        // 25A: unitWorth also covers Shard procs (gameplay.yml shards per tier) and the hoe's Token procs (your ore)
-        double amount = plugin.rewards().unitWorth(data, mode, r) * e.power() * plugin.rewards().mods(data, mode).factor(r)
+        double amount = plugin.rewards().unitWorth(data, mode, r) * units * plugin.rewards().mods(data, mode).factor(r)
                 * plugin.multipliers().total(data, r);
         if (amount <= 0) return null;
         return "<dark_gray>≈ " + r.tag() + "+" + Format.compact(amount) + " " + r.displayName() + " <dark_gray>per proc right now";
+    }
+
+    private static String bar(double pct) {
+        int filled = (int) Math.round(Math.max(0, Math.min(1, pct)) * 10);
+        return "<#B388FF>" + "■".repeat(filled) + "<dark_gray>" + "■".repeat(10 - filled);
     }
 
     /** Phase 12B: clicking an enchant opens the upgrade picker (+1 ... +250 and Max). */
@@ -414,6 +446,15 @@ public final class EnchantMenu extends Menu {
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.7f, 1.3f);
         Text.send(plugin, viewer, "<gray>Upgraded <#4FC3F7><name><gray> to level <white><level> <dark_gray>(-⛃<cost>)",
                 Text.ph("name", e.name()), Text.ph("level", level + amount), Text.ph("cost", Format.compact(price)));
+        // economy overhaul: a milestone reached changes how the enchant works: say so
+        if (plugin.enchants().feedback("milestone-messages")) {
+            for (com.abyssalgens.economy.Milestone m : e.milestones()) {
+                if (m.level() <= level || m.level() > level + amount) continue;
+                Text.send(plugin, viewer, "<gradient:#FFD54F:#FF6D00><bold>MILESTONE!</bold></gradient> " + e.mark() + " <white>" + e.name()
+                        + " <gray>Lv " + m.level() + ": <#FFD54F>" + m.name() + " <dark_gray>(" + Enchant.milestoneText(m) + ")");
+                if (data.on(com.abyssalgens.data.Toggle.ENCHANT_EVENTS)) viewer.playSound(viewer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.5f);
+            }
+        }
         plugin.tools().refresh(viewer);
         return amount;
     }

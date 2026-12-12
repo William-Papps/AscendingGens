@@ -53,10 +53,15 @@ public final class IslandSettings {
         return page < pageNames.size() ? pageNames.get(page) : "Page " + (page + 1);
     }
 
+    /** Economy overhaul: Generator Overclock (generators.yml overclock). */
+    private final GenOverclock overclock;
+    public GenOverclock overclock() { return overclock; }
+
     public IslandSettings(AbyssalGens plugin) {
         this.plugin = plugin;
         this.islandsFile = new ConfigFile(plugin, "islands.yml");
         this.gensFile = new ConfigFile(plugin, "generators.yml");
+        this.overclock = new GenOverclock(plugin);
     }
 
     public void load() {
@@ -125,6 +130,7 @@ public final class IslandSettings {
         // (The 5x build used the key value-scale: 0.2; it's ignored now so files that got it still drop to 0.02.)
         valueScale = Math.max(0, g.getDouble("settings.drop-value-scale", 0.02));
         loadTiers(g.getMapList("tiers"));
+        overclock.load(g.getConfigurationSection("overclock")); // economy overhaul
     }
 
     private double upgradeCostMultiplier = 2.5;

@@ -226,6 +226,13 @@ public final class IslandListener implements Listener {
             return;
         }
         GenTier genTier = islands.settings().tier(tier);
+        // economy overhaul: a traded / gifted generator can't skip the prestige gate (prestige-locks)
+        if (data.prestige() < genTier.prestige()) {
+            event.setCancelled(true);
+            denyBar(player, "<red>" + genTier.name() + " needs Prestige " + com.abyssalgens.util.Format.full(genTier.prestige())
+                    + " (the island owner's).");
+            return;
+        }
 
         // 24D: a bundle places every generator it holds (what doesn't fit comes back as items)
         int count = islands.countOf(hand);

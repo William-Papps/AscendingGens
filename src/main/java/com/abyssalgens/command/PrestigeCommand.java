@@ -143,7 +143,7 @@ public final class PrestigeCommand implements TabExecutor {
             Text.send(plugin, player, "<gold>You are at the max prestige!");
             return;
         }
-        for (long n : new long[]{1, 10, 100, 1000}) {
+        for (long n : new long[]{1, 10, 100, 1000, 10000, 100000}) { // economy overhaul: O(1) bulk prices
             if (p + n > leveling.maxPrestige()) break;
             double[] c = leveling.costFor(p, n);
             boolean can = m >= c[0] && t >= c[1];

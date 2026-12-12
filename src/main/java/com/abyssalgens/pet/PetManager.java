@@ -53,6 +53,13 @@ public final class PetManager {
     private int followers;
     /** 29C: a pet's Money bonus is this share of its Token bonus (x9 Tokens = x3 Money at 0.25). */
     private double moneyShare = 0.25;
+    /** Economy overhaul: weight of the k-th best equipped pet (last value repeats). Empty = every slot counts fully. */
+    private java.util.List<Double> slotWeights = java.util.List.of();
+
+    public double slotWeight(int k) {
+        if (slotWeights.isEmpty()) return 1;
+        return Math.max(0, slotWeights.get(Math.min(k, slotWeights.size() - 1)));
+    }
 
     public PetManager(AbyssalGens plugin) {
         this.plugin = plugin;
@@ -80,6 +87,7 @@ public final class PetManager {
         forgeCost = Math.max(2, yaml.getInt("settings.forge-cost", 5));
         followers = Math.max(0, yaml.getInt("settings.followers", 3));
         moneyShare = Math.max(0, yaml.getDouble("settings.money-share", 0.25));
+        slotWeights = yaml.getDoubleList("settings.slot-weights");
 
         for (Map<?, ?> m : yaml.getMapList("forge-levels")) {
             levels.add(new ForgeLevel(levels.size(), String.valueOf(m.get("name")),
@@ -286,13 +294,18 @@ public final class PetManager {
     public double multi(PlayerData data) {
         double cached = data.petMultiCache();
         if (!Double.isNaN(cached)) return cached;
-        double bonus = 0;
+        // economy overhaul: the best pets count fully, extra slots count less (pets.yml settings.slot-weights), so
+        // 14 slots are clearly better than 4 without being 3.5x the pet multi
         int allowed = slots(data);
+        java.util.List<Double> values = new java.util.ArrayList<>();
         int i = 0;
         for (String key : data.equippedPets()) {
             if (i++ >= allowed) break;
-            bonus += value(key) - 1;
+            values.add(value(key) - 1);
         }
+        values.sort(java.util.Collections.reverseOrder());
+        double bonus = 0;
+        for (int k = 0; k < values.size(); k++) bonus += values.get(k) * slotWeight(k);
         double sum = 1 + bonus * powerFactor(data);
         data.petMultiCache(sum);
         return sum;

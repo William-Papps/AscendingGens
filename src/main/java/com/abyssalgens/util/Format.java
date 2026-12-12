@@ -25,6 +25,8 @@ public final class Format {
         double abs = Math.abs(value);
         if (abs < 1000) return sign + SHORT.get().format(abs);
 
+        // economy overhaul: past the last suffix (1e93+) show scientific notation instead of "1000000Tg"
+        if (abs >= 1e96) return sign + String.format(Locale.ROOT, "%.2fe%d", abs / Math.pow(10, Math.floor(Math.log10(abs))), (int) Math.floor(Math.log10(abs)));
         int index = Math.min((int) (Math.log10(abs) / 3), SUFFIXES.length - 1);
         double scaled = abs / Math.pow(1000, index);
         // 999.999K rounds to "1000K" -> bump to "1M"

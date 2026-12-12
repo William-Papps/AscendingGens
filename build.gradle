@@ -10,17 +10,56 @@ repositories {
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
 }
 
+// Economy overhaul: the simulator lives in its own source set (sim/src). It uses the plugin's own economy classes
+// (com.abyssalgens.economy) and the same YAML parser, but is never packed into the plugin jar.
+sourceSets {
+    sim {
+        java.srcDir 'sim/src'
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    simImplementation.extendsFrom compileOnly
+    simRuntimeOnly.extendsFrom compileOnly
+    testImplementation.extendsFrom compileOnly
+}
+
 dependencies {
     // Paper API for Minecraft 1.21.11 (provided by the server at runtime)
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
     // LuckPerms API (optional soft-depend, used for the Rank line)
     compileOnly 'net.luckperms:api:5.4'
+
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    testImplementation sourceSets.sim.output
 }
 
 // Paper 1.21.11 runs on Java 21, so compile for Java 21 even if IntelliJ uses a newer JDK.
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
+}
+
+test {
+    useJUnitPlatform()
+    maxHeapSize = '1g'
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}
+
+// gradlew simulate                                    -> new economy (src/main/resources), sim/results/new
+// gradlew simulate --args="--config sim/baseline-config --label baseline"
+tasks.register('simulate', JavaExec) {
+    group = 'verification'
+    description = 'Runs the 14-day economy simulation and writes sim/results/<label>/summary.md'
+    classpath = sourceSets.sim.runtimeClasspath
+    mainClass = 'com.abyssalgens.sim.Sim'
+    workingDir = projectDir
+    maxHeapSize = '2g'
 }
 
 processResources {

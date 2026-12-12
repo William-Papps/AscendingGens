@@ -115,6 +115,19 @@ public final class EnchantSymbols {
         put("⛵", "trawler");
         put("▲", "feeding_frenzy");
         put("۞", "abyssal_call");
+        // ---------------- economy overhaul (new enchants)
+        put("⚡", "overcharge");
+        put("☢", "chain_reaction");
+        put("◌", "echo", "siren_song");
+        put("⚒", "demolition");
+        put("⛧", "abyssal_surge");
+        put("❁", "seed_pouch");
+        put("☾", "harvest_moon");
+        put("⚘", "demeters_gift");
+        put("♒", "leviathans_call");
+        put("☘", "lucky_catch");
+        put("▲", "feeding_frenzy", "fertilizer");
+        put("⚷", "pickaxe_common_keys", "hoe_common_keys", "rod_common_keys");
     }
 
     private EnchantSymbols() {}
@@ -131,6 +144,14 @@ public final class EnchantSymbols {
             case LURE -> "⌡";
             case MULTI_CATCH -> "⌗";
             case MOMENTUM -> "⚡";
+            case JACKPOT -> "⛀";
+            case CHAIN -> "☢";
+            case OVERCHARGE -> "▲";
+            case CHARGE -> "⛧";
+            case ECHO -> "◌";
+            case AMPLIFY -> "⚒";
+            case DISCOVERY -> "▤";
+            case LUCK -> "☘";
             default -> "✦";
         };
     }
@@ -153,6 +174,13 @@ public final class EnchantSymbols {
             case OVERLOAD -> "#FF5252";
             case LURE, MULTI_CATCH -> "#40C4FF";
             case MOMENTUM -> "#FF9E40";
+            case JACKPOT -> "#FFD740";
+            case CHAIN -> "#FF6E40";
+            case OVERCHARGE -> "#FFEA00";
+            case CHARGE -> "#B388FF";
+            case ECHO -> "#80DEEA";
+            case AMPLIFY -> "#FFAB40";
+            case LUCK -> "#69F0AE";
             default -> e.reward() == null ? "#FFFFFF" : e.reward().tag().replace("<", "").replace(">", "");
         };
     }

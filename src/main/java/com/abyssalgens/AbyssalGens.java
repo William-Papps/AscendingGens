@@ -128,6 +128,7 @@ public final class AbyssalGens extends JavaPlugin {
         leveling = new Leveling(this);
         multipliers = new Multipliers(this);
         multipliers.register(islands.upgradeSource());
+        multipliers.register(islandSettings.overclock().source()); // economy overhaul: Generator Overclock
         com.abyssalgens.data.PlayerData.earnListener = islands::earned;
         pets = new com.abyssalgens.pet.PetManager(this);
         pets.load();
@@ -159,6 +160,7 @@ public final class AbyssalGens extends JavaPlugin {
         views = new MineViews(this);
         regen = new RegenManager(this);
         rewards = new RewardEngine(this);
+        getServer().getPluginManager().registerEvents(rewards, this); // economy overhaul: drops temporary enchant state on quit
         summary = new com.abyssalgens.gameplay.EarningsSummary(this);
         tutorial = new com.abyssalgens.tutorial.Tutorial(this);
         abilities = new com.abyssalgens.ability.Abilities(this);

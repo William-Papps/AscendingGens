@@ -30,6 +30,12 @@ public final class EnchantRegistry {
     private final Map<ToolMode, Enchant> momentum = new EnumMap<>(ToolMode.class);
     private double maxProcChance = 2.5;
     private double momentumResetMinutes = 5;
+    /** Economy overhaul: proc-chance boosts can multiply an enchant's own cap by at most this. */
+    private double boostCap = 2;
+    /** Economy overhaul: old enchant prices (id -> {cost, inc}) for the one-time v24 refund. */
+    private final Map<String, double[]> oldPrices = new HashMap<>();
+    private int migrationVersion = 0;
+    private org.bukkit.configuration.ConfigurationSection feedback;
 
     public EnchantRegistry(AbyssalGens plugin) {
         this.plugin = plugin;
@@ -43,6 +49,14 @@ public final class EnchantRegistry {
         YamlConfiguration enchantYaml = enchantFile.loadVersioned();
         maxProcChance = Math.max(0, enchantYaml.getDouble("max-proc-chance", 2.5));
         momentumResetMinutes = Math.max(0.1, enchantYaml.getDouble("momentum-reset-minutes", 5));
+        boostCap = Math.max(1, enchantYaml.getDouble("proc-boost-cap", 2));
+        feedback = enchantYaml.getConfigurationSection("feedback");
+        oldPrices.clear();
+        migrationVersion = enchantYaml.getInt("migration.version", 0);
+        for (Map<?, ?> m : enchantYaml.getMapList("migration.old-prices")) {
+            String oid = str(m, "id", null);
+            if (oid != null) oldPrices.put(oid, new double[]{num(m, "cost", 0), num(m, "inc", 0.02), num(m, "max", 1000)});
+        }
 
         for (ToolMode mode : ToolMode.values()) {
             List<Enchant> list = new ArrayList<>();
@@ -104,6 +118,42 @@ public final class EnchantRegistry {
         return refund;
     }
 
+    /**
+     * Economy overhaul (enchants.yml migration.version, v24): the enchant list was rebuilt and most mechanics changed,
+     * so EVERY enchant level and enchant-prestige star bought before is refunded at the price the player paid (the old
+     * arithmetic formula from migration.old-prices) and cleared. Runs once per player. Returns the Tokens refunded
+     * (0 if there was nothing to refund, -1 if the player was already migrated).
+     */
+    public double migrateEconomy(com.abyssalgens.data.PlayerData data) {
+        if (migrationVersion <= 0 || data.economyVersion() >= migrationVersion) return -1;
+        double refund = 0;
+        for (Map.Entry<String, Integer> e : new HashMap<>(data.enchants()).entrySet()) {
+            double[] old = oldPrices.get(e.getKey());
+            int level = e.getValue();
+            if (old != null && level > 0) refund += oldCost(old, 0, level);
+            int stars = data.enchantPrestige(e.getKey());
+            if (old != null && stars > 0) {
+                double full = oldCost(old, 0, (int) old[2]);
+                for (int s = 1; s <= Math.min(5, stars); s++) refund += full * Math.pow(4, s);
+            }
+            data.enchant(e.getKey(), 0);
+        }
+        for (String id : new ArrayList<>(data.enchantPrestiges().keySet())) data.enchantPrestige(id, 0);
+        data.economyVersion(migrationVersion);
+        refund = com.abyssalgens.economy.Num.amount(refund);
+        // set(), not add(): a refund isn't "earned" (island top)
+        if (refund > 0) data.set(com.abyssalgens.currency.Currency.TOKENS, data.get(com.abyssalgens.currency.Currency.TOKENS) + refund);
+        return refund;
+    }
+
+    /** Old arithmetic price of levels from+1 .. from+count: cost x count + cost x inc x steps. */
+    private static double oldCost(double[] old, int from, int count) {
+        double steps = (double) count * from + (double) count * (count - 1) / 2.0;
+        return old[0] * count + old[0] * old[1] * steps;
+    }
+
+    public int migrationVersion() { return migrationVersion; }
+
     public List<Enchant> enchants(ToolMode mode) { return enchants.getOrDefault(mode, List.of()); }
 
     /** The enchants of one tier, in file order (at most 8). */
@@ -116,16 +166,23 @@ public final class EnchantRegistry {
     /** The Momentum enchant of this tool, or null. */
     public Enchant momentum(ToolMode mode) { return momentum.get(mode); }
     public double maxProcChance() { return maxProcChance; }
+    public double boostCap() { return boostCap; }
+    /** enchants.yml feedback.KEY (true if missing). */
+    public boolean feedback(String key) { return feedback == null || feedback.getBoolean(key, true); }
+    public double feedbackNumber(String key, double def) { return feedback == null ? def : feedback.getDouble(key, def); }
     public double momentumResetMinutes() { return momentumResetMinutes; }
 
     /** Menu order inside a tier: boosts, bonus procs, area procs, multipliers, then the rest. Key Finder last. */
     private static int slotRank(Enchant e) {
         return switch (e.kind()) {
-            case BOOST -> 0;
+            case BOOST, LUCK -> 0;
             case PROC_BONUS -> e.reward() == com.abyssalgens.currency.Reward.CREDITS ? 2 : 1;
             case EXPLOSION, MULTI_CATCH -> 3;
-            case LAYER -> 4;
-            case MULTIPLIER -> 5;
+            case LAYER, CHAIN -> 4;
+            case MULTIPLIER, JACKPOT -> 5;
+            case DISCOVERY -> 2;
+            case OVERCHARGE, CHARGE -> 7;
+            case ECHO, AMPLIFY -> 8;
             case LURE -> 6;
             case OVERLOAD, CHARITY, DISCOUNT -> 8;
             case MOMENTUM -> 9;
@@ -162,12 +219,33 @@ public final class EnchantRegistry {
                 : Math.max(1, Math.min(TIERS, (int) num(map, "tier", defaultTier)));
         // no proc can ever go over max-proc-chance (2.5%)
         double cap = Math.min(maxProcChance, num(map, "cap", maxProcChance));
+        // economy overhaul: mechanic fields and milestones
+        java.util.List<com.abyssalgens.economy.Milestone> milestones = new ArrayList<>();
+        if (map.get("milestones") instanceof List<?> list) {
+            for (Object o : list) {
+                if (!(o instanceof Map<?, ?> mm)) continue;
+                var effect = com.abyssalgens.economy.Milestone.Effect.parse(str(mm, "effect", ""));
+                if (effect == null) {
+                    plugin.getLogger().warning("Enchant '" + id + "' has a milestone with an unknown effect: " + mm.get("effect"));
+                    continue;
+                }
+                milestones.add(new com.abyssalgens.economy.Milestone((int) num(mm, "level", 1), effect, num(mm, "value", 1), str(mm, "name", "Milestone")));
+            }
+        }
+        Map<String, Integer> keys = new HashMap<>();
+        if (map.get("keys") instanceof Map<?, ?> km) {
+            for (Map.Entry<?, ?> e : km.entrySet()) if (e.getValue() instanceof Number n) keys.put(String.valueOf(e.getKey()), n.intValue());
+        }
+        Enchant.Mechanics mech = new Enchant.Mechanics(num(map, "growth", 0), num(map, "radius", 0), (int) num(map, "links", 0),
+                num(map, "spread", 0), num(map, "duration", 0), num(map, "actions", 0), num(map, "threshold", 0),
+                num(map, "charge", 0), num(map, "proc-boost", 1), str(map, "target", null), num(map, "pity", 0),
+                num(map, "pity-max", 1), keys, milestones);
         return new Enchant(id, str(map, "name", id), mode, tier, kind, reward,
                 (int) num(map, "max", 1000), num(map, "cost", 100), num(map, "inc", 0.02),
                 num(map, "value", 0), num(map, "chance", 0), cap, num(map, "power", 1),
                 Boolean.TRUE.equals(map.get("flat")), (int) num(map, "prestige", 0), icon,
                 str(map, "key", null), str(map, "type", null), str(map, "desc", null),
-                str(map, "symbol", EnchantSymbols.get(id, kind)));
+                str(map, "symbol", EnchantSymbols.get(id, kind)), mech);
     }
 
     private static Material defaultIcon(EnchantKind kind, Reward reward) {

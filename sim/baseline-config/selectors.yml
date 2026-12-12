@@ -1,0 +1,146 @@
+# =========================================================
+#            ABYSSAL GENS - Selector tiers (NPCs)
+# 38 ores, 38 crops (crops, saplings and corals) and 45 fish. Higher tiers unlock with Prestige, all the way to P10,000.
+# v4 (15B): every unlock spread out to Prestige 1,000,000 (old prestige ^ 1.2).
+# v5 (16A): every tier pays 1.2x the one before it (x1, x1.2, x1.44 ...). Leviathan Core is Crying Obsidian (Beacons lagged).
+# v6 (19A): every unlock re-spread on a smooth curve up to Prestige 250,000 (the gaps grow steadily, no big jumps at the end).
+# v7 (30B): every unlock is 1/25 of v6, so the last ore, crop and fish unlock at Prestige 10,000 (same smooth curve).
+# Your selected tier decides what every block / crop / catch pays, AND what the mine / farm
+# looks like to you (block:). Everyone sees their own ore and crop.
+#   Mining  = Tokens + some XP     Farming = lots of XP + some Tokens     Fishing = Pearls only
+# =========================================================
+
+# Bumped when this file's layout changes. An older selectors.yml is backed up and replaced automatically.
+# v8: ores pay Tokens from 10 (Coal), each ore 1.25x the one before. Crops and fish unchanged.
+# v9: Coal pays 5 Tokens, each ore 1.25x the one before.
+# v11: only real crops (wheat, carrots, potatoes, beetroots, melon, pumpkin, sugar cane, sweet berries, nether wart,
+#      torchflower), spread out from P0 to P10,000 with the same rewards as before at each prestige.
+#      Hitting the block under a crop harvests it too, so every crop has a 2-block-tall hitbox.
+# v12: 38 crops again: 8 crops, bamboo and 9 saplings, then 20 corals (dead corals and fans, then live ones).
+#      No melons or pumpkins. Same unlocks and rewards as the original 38-crop list.
+version: 12
+ore:
+  coal: {name: "Coal", icon: COAL_ORE, block: COAL_ORE, prestige: 0, rewards: {TOKENS: 5, XP: 0.25}}
+  copper: {name: "Copper", icon: COPPER_ORE, block: COPPER_ORE, prestige: 7, rewards: {TOKENS: 6.25, XP: 0.3}}
+  iron: {name: "Iron", icon: IRON_ORE, block: IRON_ORE, prestige: 29, rewards: {TOKENS: 7.81, XP: 0.36}}
+  gold: {name: "Gold", icon: GOLD_ORE, block: GOLD_ORE, prestige: 64, rewards: {TOKENS: 9.77, XP: 0.432}}
+  redstone: {name: "Redstone", icon: REDSTONE_ORE, block: REDSTONE_ORE, prestige: 116, rewards: {TOKENS: 12.2, XP: 0.518}}
+  lapis: {name: "Lapis", icon: LAPIS_ORE, block: LAPIS_ORE, prestige: 184, rewards: {TOKENS: 15.3, XP: 0.622}}
+  emerald: {name: "Emerald", icon: EMERALD_ORE, block: EMERALD_ORE, prestige: 264, rewards: {TOKENS: 19.1, XP: 0.746}}
+  diamond: {name: "Diamond", icon: DIAMOND_ORE, block: DIAMOND_ORE, prestige: 356, rewards: {TOKENS: 23.8, XP: 0.896}}
+  quartz: {name: "Quartz", icon: NETHER_QUARTZ_ORE, block: NETHER_QUARTZ_ORE, prestige: 480, rewards: {TOKENS: 29.8, XP: 1.07}}
+  deep_coal: {name: "Deep Coal", icon: DEEPSLATE_COAL_ORE, block: DEEPSLATE_COAL_ORE, prestige: 600, rewards: {TOKENS: 37.3, XP: 1.29}}
+  deep_iron: {name: "Deep Iron", icon: DEEPSLATE_IRON_ORE, block: DEEPSLATE_IRON_ORE, prestige: 720, rewards: {TOKENS: 46.6, XP: 1.55}}
+  deep_gold: {name: "Deep Gold", icon: DEEPSLATE_GOLD_ORE, block: DEEPSLATE_GOLD_ORE, prestige: 880, rewards: {TOKENS: 58.2, XP: 1.86}}
+  deep_redstone: {name: "Deep Redstone", icon: DEEPSLATE_REDSTONE_ORE, block: DEEPSLATE_REDSTONE_ORE, prestige: 1040, rewards: {TOKENS: 72.8, XP: 2.23}}
+  deep_emerald: {name: "Deep Emerald", icon: DEEPSLATE_EMERALD_ORE, block: DEEPSLATE_EMERALD_ORE, prestige: 1240, rewards: {TOKENS: 90.9, XP: 2.67}}
+  deep_diamond: {name: "Deep Diamond", icon: DEEPSLATE_DIAMOND_ORE, block: DEEPSLATE_DIAMOND_ORE, prestige: 1440, rewards: {TOKENS: 114, XP: 3.21}}
+  ancient_debris: {name: "Ancient Debris", icon: ANCIENT_DEBRIS, block: ANCIENT_DEBRIS, prestige: 1640, rewards: {TOKENS: 142, XP: 3.85}}
+  coal_block: {name: "Coal Block", icon: COAL_BLOCK, block: COAL_BLOCK, prestige: 1880, rewards: {TOKENS: 178, XP: 4.62}}
+  raw_iron: {name: "Raw Iron", icon: RAW_IRON_BLOCK, block: RAW_IRON_BLOCK, prestige: 2120, rewards: {TOKENS: 222, XP: 5.55}}
+  raw_gold: {name: "Raw Gold", icon: RAW_GOLD_BLOCK, block: RAW_GOLD_BLOCK, prestige: 2360, rewards: {TOKENS: 278, XP: 6.66}}
+  iron_block: {name: "Iron Block", icon: IRON_BLOCK, block: IRON_BLOCK, prestige: 2640, rewards: {TOKENS: 347, XP: 7.99}}
+  gold_block: {name: "Gold Block", icon: GOLD_BLOCK, block: GOLD_BLOCK, prestige: 2920, rewards: {TOKENS: 434, XP: 9.58}}
+  redstone_block: {name: "Redstone Block", icon: REDSTONE_BLOCK, block: REDSTONE_BLOCK, prestige: 3240, rewards: {TOKENS: 542, XP: 11.5}}
+  lapis_block: {name: "Lapis Block", icon: LAPIS_BLOCK, block: LAPIS_BLOCK, prestige: 3520, rewards: {TOKENS: 678, XP: 13.8}}
+  quartz_block: {name: "Quartz Block", icon: QUARTZ_BLOCK, block: QUARTZ_BLOCK, prestige: 3880, rewards: {TOKENS: 847, XP: 16.6}}
+  emerald_block: {name: "Emerald Block", icon: EMERALD_BLOCK, block: EMERALD_BLOCK, prestige: 4200, rewards: {TOKENS: 1060, XP: 19.9}}
+  diamond_block: {name: "Diamond Block", icon: DIAMOND_BLOCK, block: DIAMOND_BLOCK, prestige: 4600, rewards: {TOKENS: 1320, XP: 23.8}}
+  amethyst: {name: "Amethyst", icon: AMETHYST_BLOCK, block: AMETHYST_BLOCK, prestige: 5000, rewards: {TOKENS: 1650, XP: 28.6}}
+  obsidian: {name: "Obsidian", icon: OBSIDIAN, block: OBSIDIAN, prestige: 5400, rewards: {TOKENS: 2070, XP: 34.3}}
+  netherite: {name: "Netherite", icon: NETHERITE_BLOCK, block: NETHERITE_BLOCK, prestige: 5800, rewards: {TOKENS: 2580, XP: 41.2}}
+  prismarine: {name: "Prismarine", icon: PRISMARINE, block: PRISMARINE, prestige: 6200, rewards: {TOKENS: 3230, XP: 49.5}}
+  prismarine_bricks: {name: "Prismarine Bricks", icon: PRISMARINE_BRICKS, block: PRISMARINE_BRICKS, prestige: 6600, rewards: {TOKENS: 4040, XP: 59.3}}
+  dark_prismarine: {name: "Dark Prismarine", icon: DARK_PRISMARINE, block: DARK_PRISMARINE, prestige: 7000, rewards: {TOKENS: 5050, XP: 71.2}}
+  sea_lantern: {name: "Sea Lantern", icon: SEA_LANTERN, block: SEA_LANTERN, prestige: 7400, rewards: {TOKENS: 6310, XP: 85.5}}
+  budding_amethyst: {name: "Budding Amethyst", icon: BUDDING_AMETHYST, block: BUDDING_AMETHYST, prestige: 8000, rewards: {TOKENS: 7890, XP: 103}}
+  magma_core: {name: "Magma Core", icon: MAGMA_BLOCK, block: MAGMA_BLOCK, prestige: 8400, rewards: {TOKENS: 9860, XP: 123}}
+  abyssal_sculk: {name: "Abyssal Sculk", icon: SCULK, block: SCULK, prestige: 9000, rewards: {TOKENS: 12300, XP: 148}}
+  abyss_stone: {name: "Abyss Stone", icon: REINFORCED_DEEPSLATE, block: REINFORCED_DEEPSLATE, prestige: 9400, rewards: {TOKENS: 15400, XP: 177}}
+  leviathan_core: {name: "Leviathan Core", icon: CRYING_OBSIDIAN, block: CRYING_OBSIDIAN, prestige: 10000, rewards: {TOKENS: 19300, XP: 213}}
+
+crop:
+  wheat: {name: "Wheat", icon: WHEAT, block: WHEAT, prestige: 0, rewards: {XP: 2, TOKENS: 0.4}}
+  carrots: {name: "Carrots", icon: CARROT, block: CARROTS, prestige: 7, rewards: {XP: 2.4, TOKENS: 0.48}}
+  potatoes: {name: "Potatoes", icon: POTATO, block: POTATOES, prestige: 29, rewards: {XP: 2.88, TOKENS: 0.576}}
+  beetroots: {name: "Beetroots", icon: BEETROOT, block: BEETROOTS, prestige: 64, rewards: {XP: 3.46, TOKENS: 0.691}}
+  sugar_cane: {name: "Sugar Cane", icon: SUGAR_CANE, block: SUGAR_CANE, prestige: 116, rewards: {XP: 4.15, TOKENS: 0.829}}
+  sweet_berries: {name: "Sweet Berries", icon: SWEET_BERRIES, block: SWEET_BERRY_BUSH, prestige: 184, rewards: {XP: 4.98, TOKENS: 0.995}}
+  nether_wart: {name: "Nether Wart", icon: NETHER_WART, block: NETHER_WART, prestige: 264, rewards: {XP: 5.97, TOKENS: 1.19}}
+  torchflower: {name: "Torchflower", icon: TORCHFLOWER_SEEDS, block: TORCHFLOWER_CROP, prestige: 356, rewards: {XP: 7.17, TOKENS: 1.43}}
+  bamboo_shoot: {name: "Bamboo Shoot", icon: BAMBOO, block: BAMBOO_SAPLING, prestige: 480, rewards: {XP: 8.6, TOKENS: 1.72}}
+  oak_sapling: {name: "Oak Sapling", icon: OAK_SAPLING, block: OAK_SAPLING, prestige: 600, rewards: {XP: 10.3, TOKENS: 2.06}}
+  birch_sapling: {name: "Birch Sapling", icon: BIRCH_SAPLING, block: BIRCH_SAPLING, prestige: 720, rewards: {XP: 12.4, TOKENS: 2.48}}
+  spruce_sapling: {name: "Spruce Sapling", icon: SPRUCE_SAPLING, block: SPRUCE_SAPLING, prestige: 880, rewards: {XP: 14.9, TOKENS: 2.97}}
+  jungle_sapling: {name: "Jungle Sapling", icon: JUNGLE_SAPLING, block: JUNGLE_SAPLING, prestige: 1040, rewards: {XP: 17.8, TOKENS: 3.57}}
+  acacia_sapling: {name: "Acacia Sapling", icon: ACACIA_SAPLING, block: ACACIA_SAPLING, prestige: 1240, rewards: {XP: 21.4, TOKENS: 4.28}}
+  dark_oak_sapling: {name: "Dark Oak Sapling", icon: DARK_OAK_SAPLING, block: DARK_OAK_SAPLING, prestige: 1440, rewards: {XP: 25.7, TOKENS: 5.14}}
+  cherry_sapling: {name: "Cherry Sapling", icon: CHERRY_SAPLING, block: CHERRY_SAPLING, prestige: 1640, rewards: {XP: 30.8, TOKENS: 6.16}}
+  pale_oak_sapling: {name: "Pale Oak Sapling", icon: PALE_OAK_SAPLING, block: PALE_OAK_SAPLING, prestige: 1880, rewards: {XP: 37, TOKENS: 7.4}}
+  mangrove_propagule: {name: "Mangrove Propagule", icon: MANGROVE_PROPAGULE, block: MANGROVE_PROPAGULE, prestige: 2120, rewards: {XP: 44.4, TOKENS: 8.87}}
+  dead_tube_coral: {name: "Dead Tube Coral", icon: DEAD_TUBE_CORAL, block: DEAD_TUBE_CORAL, prestige: 2360, rewards: {XP: 53.2, TOKENS: 10.6}}
+  dead_brain_coral: {name: "Dead Brain Coral", icon: DEAD_BRAIN_CORAL, block: DEAD_BRAIN_CORAL, prestige: 2640, rewards: {XP: 63.9, TOKENS: 12.8}}
+  dead_bubble_coral: {name: "Dead Bubble Coral", icon: DEAD_BUBBLE_CORAL, block: DEAD_BUBBLE_CORAL, prestige: 2920, rewards: {XP: 76.7, TOKENS: 15.3}}
+  dead_fire_coral: {name: "Dead Fire Coral", icon: DEAD_FIRE_CORAL, block: DEAD_FIRE_CORAL, prestige: 3240, rewards: {XP: 92, TOKENS: 18.4}}
+  dead_horn_coral: {name: "Dead Horn Coral", icon: DEAD_HORN_CORAL, block: DEAD_HORN_CORAL, prestige: 3520, rewards: {XP: 110, TOKENS: 22.1}}
+  dead_tube_fan: {name: "Dead Tube Fan", icon: DEAD_TUBE_CORAL_FAN, block: DEAD_TUBE_CORAL_FAN, prestige: 3880, rewards: {XP: 132, TOKENS: 26.5}}
+  dead_brain_fan: {name: "Dead Brain Fan", icon: DEAD_BRAIN_CORAL_FAN, block: DEAD_BRAIN_CORAL_FAN, prestige: 4200, rewards: {XP: 159, TOKENS: 31.8}}
+  dead_bubble_fan: {name: "Dead Bubble Fan", icon: DEAD_BUBBLE_CORAL_FAN, block: DEAD_BUBBLE_CORAL_FAN, prestige: 4600, rewards: {XP: 191, TOKENS: 38.2}}
+  dead_fire_fan: {name: "Dead Fire Fan", icon: DEAD_FIRE_CORAL_FAN, block: DEAD_FIRE_CORAL_FAN, prestige: 5000, rewards: {XP: 229, TOKENS: 45.8}}
+  dead_horn_fan: {name: "Dead Horn Fan", icon: DEAD_HORN_CORAL_FAN, block: DEAD_HORN_CORAL_FAN, prestige: 5400, rewards: {XP: 275, TOKENS: 54.9}}
+  tube_coral: {name: "Tube Coral", icon: TUBE_CORAL, block: TUBE_CORAL, prestige: 5800, rewards: {XP: 330, TOKENS: 65.9}}
+  brain_coral: {name: "Brain Coral", icon: BRAIN_CORAL, block: BRAIN_CORAL, prestige: 6200, rewards: {XP: 396, TOKENS: 79.1}}
+  bubble_coral: {name: "Bubble Coral", icon: BUBBLE_CORAL, block: BUBBLE_CORAL, prestige: 6600, rewards: {XP: 475, TOKENS: 95}}
+  fire_coral: {name: "Fire Coral", icon: FIRE_CORAL, block: FIRE_CORAL, prestige: 7000, rewards: {XP: 570, TOKENS: 114}}
+  horn_coral: {name: "Horn Coral", icon: HORN_CORAL, block: HORN_CORAL, prestige: 7400, rewards: {XP: 684, TOKENS: 137}}
+  tube_fan: {name: "Tube Coral Fan", icon: TUBE_CORAL_FAN, block: TUBE_CORAL_FAN, prestige: 8000, rewards: {XP: 820, TOKENS: 164}}
+  brain_fan: {name: "Brain Coral Fan", icon: BRAIN_CORAL_FAN, block: BRAIN_CORAL_FAN, prestige: 8400, rewards: {XP: 984, TOKENS: 197}}
+  bubble_fan: {name: "Bubble Coral Fan", icon: BUBBLE_CORAL_FAN, block: BUBBLE_CORAL_FAN, prestige: 9000, rewards: {XP: 1180, TOKENS: 236}}
+  fire_fan: {name: "Fire Coral Fan", icon: FIRE_CORAL_FAN, block: FIRE_CORAL_FAN, prestige: 9400, rewards: {XP: 1420, TOKENS: 284}}
+  horn_fan: {name: "Horn Coral Fan", icon: HORN_CORAL_FAN, block: HORN_CORAL_FAN, prestige: 10000, rewards: {XP: 1700, TOKENS: 340}}
+fish:
+  cod: {name: "Cod", icon: COD, zone: "Shallows", prestige: 0, rewards: {PEARLS: 1}}
+  salmon: {name: "Salmon", icon: SALMON, zone: "Shallows", prestige: 5, rewards: {PEARLS: 1.2}}
+  kelp_strand: {name: "Kelp Strand", icon: KELP, zone: "Shallows", prestige: 21, rewards: {PEARLS: 1.44}}
+  sea_grass: {name: "Sea Grass", icon: SEAGRASS, zone: "Shallows", prestige: 48, rewards: {PEARLS: 1.73}}
+  squid: {name: "Squid", icon: INK_SAC, zone: "Shallows", prestige: 84, rewards: {PEARLS: 2.07}}
+  dried_kelp: {name: "Dried Kelp", icon: DRIED_KELP, zone: "Kelp Forest", prestige: 128, rewards: {PEARLS: 2.49}}
+  tropical_fish: {name: "Tropical Fish", icon: TROPICAL_FISH, zone: "Kelp Forest", prestige: 184, rewards: {PEARLS: 2.99}}
+  sea_pickle: {name: "Sea Pickle", icon: SEA_PICKLE, zone: "Kelp Forest", prestige: 252, rewards: {PEARLS: 3.58}}
+  pufferfish: {name: "Pufferfish", icon: PUFFERFISH, zone: "Kelp Forest", prestige: 332, rewards: {PEARLS: 4.3}}
+  glow_squid: {name: "Glow Squid", icon: GLOW_INK_SAC, zone: "Kelp Forest", prestige: 400, rewards: {PEARLS: 5.16}}
+  tube_coral: {name: "Tube Coral", icon: TUBE_CORAL, zone: "Coral Reef", prestige: 520, rewards: {PEARLS: 6.19}}
+  brain_coral: {name: "Brain Coral", icon: BRAIN_CORAL, zone: "Coral Reef", prestige: 640, rewards: {PEARLS: 7.43}}
+  bubble_coral: {name: "Bubble Coral", icon: BUBBLE_CORAL, zone: "Coral Reef", prestige: 760, rewards: {PEARLS: 8.92}}
+  fire_coral: {name: "Fire Coral", icon: FIRE_CORAL, zone: "Coral Reef", prestige: 880, rewards: {PEARLS: 10.7}}
+  horn_coral: {name: "Horn Coral", icon: HORN_CORAL, zone: "Coral Reef", prestige: 1000, rewards: {PEARLS: 12.8}}
+  lily_pad: {name: "Lily Pad", icon: LILY_PAD, zone: "Lagoon", prestige: 1160, rewards: {PEARLS: 15.4}}
+  turtle_egg: {name: "Turtle Egg", icon: TURTLE_EGG, zone: "Lagoon", prestige: 1320, rewards: {PEARLS: 18.5}}
+  turtle_scute: {name: "Turtle Scute", icon: TURTLE_SCUTE, zone: "Lagoon", prestige: 1480, rewards: {PEARLS: 22.2}}
+  axolotl: {name: "Axolotl", icon: AXOLOTL_BUCKET, zone: "Lagoon", prestige: 1680, rewards: {PEARLS: 26.6}}
+  tadpole: {name: "Tadpole", icon: TADPOLE_BUCKET, zone: "Lagoon", prestige: 1880, rewards: {PEARLS: 31.9}}
+  sunken_coin: {name: "Sunken Coin", icon: GOLD_NUGGET, zone: "Shipwreck", prestige: 2080, rewards: {PEARLS: 38.3}}
+  lost_compass: {name: "Lost Compass", icon: COMPASS, zone: "Shipwreck", prestige: 2280, rewards: {PEARLS: 46}}
+  treasure_map: {name: "Treasure Map", icon: MAP, zone: "Shipwreck", prestige: 2520, rewards: {PEARLS: 55.2}}
+  captains_clock: {name: "Captain's Clock", icon: CLOCK, zone: "Shipwreck", prestige: 2720, rewards: {PEARLS: 66.2}}
+  sunken_chest: {name: "Sunken Chest", icon: CHEST, zone: "Shipwreck", prestige: 2960, rewards: {PEARLS: 79.5}}
+  prismarine_shard: {name: "Prismarine Shard", icon: PRISMARINE_SHARD, zone: "Open Ocean", prestige: 3240, rewards: {PEARLS: 95.4}}
+  prismarine_crystal: {name: "Prismarine Crystal", icon: PRISMARINE_CRYSTALS, zone: "Open Ocean", prestige: 3480, rewards: {PEARLS: 114}}
+  nautilus: {name: "Nautilus", icon: NAUTILUS_SHELL, zone: "Open Ocean", prestige: 3760, rewards: {PEARLS: 137}}
+  spyglass: {name: "Sailor's Spyglass", icon: SPYGLASS, zone: "Open Ocean", prestige: 4000, rewards: {PEARLS: 165}}
+  sea_sponge: {name: "Sea Sponge", icon: SPONGE, zone: "Open Ocean", prestige: 4400, rewards: {PEARLS: 198}}
+  lanternfish: {name: "Lanternfish", icon: GLOW_BERRIES, zone: "Twilight Zone", prestige: 4600, rewards: {PEARLS: 237}}
+  echo_eel: {name: "Echo Eel", icon: ECHO_SHARD, zone: "Twilight Zone", prestige: 5000, rewards: {PEARLS: 285}}
+  crystal_jelly: {name: "Crystal Jelly", icon: AMETHYST_SHARD, zone: "Twilight Zone", prestige: 5200, rewards: {PEARLS: 342}}
+  ghost_ray: {name: "Ghost Ray", icon: PHANTOM_MEMBRANE, zone: "Twilight Zone", prestige: 5600, rewards: {PEARLS: 410}}
+  black_pearl: {name: "Black Pearl", icon: ENDER_PEARL, zone: "Twilight Zone", prestige: 6000, rewards: {PEARLS: 492}}
+  anglerfish: {name: "Anglerfish", icon: SCULK_SENSOR, zone: "Midnight Zone", prestige: 6400, rewards: {PEARLS: 591}}
+  abyss_eye: {name: "Abyss Eye", icon: ENDER_EYE, zone: "Midnight Zone", prestige: 6600, rewards: {PEARLS: 709}}
+  giant_clam: {name: "Giant Clam", icon: SHULKER_SHELL, zone: "Midnight Zone", prestige: 7000, rewards: {PEARLS: 851}}
+  deep_compass: {name: "Deep Compass", icon: RECOVERY_COMPASS, zone: "Midnight Zone", prestige: 7400, rewards: {PEARLS: 1020}}
+  viperfish: {name: "Viperfish", icon: DRAGON_BREATH, zone: "Midnight Zone", prestige: 7800, rewards: {PEARLS: 1220}}
+  heart_of_the_sea: {name: "Heart of the Sea", icon: HEART_OF_THE_SEA, zone: "The Abyss", prestige: 8200, rewards: {PEARLS: 1470}}
+  conduit: {name: "Conduit", icon: CONDUIT, zone: "The Abyss", prestige: 8600, rewards: {PEARLS: 1760}}
+  trident: {name: "Trident", icon: TRIDENT, zone: "The Abyss", prestige: 9200, rewards: {PEARLS: 2120}}
+  star_of_the_deep: {name: "Star of the Deep", icon: NETHER_STAR, zone: "The Abyss", prestige: 9600, rewards: {PEARLS: 2540}}
+  leviathan_egg: {name: "Leviathan Egg", icon: DRAGON_EGG, zone: "The Abyss", prestige: 10000, rewards: {PEARLS: 3050}}

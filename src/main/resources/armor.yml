@@ -9,7 +9,9 @@
 # With the resource pack on, every set's helmet is a 3D hat and the other pieces have their own textures.
 # =========================================================
 # v3 (30B): every armor bonus is a third of v2 (bonus-scale): +90% -> +30%, x409 -> x137.
-version: 3
+# v4 (economy overhaul): each level costs 0.62% more than the last (was 0.38%): the last level is ~2e14 Shards
+#     (was ~2B), so maxing armor is an end-of-season goal instead of day 2-4.
+version: 4
 
 levels-per-piece: 10
 
@@ -27,9 +29,9 @@ max-multi:
   shards: 47.6
 
 # Shards for the next level = base-cost x cost-growth ^ (levels bought so far, over every set).
-# 25 Shards for the very first level, about 2B for the last one.
+# 25 Shards for the very first level, about 2e14 for the last one.
 base-cost: 25
-cost-growth: 1.0038
+cost-growth: 1.0062
 
 # Wear the current set as real armor (locked: it can't be taken off, dropped or lost).
 wear: true

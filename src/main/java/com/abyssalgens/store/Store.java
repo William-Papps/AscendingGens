@@ -89,6 +89,18 @@ public final class Store {
         plugin.multipliers().register(new Multipliers.Source() {
             @Override public String name() { return "Gamepasses"; }
             @Override public double get(PlayerData data, Reward reward) {
+                if (additive) {
+                    // economy overhaul (store.yml multi-stacking: ADD): rank and gamepass bonuses ADD inside the store
+                    // family (x3 rank + 2x pass = x4, not x6). The family still multiplies with every other source.
+                    Rank rank = rank(data);
+                    double r = rank == null ? 1 : rank.multi(reward);
+                    double bonus = 0;
+                    for (String id : data.gamepasses()) {
+                        Gamepass g = passes.get(id);
+                        if (g != null) bonus += g.multi(reward) - 1;
+                    }
+                    return r <= 0 ? 1 : (r + bonus) / r;
+                }
                 double m = 1;
                 for (String id : data.gamepasses()) {
                     Gamepass g = passes.get(id);
@@ -99,12 +111,16 @@ public final class Store {
         });
     }
 
+    /** Economy overhaul: store.yml multi-stacking ADD (rank + passes add up) or MULTIPLY (the old way). */
+    private boolean additive = true;
+
     public void load() {
         packs.clear();
         ranks.clear();
         rankGroups.clear();
         passes.clear();
         yaml = file.loadVersioned();
+        additive = !"MULTIPLY".equalsIgnoreCase(yaml.getString("multi-stacking", "ADD"));
 
         for (Map<?, ?> m : yaml.getMapList("credit-packs")) {
             Material icon = Material.matchMaterial(String.valueOf(m.get("icon")));

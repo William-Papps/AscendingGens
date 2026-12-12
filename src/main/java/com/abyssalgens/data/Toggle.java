@@ -21,7 +21,10 @@ public enum Toggle {
     SCOREBOARD(Material.OAK_SIGN, "Sidebar Scoreboard", "The scoreboard on the right of your screen."),
     BOOSTERS_TO_BACKPACK(Material.BUNDLE, "Crate Potions to Backpack", "Potions you win from crates go straight", "into your /boosterbackpack.", "Off = they go into your inventory."),
     GEN_SLOT_MESSAGES(false, Material.HOPPER, "Gen Slot Messages", "A chat line when a prestige gives", "you more Generator Slots. Off by default."),
-    AUTO_FORGE(false, Material.ANVIL, "Auto Merge Pets", "After every hatch, 5 of the same pet are", "merged into 1 of the next level by themselves", "(Golden, Rainbow, Void ...). Off by default.");
+    AUTO_FORGE(false, Material.ANVIL, "Auto Merge Pets", "After every hatch, 5 of the same pet are", "merged into 1 of the next level by themselves", "(Golden, Rainbow, Void ...). Off by default."),
+    // economy overhaul
+    JACKPOT_BROADCASTS(Material.GOLD_BLOCK, "Jackpot Announcements", "See when someone hits an enchant jackpot."),
+    ENCHANT_EVENTS(Material.END_CRYSTAL, "Enchant Event Titles", "A title and sound when Overcharge, Blood Moon,", "an Ultimate or an enchant milestone starts.", "Off = only the action bar shows it.");
 
     public final Material icon;
     public final String title;
