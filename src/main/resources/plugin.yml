@@ -71,6 +71,9 @@ commands:
     description: Claim the kit of your rank (rewards and cooldowns in the menu).
     usage: /kit [claim | list | <rank>]
     aliases: [kits, rankkit]
+  fx:
+    description: "AscendingGens technique animations: /fx quality full|reduced|minimal|off (admins: /fx stats, /fx test)."
+    usage: /fx quality <full|reduced|minimal|off>
   wipe:
     description: Wipe all of a player's stats (keeps ranks).
     permission: abyssalgens.admin
@@ -346,6 +349,9 @@ commands:
     permission: abyssalgens.admin
 
 permissions:
+  ascendinggens.fx.admin:
+    description: Use /fx stats and /fx test (animation framework diagnostics).
+    default: op
   abyssalgens.anticheat.alerts:
     description: Get anti-cheat alerts and use /ac (only this node; a staff rank doesn't give it).
     default: op

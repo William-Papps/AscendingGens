@@ -106,6 +106,8 @@ public final class AbyssalGens extends JavaPlugin {
     private com.abyssalgens.cosmetic.Cosmetics cosmetics;
     private com.abyssalgens.cosmetic.CosmeticAuction cosmeticAuction;
     private com.abyssalgens.ring.Rings rings;
+    /** AscendingGens: spiritual technique animation framework. */
+    private com.ascendinggens.fx.bukkit.FxDriver fx;
 
     @Override
     public void onEnable() {
@@ -366,6 +368,10 @@ public final class AbyssalGens extends JavaPlugin {
             }
         });
 
+        // AscendingGens: technique animation framework (budgets, quality settings, cleanup, /fx).
+        fx = new com.ascendinggens.fx.bukkit.FxDriver(this);
+        fx.start();
+        register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
         getLogger().info("Abyssal Gens core enabled.");
     }
 
@@ -396,6 +402,7 @@ public final class AbyssalGens extends JavaPlugin {
         if (leveling != null) leveling.shutdown();
         if (followers != null) followers.stop();
         if (petEggs != null) petEggs.shutdown();
+        if (fx != null) fx.stop();                 // AscendingGens: removes every effect entity
         if (regen != null) regen.restoreAll();
         com.abyssalgens.data.PlayerData.earnListener = null;
         if (islands != null) islands.shutdown();
@@ -490,6 +497,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.abyssalgens.cosmetic.Cosmetics cosmetics() { return cosmetics; }
     public com.abyssalgens.cosmetic.CosmeticAuction cosmeticAuction() { return cosmeticAuction; }
     public Multipliers multipliers() { return multipliers; }
+    public com.ascendinggens.fx.bukkit.FxDriver fx() { return fx; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

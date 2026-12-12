@@ -14,6 +14,12 @@ import java.util.Map;
  * Every global multiplier (prestige, rank, pets, gamepasses, boosters ...). All sources MULTIPLY together:
  * x2 prestige and x3 rank = x6. Omnitool enchant/perk boosts multiply on top of this (see RewardEngine).
  * Later systems register themselves with {@link #register(Source)}.
+ *
+ * <p>AscendingGens: the totals are now worked out by the central {@link com.ascendinggens.modifier.ModifierEngine}.
+ * Every legacy {@link Source} is registered as one MULTIPLICATIVE modifier, so the result is the same product as
+ * before. New progression systems (runes, bloodlines, artefacts ...) register a
+ * {@link com.ascendinggens.modifier.ModifierProvider} on {@link #engine()} instead, and normally use ADDITIVE modifiers
+ * in their own group (see docs/ARCHITECTURE.md, "Modifier framework").
  */
 public final class Multipliers {
 
@@ -25,6 +31,19 @@ public final class Multipliers {
 
     private final AbyssalGens plugin;
     private final List<Source> sources = new ArrayList<>();
+    /** AscendingGens: the central modifier engine (stat ids are the lower-case Reward names, e.g. "money"). */
+    private final com.ascendinggens.modifier.ModifierEngine<PlayerData> engine =
+            new com.ascendinggens.modifier.ModifierEngine<>(d -> null);
+
+    /** The modifier stat id of a legacy reward. */
+    public static String stat(Reward reward) {
+        return reward.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** The central modifier engine. New systems register providers here. */
+    public com.ascendinggens.modifier.ModifierEngine<PlayerData> engine() {
+        return engine;
+    }
 
     public Multipliers(AbyssalGens plugin) {
         this.plugin = plugin;
@@ -112,6 +131,19 @@ public final class Multipliers {
 
     public void register(Source source) {
         sources.add(source);
+        // AscendingGens: each legacy source is one multiplicative modifier, so the product is unchanged.
+        engine.register((data, stat, activity, out) -> {
+            Reward r = REWARD_BY_STAT.get(stat);
+            if (r == null) return;
+            out.accept(new com.ascendinggens.modifier.Modifier("legacy:" + source.name(), "legacy:" + source.name(),
+                    stat, com.ascendinggens.modifier.Activity.ANY, com.ascendinggens.modifier.Operation.MULTIPLICATIVE,
+                    null, source.get(data, r), 0));
+        });
+    }
+
+    private static final Map<String, Reward> REWARD_BY_STAT = new java.util.HashMap<>();
+    static {
+        for (Reward r : Reward.values()) REWARD_BY_STAT.put(stat(r), r);
     }
 
     public List<Source> sources() {
@@ -152,9 +184,7 @@ public final class Multipliers {
     }
 
     private double compute(PlayerData data, Reward reward) {
-        double m = 1;
-        for (Source s : sources) m *= Math.max(0, s.get(data, reward));
-        return m;
+        return engine.factor(data, stat(reward), com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
     }
 
     /** Each source's value for this reward, in order (for /multi). */

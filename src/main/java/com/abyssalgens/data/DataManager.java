@@ -498,9 +498,21 @@ public final class DataManager {
         return yaml;
     }
 
+    /**
+     * AscendingGens: crash-safe save. The YAML is written to a temporary file next to the target and then moved over
+     * it in one step, so a crash or full disk mid-write can never leave a half-written (corrupt) player file.
+     */
     private void write(YamlConfiguration yaml, File file) {
+        java.nio.file.Path target = file.toPath();
+        java.nio.file.Path tmp = target.resolveSibling(file.getName() + ".tmp");
         try {
-            yaml.save(file);
+            java.nio.file.Files.writeString(tmp, yaml.saveToString(), java.nio.charset.StandardCharsets.UTF_8);
+            try {
+                java.nio.file.Files.move(tmp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                java.nio.file.Files.move(tmp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             plugin.getLogger().log(Level.SEVERE, "Failed to save " + file.getName(), e);
         }
