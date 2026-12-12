@@ -69,7 +69,8 @@ public final class Daos {
             case HOE -> "farming";
             default -> "fishing";
         };
-        grow(a.player(), source, a.units(), a.passive());
+        // one XP per action (not per block: late-game explosions break thousands of blocks per action)
+        grow(a.player(), source, 1, a.passive());
         if (!a.procs().isEmpty()) grow(a.player(), "procs", a.procs().size(), a.passive());
     }
 

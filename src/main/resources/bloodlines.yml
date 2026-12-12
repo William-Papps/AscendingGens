@@ -7,7 +7,7 @@
 # PROVISIONAL numbers. stats: stat -> [bonus at level 1, + per level] (fractions; see docs/STATS.md).
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-version: 1
+version: 2
 
 slots:
   - {realm: spirit_ascension, slots: 1}
@@ -15,7 +15,7 @@ max-level: 50
 xp: {base: 300, growth: 1.14, per-action: 1, afk-factor: 0.25}
 obtain: {mode: essence, essence-cost: 40, cost-growth: 2.0}
 switch-cooldown-seconds: 300
-group-cap: 3.0
+group-cap: 1.0
 stages:
   - {level: 1, name: "Awakened"}
   - {level: 10, name: "Stirring"}
@@ -24,9 +24,9 @@ stages:
   - {level: 50, name: "Primordial"}
 
 entries:
-  - {key: azure_dragon, name: "Azure Dragon", color: "#4FC3F7", desc: "Generator production", stats: {generator_value: [0.15, 0.03]}}
-  - {key: golden_phoenix, name: "Golden Phoenix", color: "#F2C14E", desc: "Farming", stats: {farming: [0.15, 0.03]}}
-  - {key: heavenly_tiger, name: "Heavenly Tiger", color: "#FFB74D", desc: "Technique power (proc chance)", stats: {proc_chance: [0.05, 0.006]}}
-  - {key: ancient_tortoise, name: "Ancient Tortoise", color: "#81C784", desc: "Passive production (AFK pads)", stats: {afk_rewards: [0.25, 0.04]}}
-  - {key: void_serpent, name: "Void Serpent", color: "#7E57C2", desc: "Rune progression", stats: {rune_energy: [0.25, 0.04], rune_luck: [0.1, 0.02]}}
-  - {key: celestial_emperor, name: "Celestial Emperor", color: "#FFF3C4", desc: "Cultivation progression (XP)", stats: {xp: [0.15, 0.03]}}
+  - {key: azure_dragon, name: "Azure Dragon", color: "#4FC3F7", desc: "Generator production", stats: {generator_value: [0.10, 0.015]}}
+  - {key: golden_phoenix, name: "Golden Phoenix", color: "#F2C14E", desc: "Farming", stats: {farming: [0.10, 0.015]}}
+  - {key: heavenly_tiger, name: "Heavenly Tiger", color: "#FFB74D", desc: "Technique power (proc chance)", stats: {proc_chance: [0.03, 0.003]}}
+  - {key: ancient_tortoise, name: "Ancient Tortoise", color: "#81C784", desc: "Passive production (AFK pads)", stats: {afk_rewards: [0.15, 0.02]}}
+  - {key: void_serpent, name: "Void Serpent", color: "#7E57C2", desc: "Rune progression", stats: {rune_energy: [0.15, 0.02], rune_luck: [0.05, 0.01]}}
+  - {key: celestial_emperor, name: "Celestial Emperor", color: "#FFF3C4", desc: "Cultivation progression (XP)", stats: {xp: [0.10, 0.015]}}

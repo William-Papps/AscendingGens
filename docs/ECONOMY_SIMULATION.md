@@ -17,7 +17,7 @@ gradlew simulate --args="respread"   # regenerate the unlock ladders in the yml 
 gradlew test                         # includes a seeded 2-day simulation smoke test on the shipped configs
 ```
 
-Options: `--config DIR --label NAME --out DIR --seeds N --days D --only id,id --sensitivity`. Seeds are 1000, 1001,
+Options: `--config DIR --label NAME --out DIR --seeds N --days D --only id,id --sensitivity --no-ascension`. Seeds are 1000, 1001,
 1002 …; the same seed always gives the same result (unit-tested). Outputs: `summary.md` and one hourly CSV per
 archetype (median seed) with prestige, balances, multipliers, generators, slots, Overclock, enchant / tool / pet /
 armor / ring progress, prestiges per minute and income per activity.
@@ -72,6 +72,32 @@ Assumptions shared by all: perk (F2P Rare I: +54% Money/Tokens, +21% proc chance
 server-wide boosters x2.5 for 5% of the time (15% for paid), crate potions from Key Finder rates, one bought pet slot
 for F2P (milestone Credits), no tool Ascend, no team (solo island), Pearl hotspot presence 50%.
 
+## 3b. AscendingGens systems (Phase 2-4)
+
+`sim/src/com/abyssalgens/sim/Ascension.java` (configs in `AscCfg`) simulates every system that changes income, with
+the plugin's own pure classes: `RealmLadder` (feature unlocks), `RuneMath`, `DaoMath`, `MutationCore`,
+`CollectionCore`, `ConstellationCore`. Bonuses combine like the `ModifierEngine`: additive inside a group, the group
+capped, groups multiplied; the result multiplies the matching reward in `Model.global`, the per-tool stats
+(`mining`, `farming`, `fishing`) and `afk_rewards` multiply the action like `RewardEngine`, `proc_chance` scales the
+proc factor (still under the proc-boost cap), `generator_value`, mutations and the Jade Qilin scale generator money.
+It has its own random stream, so `--no-ascension` reproduces the rest of a run exactly.
+
+| System | Modelled as | Approximation |
+|---|---|---|
+| Realms | realm from prestige; each system starts at its realm | |
+| Spiritual Runes | energy per action (AFK share, `rune_energy`), bank cap, auto-roll 1/s, "roll all" every 5 min; rarity probabilities of `RuneMath.rarity` with luck (`rune_luck`, upgrades), family weights and unlocks, stars from copies, mastery; upgrades bought with 3% of the Token balance per cycle, cheapest first | expected copies per family x rarity rounded at random; pity not modelled |
+| Dao Mastery | XP per action (mining, farming), per proc, per collector sale (log10 of the sale), per rune found, per generator level bought | generator XP from the growth of (amount x tier) |
+| Generator Mutations | one stack per generator tier, rolled once per production cycle like the plugin (`mutation_chance` scales the stack size), instability, collection bonus | upgrading moves generators to another tier's stack (the plugin keeps the mutation on an upgraded stack), so mutations are slightly undervalued |
+| Spirit Essence | finds per action (`essence_find`), tribulations, Mythic+ runes, Collection Log milestones, the Void Spirit | expected values |
+| Bloodlines, Companions | obtained with essence (cheapest first), mastery XP per action for active entries | active entries chosen hourly by the estimated prestige rate (indirect stats as tie-breakers) |
+| Companion abilities | Phoenix burst (share of action rewards), Spirit Serpent strike (active only, share / N of the biggest reward), Jade Qilin (share of generator sales), Void Spirit finds | expected values |
+| Divine Artefacts | rare drops from active actions (x luck for the lucky archetype), duplicates refine; Lotus of Eternity averaged over its cooldown while active; Mirror of Souls as an extra Echo (<= 50%) | |
+| Constellations | star points from prestige, spent greedily by estimated value | |
+| Collection Log | score from distinct runes, mutations, collection entries, techniques owned; milestone rewards and stat bonuses | a technique counts as evolved once its enchant is owned |
+| Tribulation blessing | the plugin's bonus for 120 s after each tribulation realm | |
+
+Not modelled: multiplayer witness blessings (needs a second player), the technique mastery stages (visual only).
+
 ## 4. Fitting the prestige curve
 
 `Fit.java` runs coordinate descent on the ten segment powers of `prestige.curve.powers`, scoring the squared
@@ -80,6 +106,12 @@ log10 error of the **regular** player against the "active player" table and the 
 neighbouring segments). Start 9.61 → final 2.51 (`sim/results/fit.log`), powers
 `[4.35, 3.89, 3.70, 3.39, 3.33, 3.80, 4.11, 4.29, 4.33, 4.33]` with Money one power steeper. Nothing else was fitted:
 the remaining archetypes, the sensitivity runs and every other number are ordinary simulations of that config.
+
+**Re-fit with the Phase 2-4 systems (2026-12-13).** After the simulator gained the AscendingGens systems (§3b) and
+they were retuned (see `ECONOMY_CHANGELOG.md`), the curve was re-fitted from the previous powers: score 39.1 (the old
+powers with the new systems) → 3.98 (`sim/results/fit-asc.log`) → 3.83 with finer steps (`fit-asc2.log`,
+`gradlew simulate --args="fit src/main/resources <powers> 0.25,0.12,0.06"`). Shipped powers:
+`[4.85, 4.14, 3.95, 3.39, 3.89, 3.98, 4.11, 4.11, 4.15, 4.15]`.
 
 Before the fit, the redesign went through these measured iterations (all in this branch's history of `sim/`):
 1. power-curve unlock spacing + plain power cost → run-away to P4e8 (unlock density grows every decade);
@@ -90,22 +122,35 @@ Before the fit, the redesign went through these measured iterations (all in this
 
 ## 5. Results — prestige at the end of each day (median of 3 seeds)
 
-### New economy
+### New economy (with the Phase 2-4 systems, re-fitted curve)
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Casual (1.5h/day, F2P) | 5  | 7  | 17  | 43  | 105  | 145  | 229  | 313  | 382  | 447  | 520  | 581  | 789  | 1.01K  |
-| Regular / active (4h + 4h AFK, F2P) | 62 | 370 | 752 | 1.78K  | 2.64K  | 3.49K  | 4.44K  | 6.58K  | 9.64K  | 21.5K  | 50.59K  | 73.1K  | 96.6K  | 142.71K  |
-| Competitive (8h + 10h AFK, F2P) | 310  | 1.88K | 4.32K | 10.13K  | 69.48K  | 149.66K  | 215.42K  | 265.44K  | 308.51K  | 356.37K  | 392.31K  | 422.04K  | 556.16K  | 1M  |
-| Highly optimized (12h + 11h AFK, F2P) | 1.06K | 8.28K  | 117.33K  | 253.6K  | 350.58K  | 422.92K  | 1.06M  | 1.45M  | 1.7M  | 1.88M  | 2.03M  | 2.15M  | 2.26M  | 2.35M  |
-| Passive / AFK (0.5h + 16h AFK, F2P) | 10 | 45  | 97  | 145 | 239 | 325 | 395 | 460  | 529  | 582  | 645  | 742  | 856  | 966  |
-| Premium (regular hours, every paid boost) | 1.06K  | 4.45K  | 36.28K  | 132.86K  | 248.47K  | 341.24K  | 412.68K  | 768.3K | 1.21M | 1.46M  | 1.65M  | 1.79M  | 1.92M  | 2.03M  |
-| Competitive + every paid boost | 6.76K  | 196.87K  | 427.63K  | 1.48M  | 1.93M  | 2.21M  | 2.44M  | 2.62M  | 2.78M  | 2.92M  | 3.05M  | 3.16M  | 3.26M  | 3.36M  |
-| Exceptionally lucky regular | 87 | 500 | 1.46K | 2.57K  | 3.69K  | 4.8K  | 11.1K  | 71.3K  | 126.34K  | 179.71K  | 222.06K  | 262.42K  | 294.22K  | 325.76K  |
-| Inefficient regular (poor purchases) | 18  | 217  | 491  | 1.08K  | 1.99K  | 2.84K  | 3.74K  | 4.59K  | 6.3K  | 8.76K  | 11.06K  | 28.25K  | 51.29K  | 72.05K  |
+| Casual (1.5h/day, F2P) | 5 | 8 | 17 | 40 | 77 | 107 | 137 | 216 | 294 | 362 | 414 | 468 | 529 | 590 |
+| Regular / active (4h + 4h AFK, F2P) | 42 | 227 | 465 | 1.16K | 2.33K | 3.51K | 4.54K | 6.41K | 9.17K | 11.79K | 32.62K | 53.32K | 73.11K | 90.02K |
+| Competitive (8h + 10h AFK, F2P) | 309 | 2K | 4.93K | 10.55K | 45.79K | 96.64K | 169.38K | 224.9K | 279.01K | 338.75K | 386.47K | 423.58K | 719.93K | 1.11M |
+| Highly optimized (12h + 11h AFK, F2P) | 1.15K | 10.05K | 93.06K | 216.55K | 310.53K | 401.65K | 880.42K | 1.45M | 1.78M | 2.05M | 2.26M | 2.43M | 2.59M | 2.72M |
+| Passive / AFK (0.5h + 16h AFK, F2P) | 9 | 32 | 69 | 97 | 128 | 188 | 266 | 326 | 380 | 424 | 476 | 523 | 568 | 620 |
+| Premium (regular hours, every paid boost) | 504 | 3.52K | 10.38K | 64.32K | 129.8K | 217.13K | 301.91K | 378.03K | 435.45K | 1.01M | 1.38M | 1.63M | 1.83M | 1.99M |
+| Competitive + every paid boost | 4.04K | 104.78K | 340.13K | 1.15M | 1.88M | 2.33M | 2.65M | 2.88M | 3.07M | 3.24M | 3.39M | 3.56M | 3.69M | 3.82M |
+| Exceptionally lucky regular | 84 | 348 | 810 | 2.48K | 4.17K | 8.27K | 32.09K | 72.87K | 105.32K | 150.06K | 193.69K | 227.44K | 262.94K | 290.7K |
+| Inefficient regular (poor purchases) | 22 | 136 | 361 | 536 | 1.26K | 2.18K | 3.34K | 4.36K | 5.74K | 8.63K | 11.19K | 27.34K | 46.77K | 64.53K |
+| *Without the Phase 2-4 systems:* regular (4h + 4h AFK, F2P) | 13 | 109 | 210 | 350 | 452 | 580 | 1.04K | 1.44K | 1.82K | 2.12K | 2.55K | 2.95K | 3.35K | 3.68K |
+| *Without the Phase 2-4 systems:* competitive (8h + 10h AFK, F2P) | 215 | 485 | 1.23K | 2.11K | 2.96K | 3.78K | 4.56K | 5.51K | 7.12K | 8.85K | 10.2K | 11.57K | 22.15K | 37.99K |
 | *Target: active* | 100 | 500 | 1.5K | 3K | 5K | 8K | 12K | 20K | 30K | 45K | 60K | 80K | 110K | 150K |
 | *Target: competitive* | 500 | 2K | 5K | 12K | 25K | 50K | 85K | 125K | 190K | 280K | 400K | 550K | 750K | 1M |
-| Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
+
+Reading it (2026-12-13):
+* **Season ends are on target:** competitive 1.11M (target 1M), regular 90K (target 150K, 0.6x).
+* **Mid-season is still lumpy.** The regular player is 2-4x behind the target on days 4-10 (P4.5K on day 7, P11.8K on
+  day 10) and catches up after P10K; the competitive player is 1.2-2x ahead on days 5-10. The jump after P10K is in
+  the inherited unlock ladder: the same run without the new systems jumps there too (competitive P7.8K → P59.6K from
+  day 3 to day 4 on the previous curve). One curve can't fix both archetypes; re-spreading the unlocks around P10K
+  (`Respread.java`) is the next step.
+* **The new systems are core progression now.** On the re-fitted curve a player without them reaches P3.7K (regular)
+  and P38K (competitive). Together they give about x2.5 to every reward by day 3, x4-6 by day 7 and x5-15 by day 14;
+  runes reach their cap (+200%) late in the season for regular players.
+* Casual (P590) and passive (P620) players are slower than before (P1.01K / P966): the steeper first segment.
 
 ### Original economy (baseline)
 
@@ -139,6 +184,10 @@ Reading it:
   no Momentum or charge). See §9.
 
 ## 6. Prestiges per minute while online (new, median seed)
+
+Sections 6-10 are from the original redesign run (before the Phase 2-4 systems). The current tables for every section
+are in `sim/results/new/summary.md` (regenerated by `gradlew simulate --args="--seeds 3 --label new --sensitivity"`).
+
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

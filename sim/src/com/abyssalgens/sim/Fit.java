@@ -11,6 +11,7 @@ import java.util.Locale;
  * curve has no walls followed by run-aways. Coordinate descent, seeded runs, fully reproducible:
  *
  *   gradlew simulate --args="fit"        prints the powers for gameplay.yml prestige.curve.powers
+ *   gradlew simulate --args="fit src/main/resources 4.35,3.89,..."   starts from given powers
  *
  * Only the cost curve is fitted. Every other archetype, the sensitivity runs and every number in the docs come from
  * normal simulations of the resulting config.
@@ -24,16 +25,22 @@ public final class Fit {
     public static void main(String[] args) {
         String config = args.length > 0 ? args[0] : "src/main/resources";
         double[] p = CurveConfig.DEFAULT_POWERS.clone();
-        String start = System.getProperty("fit.start");
+        String start = args.length > 1 ? args[1] : System.getProperty("fit.start");
         if (start != null) {
             String[] s = start.split(",");
             for (int i = 0; i < p.length && i < s.length; i++) p[i] = Double.parseDouble(s[i]);
         }
         double best = score(config, p);
         System.out.printf(Locale.ROOT, "start %s score %.3f%n", fmt(p), best);
-        for (double step : new double[]{0.5, 0.25, 0.12}) {
+        double[] steps = {0.5, 0.25, 0.12};
+        if (args.length > 2) {
+            String[] st = args[2].split(",");
+            steps = new double[st.length];
+            for (int i = 0; i < st.length; i++) steps[i] = Double.parseDouble(st[i]);
+        }
+        for (double step : steps) {
             boolean improved = true;
-            for (int pass = 0; pass < 3 && improved; pass++) {
+            for (int pass = 0; pass < 6 && improved; pass++) {
                 improved = false;
                 for (int j = 0; j < p.length; j++) {
                     for (double d : new double[]{step, -step}) {

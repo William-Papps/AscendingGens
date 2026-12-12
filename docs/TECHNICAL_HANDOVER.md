@@ -16,7 +16,7 @@ session that will replace every placeholder. Read with:
 | 2 Signature gameplay | Spiritual Runes, Heavenly Tribulations, Generator Mutations, Dao Mastery, 17 animated techniques / new enchant mechanics: **functional** |
 | 3 Expanded progression | Bloodlines, Spirit Companions (followers), Divine Artefacts (incl. Lotus), Evolving Techniques (mastery stages I–IV): **functional** |
 | 4 Advanced progression | Heavenly Constellations, 9 realms with feature unlocks, Domains (wording + functional worlds), `/ascend` hub, Collection Log: **functional**; world environments and final presentation: **visual workflow** |
-| 5 Launch preparation | Admin tooling, persistence/recovery, exploit review, performance pass, onboarding, deployment guide: **done (first pass)**; economy simulation of the Phase 2–4 systems: partial |
+| 5 Launch preparation | Admin tooling, persistence/recovery, exploit review, performance pass, onboarding, deployment guide, economy simulation of every system: **done (first pass)**; mid-season pacing: open |
 
 Everything is playable with vanilla placeholders. Nothing needs art to work, and no art change needs a code change.
 
@@ -143,9 +143,8 @@ Full command list in `dev/README.md`. Screenshots land in `run/shots/`.
 
 ## 10. Known limitations
 
-* Economy numbers are provisional. The simulator models every enchant mechanic but not runes, Dao, collections,
-  constellations, companions or artefacts (their bonuses are capped per group). Mid-season progression ran ~2× faster
-  than the target in the last simulation.
+* Economy numbers are provisional. The simulator models every system; season ends are on target, but the regular
+  player is 2-4x behind the target on days 4-10 (docs/ECONOMY_SIMULATION.md §5).
 * Not tested in-game: Dao/rune energy from real mining (the dev world has no mine region), multiplayer witness
   blessings with two real clients, a full season.
 * Drops piling on a generator without a collector show their name tags near the generator hologram (inherited).

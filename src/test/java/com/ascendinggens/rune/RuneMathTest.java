@@ -27,7 +27,8 @@ class RuneMathTest {
     void energyBanksRollsUpToTheCap() {
         RuneConfig c = config();
         RuneState s = new RuneState();
-        assertEquals(2, RuneMath.addEnergy(c, s, 85));
+        double per = RuneMath.energyPerRoll(c, s);
+        assertEquals(2, RuneMath.addEnergy(c, s, 2 * per + 5));
         assertEquals(5, s.energy, 1e-9);
         RuneMath.addEnergy(c, s, 1e9);
         assertEquals(c.maxStoredRolls(), s.rolls);
@@ -51,11 +52,13 @@ class RuneMathTest {
         RuneState s = new RuneState();
         s.rolls = 10;
         s.upgrades.put("bulk", 2);
+        int bulk = RuneMath.bulk(c, s);
+        assertTrue(bulk > 1);
         List<RuneMath.Found> found = RuneMath.roll(c, s, 4, 1, realm -> true, new SplittableRandom(1));
-        assertEquals(12, found.size());           // 4 rolls x 3 runes
+        assertEquals(4 * bulk, found.size());     // 4 rolls x bulk runes
         assertEquals(6, s.rolls);
         assertEquals(4, s.totalRolls);
-        assertEquals(12, s.copies.values().stream().mapToLong(Long::longValue).sum());
+        assertEquals(4L * bulk, s.copies.values().stream().mapToLong(Long::longValue).sum());
     }
 
     @Test

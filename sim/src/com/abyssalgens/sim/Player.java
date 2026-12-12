@@ -44,5 +44,8 @@ final class Player {
         if (a.premium()) afkLevel = c.afkMax;
     }
 
+    /** AscendingGens Phase 2-4 systems (null when off). */
+    Ascension asc;
+
     int lvl(String id) { return ench.getOrDefault(id, 0); }
 }

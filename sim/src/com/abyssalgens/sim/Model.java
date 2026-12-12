@@ -178,12 +178,18 @@ final class Model {
         return r == MONEY && c.overclock ? GenEconomy.overclockMulti(c.ocPer, pl.ocLevel) : 1;
     }
 
+    /** AscendingGens: the modifier-engine factor of this reward (runes, Dao, collections, stars ...) and the Lotus. */
+    double ascension(Player pl, int r) {
+        if (pl.asc == null) return 1;
+        return pl.asc.factor(R[r].toLowerCase(java.util.Locale.ROOT)) * pl.asc.lotus(!pl.asc.activeNow);
+    }
+
     /** Every global source multiplied together (Multipliers.total). */
     double global(Player pl, int r) {
         double m = (r == SHARDS ? 1 : prestigeMulti(pl.prestige));
         m *= rankMulti(pl, r) * passMulti(pl, r) * toolMulti(pl, r) * perkMulti(pl, r) * petSource(pl, r)
                 * armorMulti(pl, r) * ringMulti(pl, r) * pshopMulti(pl, r) * islandMulti(pl, r) * tempAverage(pl, r)
-                * overclock(pl, r);
+                * overclock(pl, r) * ascension(pl, r);
         return m;
     }
 
@@ -201,13 +207,14 @@ final class Model {
         m.put("Island", islandMulti(pl, r));
         m.put("Temporary", tempAverage(pl, r));
         m.put("Overclock", overclock(pl, r));
+        m.put("Ascension", ascension(pl, r));
         return m;
     }
 
     // ------------------------------------------------------------------ per action
 
     /** Expected result of one action. amount[] by reward, plus Credits and crate keys. units = destruction/catch units. */
-    record Action(double[] amount, double credits, double keys, double enchantFactor) {}
+    record Action(double[] amount, double credits, double keys, double enchantFactor, double blocks, double procs) {}
 
     double enchPrestigeFactor(Player pl, Cfg.Ench e) {
         boolean eligible = c.legacy
@@ -274,8 +281,10 @@ final class Model {
             procBoost *= 1 + u * (e.procBoost() - 1);
         }
         procF *= procBoost;
+        // AscendingGens: proc_chance (Dao of Destruction, Heavenly Tiger ...), still bounded by the proc-boost cap
+        if (pl.asc != null) procF *= pl.asc.factor("proc_chance");
 
-        double units = 0, jack = 0, procEv = 0, overload = 0, credits = 0, keys = 0, echo = 0;
+        double units = 0, jack = 0, procEv = 0, overload = 0, credits = 0, keys = 0, echo = 0, procCount = 0;
         double[] bonus = new double[5], disc = new double[5];
         double tempProcs = 1;
         double devour = 1;
@@ -289,6 +298,7 @@ final class Model {
             double cc = EnchantMath.boosted(ch, isCredits ? 1 : procF, cap, c.boostCap) / 100.0;
             double pf = enchPrestigeFactor(pl, e) * Milestone.product(e.milestones(), lv, Milestone.Effect.POWER);
             double reps = 1 + Milestone.sum(e.milestones(), lv, Milestone.Effect.REPEAT);
+            if (!k.equals("FORMATION") && !k.equals("STORM") && !k.equals("RHYTHM") && !k.equals("STEP")) procCount += Math.min(1, cc);
             switch (k) {
                 case "PROC_BONUS" -> {
                     if (isCredits) credits += cc * 5.5;
@@ -379,10 +389,17 @@ final class Model {
             }
         }
         // ECHO repeats the biggest proc of the action once (never a jackpot, never itself)
-        double procScale = (1 + echo) * (1 + overload);
+        // AscendingGens: the Mirror of Souls repeats the biggest repeatable proc once more (modelled like Echo, <= 50%)
+        double mirror = pl.asc == null ? 0 : Math.min(0.5, Math.max(0, pl.asc.factor("mirror_chance") - 1));
+        double procScale = (1 + echo) * (1 + overload) * (1 + mirror);
         units *= procScale * devour;
         for (int i = 0; i < 5; i++) bonus[i] *= procScale;
         temp *= tempProcs;
+        // AscendingGens: per-tool stats (mining / farming / fishing) and AFK-pad rewards (RewardEngine roll.temp)
+        if (pl.asc != null) {
+            temp *= pl.asc.factor(mode.equals("pickaxe") ? "mining" : mode.equals("hoe") ? "farming" : "fishing");
+            if (passive) temp *= pl.asc.factor("afk_rewards");
+        }
 
         // momentum (this tool's main reward)
         double mom = 1;
@@ -423,8 +440,18 @@ final class Model {
             if (disc[r] <= 0) continue;
             amount[r] += disc[r] * discoveryUnit(r, p) * global(pl, r) * temp;
         }
+        // AscendingGens companions: Phoenix burst (share of everything earned), Spirit Serpent strike (active play,
+        // a share of the action's biggest reward every N actions)
+        if (pl.asc != null) {
+            double burst = pl.asc.burstShare(), strike = passive ? 0 : pl.asc.strikeShare();
+            int big = 0;
+            for (int r = 1; r < 5; r++) if (amount[r] > amount[big]) big = r;
+            double bigAmt = amount[big];
+            for (int r = 0; r < 5; r++) amount[r] *= 1 + burst;
+            amount[big] += bigAmt * strike;
+        }
         double ef = (1 + units + jack) * temp * mom;
-        return new Action(amount, credits, keys, ef);
+        return new Action(amount, credits, keys, ef, 1 + units, procCount);
     }
 
     double unitBase(String mode, Cfg.Tier tier, int r, long p) {
@@ -451,8 +478,12 @@ final class Model {
 
     double genPerSecond(Player pl) {
         double v = 0;
-        for (int i = 0; i < pl.gens.length; i++) if (pl.gens[i] > 0) v += pl.gens[i] * c.gens.get(i).value();
-        return v / c.genInterval * (1 + 0.075 * pl.island[3]) * c.sellMulti * global(pl, MONEY);
+        for (int i = 0; i < pl.gens.length; i++) if (pl.gens[i] > 0) {
+            // AscendingGens: a mutated stack multiplies its drops
+            v += pl.gens[i] * c.gens.get(i).value() * (pl.asc == null ? 1 : pl.asc.genMultiplier(i));
+        }
+        double asc = pl.asc == null ? 1 : pl.asc.factor("generator_value") * (1 + pl.asc.saleShare());
+        return v / c.genInterval * (1 + 0.075 * pl.island[3]) * c.sellMulti * global(pl, MONEY) * asc;
     }
 
     long gensOwned(Player pl) {

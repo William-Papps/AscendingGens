@@ -82,3 +82,33 @@
 
 * `sim/` — economy simulator (`gradlew simulate`), baseline configs, fitter, catalog generator, respread tool.
 * `src/test/` — 30 JUnit tests (first tests in the project); `gradlew build` runs them.
+
+## AscendingGens Phase 2-4 systems in the economy (2026-12-13)
+
+The simulator now models runes, Dao, mutations, essence, bloodlines, companions, artefacts, constellations, the
+Collection Log and the tribulation blessing (`docs/ECONOMY_SIMULATION.md` §3b). With the first provisional values they
+multiplied every reward by x20-80 within a week (runes at their +1000% cap by day 3, Dao level ~430/600 by day 3,
+mutations x10), and the regular player ended the season at P3.9M instead of ~P150K. Retuned:
+
+| Setting | Before | After | Why |
+|---|---|---|---|
+| `runes.yml` group-cap / family-cap | 10.0 / 4.0 | 2.0 / 1.0 | one system should not outweigh the rest |
+| rune powers (common ... primordial, %) | 0.5, 1.2, 3, 8, 20, 50, 120, 300 | 0.2, 0.5, 1.2, 3, 8, 20, 50, 120 | a single Legendary was worth +210% |
+| star-step / Rune Mastery effect | 0.25 / 0.05 | 0.10 / 0.02 | |
+| energy-per-roll | 40 | 100 | |
+| Rune Bulk | max 20, +1 rune / level | max 10, +0.5 | 21 runes per roll made rare runes common |
+| upgrade cost growth (luck / bulk / speed / mastery) | 1.32 / 1.55 / 1.40 / 1.45 | 3.2 / 300 / 7 / 4.4 | Token income grows ~10^24 over a season; the gentle growth maxed every upgrade on day 2 |
+| Dao XP from mining / farming | blocks broken per action | 1 per action (`Daos.java`) | late-game explosions break thousands of blocks per action |
+| `dao.yml` base-xp / growth | 100 / 1.12 | 200 / 1.08 | Dao levels spread over the season |
+| Dao xp-scale fortune / fate / creation / destruction | 10 / 2 / 20 / 5 | 1 / 0.2 / 1 / 1 | |
+| `mutations.yml` max-chance | 0.01 | 0.0005 per cycle | a large stack mutated every ~8 minutes |
+| mutation multipliers | 1.5, 2, 3, 5, 6, 10, 20 | 1.25, 1.5, 2, 3, 3.5, 5, 8 | |
+| mutation collection-cap | 1.0 | 0.5 | |
+| bloodlines group-cap, main stats | 3.0, [0.15, +0.03/lv] | 1.0, [0.10, +0.015/lv] | |
+| companions group-cap | 2.0 | 1.0 | |
+| artefacts group-cap, stats | 3.0, e.g. money [0.2, +0.08] | 1.5, e.g. money [0.15, +0.05] | |
+| constellations group-cap | 5.0 | 2.0 | |
+| prestige curve powers | 4.35, 3.89, 3.70, 3.39, 3.33, 3.80, 4.11, 4.29, 4.33, 4.33 | 4.85, 4.14, 3.95, 3.39, 3.89, 3.98, 4.11, 4.11, 4.15, 4.15 | re-fitted with the systems in |
+
+Result (median of 3 seeds): competitive P1.11M and regular P90K at day 14 (targets 1M / 150K). Still open: the regular
+player is 2-4x behind the target on days 4-10 because of the inherited unlock ladder's jump after P10K.

@@ -24,9 +24,10 @@ class DaoMathTest {
     void levelsUpAndCarriesXp() {
         DaoConfig c = config();
         DaoState s = new DaoState();
-        assertEquals(1, DaoMath.addXp(c, s, "earth", 150));
+        double first = DaoMath.xpFor(c, 0);
+        assertEquals(1, DaoMath.addXp(c, s, "earth", first * 1.5));
         assertEquals(1, s.level("earth"));
-        assertEquals(50, s.xp("earth"), 1e-9);
+        assertEquals(first * 0.5, s.xp("earth"), 1e-9);
         int gained = DaoMath.addXp(c, s, "earth", DaoMath.xpFor(c, 1) + DaoMath.xpFor(c, 2));
         assertEquals(2, gained);
     }

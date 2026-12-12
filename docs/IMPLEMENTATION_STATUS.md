@@ -71,7 +71,7 @@ _Last updated: 2026-12-13 (realms milestone)_
 | Performance | **done (first pass)** | FX budgets/quality (inherited framework), one technique animation per action, per-player 10-tick stat cache, companion followers move every 2 ticks with client interpolation, data-driven animations built per cast |
 | Player onboarding | **done (first pass)** | breakthrough announces the systems it opens (clickable), `/ascend` hub with lock states, locked menus explain where they open; the inherited tutorial is unchanged |
 | Deployment documentation | **done** | `docs/DEPLOYMENT.md` |
-| Economy simulation of the new systems | **partial** | the simulator models every enchant mechanic; runes, Dao, collections, constellations, companions, artefacts are not simulated yet (their bonuses are capped per group) |
+| Economy simulation of the new systems | **done** | `sim/.../Ascension.java` models runes, Dao, mutations, essence, bloodlines, companions (abilities), artefacts (Lotus, Mirror), constellations, Collection Log, blessing with the plugin's own maths. Systems retuned and the prestige curve re-fitted (ECONOMY_CHANGELOG.md): day 14 competitive P1.11M, regular P90K. Mid-season: regular 2-4x behind on days 4-10 (inherited unlock ladder around P10K). |
 | Comprehensive gameplay testing | **partial** | unit tests + dev-client checks per system; not yet tested: mutations on a real Domain with generators, energy/Dao from real mining (the dev world has no mine region), multiplayer witness blessings |
 
 ## Shared foundations
@@ -107,8 +107,8 @@ _Last updated: 2026-12-13 (realms milestone)_
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
 visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
 
-1. Extend `gradlew simulate` with runes, Dao, collections, constellations, companions and artefacts, then retune
-   mid-season pace (last run ~2x faster than target around day 10).
+1. Smooth the mid-season: re-spread the inherited unlock ladder around P10K (`sim` `Respread.java`) so the regular
+   player isn't 2-4x behind on days 4-10, then re-fit the curve (`gradlew simulate --args="fit ..."`).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
 3. Rename the remaining ocean-themed player text (ranks Tide…Leviathan, zones, Atlantis armour) together with the
    visual session's new names.

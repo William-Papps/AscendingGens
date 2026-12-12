@@ -19,7 +19,7 @@ import java.util.Map;
  * <pre>
  *   gradlew simulate                                   (new economy, src/main/resources)
  *   gradlew simulate --args="--config sim/baseline-config --label baseline"
- *   options: --config DIR  --label NAME  --out DIR  --seeds N  --days D  --only id,id  --sensitivity
+ *   options: --config DIR  --label NAME  --out DIR  --seeds N  --days D  --only id,id  --sensitivity  --no-ascension
  * </pre>
  * Every run is seeded (seed = 1000 + index), so results are reproducible. Writes sim/results/LABEL/summary.md and one
  * hourly CSV per archetype (the median seed).
@@ -48,6 +48,7 @@ public final class Sim {
                 case "--days" -> days = Double.parseDouble(args[++i]);
                 case "--only" -> only = args[++i];
                 case "--sensitivity" -> sensitivity = true;
+                case "--no-ascension" -> AscCfg.enabled = false;
                 default -> { }
             }
         }
@@ -164,6 +165,47 @@ public final class Sim {
                 }
             }
             w.println();
+
+            if (runs.values().iterator().next().get(0).pl.asc != null) {
+                w.println("## AscendingGens systems (median seed)");
+                w.println();
+                w.println("Realm index (0 Mortal ... 8 Divinity), distinct runes / rune rolls used, Dao levels summed (6 Daos, max 600), Spirit Essence earned,");
+                w.println("bloodlines / companions / artefacts owned, best generator mutation, star points spent, Collection Log score, and the combined");
+                w.println("factor these systems give (every group multiplied; additive and capped inside a group).");
+                w.println();
+                w.println("| Archetype | Day | Realm | Runes | Rolls | Dao lv | Essence | Bl / Co / Ar | Best mutation | Stars | Collection | Money | Tokens | XP | Gen value |");
+                w.println("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+                for (Map.Entry<Archetype, List<Run>> e : runs.entrySet()) {
+                    Run r = e.getValue().get(e.getValue().size() / 2);
+                    for (int d : new int[]{1, 3, 7, 14}) {
+                        if (d > days) continue;
+                        double[] h = r.ascAtDay(d);
+                        if (h == null) continue;
+                        w.println("| " + e.getKey().id() + " | " + d + " | " + (int) h[0] + " | " + (int) h[1] + " | " + Format.compact(h[2])
+                                + " | " + (int) h[3] + " | " + Format.compact(h[4]) + " | " + (int) h[5] + " / " + (int) h[6] + " / " + (int) h[7]
+                                + " | x" + Format.compact(h[8]) + " | " + (int) h[9] + " | " + (int) h[10] + " | x" + Format.compact(h[11])
+                                + " | x" + Format.compact(h[12]) + " | x" + Format.compact(h[13]) + " | x" + Format.compact(h[14]) + " |");
+                    }
+                }
+                w.println();
+                w.println("### Day-14 bonus by group (median seed; Money / Tokens / XP / Gen value, +% after the group cap)");
+                w.println();
+                w.println("| Archetype | " + String.join(" | ", Ascension.GROUPS) + " |");
+                w.println("|---|" + "---:|".repeat(Ascension.GROUPS.length));
+                for (Map.Entry<Archetype, List<Run>> e : runs.entrySet()) {
+                    Run r = e.getValue().get(e.getValue().size() / 2);
+                    double[][] g = r.ascGroupsAtDay((int) days);
+                    if (g == null) continue;
+                    StringBuilder row = new StringBuilder("| " + e.getKey().id() + " |");
+                    for (double[] gv : g) {
+                        row.append(' ');
+                        for (int i = 0; i < 4; i++) row.append(i > 0 ? "/" : "").append(Math.round(gv[i] * 100));
+                        row.append(" |");
+                    }
+                    w.println(row);
+                }
+                w.println();
+            }
 
             w.println("## Where prestige currencies came from (median seed; Money, Tokens and XP weighted equally)");
             w.println();

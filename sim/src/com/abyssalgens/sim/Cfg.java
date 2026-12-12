@@ -119,8 +119,12 @@ final class Cfg {
     int afkMax = 10;
     boolean afkActiveOnly;
 
+    /** AscendingGens Phase 2-4 systems (null for the original economy or with --no-ascension). */
+    final AscCfg asc;
+
     Cfg(File dir) {
         this.dir = dir;
+        this.asc = AscCfg.load(dir);
         YamlConfiguration g = yml("gameplay.yml");
         legacy = !g.isConfigurationSection("prestige.curve");
         selectorScale = g.getDouble("selectors.reward-scale", 0.5);

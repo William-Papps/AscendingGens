@@ -49,6 +49,7 @@ final class Run {
         this.rng = new Random(seed);
         this.days = days;
         this.effScale = effScale;
+        if (c.asc != null) pl.asc = new Ascension(c.asc, seed, a.luck());
     }
 
     // ------------------------------------------------------------------ main loop
@@ -89,6 +90,7 @@ final class Run {
         if ((s % 3600) < fishWindow) mode = "rod";
         else mode = rng.nextDouble() < mineShare ? "pickaxe" : "hoe";
         boolean passive = !active;
+        if (pl.asc != null) { pl.asc.activeNow = active; pl.asc.now = t; }
         Model.Action act = m.action(pl, mode, passive, session);
         double aps = m.actionRate(pl, mode, passive) * (active ? effScale : 1);
         double n = aps * DT;
@@ -104,6 +106,12 @@ final class Run {
         if (mode.equals("pickaxe")) findRings(n);
         double gm = m.genPerSecond(pl) * DT;
         pl.money += gm;
+        if (pl.asc != null) {
+            // auto-roll uses one stored roll per interval while online
+            double autoRolls = DT * 20.0 / Math.max(1, c.asc.runes.autoRollIntervalTicks());
+            pl.asc.onActions(mode, passive, n, act.blocks(), act.procs(), autoRolls);
+            pl.asc.onGenerators(pl.gens, (int) Math.max(1, Math.round(DT / c.genInterval)), gm);
+        }
         earnedCur[Model.MONEY] += gm;
         earnedSrc[Model.MONEY][3] += gm;
     }
@@ -232,6 +240,7 @@ final class Run {
         pl.tokens -= cost[1];
         pl.xp -= cost[2];
         pl.prestige += n;
+        if (pl.asc != null) pl.asc.onPrestige(before, pl.prestige);
         long pts = (pl.prestige / c.pointsEvery - before / c.pointsEvery) * c.pointsReward;
         pl.points += pts;
         recentRate = 0.98 * recentRate + 0.02 * (n / DT);
@@ -350,6 +359,8 @@ final class Run {
         spendShards();
         spendPoints();
         buyRodEnchants();
+        if (pl.asc != null) ascend();
+        double genLevels0 = genLevels();
         double r0 = rate(true);
         for (int iter = 0; iter < 30; iter++) {
             List<Cand> cands = candidates();
@@ -379,6 +390,115 @@ final class Run {
             if (r0 > 0 && (r1 - r0) / r0 >= 0.02) meaningful();
             purchasesLog.add(new double[]{t, best.kind().hashCode(), r0 > 0 ? (r1 - r0) / r0 : 0});
             r0 = r1;
+        }
+        if (pl.asc != null) pl.asc.onGeneratorUpgrades(genLevels() - genLevels0);
+    }
+
+    /** Generator levels owned (amount x tier): its growth feeds the Dao of Creation like GeneratorEvent upgrades. */
+    private double genLevels() {
+        double v = 0;
+        for (int i = 0; i < pl.gens.length; i++) v += pl.gens[i] * (double) (i + 1);
+        return v;
+    }
+
+    // ------------------------------------------------------------------ AscendingGens decisions
+
+    private int ascCycle;
+    private int ownedSeen = -1;
+
+    /**
+     * Every purchase cycle: roll all stored runes, claim Collection Log milestones, obtain bloodlines / companions
+     * with essence, buy rune upgrades with a fixed Token share, spend star points, and (hourly or after a new entry)
+     * choose the active bloodline / companions / artefacts that raise the estimated prestige rate most.
+     */
+    private void ascend() {
+        Ascension x = pl.asc;
+        x.now = t;
+        int evolved = 0;
+        for (String en : c.asc.techniqueEnchants) if (pl.lvl(en) > 0) evolved++;
+        x.evolvedTechniques = evolved;
+        x.roll(x.runes.rolls);
+        x.claimMilestones();
+        x.roll(x.runes.rolls);
+        x.spendEssence();
+        double spent = x.buyRuneUpgrades(pl.tokens * RUNE_TOKEN_SHARE);
+        pl.tokens -= spent;
+        rate(true);
+        spendStars(x);
+        int owned = x.bloodlines.level.size() + x.companions.level.size() + x.artefacts.level.size() + x.realmIndex * 100;
+        if (owned != ownedSeen || ascCycle++ % 12 == 0) {
+            ownedSeen = owned;
+            for (Object[] sys : x.collections()) choose(x, (com.ascendinggens.collect.CollectionCore.Config) sys[0],
+                    (com.ascendinggens.collect.CollectionCore.State) sys[1], (String) sys[2]);
+        }
+    }
+
+    /** Share of the Token balance offered to rune upgrades each cycle (they pay back only through runes). */
+    static final double RUNE_TOKEN_SHARE = 0.03;
+
+    /** Stats with no direct income value, in the order a player would favour them when nothing else helps. */
+    private static final List<String> INDIRECT = List.of("rune_luck", "rune_energy", "essence_find", "mutation_chance", "mirror_chance");
+
+    private void spendStars(Ascension x) {
+        var sc = c.asc.stars;
+        for (int guard = 0; guard < 50; guard++) {
+            if (com.ascendinggens.constellation.ConstellationCore.available(sc, x.stars, pl.prestige) <= 0) return;
+            double v0 = value(inc);
+            String best = null;
+            double bestGain = 0;
+            for (var p : sc.paths()) {
+                int n = x.stars.stars(p.key());
+                if (com.ascendinggens.constellation.ConstellationCore.buy(sc, x.stars, p.key(), pl.prestige) != null) continue;
+                x.refresh();
+                double gain = (valueWith(true, true, true) - v0) / p.costs().get(n);
+                x.stars.stars.put(p.key(), n);
+                x.refresh();
+                if (gain > bestGain) { bestGain = gain; best = p.key(); }
+            }
+            if (best == null) {
+                for (String stat : INDIRECT) for (var p : sc.paths()) {
+                    if (best == null && p.stat().equals(stat) && x.stars.stars(p.key()) < p.costs().size()
+                            && com.ascendinggens.constellation.ConstellationCore.available(sc, x.stars, pl.prestige) >= p.costs().get(x.stars.stars(p.key()))) best = p.key();
+                }
+            }
+            if (best == null || com.ascendinggens.constellation.ConstellationCore.buy(sc, x.stars, best, pl.prestige) != null) return;
+            x.refresh();
+            rate(true);
+        }
+    }
+
+    /** Fills the collection's active slots greedily by estimated value (indirect stats as a tie-breaker). */
+    private void choose(Ascension x, com.ascendinggens.collect.CollectionCore.Config cc,
+                        com.ascendinggens.collect.CollectionCore.State st, String feature) {
+        if (!x.unlocked(feature)) return;
+        int slots = x.slots(cc);
+        st.active.clear();
+        x.refresh();
+        rate(true);
+        while (st.active.size() < slots) {
+            double v0 = value(inc);
+            String best = null;
+            double bestGain = 0;
+            for (String k : st.level.keySet()) {
+                if (st.active.contains(k)) continue;
+                st.active.add(k);
+                x.refresh();
+                double gain = valueWith(true, true, true) - v0;
+                st.active.remove(k);
+                x.refresh();
+                if (gain > bestGain) { bestGain = gain; best = k; }
+            }
+            if (best == null) {
+                for (String stat : INDIRECT) for (String k : st.level.keySet()) {
+                    var e = cc.get(k);
+                    if (best == null && !st.active.contains(k) && e != null && (e.stats().containsKey(stat) || !e.ability().isEmpty())) best = k;
+                }
+                if (best == null) for (String k : st.level.keySet()) if (best == null && !st.active.contains(k)) best = k;
+            }
+            if (best == null) break;
+            st.active.add(best);
+            x.refresh();
+            rate(true);
         }
     }
 
@@ -600,7 +720,27 @@ final class Run {
 
     private double lastP = 0, lastT = -1;
 
+    /** Per hour (parallel to hourly): Ascension.snapshot() + factors of money, tokens, xp, generator_value; null when off. */
+    final List<double[]> ascHourly = new ArrayList<>();
+    /** Per hour: [group][money, tokens, xp, generator_value] capped bonus. */
+    final List<double[][]> ascGroups = new ArrayList<>();
+
     private void record() {
+        if (pl.asc != null) {
+            pl.asc.now = t;
+            pl.asc.refresh();
+            double[] snap = pl.asc.snapshot();
+            double[] row = Arrays.copyOf(snap, snap.length + 4);
+            String[] st = {"money", "tokens", "xp", "generator_value"};
+            for (int i = 0; i < 4; i++) row[snap.length + i] = pl.asc.factor(st[i]);
+            ascHourly.add(row);
+            double[][] g = new double[Ascension.GROUPS.length][4];
+            for (int gi = 0; gi < g.length; gi++) for (int i = 0; i < 4; i++) {
+                int si = java.util.Arrays.asList(Ascension.STATS).indexOf(st[i]);
+                g[gi][i] = pl.asc.groupBonus[gi][si];
+            }
+            ascGroups.add(g);
+        }
         int enchLevels = 0;
         for (int v : pl.ench.values()) enchLevels += v;
         double ppm = lastT < 0 ? 0 : (pl.prestige - lastP) / Math.max(1, (t - lastT) / 60.0);
@@ -645,6 +785,16 @@ final class Run {
             for (int s = 0; s < 6; s++) out[s] += earnedSrc[r][s] / tot / 3;
         }
         return out;
+    }
+
+    double[] ascAtDay(int day) {
+        if (ascHourly.isEmpty()) return null;
+        return ascHourly.get(Math.min(ascHourly.size() - 1, day * 24));
+    }
+
+    double[][] ascGroupsAtDay(int day) {
+        if (ascGroups.isEmpty()) return null;
+        return ascGroups.get(Math.min(ascGroups.size() - 1, day * 24));
     }
 
     double prestigeAtDay(int day) {

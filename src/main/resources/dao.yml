@@ -6,12 +6,12 @@
 # PROVISIONAL numbers.
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-version: 1
+version: 2
 
 afk-factor: 0.25      # Dao XP from AFK pads
 max-level: 100
-base-xp: 100          # XP from level L to L+1 = base-xp x growth^L
-growth: 1.12
+base-xp: 200          # XP from level L to L+1 = base-xp x growth^L
+growth: 1.08
 
 # source: mining | farming | fishing | selling | runes | generators | procs
 #   mining/farming/fishing: XP = blocks/crops/fish paid x xp-scale     selling: XP = log10(1 + money) x xp-scale
@@ -22,10 +22,10 @@ growth: 1.12
 daos:
   - {key: earth, name: "Dao of Earth", color: "#C4943A", source: mining, stat: tokens, per-level: 0.01, xp-scale: 1}
   - {key: life, name: "Dao of Life", color: "#9CCC65", source: farming, stat: xp, per-level: 0.01, xp-scale: 1}
-  - {key: fortune, name: "Dao of Fortune", color: "#F2C14E", source: selling, stat: money, per-level: 0.01, xp-scale: 10}
-  - {key: fate, name: "Dao of Fate", color: "#C9A8FF", source: runes, stat: rune_luck, per-level: 0.01, xp-scale: 2}
-  - {key: creation, name: "Dao of Creation", color: "#7DF0C4", source: generators, stat: generator_value, per-level: 0.01, xp-scale: 20}
-  - {key: destruction, name: "Dao of Destruction", color: "#E0566A", source: procs, stat: proc_chance, per-level: 0.003, xp-scale: 5}
+  - {key: fortune, name: "Dao of Fortune", color: "#F2C14E", source: selling, stat: money, per-level: 0.01, xp-scale: 1}
+  - {key: fate, name: "Dao of Fate", color: "#C9A8FF", source: runes, stat: rune_luck, per-level: 0.01, xp-scale: 0.2}
+  - {key: creation, name: "Dao of Creation", color: "#7DF0C4", source: generators, stat: generator_value, per-level: 0.01, xp-scale: 1}
+  - {key: destruction, name: "Dao of Destruction", color: "#E0566A", source: procs, stat: proc_chance, per-level: 0.003, xp-scale: 1}
 
 tiers:
   - {level: 0, name: "Unawakened"}

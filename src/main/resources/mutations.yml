@@ -7,19 +7,19 @@
 # PROVISIONAL numbers.
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-version: 1
+version: 2
 
 base-chance: 0.000002   # per generator per production cycle (a stack of 100 gens: 100x)
-max-chance: 0.01        # at most this per stack per production step
-collection-cap: 1.0     # all discoveries together give at most +100% generator drop value
+max-chance: 0.0005       # at most this per stack per production step
+collection-cap: 0.5     # all discoveries together give at most +50% generator drop value
 
 # weight: how often it is the one rolled. multiplier: drops of the mutated stack.
 # collection-bonus: + generator drop value once discovered. instability: chance per cycle to revert (Corrupted).
 mutations:
-  - {key: golden, name: "Golden", color: "#F2C14E", weight: 1000, multiplier: 1.5, collection-bonus: 0.02}
-  - {key: spiritbound, name: "Spiritbound", color: "#7DF0C4", weight: 400, multiplier: 2.0, collection-bonus: 0.04}
-  - {key: celestial, name: "Celestial", color: "#9B7BFF", weight: 120, multiplier: 3.0, collection-bonus: 0.06}
-  - {key: corrupted, name: "Corrupted", color: "#8E24AA", weight: 80, multiplier: 5.0, collection-bonus: 0.08, instability: 0.002}
-  - {key: voidborn, name: "Voidborn", color: "#4527A0", weight: 20, multiplier: 6.0, collection-bonus: 0.12}
-  - {key: immortal, name: "Immortal", color: "#FFF3C4", weight: 5, multiplier: 10.0, collection-bonus: 0.2}
-  - {key: primordial, name: "Primordial", color: "#FF4FD8", weight: 1, multiplier: 20.0, collection-bonus: 0.3}
+  - {key: golden, name: "Golden", color: "#F2C14E", weight: 1000, multiplier: 1.25, collection-bonus: 0.02}
+  - {key: spiritbound, name: "Spiritbound", color: "#7DF0C4", weight: 400, multiplier: 1.5, collection-bonus: 0.04}
+  - {key: celestial, name: "Celestial", color: "#9B7BFF", weight: 120, multiplier: 2.0, collection-bonus: 0.06}
+  - {key: corrupted, name: "Corrupted", color: "#8E24AA", weight: 80, multiplier: 3.0, collection-bonus: 0.08, instability: 0.002}
+  - {key: voidborn, name: "Voidborn", color: "#4527A0", weight: 20, multiplier: 3.5, collection-bonus: 0.12}
+  - {key: immortal, name: "Immortal", color: "#FFF3C4", weight: 5, multiplier: 5.0, collection-bonus: 0.2}
+  - {key: primordial, name: "Primordial", color: "#FF4FD8", weight: 1, multiplier: 8.0, collection-bonus: 0.3}
