@@ -312,6 +312,11 @@ public final class RewardEngine implements Listener {
             }
         }
         procFactor *= eventProc;
+        // AscendingGens stats: per-tool rewards (mining / farming / fishing) and AFK-pad rewards
+        var engine = plugin.multipliers().engine();
+        roll.temp *= engine.factor(data, switch (mode) { case PICKAXE -> "mining"; case HOE -> "farming"; default -> "fishing"; },
+                com.ascendinggens.modifier.Activity.ANY, now);
+        if (passive) roll.temp *= engine.factor(data, "afk_rewards", com.ascendinggens.modifier.Activity.ANY, now);
         // AscendingGens: proc-chance bonuses (Dao of Destruction ...); still bounded by proc-boost-cap per enchant
         procFactor *= plugin.multipliers().engine().factor(data, "proc_chance", com.ascendinggens.modifier.Activity.ANY, now);
         if (procFactor != 1) {
@@ -343,6 +348,15 @@ public final class RewardEngine implements Listener {
                         "<#80DEEA>echoed " + h.enchant().name() + (times > 1 ? " x" + times : "")));
                 roll.procs.add(echo.name());
             }
+        }
+
+        // ---- AscendingGens: Mirror of Souls (artefact): chance to repeat the biggest repeatable proc once more
+        double mirror = plugin.multipliers().engine().factor(data, "mirror_chance", com.ascendinggens.modifier.Activity.ANY, now) - 1;
+        if (mirror > 0 && roll.echoable != null && ThreadLocalRandom.current().nextDouble() < Math.min(0.5, mirror)) {
+            Hit h = roll.echoable;
+            roll.units += h.units();
+            if (h.bonusReward() != null) roll.extraUnits.merge(h.bonusReward(), h.bonus(), Double::sum);
+            roll.hits.add(new Hit(h.enchant(), h.units(), h.bonusReward(), h.bonus(), null, 0, 1, "<#E1F5FE>mirrored by the Mirror of Souls"));
         }
 
         // ---- momentum (this tool's main reward only; active play only when gameplay.yml says so)

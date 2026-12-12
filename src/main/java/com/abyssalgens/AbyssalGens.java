@@ -119,6 +119,11 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.mutation.bukkit.Mutations mutations;
     private com.ascendinggens.tribulation.Tribulations tribulations;
     private com.ascendinggens.devtools.DevProfiles devProfiles;
+    private com.ascendinggens.collect.bukkit.Essence essence;
+    private com.ascendinggens.collect.bukkit.CollectionSystem bloodlines;
+    private com.ascendinggens.collect.bukkit.Companions companions;
+    private com.ascendinggens.collect.bukkit.Artefacts artefacts;
+    private com.ascendinggens.constellation.Constellations constellations;
     private final java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks = new java.util.ArrayList<>();
 
     @Override
@@ -428,6 +433,30 @@ public final class AbyssalGens extends JavaPlugin {
         mutations.start();
         register("mutations", com.ascendinggens.core.Commands.forPlayer(p -> new com.ascendinggens.mutation.bukkit.Mutations.MutationMenu(this, p).open()));
         mutations.registerShowroom(showroom);
+        // AscendingGens: Phase 3 collections (Spirit Essence, Bloodlines, Companions, Artefacts) and the /ascend hub
+        essence = new com.ascendinggens.collect.bukkit.Essence(this);
+        essence.load();
+        essence.start();
+        bloodlines = new com.ascendinggens.collect.bukkit.CollectionSystem(this, "bloodlines", "bloodlines", "Spiritual Bloodlines", "bloodline");
+        companions = new com.ascendinggens.collect.bukkit.Companions(this);
+        artefacts = new com.ascendinggens.collect.bukkit.Artefacts(this);
+        for (var c : java.util.List.of(bloodlines, companions, artefacts)) {
+            c.load();
+            c.start();
+            c.registerShowroom(showroom);
+        }
+        register("bloodlines", bloodlines.command());
+        register("companions", companions.command());
+        register("artefacts", artefacts.command());
+        register("ascend", com.ascendinggens.core.Commands.forPlayer(p -> com.ascendinggens.ui.Hub.open(this, p)));
+        // AscendingGens: Heavenly Constellations (/constellations), Phase 4
+        constellations = new com.ascendinggens.constellation.Constellations(this);
+        constellations.load();
+        constellations.start();
+        register("constellations", constellations.command());
+        constellations.registerShowroom(showroom);
+        showroom.register("interface", "hub", "Open the /ascend hub", (p, a) -> com.ascendinggens.ui.Hub.open(this, p));
+        showroom.register("essence", "give", "Give yourself Spirit Essence", (p, a) -> essence.add(p.getUniqueId(), a.length > 0 ? Double.parseDouble(a[0]) : 100), "[n]");
         // AscendingGens: spiritual techniques (animations over enchant procs, techniques.yml)
         techniques = new com.ascendinggens.technique.bukkit.Techniques(this);
         techniques.load();
@@ -468,6 +497,7 @@ public final class AbyssalGens extends JavaPlugin {
         if (leveling != null) leveling.shutdown();
         if (followers != null) followers.stop();
         if (petEggs != null) petEggs.shutdown();
+        if (companions != null) companions.shutdown();  // AscendingGens: followers removed
         if (profiles != null) profiles.shutdown();  // AscendingGens: every profile written
         if (fx != null) fx.stop();                 // AscendingGens: removes every effect entity
         if (regen != null) regen.restoreAll();
@@ -576,6 +606,11 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.mutation.bukkit.Mutations mutations() { return mutations; }
     public com.ascendinggens.tribulation.Tribulations tribulations() { return tribulations; }
     public java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks() { return devProfileHooks; }
+    public com.ascendinggens.collect.bukkit.Essence essence() { return essence; }
+    public com.ascendinggens.collect.bukkit.CollectionSystem bloodlines() { return bloodlines; }
+    public com.ascendinggens.collect.bukkit.Companions companions() { return companions; }
+    public com.ascendinggens.collect.bukkit.Artefacts artefacts() { return artefacts; }
+    public com.ascendinggens.constellation.Constellations constellations() { return constellations; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

@@ -55,12 +55,6 @@ public final class Daos {
                 if (b > 0) out.accept(Modifier.additive("dao:" + d.key(), "dao", stat, b));
             }
         });
-        if (plugin.runes() != null) plugin.runes().addLuckSource(data -> {
-            if (!plugin.profiles().isLoaded(data.uuid()) || !unlocked(data)) return 0;
-            double extra = 0;
-            for (DaoConfig.Dao d : config.daos()) if (d.stat().equals("rune_luck")) extra += DaoMath.bonus(d, state(data.uuid()).level(d.key()));
-            return extra;
-        });
     }
 
     public DaoConfig config() { return config; }

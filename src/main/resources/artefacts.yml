@@ -1,0 +1,40 @@
+# =========================================================
+#              ASCENDINGGENS - Divine Artefacts  (/artefacts)
+# Rare drops found while you play (never bought). A duplicate refines the artefact (+1 level). Only a few can be
+# active at once (slots grow with your realm). Opens at Immortal (realms.yml features: [artefacts]).
+# Assets: artefact.<key> (assets.yml).
+# =========================================================
+# PROVISIONAL numbers. Mirror of Souls never repeats itself (max 50% chance); the Lotus's power is an active ability
+# with a cooldown (it never stacks).
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+slots:
+  - {realm: immortal, slots: 2}
+  - {realm: celestial_sovereign, slots: 3}
+  - {realm: divinity, slots: 4}
+max-level: 10
+xp: {base: 1, growth: 1, per-action: 0, afk-factor: 0}
+obtain: {mode: drop, drop-chance: 0.00002}
+group-cap: 3.0
+stages:
+  - {level: 1, name: "Dormant"}
+  - {level: 3, name: "Resonant"}
+  - {level: 6, name: "Radiant"}
+  - {level: 10, name: "Divine"}
+
+lotus:
+  bonus: 1.0          # +100% every reward
+  seconds: 60
+  cooldown-seconds: 900
+  per-level-seconds: 6
+
+entries:
+  - {key: celestial_hourglass, name: "Celestial Hourglass", color: "#FFE082", desc: "Accelerates generator production", stats: {generator_value: [0.25, 0.1]}}
+  - {key: emperors_seal, name: "Emperor's Seal", color: "#F2C14E", desc: "Bonus sale rewards", stats: {money: [0.2, 0.08]}}
+  - {key: mirror_of_souls, name: "Mirror of Souls", color: "#E1F5FE", desc: "May repeat your biggest technique proc", stats: {mirror_chance: [0.05, 0.02]}}
+  - {key: lotus_of_eternity, name: "Lotus of Eternity", color: "#F6B6CF", desc: "Activate: temporary empowerment of every reward", stats: {}, ability: {type: lotus}}
+  - {key: eye_of_heaven, name: "Eye of Heaven", color: "#B39DDB", desc: "Rare discoveries: rune luck", stats: {rune_luck: [0.3, 0.1]}}
+  - {key: primordial_core, name: "Primordial Core", color: "#FF4FD8", desc: "Generator mutation chance", stats: {mutation_chance: [0.5, 0.2]}}
+  - {key: book_of_fate, name: "Book of Fate", color: "#9575CD", desc: "Additional rune rolls (rune energy)", stats: {rune_energy: [0.3, 0.1]}}

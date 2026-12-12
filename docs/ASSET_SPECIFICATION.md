@@ -287,3 +287,81 @@ generators (e.g. an item display overlay or block-model variant keyed by `mutati
 | `ui.mutations.locked` | Mutations not unlocked | item icon | BARRIER | placeholder |
 | `ui.mutations.undiscovered` | A mutation not found yet | item icon | GRAY_DYE | placeholder |
 | `gui.mutations.background` | Mutations menu background (4 rows) | glyph 176×186 | none | not delivered |
+
+## 10. Phase 3: Bloodlines, Spirit Companions, Divine Artefacts, the /ascend hub
+
+Code `com.ascendinggens.collect` (shared CollectionSystem) — configs `bloodlines.yml`, `companions.yml`,
+`artefacts.yml`, `essence.yml`. Menus (layouts.yml): **bloodlines**, **companions**, **artefacts** (info, entries[7],
+back, close; artefacts also `lotus`), **hub** (one element per system). Companion followers are item displays of
+`companion.<key>.s<stage>` (falling back to `companion.<key>`), scale 0.5 + 0.12 per stage, re-spawned when the
+companion evolves. Previews: `/showroom interface <bloodlines|companions|artefacts|hub>`, `/showroom <id> set <key>
+[level]`, `/showroom <id> all [level]`, `/showroom essence give [n]`, `/showroom profile apply end`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `bloodline.azure_dragon` | Azure Dragon bloodline icon | item icon | LIGHT_BLUE_BANNER | placeholder |
+| `bloodline.golden_phoenix` | Golden Phoenix bloodline icon | item icon | YELLOW_BANNER | placeholder |
+| `bloodline.heavenly_tiger` | Heavenly Tiger bloodline icon | item icon | ORANGE_BANNER | placeholder |
+| `bloodline.ancient_tortoise` | Ancient Tortoise bloodline icon | item icon | GREEN_BANNER | placeholder |
+| `bloodline.void_serpent` | Void Serpent bloodline icon | item icon | PURPLE_BANNER | placeholder |
+| `bloodline.celestial_emperor` | Celestial Emperor bloodline icon | item icon | WHITE_BANNER | placeholder |
+| `companion.spirit_serpent` | Spirit Serpent: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.spirit_serpent.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_SCUTE | placeholder |
+| `companion.phoenix` | Phoenix: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.phoenix.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | BLAZE_POWDER | placeholder |
+| `companion.celestial_fox` | Celestial Fox: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.celestial_fox.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | SWEET_BERRIES | placeholder |
+| `companion.heavenly_tiger` | Heavenly Tiger: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.heavenly_tiger.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ORANGE_DYE | placeholder |
+| `companion.ancient_tortoise` | Ancient Tortoise: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.ancient_tortoise.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_HELMET | placeholder |
+| `companion.jade_qilin` | Jade Qilin: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.jade_qilin.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | EMERALD | placeholder |
+| `companion.void_spirit` | Void Spirit: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.void_spirit.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ENDER_PEARL | placeholder |
+| `artefact.celestial_hourglass` | Celestial Hourglass artefact icon | item icon | CLOCK | placeholder |
+| `artefact.emperors_seal` | Emperors Seal artefact icon | item icon | GOLDEN_HELMET | placeholder |
+| `artefact.mirror_of_souls` | Mirror Of Souls artefact icon | item icon | GLASS_PANE | placeholder |
+| `artefact.lotus_of_eternity` | Lotus Of Eternity artefact icon | item icon | PINK_TULIP | placeholder |
+| `artefact.eye_of_heaven` | Eye Of Heaven artefact icon | item icon | ENDER_EYE | placeholder |
+| `artefact.primordial_core` | Primordial Core artefact icon | item icon | HEART_OF_THE_SEA | placeholder |
+| `artefact.book_of_fate` | Book Of Fate artefact icon | item icon | WRITTEN_BOOK | placeholder |
+| `ui.bloodlines.info` | Bloodlines menu: info | item icon | BOOK | placeholder |
+| `ui.bloodlines.locked` | Bloodlines menu: locked | item icon | BARRIER | placeholder |
+| `ui.bloodlines.unknown` | Bloodlines menu: unknown | item icon | GRAY_DYE | placeholder |
+| `ui.companions.info` | Companions menu: info | item icon | BOOK | placeholder |
+| `ui.companions.locked` | Companions menu: locked | item icon | BARRIER | placeholder |
+| `ui.companions.unknown` | Companions menu: unknown | item icon | GRAY_DYE | placeholder |
+| `ui.artefacts.info` | Artefacts menu: info | item icon | BOOK | placeholder |
+| `ui.artefacts.locked` | Artefacts menu: locked | item icon | BARRIER | placeholder |
+| `ui.artefacts.unknown` | Artefacts menu: unknown | item icon | GRAY_DYE | placeholder |
+| `ui.artefacts.lotus` | Activate the Lotus of Eternity | item icon | PINK_PETALS | placeholder |
+| `ui.hub.cultivation` | /ascend hub: cultivation | item icon | NETHER_STAR | placeholder |
+| `ui.hub.techniques` | /ascend hub: techniques | item icon | ENCHANTED_BOOK | placeholder |
+| `ui.hub.runes` | /ascend hub: runes | item icon | AMETHYST_SHARD | placeholder |
+| `ui.hub.dao` | /ascend hub: dao | item icon | KNOWLEDGE_BOOK | placeholder |
+| `ui.hub.companions` | /ascend hub: companions | item icon | ALLAY_SPAWN_EGG | placeholder |
+| `ui.hub.mutations` | /ascend hub: mutations | item icon | SPAWNER | placeholder |
+| `ui.hub.bloodlines` | /ascend hub: bloodlines | item icon | RED_BANNER | placeholder |
+| `ui.hub.artefacts` | /ascend hub: artefacts | item icon | TOTEM_OF_UNDYING | placeholder |
+| `ui.hub.constellations` | /ascend hub: constellations | item icon | END_CRYSTAL | placeholder |
+| `ui.hub.locked` | /ascend hub: locked | item icon | GRAY_DYE | placeholder |
+| `gui.bloodlines.background` | Bloodlines menu (5 rows) | glyph 176×204 | none | not delivered |
+| `gui.companions.background` | Companions menu (5 rows) | glyph 176×204 | none | not delivered |
+| `gui.artefacts.background` | Artefacts menu (5 rows) | glyph 176×204 | none | not delivered |
+| `gui.hub.background` | /ascend hub (5 rows) | glyph 176×204 | none | not delivered |
+
+## 11. Heavenly Constellations
+
+`constellations.yml`, code `com.ascendinggens.constellation`. Menu **constellations** (6 rows; layouts.yml:
+`path.<key>` = five slots from star 1 at the bottom to star 5 at the top, one column per path; info, reset, back,
+close). Previews: `/showroom interface constellations`, `/showroom profile apply end`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `constellation.fortune` | A lit star of the Fortune path (5 per path; the 5th glints when the path is complete) | item icon | GOLD_NUGGET | placeholder |
+| `constellation.creation` | A lit star of the Creation path (5 per path; the 5th glints when the path is complete) | item icon | PRISMARINE_CRYSTALS | placeholder |
+| `constellation.destruction` | A lit star of the Destruction path (5 per path; the 5th glints when the path is complete) | item icon | FIRE_CHARGE | placeholder |
+| `constellation.fate` | A lit star of the Fate path (5 per path; the 5th glints when the path is complete) | item icon | ENDER_EYE | placeholder |
+| `constellation.spirit` | A lit star of the Spirit path (5 per path; the 5th glints when the path is complete) | item icon | AMETHYST_SHARD | placeholder |
+| `constellation.eternity` | A lit star of the Eternity path (5 per path; the 5th glints when the path is complete) | item icon | SLIME_BALL | placeholder |
+| `constellation.divinity` | A lit star of the Divinity path (5 per path; the 5th glints when the path is complete) | item icon | NETHER_STAR | placeholder |
+| `ui.constellations.info` | Overview: star points, bonuses | item icon | ENCHANTED_BOOK | placeholder |
+| `ui.constellations.locked` | Not unlocked | item icon | BARRIER | placeholder |
+| `ui.constellations.next` | The next star you can light | item icon | LIGHT_GRAY_STAINED_GLASS_PANE | placeholder |
+| `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | placeholder |
+| `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | placeholder |
+| `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | not delivered |

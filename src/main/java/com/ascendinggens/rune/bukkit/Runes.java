@@ -77,7 +77,8 @@ public final class Runes {
     public boolean unlocked(PlayerData data) { return plugin.realms().unlocked(data, FEATURE); }
 
     public double luck(PlayerData data) {
-        double extra = 0;
+        // engine stat rune_luck (Dao of Fate, Eye of Heaven, constellations ...): its additive bonus adds to luck
+        double extra = plugin.multipliers().engine().factor(data, "rune_luck", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis()) - 1;
         for (var s : luckSources) extra += s.applyAsDouble(data);
         return RuneMath.luck(config, state(data.uuid()), extra);
     }
@@ -86,7 +87,8 @@ public final class Runes {
 
     private void onAction(GameAction a) {
         if (!unlocked(a.data())) return;
-        double e = config.energyPerAction() * (a.passive() ? config.afkEnergyFactor() : 1);
+        double e = config.energyPerAction() * (a.passive() ? config.afkEnergyFactor() : 1)
+                * plugin.multipliers().engine().factor(a.data(), "rune_energy", com.ascendinggens.modifier.Activity.ANY, System.currentTimeMillis());
         for (var s : energySources) e *= Math.max(0, s.applyAsDouble(a.data()));
         RuneState st = state(a.player().getUniqueId());
         long before = st.rolls;
@@ -123,6 +125,8 @@ public final class Runes {
         // one announcement per roll (the best find), however many announce-worthy runes a bulk roll found
         long notable = found.stream().filter(f -> f.rarity().announce()).count();
         if (best.rarity().announce()) announce(p, best, notable - 1);
+        // Mythic and rarer runes carry Spirit Essence
+        if (plugin.essence() != null) for (RuneMath.Found f : found) if (f.rarity().index() >= 5) plugin.essence().add(p.getUniqueId(), 3.0 * (f.rarity().index() - 4));
         if (!quiet || best.rarity().index() >= 3) {
             p.playSound(p.getLocation(), best.rarity().index() >= 4 ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.BLOCK_AMETHYST_BLOCK_CHIME,
                     0.7f, 1.0f + 0.1f * best.rarity().index());

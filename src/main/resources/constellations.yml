@@ -1,0 +1,25 @@
+# =========================================================
+#              ASCENDINGGENS - Heavenly Constellations  (/constellations)
+# A star tree: seven paths of five stars, bought in order with star points. Star points come from prestige after
+# Celestial Sovereign (they are worked out, never stored: nothing to farm or dupe). Completing a path adds a
+# completion bonus. Reset for free once an hour. Opens at Celestial Sovereign (realms.yml features: [constellations]).
+# Assets: constellation.<path> (stars), ui.constellations.* (assets.yml).
+# =========================================================
+# PROVISIONAL numbers. stat: see docs/STATS.md.
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+start-prestige: 500000        # 1 star point here ...
+prestige-per-point: 50000     # ... and 1 more every 50,000 prestige
+reset-cooldown-seconds: 3600
+group-cap: 5.0
+
+paths:
+  - {key: fortune, name: "Fortune", color: "#F2C14E", stat: money, per-star: 0.10, completion: 0.25, costs: [1, 1, 2, 2, 3]}
+  - {key: creation, name: "Creation", color: "#7DF0C4", stat: generator_value, per-star: 0.10, completion: 0.25, costs: [1, 1, 2, 2, 3]}
+  - {key: destruction, name: "Destruction", color: "#E0566A", stat: mining, per-star: 0.10, completion: 0.25, costs: [1, 1, 2, 2, 3]}
+  - {key: fate, name: "Fate", color: "#C9A8FF", stat: rune_luck, per-star: 0.15, completion: 0.35, costs: [1, 1, 2, 2, 3]}
+  - {key: spirit, name: "Spirit", color: "#B39DDB", stat: essence_find, per-star: 0.15, completion: 0.35, costs: [1, 1, 2, 2, 3]}
+  - {key: eternity, name: "Eternity", color: "#81C784", stat: afk_rewards, per-star: 0.15, completion: 0.35, costs: [1, 1, 2, 2, 3]}
+  - {key: divinity, name: "Divinity", color: "#FFF3C4", stat: xp, per-star: 0.12, completion: 0.30, costs: [2, 2, 3, 3, 5]}

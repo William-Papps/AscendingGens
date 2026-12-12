@@ -1,0 +1,45 @@
+# =========================================================
+#              ASCENDINGGENS - Spirit Companions  (/companions)
+# Summon companions with Spirit Essence. Active companions follow you, grow from your actions and evolve through
+# stages; each has its own ability (not just a multiplier). Abilities only ever grant a share of the action that
+# triggered them (no reward loops). Opens at Core Formation (realms.yml features: [companions]).
+# Assets: companion.<key> and companion.<key>.s<stage> (0-based stage, falls back to companion.<key>).
+# =========================================================
+# PROVISIONAL numbers.
+#
+# ability types: strike (every N active actions: +share of that action's main reward, grows with level),
+#   burst (every N seconds of activity: +share of what you earned in that time), sale (+share of every sale),
+#   find (chance per action: rune energy and Spirit Essence), stats-only (just its stats).
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+slots:
+  - {realm: core_formation, slots: 1}
+  - {realm: immortal, slots: 2}
+max-level: 60
+xp: {base: 250, growth: 1.12, per-action: 1, afk-factor: 0.25}
+obtain: {mode: essence, essence-cost: 25, cost-growth: 1.8}
+group-cap: 2.0
+stages:
+  - {level: 1, name: "Hatchling"}
+  - {level: 15, name: "Adept"}
+  - {level: 30, name: "Ascended"}
+  - {level: 45, name: "Celestial"}
+  - {level: 60, name: "Primordial"}
+
+entries:
+  - {key: spirit_serpent, name: "Spirit Serpent", color: "#4DB6AC", desc: "Strikes alongside you; evolves into a celestial dragon",
+     stats: {mining: [0.05, 0.01]}, ability: {type: strike, every: 40, share: 0.5, share-per-level: 0.02}}
+  - {key: phoenix, name: "Phoenix", color: "#FF7043", desc: "Bursts into flame, returning part of your recent earnings",
+     stats: {}, ability: {type: burst, seconds: 60, share: 0.05, share-per-level: 0.002}}
+  - {key: celestial_fox, name: "Celestial Fox", color: "#FFCC80", desc: "Fortune's favourite: better rune luck",
+     stats: {rune_luck: [0.15, 0.02]}, ability: {type: stats-only}}
+  - {key: heavenly_tiger, name: "Heavenly Tiger", color: "#FFB74D", desc: "Ferocity: more enchant procs",
+     stats: {proc_chance: [0.04, 0.004]}, ability: {type: stats-only}}
+  - {key: ancient_tortoise, name: "Ancient Tortoise", color: "#A5D6A7", desc: "Patience: generators and AFK pads",
+     stats: {generator_value: [0.1, 0.01], afk_rewards: [0.1, 0.01]}, ability: {type: stats-only}}
+  - {key: jade_qilin, name: "Jade Qilin", color: "#3FCB8E", desc: "Blesses every sale",
+     stats: {}, ability: {type: sale, share: 0.05, share-per-level: 0.003}}
+  - {key: void_spirit, name: "Void Spirit", color: "#9575CD", desc: "Finds rune energy and Spirit Essence in the void",
+     stats: {}, ability: {type: find, chance: 0.01, chance-per-level: 0.0005, energy: 5, essence: 1}}

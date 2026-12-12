@@ -89,6 +89,7 @@ public final class Tribulations {
         double bonus = blessingPerRealm * (1 + realmIndex - fromRealm);
         long until = System.currentTimeMillis() + blessingSeconds * 1000L;
         give(p, bonus, until);
+        if (plugin.essence() != null) plugin.essence().tribulation(p, realmIndex);
         p.sendMessage(Text.parse(plugin.getConfig().getString("prefix", "") + "<gray>You endured the tribulation. <" + realm.color()
                 + "><bold>Tribulation Blessing</bold><gray>: +" + Format.compact(bonus * 100) + "% rewards for " + blessingSeconds + "s."));
         for (Player w : p.getWorld().getPlayers()) {
