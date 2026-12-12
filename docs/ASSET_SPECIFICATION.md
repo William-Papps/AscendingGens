@@ -380,3 +380,24 @@ Preview: `/showroom technique play <id> [radius] [stage 0-3]`, `/showroom interf
 |---|---|---|---|---|
 | `ui.techniques.info` | Technique mastery overview | item icon | ENCHANTED_BOOK | placeholder |
 | `gui.techniques.background` | Technique mastery menu (5 rows) | glyph 176×204 | none | not delivered |
+
+## 13. Collection Log
+
+`collection.yml`, code `collect/bukkit/CollectionLog`. Menu **collection** (layouts.yml: score, categories[6],
+milestones[7], back, close). Preview: `/showroom interface collection`.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `ui.collection.score` | Collection score | item icon | NETHER_STAR | placeholder |
+| `ui.collection.runes` | Category: runes | item icon | AMETHYST_SHARD | placeholder |
+| `ui.collection.mutations` | Category: mutations | item icon | SPAWNER | placeholder |
+| `ui.collection.companions` | Category: companions | item icon | ALLAY_SPAWN_EGG | placeholder |
+| `ui.collection.bloodlines` | Category: bloodlines | item icon | RED_BANNER | placeholder |
+| `ui.collection.artefacts` | Category: artefacts | item icon | TOTEM_OF_UNDYING | placeholder |
+| `ui.collection.evolved_techniques` | Category: evolved techniques | item icon | ENCHANTED_BOOK | placeholder |
+| `ui.collection.claimed` | Milestone claimed | item icon | LIME_DYE | placeholder |
+| `ui.collection.ready` | Milestone ready to claim | item icon | CHEST | placeholder |
+| `ui.collection.locked` | Milestone not reached | item icon | GRAY_DYE | placeholder |
+| `ui.hub.collection` | /ascend hub: collection log | item icon | BOOKSHELF | placeholder |
+| `ui.hub.mastery` | /ascend hub: technique mastery | item icon | EXPERIENCE_BOTTLE | placeholder |
+| `gui.collection.background` | Collection Log menu (5 rows) | glyph 176×204 | none | not delivered |

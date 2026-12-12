@@ -25,7 +25,9 @@ public final class Hub extends AscendMenu {
             new Link("mutations", 23, "ui.hub.mutations", "Generator Mutations", "mutations", "mutations", "Rare generator variants"),
             new Link("bloodlines", 24, "ui.hub.bloodlines", "Spiritual Bloodlines", "bloodlines", "bloodlines", "Awaken your heritage"),
             new Link("artefacts", 25, "ui.hub.artefacts", "Divine Artefacts", "artefacts", "artefacts", "Rare divine equipment"),
-            new Link("constellations", 31, "ui.hub.constellations", "Heavenly Constellations", "constellations", "constellations", "The star tree"));
+            new Link("constellations", 31, "ui.hub.constellations", "Heavenly Constellations", "constellations", "constellations", "The star tree"),
+            new Link("collection", 30, "ui.hub.collection", "Collection Log", null, "collection", "Everything you have collected"),
+            new Link("techniques-mastery", 32, "ui.hub.mastery", "Technique Mastery", null, "techniques", "Your techniques' evolution"));
 
     public Hub(AbyssalGens plugin, Player viewer) { super(plugin, viewer, "hub", 5, "Ascension"); }
 

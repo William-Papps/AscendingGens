@@ -1,0 +1,21 @@
+# =========================================================
+#              ASCENDINGGENS - Collection Log  (/collection)
+# One score over everything collectible: each distinct rune (family x rarity), mutation, companion, bloodline,
+# artefact and evolved technique (stage II+) counts once. Milestones give one-time rewards (claimed in the menu) and
+# a permanent stat bonus while the score is reached. Assets: ui.collection.* (assets.yml).
+# =========================================================
+# PROVISIONAL numbers.
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 1
+
+group-cap: 1.0     # all collection bonuses together at most +100% per stat
+
+milestones:
+  - {score: 5, essence: 10, rune-rolls: 50, stat: money, bonus: 0.05}
+  - {score: 15, essence: 25, rune-rolls: 150, stat: tokens, bonus: 0.05}
+  - {score: 25, essence: 50, rune-rolls: 300, stat: generator_value, bonus: 0.10}
+  - {score: 40, essence: 100, rune-rolls: 600, stat: rune_luck, bonus: 0.25}
+  - {score: 55, essence: 200, rune-rolls: 1200, stat: xp, bonus: 0.15}
+  - {score: 70, essence: 400, rune-rolls: 2500, stat: essence_find, bonus: 0.5}
+  - {score: 90, essence: 1000, rune-rolls: 5000, stat: money, bonus: 0.25}
