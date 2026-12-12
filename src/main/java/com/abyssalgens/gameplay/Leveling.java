@@ -283,6 +283,7 @@ public final class Leveling implements Listener {
                     Text.ph("amount", slots), Text.ph("s", slots == 1 ? "" : "s"), Text.ph("max", data.genSlotsTotal()));
         }
         autoSelect(player, data, start, p);
+        if (plugin.realms() != null) plugin.realms().onPrestige(player, start, p, auto); // AscendingGens: stage / breakthrough
         if (plugin.rings() != null) plugin.rings().prestiged(player, data, start, p); // 25B: new ring zones
         plugin.tools().refresh(player);
         updateBar(player, data, true);
@@ -339,6 +340,7 @@ public final class Leveling implements Listener {
         double progress = progress(data);
         int p = data.prestige();
         String text;
+        String realm = plugin.realms() == null ? "" : plugin.realms().shortTag(plugin.realms().of(data)) + " <dark_gray>· ";
         if (p >= maxPrestige()) {
             text = "<gold><bold>MAX PRESTIGE</bold> <gray>· Level <white>" + Format.full(data.level());
         } else if (progress >= 1) {
@@ -357,6 +359,7 @@ public final class Leveling implements Listener {
                     + " <dark_gray>· <gray>Level <white>" + Format.full(data.level()) + "<dark_gray>/" + Format.full(levelFor(p))
                     + " <dark_gray>· <aqua>" + Format.compact(Math.floor(progress * 1000) / 10) + "%";
         }
+        text = realm + text;
         BossBar.Color color = progress >= 1 ? BossBar.Color.GREEN : BossBar.Color.PURPLE;
         if (bar == null) {
             bar = BossBar.bossBar(Text.parseFresh(text), (float) progress, color, BossBar.Overlay.NOTCHED_10);

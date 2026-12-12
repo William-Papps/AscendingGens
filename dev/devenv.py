@@ -14,6 +14,7 @@ Everything runs on this machine. Nothing here talks to a production server.
     py dev/devenv.py sudo <command...>  make the test player run a command (opens plugin menus, etc.)
     py dev/devenv.py packserve          serve resourcepack/ on 127.0.0.1 so the server can send the pack
     py dev/devenv.py wait ready|join    block until the server answers RCON / the test player is in
+    py dev/devenv.py burst <name> <n> <s>   n screenshots s seconds apart (animation sequences)
 
 The server binds 127.0.0.1 only, runs offline-mode with a whitelist holding just the test player, and RCON
 uses a random password stored in run/server/rcon.secret. The client uses its own game directory (run/client),
@@ -459,9 +460,18 @@ def cmd_packserve(_args: list[str]) -> None:
     http.server.ThreadingHTTPServer(("127.0.0.1", PACK_PORT), handler).serve_forever()
 
 
+def cmd_burst(args: list[str]) -> None:
+    """burst <name> <count> <interval-seconds>: a sequence of shots (animations) -> <name>-01.png ..."""
+    name, count, interval = args[0], int(args[1]), float(args[2])
+    for i in range(count):
+        start = time.time()
+        cmd_shot([f"{name}-{i + 1:02d}"])
+        time.sleep(max(0.0, interval - (time.time() - start)))
+
+
 COMMANDS = {
     "setup": cmd_setup, "deploy": cmd_deploy, "server": cmd_server, "client": cmd_client,
-    "rcon": cmd_rcon, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait,
+    "rcon": cmd_rcon, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
     "packserve": cmd_packserve,
 }
 

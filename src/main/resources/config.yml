@@ -129,7 +129,7 @@ scoreboard:
   title-frames: 40          # more frames = smoother/slower wave
   title-interval-ticks: 2   # ticks between frames (20 ticks = 1 second)
   line-interval-ticks: 10
-  # Placeholders: <player> <rank> <slots_used> <slots_max> <money> <tokens> <pearls> <shards> <credits>
+  # Placeholders: <realm> (e.g. Qi Awakening III, in the realm's colour) <realm_name> <realm_stage> <player> <rank> <slots_used> <slots_max> <money> <tokens> <pearls> <shards> <credits>
   #               <level> <xp> (XP to next level) <prestige> <prestige_pct> <money_multi> <token_multi> <pearl_multi> <xp_multi> <shard_multi>
   #               <istop_place> (#3, Unranked, No island) <istop_trophies> (Island Top trophies, max 300)
   # Max 15 lines. Lines are shown top to bottom.
@@ -138,7 +138,7 @@ scoreboard:
   # Without the texture these markers are just left out.
   lines:
     - "<dark_gray><st>                         </st>"
-    - "<white>Welcome, <#5EE6B0><player>"
+    - "<dark_gray>☯ <realm>"
     - "<dark_gray>▪ <gray>Rank: <rank>"
     - "<dark_gray>▪ <gray>Prestige: <#B388FF><prestige> <dark_gray>| <gray>Lvl <#B388FF><level>"
     - "<dark_gray>▪ <gray>Gen Slots: <#5EE6B0><slots_used><dark_gray>/<#2FBF8A><slots_max>"

@@ -2,19 +2,19 @@
 
 Progress against [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md). Update this file with every milestone.
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-13 (realms milestone)_
 
 ## Phase 1 — Complete Core Identity
 
 | Requirement | Status | Evidence / notes |
 |---|---|---|
-| Complete AscendingGens rebranding | **partial** | Done and checked in-game: plugin/jar/data folder renamed (old `plugins/AbyssalGens` moves automatically, tested on the dev server), `Brand` palette, chat prefix, welcome/ban/pack texts, menu title, store header, spawn holograms, every ocean UI accent recoloured to jade/gold (5 hex codes, ~500 uses), new animated sidebar logo (`BoardGen`: celestial jade tablet), tagline footer. Menu art (`GuiGen`, 17 backgrounds) reskinned to celestial temple stone, jade and gold; checked in-game (main menu, enchants). **Left:** ocean content names (ranks Tide…Leviathan, Pearls, Atlantis armour, sea-life ambience), permission nodes `abyssalgens.*` (kept on purpose). |
-| Cultivation realms and ascension progression | **not started** | Progression is Prestige + Level (25 levels per prestige, `prestige.curve` in `gameplay.yml`). No realms, stages or ascension presentation. |
+| Complete AscendingGens rebranding | **partial (text/identity done; art moved to the visual workflow)** | Done and checked in-game: plugin/jar/data folder renamed (old `plugins/AbyssalGens` moves automatically, tested on the dev server), `Brand` palette, chat prefix, welcome/ban/pack texts, menu title, store header, spawn holograms, every ocean UI accent recoloured to jade/gold (5 hex codes, ~500 uses), new animated sidebar logo (`BoardGen`: celestial jade tablet), tagline footer. Menu art (`GuiGen`, 17 backgrounds) reskinned to celestial temple stone, jade and gold; checked in-game (main menu, enchants). **Left:** ocean content names (ranks Tide…Leviathan, Pearls, Atlantis armour, sea-life ambience), permission nodes `abyssalgens.*` (kept on purpose). |
+| Cultivation realms and ascension progression | **done (functional)** | `com.ascendinggens.realm`: 9 realms × 4 stages over prestige + endless Divinity ranks (`realms.yml`, provisional thresholds from the 14-day sim), 10 unit tests. Stage-up action bar; realm Breakthrough = title, announcement, `BreakthroughFx` (seal, light pillar, rising emblem, qi motes; 4.5 s, quality-aware). Realm on sidebar (`<realm>`), boss bar, chat tag with hover. `/realm` Cultivation menu (functional placeholder layout, spec §2), `/realm <player>`. Checked in-game 2026-12-13. Realm *gating* of systems lands with each system. |
 | Centralised modifier and multiplier framework | **done** | `com.ascendinggens.modifier.ModifierEngine`; `gameplay/Multipliers` evaluates every legacy source through it; unit tests in `ModifierEngineTest`. |
-| Reusable spiritual technique animation engine | **done (framework)** | `com.ascendinggens.fx` (stages, quality, budgets, guard, cleanup); `/fx test` formation. No real technique uses it yet. |
+| Reusable spiritual technique animation engine | **done (framework)** | `com.ascendinggens.fx` (stages, quality, budgets, guard, cleanup). First real choreography: the realm breakthrough. Techniques next. |
 | Initial collection of polished custom enchantments | **not started** | 40 mechanically distinct enchants exist (`enchants.yml` v24, `docs/ENCHANTMENT_CATALOG.md`) but they are ocean-named and have no technique animations. |
 | Economy simulation tooling | **done** | `gradlew simulate` (`sim/src`), results in `sim/results`, write-up in `docs/ECONOMY_SIMULATION.md`. |
-| Consistent interface design | **mostly done** | Sidebar, all 17 textured menu backgrounds and the UI accent colours use the jade / gold / ivory / celestial-purple identity (screenshots in-game). Item icons (IconGen, ZoneGen, Atlantis armour) still carry ocean motifs. |
+| Consistent interface design | **handed to the visual workflow** | Sidebar, all 17 textured menu backgrounds and the UI accent colours use the jade / gold / ivory / celestial-purple identity (screenshots in-game). Item icons (IconGen, ZoneGen, Atlantis armour) still carry ocean motifs. |
 
 ## Tooling
 
@@ -24,7 +24,9 @@ _Last updated: 2026-12-13_
 | Dev client launcher (installed 1.21.11, isolated game dir, auto-join) | done — `dev/devenv.py client` |
 | Background screenshots, camera poses, sudo, GUI clicks | done — `shot [--corner]`, `look`, `sudo`, `agdev click`, `wait ready\|join` |
 | Resource pack served locally and loaded by the client | done — `packserve` + `_patch_plugin_config` |
-| Developer showroom | not started |
+| Developer showroom `/showroom` (registry; realm breakthroughs, Cultivation menu at any realm/stage, FX formation) | done, grows with every system |
+| Central asset registry (`assets.yml`, `com.ascendinggens.assets`) + `docs/ASSET_SPECIFICATION.md` + contract test | done |
+| `devenv.py burst` (animation sequences) | done |
 | Pack re-zip without the full build (`resourcepack/zip-pack.py`) | done |
 
 ## Phases 2–5
@@ -37,8 +39,18 @@ Not started.
   farm and pond regions from `gameplay.yml` are not built there.
 * LuckPerms and Multiverse-Core are not installed on the dev server (both are soft dependencies).
 
+## Direction changes (2026-12-13)
+
+1. Original art only (no recolours of the inherited pack): the sidebar/menu reskins became interim.
+2. **Technical first:** artwork moved to a separate visual workflow (Codex). Technical sessions build gameplay with
+   placeholders behind asset IDs and document every asset in `ASSET_SPECIFICATION.md`. `art/` holds superseded
+   procedural experiments (typeface, logo, realm emblems), not used by the pack. See CLAUDE.md.
+
 ## Continue from here
 
-1. Phase 1 cultivation realms on top of prestige (next).
-2. Phase 1 first polished techniques on the FX framework, with a showroom command to trigger each one.
-3. Rebrand leftovers: ocean content names (ranks, zones, sea-life ambience, Atlantis armour) and item icons.
+1. **Phase 1 techniques (next):** a technique layer over the enchant engine (`RewardEngine` procs) that plays a
+   choreography per technique with quality levels, budgets and showroom previews; first set: Qi Gathering, Wind Slash,
+   Thunder Palm, Golden Lotus, Dragon's Descent (animated flight path with a placeholder model). Asset IDs `technique.*`.
+2. Phase 2: Spiritual Runes (luck, bulk, speed, mastery, families, auto/bulk rolling) gated at Qi Awakening;
+   Heavenly Tribulations built on BreakthroughFx; Generator Mutations; Dao Mastery; more techniques.
+3. Rebrand leftovers in text: ocean content names (ranks Tide…Leviathan, zones, sea-life ambience, Atlantis armour).

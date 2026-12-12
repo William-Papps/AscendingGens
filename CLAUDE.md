@@ -33,18 +33,32 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 * In-game checks: `py dev\devenv.py deploy`, run the server, launch the client, then script camera poses and
   screenshots (`look`, `sudo`, `shot`). Look at the screenshots before calling visual work done.
 
-## Art: original assets only (core requirement)
+## Technical first; artwork belongs to the visual workflow (2026-12-13)
 
-**We are reusing the engine, not the artwork.** Every custom graphical asset inherited from the original Gens pack
-(GUIs, frames, buttons, icons, currency/rank/enchant icons, generator and item textures, sidebar, font glyphs, logos,
-models, animations) must be replaced by an original AscendingGens design, and each interface gets its own layout.
-Never recolour or lightly modify an inherited asset or keep an inherited layout with new colours. New art lives in the
-`ascending` namespace and is generated from editable sources in `art/`.
+**Build the game. Prepare the canvas.** Technical sessions (Claude) build gameplay, mechanics, animation logic,
+persistence, performance, functional interfaces and developer tooling. Final artwork (the whole original resource
+pack, textures, logos, GUI art, fonts, models, maps) comes from a **separate visual development session (Codex)**.
 
-* Rules, palette, motifs, interface principles, pipeline, QC loop: **[`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md)**
-* What is replaced and what still needs replacing: **[`docs/ASSET_INVENTORY.md`](docs/ASSET_INVENTORY.md)**
-* In-game screenshots of every major interface and graphic: `docs/visual-review/`
-* Every new gameplay system ships with original art, verified in the dev client.
+* Use simple, clearly temporary placeholders: vanilla items/blocks, plain chest menus, particles and display entities.
+  Don't polish placeholders. Inherited or placeholder art is never the final identity.
+* Never cut or simplify a gameplay or animation mechanic because its final art is missing (e.g. Dragon's Descent gets
+  a real animated flight path, anticipation, impact and cleanup, with a replaceable placeholder model).
+* **Every visual goes through a stable asset ID** in the central registry (`src/main/resources/assets.yml`, code in
+  `com.ascendinggens.assets`). Gameplay code asks for an ID, never for a texture, model key, glyph or material.
+* Every new asset ID is documented in **[`docs/ASSET_SPECIFICATION.md`](docs/ASSET_SPECIFICATION.md)** (the handover
+  to the visual session: purpose, path, size, format, model/animation needs, GUI alignment, placeholder status).
+  A unit test fails when an ID is missing from the registry or the specification.
+* Every system gets developer showroom previews (`/showroom`), so new art can be checked in-game instantly.
+
+### Ownership boundaries
+
+| Area | Owner | Notes |
+|---|---|---|
+| `src/`, `sim/`, `dev/`, gameplay configs, `docs/` except the art docs | technical | |
+| `src/main/resources/assets.yml` | shared contract | technical adds IDs and placeholders; visual fills in `model` / `glyph` values |
+| `docs/ASSET_SPECIFICATION.md` | shared contract | technical writes requirements; visual updates status |
+| `resourcepack/` (pack, generators, zip), `docs/ART_DIRECTION.md`, `docs/ASSET_INVENTORY.md`, `docs/visual-review/` | visual | technical sessions don't replace approved art |
+| `art/` | visual | superseded procedural experiments from a technical session; the visual session may reuse or delete them |
 
 ## Roadmap and status — read these first
 

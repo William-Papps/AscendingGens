@@ -49,6 +49,6 @@ Namespace `ascending`, sources in [`art/`](../art/README.md).
 
 | Asset | Source | Status | Review |
 |---|---|---|---|
-| "Ascendant" display typeface (A–Z, 0–9, punctuation) | `art/.../Typeface.java` | designed — pending in-game use | [source render](visual-review/source/typeface.png) |
-| Logo: Ascension Seal emblem + wordmark + tagline | `art/.../Logo.java` | designed — pending in-game use | [source render](visual-review/source/logo.png) |
-| Nine cultivation-realm emblems | `art/.../RealmEmblems.java` | designed — pending in-game use | [source render](visual-review/source/realm_emblems.png) |
+| "Ascendant" display typeface (A–Z, 0–9, punctuation) | `art/.../Typeface.java` | experiment, superseded (not in pack) | [source render](visual-review/source/typeface.png) |
+| Logo: Ascension Seal emblem + wordmark + tagline | `art/.../Logo.java` | experiment, superseded (not in pack) | [source render](visual-review/source/logo.png) |
+| Nine cultivation-realm emblems | `art/.../RealmEmblems.java` | experiment, superseded (not in pack) | [source render](visual-review/source/realm_emblems.png) |

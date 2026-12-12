@@ -259,7 +259,7 @@ public final class BoardManager {
     static {
         java.util.Set<String> names = new java.util.HashSet<>(List.of("player", "rank", "slots_used", "slots_max",
                 "prestige", "xp", "level", "prestige_points", "prestige_pct", "money_multi", "token_multi", "pearl_multi",
-                "xp_multi", "shard_multi", "istop_place", "istop_trophies"));
+                "xp_multi", "shard_multi", "istop_place", "istop_trophies", "realm", "realm_name", "realm_stage"));
         for (Currency c : Currency.values()) {
             names.add(c.key());
             if (c.legacyKey() != null) names.add(c.legacyKey());
@@ -290,6 +290,10 @@ public final class BoardManager {
             case "slots_used": return String.valueOf(data.genSlotsUsed());
             case "slots_max": return String.valueOf(data.genSlotsTotal());
             case "prestige": return Format.full(data.prestige());
+            // AscendingGens: cultivation realm (realms.yml)
+            case "realm": return plugin.realms() == null ? "" : com.abyssalgens.util.Text.parse(plugin.realms().shortTag(plugin.realms().of(data)));
+            case "realm_name": return plugin.realms() == null ? "" : plugin.realms().of(data).realm().name();
+            case "realm_stage": return plugin.realms() == null ? "" : plugin.realms().of(data).stageName();
             case "xp": return Format.compact(data.xp());
             case "level": return Format.full(data.level());
             case "prestige_points": return Format.compact(data.prestigePoints());

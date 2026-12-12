@@ -187,7 +187,8 @@ gamepasses:
 # Chat format. <rank> = animated-colour rank tag (or the no-rank tag), <name>, <message>.
 chat:
   enabled: true
-  format: "<rank> <prestige> <name><dark_gray> » </dark_gray><message>"
+  # <realm>: the cultivation realm tag (hover: stage and prestige). <prestige>: the prestige number.
+  format: "<rank> <realm> <name><dark_gray> » </dark_gray><message>"
   # <prestige> in chat, drawn in the rank's colours. <p> = the prestige number.
   prestige-format: "<bold>✦<p></bold>"
   no-rank-tag: "<gray>[Member]"

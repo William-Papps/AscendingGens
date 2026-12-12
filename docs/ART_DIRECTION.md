@@ -1,5 +1,9 @@
 # AscendingGens — Art Direction
 
+> **Owner: the visual development workflow (Codex, 2026-12-13).** Technical sessions don't produce final art; they
+> integrate art through the asset IDs in [`ASSET_SPECIFICATION.md`](ASSET_SPECIFICATION.md). See CLAUDE.md,
+> "Ownership boundaries".
+
 > **We are reusing the engine, not the artwork.** AscendingGens must look and feel like an entirely separate,
 > professionally developed game. A complete, original resource pack is a **core development requirement**, not an
 > optional cosmetic pass. (Project owner, 2026-12-13.)

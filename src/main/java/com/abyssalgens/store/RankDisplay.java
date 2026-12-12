@@ -601,7 +601,7 @@ public final class RankDisplay implements Listener {
         TextColor color = TextColor.fromHexString(store.chatColor(data));
         String format = store.yaml().getString("chat.format", "<rank> <prestige> <name><dark_gray> » </dark_gray><message>");
         // older store.yml files have no <prestige>: put it just left of the name
-        if (!format.contains("<prestige>")) format = format.replace("<name>", "<prestige> <name>");
+        if (!format.contains("<prestige>") && !format.contains("<realm>")) format = format.replace("<name>", "<realm> <name>");
         // the old seasonal rank tags are gone (crates give real ranks for a week now): <season> shows nothing
         Component season = Component.empty();
         String lpPrefix = meta(player, false), lpSuffix = meta(player, true);
@@ -653,6 +653,7 @@ public final class RankDisplay implements Listener {
         event.renderer((source, displayName, message, viewer) -> Text.parse(finalFormat,
                 Placeholder.component("rank", rank),
                 Placeholder.component("prestige", prestige),
+                Placeholder.component("realm", plugin.realms() == null ? Component.empty() : plugin.realms().chatTag(data)),
                 Placeholder.component("season", season),
                 Placeholder.component("name", finalName),
                 lp,

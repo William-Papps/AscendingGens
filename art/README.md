@@ -1,4 +1,8 @@
-# AscendingGens original art
+# AscendingGens original art (superseded experiments)
+
+> **Status:** procedural art experiments from a technical session (typeface, logo, realm emblems). The owner judged
+> them below the target standard; final art is now made by the visual development workflow. Nothing here is written
+> into the resource pack. The visual session owns this folder and may reuse or delete it.
 
 Editable sources for every original asset (rules: [`docs/ART_DIRECTION.md`](../docs/ART_DIRECTION.md)).
 Plain Java2D, compiled as the Gradle `art` source set; never packed into the plugin jar.

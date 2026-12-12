@@ -1,0 +1,49 @@
+# =========================================================
+#        ASCENDINGGENS - Asset registry (shared contract)
+# =========================================================
+# Every replaceable visual has a stable ID here. Gameplay code only ever asks for the ID.
+# Requirements for each ID (purpose, size, format, model, animation, GUI alignment): docs/ASSET_SPECIFICATION.md
+#
+# items:   placeholder: a vanilla Material shown until art exists (and whenever the resource pack is off)
+#          model:       item model key once delivered, e.g. "ascending:realm/mortal" (assets/ascending/items/realm/mortal.json)
+# glyphs:  font: font key, e.g. "ascending:ui"; char: hex code point, e.g. "E000"; width/top: GUI px (see the spec)
+#          An empty char means "not delivered": the interface falls back to its plain layout.
+#
+# Technical sessions add IDs and placeholders. The visual session fills in model / glyph values.
+# A server may override single entries in plugins/AscendingGens/assets.yml (handy for trying new art).
+version: 1
+
+items:
+  # ---- cultivation realm emblems (menus, chat hover, breakthrough animation) -------------------------------------
+  realm.emblem.mortal: {placeholder: WHEAT_SEEDS, model: ""}
+  realm.emblem.qi_awakening: {placeholder: EMERALD, model: ""}
+  realm.emblem.foundation_establishment: {placeholder: POLISHED_DEEPSLATE, model: ""}
+  realm.emblem.core_formation: {placeholder: GOLD_INGOT, model: ""}
+  realm.emblem.nascent_soul: {placeholder: ECHO_SHARD, model: ""}
+  realm.emblem.spirit_ascension: {placeholder: PHANTOM_MEMBRANE, model: ""}
+  realm.emblem.immortal: {placeholder: TOTEM_OF_UNDYING, model: ""}
+  realm.emblem.celestial_sovereign: {placeholder: NETHER_STAR, model: ""}
+  realm.emblem.divinity: {placeholder: BEACON, model: ""}
+  realm.emblem.locked: {placeholder: GRAY_DYE, model: ""}
+
+  # ---- cultivation menu ---------------------------------------------------------------------------------------------
+  ui.cultivation.stage.reached: {placeholder: LIME_STAINED_GLASS_PANE, model: ""}
+  ui.cultivation.stage.current: {placeholder: YELLOW_STAINED_GLASS_PANE, model: ""}
+  ui.cultivation.stage.locked: {placeholder: GRAY_STAINED_GLASS_PANE, model: ""}
+  ui.cultivation.progress: {placeholder: EXPERIENCE_BOTTLE, model: ""}
+  ui.cultivation.path.reached: {placeholder: GOLD_NUGGET, model: ""}
+  ui.cultivation.path.locked: {placeholder: IRON_NUGGET, model: ""}
+
+  # ---- shared menu parts ------------------------------------------------------------------------------------------
+  ui.common.filler: {placeholder: BLACK_STAINED_GLASS_PANE, model: ""}
+  ui.common.close: {placeholder: BARRIER, model: ""}
+  ui.common.back: {placeholder: ARROW, model: ""}
+  ui.common.info: {placeholder: BOOK, model: ""}
+
+  # ---- breakthrough animation (display entities) -------------------------------------------------------------------
+  fx.breakthrough.pillar: {placeholder: WHITE_STAINED_GLASS, model: ""}
+  fx.breakthrough.seal: {placeholder: GOLD_BLOCK, model: ""}
+
+glyphs:
+  # menu backgrounds (font glyph in the menu title; see the spec for the 176 x 222 layout)
+  gui.cultivation.background: {font: "", char: "", width: 176, top: 0}

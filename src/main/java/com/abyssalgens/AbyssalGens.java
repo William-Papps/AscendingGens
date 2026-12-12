@@ -108,6 +108,9 @@ public final class AbyssalGens extends JavaPlugin {
     private com.abyssalgens.ring.Rings rings;
     /** AscendingGens: spiritual technique animation framework. */
     private com.ascendinggens.fx.bukkit.FxDriver fx;
+    private com.ascendinggens.assets.Assets assets;
+    private com.ascendinggens.realm.bukkit.Realms realms;
+    private com.ascendinggens.showroom.Showroom showroom;
 
     @Override
     public void onLoad() {
@@ -378,6 +381,19 @@ public final class AbyssalGens extends JavaPlugin {
         fx = new com.ascendinggens.fx.bukkit.FxDriver(this);
         fx.start();
         register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
+        // AscendingGens: central asset registry (every replaceable visual by ID, docs/ASSET_SPECIFICATION.md)
+        assets = new com.ascendinggens.assets.Assets(getLogger(), () -> models.packOn());
+        assets.load(this);
+        // AscendingGens: cultivation realms on top of prestige (/realm)
+        realms = new com.ascendinggens.realm.bukkit.Realms(this);
+        realms.load();
+        register("realm", new com.ascendinggens.realm.bukkit.RealmCommand(this));
+        // AscendingGens: developer showroom (/showroom), every system registers its previews
+        showroom = new com.ascendinggens.showroom.Showroom();
+        register("showroom", showroom);
+        com.ascendinggens.realm.bukkit.RealmShowroom.register(this, showroom);
+        showroom.register("fx", "formation", "The FX framework test formation", (p, a) -> fx.play(
+                com.ascendinggens.fx.bukkit.FormationTestFx.create(), p, p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(4))));
         getLogger().info("AscendingGens core enabled. From Mortal to Divine.");
     }
 
@@ -504,6 +520,9 @@ public final class AbyssalGens extends JavaPlugin {
     public com.abyssalgens.cosmetic.CosmeticAuction cosmeticAuction() { return cosmeticAuction; }
     public Multipliers multipliers() { return multipliers; }
     public com.ascendinggens.fx.bukkit.FxDriver fx() { return fx; }
+    public com.ascendinggens.assets.Assets assets() { return assets; }
+    public com.ascendinggens.realm.bukkit.Realms realms() { return realms; }
+    public com.ascendinggens.showroom.Showroom showroom() { return showroom; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

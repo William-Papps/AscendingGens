@@ -218,6 +218,7 @@ public final class PrestigeCommand implements TabExecutor {
             PlayerData onlineData = plugin.data().get(online.getUniqueId());
             if (onlineData != null) plugin.leveling().updateBar(online, onlineData, true);
             if (onlineData != null && plugin.rings() != null) plugin.rings().prestiged(online, onlineData, result[1], result[0]); // 25B
+            if (plugin.realms() != null) plugin.realms().onPrestige(online, result[1], result[0], false); // AscendingGens
             plugin.tools().refresh(online);
             plugin.views().refresh(online);
         }

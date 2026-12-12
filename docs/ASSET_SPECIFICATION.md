@@ -1,0 +1,101 @@
+# Asset specification — technical handover to the visual workflow
+
+Every replaceable visual in AscendingGens, by **stable asset ID**. Gameplay code only asks the registry for an ID
+(`src/main/resources/assets.yml`, code: `com.ascendinggens.assets.Assets`); replacing art never touches economy,
+progression, persistence or gameplay code. Ownership: see CLAUDE.md, "Ownership boundaries".
+
+A unit test (`AssetContractTest`) fails when an ID is in `assets.yml` but not in a table below (or the reverse), so this
+document is always complete. Inherited Gens art (namespace `abyssal`, still shipped) is listed in
+[`ASSET_INVENTORY.md`](ASSET_INVENTORY.md) and is all to be replaced.
+
+## 1. Conventions
+
+| Topic | Rule |
+|---|---|
+| Minecraft version | Java 1.21.11 (pack format 75); Paper server. Keep the pack working from format 32 (overlays already handle 32–45 and 64–75). |
+| Namespace | `ascending` for all new art: `resourcepack/pack/assets/ascending/...`. Don't put new art in `abyssal`. |
+| Delivering an item asset | Put `assets/ascending/items/<path>.json` (item model definition) + `models/item/<path>.json` + `textures/item/<path>.png`, then set `model: "ascending:<path>"` for the ID in `assets.yml`. The plugin sets the `item_model` component; the placeholder material stays as the base item (it decides vanilla behaviour, not looks). |
+| Legacy clients | The plugin also writes `custom_model_data` floats from the model key (`CustomModels.legacyId`: Java `String.hashCode` mapped into 1,000,000–8,999,999). Only the inherited `legacy/` overlay uses them; new art doesn't need to. |
+| Item textures | PNG, RGBA, transparent background, square. 16×16 reads as vanilla; up to 64×64 is fine for icons (shown at 16 GUI px; 64 is 1:1 at GUI scale 4). Animated textures: `.png.mcmeta` with `animation`. |
+| 3D models / display entities | Blockbench "Java Block/Item" JSON. Display entities (`ItemDisplay`) render the item model; the plugin scales/rotates them with `Transformation` and client interpolation, so model the asset at a natural 1-block size, centred on the model origin, facing +Z (north = −Z). Keep each under ~1,000 elements. Attachment points are listed per asset. |
+| Font glyphs (GUI backgrounds, bars, inline icons) | Bitmap providers in a font of namespace `ascending` (suggested `ascending:ui`). Register the glyph in `assets.yml` under `glyphs:` with `font`, `char` (hex code point, private use area U+E000–U+F7FF), `width` and `top` (GUI px). The font must also contain the **space provider**: U+F801–U+F808 advance −1, −2, −4 … −128 px; U+F811–U+F818 advance +1 … +128 px (the plugin builds offsets from these). |
+| Menu backgrounds | One glyph per menu, drawn in the chest title. Size **176 GUI px wide × (114 + 18 × rows) tall** (6 rows = 222). In the font: `"height": <that height>`, `"ascent": 13` (the title baseline is 13 px below the menu top, so ascent 13 puts the glyph's top on the menu's top edge). The glyph is opaque art covering the vanilla chest texture; leave the 3-px rounded corners transparent like vanilla. Higher resolution is allowed (e.g. 352×444 texture with height 222), sampled nearest-neighbour. |
+| Menu geometry (GUI px, from the menu's top-left) | Slot `(row r, column c)` item area: x `8 + 18c`, y `18 + 18r`, 16×16 (the visible socket incl. border is x `7 + 18c`, y `17 + 18r`, 18×18). Chest area ends at y `17 + 18·rows`. The game's grey "Inventory" label is drawn at x 8, y `18·rows + 20` (dark grey `#404040`: keep a light area behind it). Player inventory sockets start at y `18·rows + 30`, hotbar at `18·rows + 88`. |
+| Glyph overlays (bars etc.) | A glyph whose top must sit at menu y = `top` uses `"ascent": 13 − top` (may be negative). Horizontal placement is done by the plugin with the space glyphs. |
+| Text | Body text stays the vanilla font. Display/heading fonts may be added as `ascending:<name>` glyph fonts. |
+| Placeholders | Vanilla materials named in `assets.yml`. When the resource pack is off (or a player declines it) every interface still works with placeholders. |
+
+## 2. Cultivation realms
+
+Nine major realms (`src/main/resources/realms.yml`). Emblems appear as menu icons (16 GUI px), in chat hovers and are
+held by the breakthrough animation's seal. They should grow visibly more precious with each realm (realm colours in
+`ART_DIRECTION.md`).
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `realm.emblem.mortal` | Emblem of realm 1, Mortal (stone, humble start) | item icon 32–64 px, transparent | WHEAT_SEEDS | placeholder |
+| `realm.emblem.qi_awakening` | Realm 2, Qi Awakening (pale jade) | item icon | EMERALD | placeholder |
+| `realm.emblem.foundation_establishment` | Realm 3, Foundation Establishment (jade) | item icon | POLISHED_DEEPSLATE | placeholder |
+| `realm.emblem.core_formation` | Realm 4, Core Formation (gold) | item icon | GOLD_INGOT | placeholder |
+| `realm.emblem.nascent_soul` | Realm 5, Nascent Soul (pale gold) | item icon | ECHO_SHARD | placeholder |
+| `realm.emblem.spirit_ascension` | Realm 6, Spirit Ascension (lilac) | item icon | PHANTOM_MEMBRANE | placeholder |
+| `realm.emblem.immortal` | Realm 7, Immortal (celestial purple) | item icon | TOTEM_OF_UNDYING | placeholder |
+| `realm.emblem.celestial_sovereign` | Realm 8, Celestial Sovereign (violet and gold) | item icon | NETHER_STAR | placeholder |
+| `realm.emblem.divinity` | Realm 9, Divinity (white-gold, endless ranks) | item icon; may be animated | BEACON | placeholder |
+| `realm.emblem.locked` | A realm not reached yet (shown instead of its emblem) | item icon | GRAY_DYE | placeholder |
+
+### Interface: Cultivation (`/realm`, also `/cultivation`)
+
+Purpose: see your realm and stage at a glance, how far the next stage is, and the whole ladder ahead with what each
+realm unlocks. 6 rows. Code: `com.ascendinggens.realm.bukkit.CultivationMenu`.
+
+| Slot(s) | Content | Asset ID |
+|---|---|---|
+| 4 | Current realm: name, stage, prestige, what it unlocked | `realm.emblem.<key>` |
+| 18–26 | The ladder, Mortal (18) → Divinity (26); reached realms show their emblem, the rest the locked icon | `realm.emblem.<key>` / `realm.emblem.locked` |
+| 9–17 | Path markers above the ladder: reached up to the current realm, locked beyond | `ui.cultivation.path.reached` / `ui.cultivation.path.locked` |
+| 29, 30, 32, 33 | The four stages of the current realm (Early, Middle, Late, Peak) | `ui.cultivation.stage.reached` / `.current` / `.locked` |
+| 31 | Progress to the next stage (percent, prestige needed) | `ui.cultivation.progress` |
+| 45 | Back to the main menu | `ui.common.back` |
+| 49 | Close | `ui.common.close` |
+| 53 | How cultivation works | `ui.common.info` |
+| all others | Filler (hidden when a background glyph is delivered) | `ui.common.filler` |
+
+Background glyph (optional, recommended): 176×222, slot geometry as in §1; make the ladder row read as an ascending
+path and give slot 4 a prominent frame.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `ui.cultivation.stage.reached` | A completed stage of the current realm | item icon | LIME_STAINED_GLASS_PANE | placeholder |
+| `ui.cultivation.stage.current` | The stage the player is in | item icon (may be animated) | YELLOW_STAINED_GLASS_PANE | placeholder |
+| `ui.cultivation.stage.locked` | A stage not reached yet | item icon | GRAY_STAINED_GLASS_PANE | placeholder |
+| `ui.cultivation.progress` | Progress to the next stage | item icon | EXPERIENCE_BOTTLE | placeholder |
+| `ui.cultivation.path.reached` | Lit path marker above a reached realm | item icon | GOLD_NUGGET | placeholder |
+| `ui.cultivation.path.locked` | Unlit path marker | item icon | IRON_NUGGET | placeholder |
+| `gui.cultivation.background` | Background of the Cultivation menu | glyph 176×222, ascent 13, height 222 | none (plain chest + fillers) | not delivered |
+
+## 3. Shared interface parts
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `ui.common.filler` | Empty slot filler in menus without a background glyph | item icon (usually fully transparent once a background exists) | BLACK_STAINED_GLASS_PANE | placeholder |
+| `ui.common.close` | Close button | item icon | BARRIER | placeholder |
+| `ui.common.back` | Back / previous menu | item icon | ARROW | placeholder |
+| `ui.common.info` | Help / how this works | item icon | BOOK | placeholder |
+
+## 4. Animations
+
+Animations are choreographed in code (`com.ascendinggens.fx`: anticipation → manifestation → impact → aftermath) and
+use display entities whose look comes from these assets. Timings, paths and scales are fixed by the code; the art
+must fit the sizes given.
+
+### Breakthrough (entering a new realm) — `com.ascendinggens.realm.bukkit.BreakthroughFx`
+
+Total 4.5 s. Anticipation 1.5 s: qi motes spiral in around the player. Manifestation 1.5 s: the seal rises from the
+ground under the player and turns; a pillar of light grows upward. Impact 0.25 s: flash, burst, sound. Aftermath
+1.25 s: the pillar thins and fades, the seal sinks; everything is removed.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `fx.breakthrough.pillar` | Pillar of heavenly light (block display, scaled to 0.6 × 6 × 0.6 blocks, centred on the player) | block/item model, translucent, unlit (full brightness); ideally a soft vertical beam texture | WHITE_STAINED_GLASS | placeholder |
+| `fx.breakthrough.seal` | The formation seal under the player (block display, scaled to 3 × 0.05 × 3 blocks, rotating about Y) | flat model or a block whose top face is a circular formation texture with transparency | GOLD_BLOCK | placeholder |
