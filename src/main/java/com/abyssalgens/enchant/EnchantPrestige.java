@@ -19,9 +19,13 @@ public final class EnchantPrestige {
 
     /** Token / Pearl / XP boost or bonus-proc enchants can be prestiged. */
     public static boolean eligible(Enchant e) {
-        if (e.kind() != EnchantKind.BOOST && e.kind() != EnchantKind.PROC_BONUS) return false;
-        if (e.flat()) return false;
-        return e.reward() == Reward.TOKENS || e.reward() == Reward.PEARLS || e.reward() == Reward.XP;
+        // Economy overhaul: every enchant that pays or multiplies something can be prestiged (+25% power per star).
+        // Not Credit finders, Key Finders, Lure, Luck, Momentum or Echo (their strength is a chance or a speed).
+        if (e.flat() || e.reward() == Reward.CREDITS) return false;
+        return switch (e.kind()) {
+            case BOOST, PROC_BONUS, EXPLOSION, LAYER, CHAIN, JACKPOT, OVERCHARGE, CHARGE, DISCOVERY, AMPLIFY, MULTI_CATCH -> true;
+            default -> false;
+        };
     }
 
     /** How much stronger the enchant is at this prestige (1.0 = normal, 2.25 at P5). */

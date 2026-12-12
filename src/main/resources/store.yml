@@ -8,6 +8,9 @@
 # Players then spend Credits in /store on ranks and gamepasses.
 version: 1
 
+# Economy overhaul: ADD (rank and gamepass bonuses add up: x3 + 2x = x4) or MULTIPLY (x3 x 2x = x6, the old way).
+multi-stacking: ADD
+
 # Shown when someone clicks a credit pack in /store
 store-url: "https://abyssal-gens.tebex.store/"
 
@@ -29,7 +32,9 @@ credit-packs:
 
 # Ranks, lowest first. price = Credits. Buying a higher rank only costs the difference (rank upgrade).
 # colors: the animated gradient for the tag; chat messages use the first colour.
-# money / tokens / pearls / xp: multipliers (they multiply with everything else).
+# money / tokens / pearls / xp: multipliers. They multiply with every other source (prestige, pets ...).
+# Economy overhaul: inside the store family, the rank and gamepass bonuses ADD (multi-stacking: ADD):
+#   Leviathan x3 + 2x Money pass = x4 Money (it was x6). MULTIPLY = the old behaviour.
 ranks:
   tide:
     name: "Tide"

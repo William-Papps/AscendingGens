@@ -1,0 +1,77 @@
+# =========================================================
+#           ABYSSAL GENS - Rings (Phases 25B, 25C, 26B, 26C)
+# Rings are found while mining. Each one boosts one reward (EXP, Money, Tokens, Pearls or Shards) by a %.
+# Equipped rings ADD together: two +10% Money rings = +20% Money (x1.2), shown as "Rings" in /multi.
+# /rings: equip your rings. /ringzones or the Ring Zones NPC in the Mine: pick the zone your rings come from.
+# =========================================================
+
+# Bumped when this file's layout changes. An older rings.yml is backed up and replaced automatically.
+# v3 (26B): rings roll a random boost inside their zone's range.
+# v4 (26C): every ring type is equally likely; Zone 18 rolls +350% to +500%; fusing at the Ring Forge ADDS the rings
+#           together (+1 star, max 5 stars); no cap on all rings together. Old rings were converted (none got weaker).
+# v5 (26F): every ring 2x stronger (rings players already had were doubled too); zones unlock evenly from 0 to 100,000.
+# v6 (31): every ring 20% weaker (rings players already have too); zones unlock evenly from 0 to 17,500.
+# v7: zones unlock evenly from 0 to 10,000 (Zone 18 at 10k); rings are found ~43% more often (1 in 1,750).
+version: 7
+
+# 1 in this many mined actions (a swing that breaks blocks, blasts included) finds a ring.
+# The Ring Finder upgrades (below) lower it.
+find-chance: 1750
+
+# 25C: Ring Finder upgrades, bought with Shards in /rings or /forge. Each level lowers the find chance a little,
+# evenly, down to best-chance at max-level (1,750 -> 1,200 over 100 levels = 5.5 per level).
+finder:
+  max-level: 100
+  best-chance: 1200
+  base-cost: 1000        # Shards for level 1
+  cost-growth: 1.1       # every level costs this much more than the one before (level 100 ~12.5M, all 100 ~138M)
+
+# Ring slots: free for everyone, plus more with the "ring_slot" gamepass (/gamepasses).
+free-slots: 4
+gamepass-slots: 1
+
+# Found rings go straight into an empty slot if you have one.
+auto-equip: true
+
+# 26C: a found ring ROLLS a boost (%) between its zone's min and max. Zone 1 and the last zone are set here;
+# the zones in between go up evenly (each zone the same x stronger than the one before).
+#   Zone 1 = +8% to +40%     Zone 9 = +59% to +164%     Zone 18 = +560% to +800%
+# roll-curve: 1 = every % equally likely, 2 = high rolls rarer (half of all rings land in the bottom quarter).
+boost:
+  first-zone: {min: 8, max: 40}
+  last-zone: {min: 560, max: 800}
+  roll-curve: 2
+
+# 26C: the Ring Forge (/forge or the Ring Forger NPC by the Mine warp) FUSES 2 rings of the same type into one:
+#   boost = all of their boosts added together       (35% + 65% = 100%)
+#   stars = one more than the most-starred ring put in (two 0-star rings -> 1 star; two 1-star rings -> 2 stars)
+#   zone  = the highest zone put in
+# Rings at max-stars can't be fused any more.
+max-stars: 5
+
+# All your equipped rings on one reward together stop at +this %. 0 = no cap.
+max-total: 0
+
+# The zones, in order, and the prestige each one unlocks at (v7: even steps of ~590 from 0 to 10,000). New zones are picked for you when you reach them,
+# unless you picked an older zone yourself (/ringzones -> Newest Zone switches back).
+# 26C: every ring type is equally likely in every zone. To weight them, add e.g. "xp: 2, shards: 0.5" to a zone
+# (a type that isn't listed counts as 1).
+zones:
+  - {prestige: 0}         # zone 1
+  - {prestige: 600}       # zone 2
+  - {prestige: 1200}      # zone 3
+  - {prestige: 1750}      # zone 4
+  - {prestige: 2350}      # zone 5
+  - {prestige: 2950}      # zone 6
+  - {prestige: 3550}      # zone 7
+  - {prestige: 4100}      # zone 8
+  - {prestige: 4700}      # zone 9
+  - {prestige: 5300}      # zone 10
+  - {prestige: 5900}      # zone 11
+  - {prestige: 6450}      # zone 12
+  - {prestige: 7050}      # zone 13
+  - {prestige: 7650}      # zone 14
+  - {prestige: 8250}      # zone 15
+  - {prestige: 8800}      # zone 16
+  - {prestige: 9400}      # zone 17
+  - {prestige: 10000}     # zone 18

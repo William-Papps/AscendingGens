@@ -223,7 +223,7 @@ public final class AfkZone implements Listener {
         int guard = 0;
         while (st.acc >= 1 && guard++ < 4) {
             st.acc -= 1;
-            plugin.rewards().reward(player, data, pad.mode, 1, null, 1, 1, "<dark_gray>AFK", procFactor);
+            plugin.rewards().reward(player, data, pad.mode, 1, null, 1, 1, "<dark_gray>AFK", procFactor, true); // passive: no momentum / charge
         }
     }
 

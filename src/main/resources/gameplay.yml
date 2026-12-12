@@ -63,8 +63,9 @@ shards:
   per-crop: 1
   tier-growth: 1.15
 
-# XP from enchant procs (blasts, layers, bonus XP procs) x this. 0.1 = 90% less. 1 = full.
-enchant-xp-scale: 0.1
+# XP from enchant procs (blasts, layers, bonus XP procs) x this. 1 = full. (Economy overhaul: was 0.1, which made every
+# hoe destruction enchant worthless for XP; the new hoe enchants are balanced at 1.)
+enchant-xp-scale: 1
 
 # Hitting a mine block / crop with the Omnitool switches it to the right mode automatically,
 # and right-clicking inside the pond region switches to the rod.
@@ -84,49 +85,44 @@ reward-actionbar: true
 # Chat message when a big proc (Multiplier, Layer, Overload) fires.
 proc-messages: true
 
+# Economy overhaul: AFK pads still pay (and still roll every proc), but these only build from ACTIVE play.
+active-only:
+  momentum: true      # Momentum enchants don't build on AFK pads
+  charge: true        # CHARGE meters (Blood Moon, Abyssal Surge ...) only fill from active actions
+
 prestige:
   max: 0                      # 0 = no cap (unlimited prestige)
-  # The next prestige costs this many crops' worth of XP (best crop you have unlocked, with your prestige multi).
-  # You can buy many prestiges at once if you have the XP.
-  cost-in-crops: 250
-  # Levels: farming gives XP, XP gives Levels. Prestige 1 needs Level <first-level>, every next
-  # prestige needs <level-step> more (20, 25, 30 ...). Your Level goes back to 0 every prestige
-  # (extra XP carries over). Every prestige takes about <cost-in-crops> crops of the best crop you have.
-  first-level: 20
-  level-step: 5
-  # Every level costs more XP than the one before it: the last level of a prestige costs (1 + level-growth)x the first.
-  level-growth: 2
-  # High prestiges take more XP: x (1 + prestige / xp-hardness-scale) ^ xp-hardness-power (P10K ~x2.5, P100K ~x5).
-  xp-hardness-scale: 500
-  xp-hardness-power: 0.3
-  # XP per prestige follows the prestige "hardness" below to this power. 1 = as steep as money/token
-  # costs, 0.5 = half as steep (P100 ~100x, P1K ~40,000x, P10K ~30 million x less XP than at 1).
-  xp-curve: 0.5
+  # ---------------------------------------------------------------------------------------------------------------
+  # Economy overhaul: every prestige costs XP (one band of levels), Money and Tokens, each from its own curve.
+  # A curve is a list of terms; one prestige from P costs  sum of  base x (1 + P / scale) ^ power.
+  # The total for many prestiges has an exact formula, so /prestige max can buy a million prestiges at once, and
+  # buying one at a time costs exactly the same as buying in bulk. Costs do NOT depend on your unlocked ore/crop or on
+  # your prestige multiplier any more, so every unlock and multiplier is a real speed-up.
+  # docs/ECONOMY_REDESIGN.md explains the numbers; sim/ re-runs the 14-day simulation after you change them.
+  # ---------------------------------------------------------------------------------------------------------------
+  levels-per-prestige: 25     # the XP bar is split into this many levels per prestige
+  level-growth: 2             # the last level of a prestige costs (1 + this) x the first
+  curve:
+    scale: 10
+    knots:  [0, 100, 300, 1000, 3000, 10000, 30000, 100000, 300000, 1000000]
+    powers: [4.35, 3.89, 3.70, 3.39, 3.33, 3.80, 4.11, 4.29, 4.33, 4.33]
+    base: {money: 2000, tokens: 1500, xp: 600}
+    # money is steeper than Tokens / XP: generator income has its own, faster ladder (tiers x1.92 + Overclock)
+    power-offset: {money: 1.0}
+  # Generator slots from prestige: coefficient x prestige ^ exponent (POWER), or LINEAR (gen-slot-reward every gen-slot-every).
+  # The old rule (1 every 3 prestiges) gave 333,333 slots at P1M; POWER 2 x P^0.55 gives ~4,000. Generator Overclock
+  # (generators.yml) carries the late-game generator growth instead of thousands of extra blocks.
+  slots:
+    mode: POWER
+    coefficient: 2
+    exponent: 0.55
   # New players auto prestige while farming (they can turn it off in /prestige).
   auto-default: true
   # Boss bar at the top with the % to the next prestige. The vanilla XP bar shows your Level.
   progress-bar: true
   vanilla-xp-bar: true
-  # Every prestige also COSTS Money and Tokens (taken when you prestige). /prestige costs lists them.
-  #   Money  = money-start x (1 + prestige / money-scale) ^ money-power x hardness
-  #   Tokens = token-blocks x (Tokens per block of the best ore you have unlocked) x prestige multi x hardness
-  # money-start / token-blocks 0 = free.
-  cost:
-    money-start: 3.5
-    money-scale: 10
-    money-power: 3.5
-    token-blocks: 10
-  # 16A: every prestige is harder than the one before: XP, Money and Tokens all x hardness, where
-  #   hardness = (1 + prestige / ease) ^ (ease x ln(growth))
-  # Early on each prestige costs ~growth x the last one (1.3x), then it slowly eases off so high
-  # prestiges stay reachable (P10 ~x8, P100 ~x12K, P1K ~x1e9). Bigger ease = stays at 1.3x for longer.
-  hardness:
-    growth: 1.3
-    ease: 20
-  multiplier-percent: 1       # +1% to ALL rewards per prestige (x1.01 each: P100 = x2, P1000 = x11)
-  credit-reward: 5             # (no longer used: prestiges don't give Credits, milestones do)
-  credit-every: 25
-  gen-slot-reward: 1           # Generator slots given ...
-  gen-slot-every: 3            # ... every 3 prestiges
-  points-reward: 1             # Prestige Points for the Prestige Shop (/pshop) ...
-  points-every: 10             # ... every 10 prestiges
+  multiplier-percent: 1       # +1% to ALL rewards per prestige (P100 = x2, P1,000 = x11, P1M = x10,001)
+  points-reward: 1            # Prestige Points for the Prestige Shop (/pshop) ...
+  points-every: 10            # ... every 10 prestiges
+  gen-slot-reward: 1          # (slots.mode LINEAR only)
+  gen-slot-every: 3           # (slots.mode LINEAR only)

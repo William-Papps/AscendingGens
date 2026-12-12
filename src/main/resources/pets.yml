@@ -21,7 +21,8 @@
 # v8 (30C): every pet slot costs 500 Credits (no scaling).
 # v9 (31): the 5 top eggs are gone (their pets become Hadal Trench pets of the same rarity), the last egg unlocks
 #   at Prestige 15,000, forge levels are x1.5 / x2 / x2.5 / x3 (were x2 / x3.5 / x6 / x10), Pet Power is +5% a level.
-version: 9
+# v10 (economy overhaul): the 12 eggs unlock from P0 to P700,000 (gradlew simulate --args="respread").
+version: 10
 
 settings:
   free-slots: 3
@@ -35,6 +36,9 @@ settings:
   forge-cost: 5
   # 29C: a pet's Money bonus = this share of its Token bonus (0.25: x9 Tokens -> x3 Money)
   money-share: 0.25
+  # Economy overhaul: how much the k-th best equipped pet counts (the last number repeats). Your best 4 count fully,
+  # the next 4 half, the rest a quarter: extra (bought / rank) slots are a clear boost without being a 3.5x pet multi.
+  slot-weights: [1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.25]
   # How many of your best equipped pets float around you (0 = none)
   followers: 3
 
@@ -76,7 +80,7 @@ eggs:
     name: "Tide Pool Egg"
     color: "#80DEEA"
     icon: TURTLE_SPAWN_EGG
-    prestige: 100
+    prestige: 50
     price: 5400
     pets:
       barnacle: {name: "Barnacle", rarity: COMMON, icon: STONE_BUTTON, chance: 40, multi: 1.0875}
@@ -90,7 +94,7 @@ eggs:
     name: "Kelp Forest Egg"
     color: "#3DDC84"
     icon: FROG_SPAWN_EGG
-    prestige: 420
+    prestige: 120
     price: 100000
     pets:
       squid: {name: "Squid", rarity: COMMON, icon: SQUID_SPAWN_EGG, chance: 40, multi: 1.1675}
@@ -104,7 +108,7 @@ eggs:
     name: "Seagrass Meadow Egg"
     color: "#9CCC65"
     icon: SLIME_SPAWN_EGG
-    prestige: 940
+    prestige: 280
     price: 860000
     pets:
       grass_shrimp: {name: "Grass Shrimp", rarity: COMMON, icon: SEAGRASS, chance: 40, multi: 1.275}
@@ -118,7 +122,7 @@ eggs:
     name: "Coral Reef Egg"
     color: "#FF6FB5"
     icon: TROPICAL_FISH_SPAWN_EGG
-    prestige: 1700
+    prestige: 680
     price: 7300000
     pets:
       tube_critter: {name: "Tube Critter", rarity: COMMON, icon: TUBE_CORAL, chance: 40, multi: 1.4225}
@@ -132,7 +136,7 @@ eggs:
     name: "Pearl Bed Egg"
     color: "#F8BBD0"
     icon: AXOLOTL_SPAWN_EGG
-    prestige: 2600
+    prestige: 1600
     price: 52000000
     pets:
       oyster: {name: "Oyster", rarity: COMMON, icon: SNOWBALL, chance: 40, multi: 1.6225}
@@ -160,7 +164,7 @@ eggs:
     name: "Mangrove Swamp Egg"
     color: "#8D6E63"
     icon: ARMADILLO_SPAWN_EGG
-    prestige: 5100
+    prestige: 9100
     price: 1600000000
     pets:
       mudskipper: {name: "Mudskipper", rarity: COMMON, icon: MANGROVE_PROPAGULE, chance: 40, multi: 2.2625}
@@ -174,7 +178,7 @@ eggs:
     name: "Shipwreck Egg"
     color: "#C8A165"
     icon: DROWNED_SPAWN_EGG
-    prestige: 6700
+    prestige: 22000
     price: 7500000000
     pets:
       ship_rat: {name: "Ship Rat", rarity: COMMON, icon: RABBIT_SPAWN_EGG, chance: 40, multi: 2.765}
@@ -188,7 +192,7 @@ eggs:
     name: "Open Ocean Egg"
     color: "#2979FF"
     icon: DOLPHIN_SPAWN_EGG
-    prestige: 8400
+    prestige: 52000
     price: 42000000000
     pets:
       seagull: {name: "Seagull", rarity: COMMON, icon: FEATHER, chance: 40, multi: 3.45}
@@ -202,7 +206,7 @@ eggs:
     name: "Hurricane Seas Egg"
     color: "#90A4AE"
     icon: BREEZE_SPAWN_EGG
-    prestige: 10000
+    prestige: 120000
     price: 240000000000
     pets:
       gale_gull: {name: "Gale Gull", rarity: COMMON, icon: FEATHER, chance: 40, multi: 4.375}
@@ -216,7 +220,7 @@ eggs:
     name: "Glacier Bay Egg"
     color: "#B3E5FC"
     icon: POLAR_BEAR_SPAWN_EGG
-    prestige: 13000
+    prestige: 290000
     price: 980000000000
     pets:
       krill: {name: "Krill", rarity: COMMON, icon: PINK_DYE, chance: 40, multi: 5.625}
@@ -230,7 +234,7 @@ eggs:
     name: "Hadal Trench Egg"
     color: "#37474F"
     icon: WARDEN_SPAWN_EGG
-    prestige: 15000
+    prestige: 700000
     price: 5000000000000
     pets:
       snailfish: {name: "Snailfish", rarity: COMMON, icon: SLIME_BALL, chance: 40, multi: 7.325}

@@ -105,7 +105,7 @@ public final class PrestigeMenu extends Menu {
         if (maxed) {
             costs.add("<gold>You are at the max prestige!");
         } else {
-            for (long n : new long[]{1, 10, 100, 1000}) {
+            for (long n : new long[]{1, 10, 100, 1000, 10000, 100000}) { // economy overhaul: bulk prices are O(1) now
                 if (p + n > lv.maxPrestige()) break;
                 double[] c = lv.costFor(p, n);
                 boolean ok = money >= c[0] && tokens >= c[1];

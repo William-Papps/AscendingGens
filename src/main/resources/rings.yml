@@ -12,7 +12,8 @@
 # v5 (26F): every ring 2x stronger (rings players already had were doubled too); zones unlock evenly from 0 to 100,000.
 # v6 (31): every ring 20% weaker (rings players already have too); zones unlock evenly from 0 to 17,500.
 # v7: zones unlock evenly from 0 to 10,000 (Zone 18 at 10k); rings are found ~43% more often (1 in 1,750).
-version: 7
+# v8 (economy overhaul): zones unlock from P0 to P800,000 (gradlew simulate --args="respread").
+version: 8
 
 # 1 in this many mined actions (a swing that breaks blocks, blasts included) finds a ring.
 # The Ring Finder upgrades (below) lower it.
@@ -58,20 +59,20 @@ max-total: 0
 # (a type that isn't listed counts as 1).
 zones:
   - {prestige: 0}         # zone 1
-  - {prestige: 600}       # zone 2
-  - {prestige: 1200}      # zone 3
-  - {prestige: 1750}      # zone 4
-  - {prestige: 2350}      # zone 5
-  - {prestige: 2950}      # zone 6
-  - {prestige: 3550}      # zone 7
-  - {prestige: 4100}      # zone 8
-  - {prestige: 4700}      # zone 9
-  - {prestige: 5300}      # zone 10
-  - {prestige: 5900}      # zone 11
-  - {prestige: 6450}      # zone 12
-  - {prestige: 7050}      # zone 13
-  - {prestige: 7650}      # zone 14
-  - {prestige: 8250}      # zone 15
-  - {prestige: 8800}      # zone 16
-  - {prestige: 9400}      # zone 17
-  - {prestige: 10000}     # zone 18
+  - {prestige: 120}       # zone 2
+  - {prestige: 210}      # zone 3
+  - {prestige: 360}      # zone 4
+  - {prestige: 630}      # zone 5
+  - {prestige: 1100}      # zone 6
+  - {prestige: 1900}      # zone 7
+  - {prestige: 3300}      # zone 8
+  - {prestige: 5700}      # zone 9
+  - {prestige: 9800}      # zone 10
+  - {prestige: 17000}      # zone 11
+  - {prestige: 29000}      # zone 12
+  - {prestige: 51000}      # zone 13
+  - {prestige: 89000}      # zone 14
+  - {prestige: 150000}      # zone 15
+  - {prestige: 270000}      # zone 16
+  - {prestige: 460000}      # zone 17
+  - {prestige: 800000}     # zone 18

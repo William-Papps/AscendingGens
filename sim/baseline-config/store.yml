@@ -1,0 +1,255 @@
+# Abyssal Gens - store, ranks and gamepasses
+#
+# Real money never goes through this plugin. Sell Credit packs (and ranks if you want) on your
+# Minehut store / Tebex and make the store run a console command when someone pays:
+#   credits give {player} 1100          (a credit pack)
+#   abyss setrank {player} leviathan    (gives a rank directly)
+#   abyss gamepass {player} double_money
+# Players then spend Credits in /store on ranks and gamepasses.
+version: 1
+
+# Shown when someone clicks a credit pack in /store
+store-url: "https://abyssal-gens.tebex.store/"
+
+# /buy (/donate, /webstore): these lines in chat; <url> = store-url. Every line is clickable and opens the store.
+buy-command:
+  lines:
+    - ""
+    - "<gradient:#FFD54F:#FF9100><bold>✦ ABYSSAL GENS STORE ✦</bold></gradient>"
+    - "<gray>Ranks, Credits, gamepasses and more!"
+    - "<gray>Click: <#00E5FF><u><url></u></#00E5FF>"
+    - ""
+
+credit-packs:
+  - {price: "$5",   credits: 500,   bonus: 0,    icon: GOLD_NUGGET}
+  - {price: "$10",  credits: 1000,  bonus: 100,  icon: GOLD_INGOT}
+  - {price: "$25",  credits: 2500,  bonus: 600,  icon: GOLD_BLOCK}
+  - {price: "$50",  credits: 5000,  bonus: 1500, icon: DIAMOND}
+  - {price: "$100", credits: 10000, bonus: 3750, icon: NETHER_STAR}
+
+# Ranks, lowest first. price = Credits. Buying a higher rank only costs the difference (rank upgrade).
+# colors: the animated gradient for the tag; chat messages use the first colour.
+# money / tokens / pearls / xp: multipliers (they multiply with everything else).
+ranks:
+  tide:
+    name: "Tide"
+    colors: ["#81D4FA", "#E1F5FE"]
+    icon: LIGHT_BLUE_DYE
+    price: 500
+    money: 1.25
+    tokens: 1.25
+    pearls: 1.1
+    xp: 1.0
+    perks:
+      player-warps: 2
+      pet-slots: 2
+      pet-storage: 75
+      ring-storage: 25
+      gen-slots: 15
+      commands: [fly, feed, nick, sell.hand, fix.hand]
+  coral:
+    name: "Coral"
+    colors: ["#FF6FB5", "#FFAB91"]
+    icon: BRAIN_CORAL
+    price: 1250
+    money: 1.5
+    tokens: 1.5
+    pearls: 1.2
+    xp: 1.2
+    perks:
+      player-warps: 3
+      pet-slots: 2
+      pet-storage: 100
+      ring-storage: 50
+      gen-slots: 25
+      commands: [fly, feed, nick, sell.hand, fix.hand, fix.all, enderchest, craft]
+  riptide:
+    name: "Riptide"
+    colors: ["#00E5FF", "#1DE9B6"]
+    icon: PRISMARINE_CRYSTALS
+    price: 2500
+    money: 1.75
+    tokens: 1.75
+    pearls: 1.35
+    xp: 1.4
+    perks:
+      player-warps: 4
+      pet-slots: 3
+      pet-storage: 150
+      ring-storage: 75
+      gen-slots: 30
+      commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
+  tsunami:
+    name: "Tsunami"
+    colors: ["#2979FF", "#00B0FF"]
+    icon: HEART_OF_THE_SEA
+    price: 4000
+    money: 2.0
+    tokens: 2.0
+    pearls: 1.5
+    xp: 1.6
+    perks:
+      player-warps: 5
+      pet-slots: 4
+      pet-storage: 200
+      ring-storage: 100
+      gen-slots: 35
+      commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
+  kraken:
+    name: "Kraken"
+    colors: ["#7C4DFF", "#E040FB"]
+    icon: INK_SAC
+    price: 6500
+    money: 2.5
+    tokens: 2.5
+    pearls: 1.75
+    xp: 1.8
+    perks:
+      player-warps: 7
+      pet-slots: 5
+      pet-storage: 250
+      ring-storage: 150
+      gen-slots: 40
+      commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
+  leviathan:
+    name: "Leviathan"
+    colors: ["#FFD54F", "#FF6D00", "#D500F9"]
+    icon: NETHER_STAR
+    price: 10000
+    money: 3.0
+    tokens: 3.0
+    pearls: 2.0
+    xp: 2.0
+    perks:
+      player-warps: 10
+      pet-slots: 6
+      pet-storage: 300
+      ring-storage: 200
+      gen-slots: 50
+      commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
+
+# Rank perks besides the multis (Player Vaults are in config.yml vaults.ranks).
+#   player-warps: public warps the player can set on their island (/pwarp set <name>)
+#   pet-slots: extra pet slots (on top of the free and bought ones)   pet-storage / ring-storage: how many they can keep
+#   gen-slots: extra Gen Slots   commands: fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft
+# LuckPerms can give any of these too: abyssalgens.pwarps.<n>, abyssalgens.command.fly ... (see PLAYER_COMMANDS.md)
+default-perks:    # players with no rank
+  player-warps: 0
+  pet-slots: 0
+  pet-storage: 50
+  ring-storage: 15
+  gen-slots: 0
+  commands: []
+
+# Gamepasses, bought once with Credits, kept forever.
+# pet-slot: true unlocks the 8th pet slot.
+gamepasses:
+  pet_slot:
+    name: "Extra Pet Slot"
+    icon: LEAD
+    price: 1500
+    pet-slot: true
+    description: "Unlocks your 8th pet slot."
+  double_tokens:
+    name: "2x Tokens"
+    icon: PRISMARINE_SHARD
+    price: 1000
+    tokens: 2
+    description: "Doubles every Token you earn."
+  double_money:
+    name: "2x Money"
+    icon: EMERALD
+    price: 1000
+    money: 2
+    description: "Doubles every dollar you earn."
+  pearl_boost:
+    name: "+50% Pearls"
+    icon: ENDER_PEARL
+    price: 1000
+    pearls: 1.5
+    description: "50% more Pearls from fishing."
+  hatch_9x:
+    name: "9x Egg Hatch"
+    icon: SNIFFER_EGG
+    price: 3000
+    description: "Hatch 9 eggs at once. Free with the 2nd-best rank and up."
+  ring_slot:
+    name: "Extra Ring Slot"
+    icon: GOLD_NUGGET
+    price: 500
+    description: "Unlocks your 5th ring slot (/rings)."
+
+# Chat format. <rank> = animated-colour rank tag (or the no-rank tag), <name>, <message>.
+chat:
+  enabled: true
+  format: "<rank> <prestige> <name><dark_gray> » </dark_gray><message>"
+  # <prestige> in chat, drawn in the rank's colours. <p> = the prestige number.
+  prestige-format: "<bold>✦<p></bold>"
+  no-rank-tag: "<gray>[Member]"
+  no-rank-chat-color: "#E0E0E0"
+
+# Tab list: %luckperms_prefix% %luckperms_suffix% <rank> <name> <prestige> <money> <online> <tps> <mspt>
+#   %luckperms_prefix% = the LuckPerms prefix exactly as set (no animation, nothing if the player has none).
+#   <rank> = the same prefix with the plugin's shine / cosmetic colours, or the plugin's own tag if there's no prefix.
+#   %luckperms_prefix% and %luckperms_suffix% also work in chat.format and nametag.lines. PlaceholderAPI isn't needed.
+# Staff are always listed first (highest staff rank on top), then store ranks (highest first), then everyone else.
+tab:
+  enabled: true
+  name: "%luckperms_prefix% <white><name> <dark_gray>[<#B388FF>P<prestige></#B388FF>]"
+  header: "<newline><title><newline><gray>Online: <white><online><newline>"
+  footer: "<newline><gray>TPS: <tps> <dark_gray>• <gray>MSPT: <mspt><newline><gray>Ranks, gamepasses & Credits: <#FFD54F>/store<newline>"
+
+# Text above every player's head (others see it, you don't).
+nametag:
+  enabled: true
+  # also show your own tag (you see it in F5)
+  show-self: true
+  # placeholders: <rank> <name> <prestige> <level> <money>
+  lines: "<rank><newline><#B388FF>✦ Prestige <prestige> <dark_gray>• <#3DDC84>$<money>"
+  # how far above the head the tag floats (it rides the player, so it never lags behind)
+  offset: 0.55
+  # true = the tag sits on the head (no lag); the game then hides the normal name, so the tag shows the name
+  # as its bottom line in your rank's colours. false = the tag follows you and the normal name shows under it.
+  ride: true
+  # Christmas Case sets: a halo of symbols, twinkling sparks, a bobbing glowing tag and a ring of particles
+  set-effects: true
+
+# Set wearers' chat messages pop up above their head in an animated bubble for a few seconds
+chat-bubbles:
+  enabled: true
+  # longer messages are cut short in the bubble (the chat line stays whole)
+  max-length: 90
+
+# /storeannounce <player> <what they bought> - the whole server sees the buyer's head with these lines next to it
+# (one line per row of the head, 8 rows). Placeholders: <player> <item>. Run it from Tebex after the give command:
+#   credits give {username} 5000
+#   storeannounce {username} 5,000x Credits
+purchase-announce:
+  top: "<gradient:#FF1744:#FFEA00:#00E676:#00E5FF:#D500F9><strikethrough>                                                  </strikethrough></gradient>"
+  lines:
+    - ""
+    - "<gray>Thank you <#00E5FF><player></#00E5FF> for"
+    - "<gray>supporting the server!"
+    - ""
+    - "<gray>They purchased <bold><gradient:#FFD54F:#FF9100><item></gradient></bold>"
+    - "<gray>on our store!"
+    - ""
+    - "<bold><rainbow>Congratulate them with GG!</rainbow></bold>"
+  bottom: ""
+  sound: true
+
+# The GG wave: starts after every /storeannounce. For <seconds>, a rainbow boss bar counts down, every "gg" in chat
+# turns into moving rainbow letters with a glow, and each player who says gg gets <reward> Credits (once per wave).
+# Placeholders: <reward> <s> (plural "s") <seconds> <player> (the buyer), <count> in end-message. "" = no message.
+gg-wave:
+  enabled: true
+  seconds: 30
+  reward: 1
+  start-message: "<bold><rainbow>GG WAVE!</rainbow></bold> <gray>Type <bold><rainbow>gg</rainbow></bold> <gray>in chat for <#FFD54F>✦<reward> Credit<s></#FFD54F><gray>! <dark_gray>(<seconds>s)"
+  reward-message: "<gray>+<#FFD54F>✦<reward> Credit<s></#FFD54F> <gray>for the GG!"
+  end-message: "<gray>The GG wave is over! <white><count></white> players said GG."
+
+# one-time upgrades already applied to this file (don't remove)
+patches:
+  rank-xp: true
+  prices-30c: true

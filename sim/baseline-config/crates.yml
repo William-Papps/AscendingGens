@@ -1,0 +1,161 @@
+# =========================================================
+#                ABYSSAL GENS - Crates  (/crates)
+# Keys are found by the Key Finder enchants (Omnitool menu -> "Keys" tab) and opened in /crates.
+#
+# Reward types:
+#   POTION         {reward: MONEY|TOKENS|PEARLS|XP|SHARDS|ALL, multi: 2, minutes: 10}
+#                  a timed booster that starts right away (same reward + multi = more time;
+#                  different ones of the same reward: only the strongest counts)
+#   GENERATOR      {amount: 4, bonus-tiers: 0}   the best generator you can afford + bonus-tiers
+#   SEASONAL_RANK  {rank: <id from store.yml ranks>, days: 7}  a REAL rank (Tide ... Leviathan) for "days";
+#                  winning it again adds more time. If your permanent rank is already that good:
+#                  duplicate-perk-tickets instead
+#   PERK_TICKETS   {amount: 1}                   Perk Tickets for the Tool Perks roller
+#   KEY            {key: <key id>, amount: 1}    another key (e.g. the next tier)
+#   GLOBAL_BOOSTER {booster: <id from boosters.yml>, minutes: 10}  starts a server-wide booster for
+#                  EVERYONE, credited to the player who opened it (minutes optional: the booster's own length)
+#   SHARDS         {amount: 10000}               Shards straight away
+#   CREDITS        {amount: 50}                  Credits straight away
+#   STORE_RANK     {rank: <id from store.yml>}   a permanent rank (only if it's better than yours,
+#                  otherwise duplicate-credits instead)
+#   ABILITY        {ability: random}             a tool ability you don't own yet (or one id, e.g. dragon_fury);
+#                  v6: if you already have it, it's a voucher copy you can trade (no Credits)
+#   GEN_SLOTS      {amount: 1}                   extra Generator Slots
+#   weight         how likely it is compared with the others in the same crate
+#
+# Key settings:
+#   store-price    Credits for one key in /store (Credits tab). 0 or missing = not sold.
+#   about          extra lines shown on the key in /crates
+#
+# Admins: /keys give <player> <key> <amount>   (also /crates give)
+# Players: right-click a crate in /crates to preview it (admins and up can take any prize from the preview).
+# =========================================================
+version: 7
+
+# v7: the GENERATOR prizes (the best generator you can afford) are gone from every crate.
+
+# v5: potions, Perk Tickets, ranks, abilities and Gen Slots are given as items (custom textures with the pack).
+# Right-click them in your hand or in your inventory to use them. false = they apply straight away, like before.
+prizes-as-items: true
+
+# Credits given for a permanent rank you already have (or better).
+duplicate-credits: 250
+
+# v4: seasonal ranks are the real ranks for 1 week (the old Frostbite/Snowdrift/... ranks are gone).
+duplicate-perk-tickets: 3
+
+
+keys:
+  common:
+    name: "Common Key"
+    color: "#B0BEC5"
+    icon: TRIPWIRE_HOOK
+    rewards:
+      - {type: POTION, reward: MONEY,  multi: 1.5, minutes: 10, weight: 20}
+      - {type: POTION, reward: TOKENS, multi: 1.5, minutes: 10, weight: 20}
+      - {type: POTION, reward: PEARLS, multi: 1.5, minutes: 10, weight: 15}
+      - {type: POTION, reward: XP,     multi: 1.5, minutes: 10, weight: 15}
+      - {type: POTION, reward: SHARDS, multi: 1.5, minutes: 10, weight: 15}
+      - {type: KEY, key: rare, amount: 1, weight: 4}
+      - {type: SEASONAL_RANK, rank: tide, days: 7, weight: 1}
+  rare:
+    name: "Rare Key"
+    color: "#40C4FF"
+    icon: TRIPWIRE_HOOK
+    rewards:
+      - {type: POTION, reward: MONEY,  multi: 2, minutes: 15, weight: 18}
+      - {type: POTION, reward: TOKENS, multi: 2, minutes: 15, weight: 18}
+      - {type: POTION, reward: PEARLS, multi: 2, minutes: 15, weight: 14}
+      - {type: POTION, reward: XP,     multi: 2, minutes: 15, weight: 14}
+      - {type: POTION, reward: SHARDS, multi: 2, minutes: 15, weight: 14}
+      - {type: GLOBAL_BOOSTER, booster: shards_2x, minutes: 10, weight: 1}
+      - {type: PERK_TICKETS, amount: 1, weight: 10}
+      - {type: KEY, key: epic, amount: 1, weight: 4}
+      - {type: SEASONAL_RANK, rank: tide, days: 7, weight: 1.5}
+      - {type: SEASONAL_RANK, rank: coral, days: 7, weight: 0.5}
+  epic:
+    name: "Epic Key"
+    color: "#E040FB"
+    icon: TRIPWIRE_HOOK
+    rewards:
+      - {type: POTION, reward: MONEY,  multi: 3, minutes: 20, weight: 15}
+      - {type: POTION, reward: TOKENS, multi: 3, minutes: 20, weight: 15}
+      - {type: POTION, reward: PEARLS, multi: 3, minutes: 20, weight: 12}
+      - {type: POTION, reward: XP,     multi: 3, minutes: 20, weight: 12}
+      - {type: POTION, reward: SHARDS, multi: 3, minutes: 20, weight: 12}
+      - {type: GLOBAL_BOOSTER, booster: shards_2x, minutes: 15, weight: 2}
+      - {type: GLOBAL_BOOSTER, booster: shards_3x, minutes: 10, weight: 1}
+      - {type: PERK_TICKETS, amount: 3, weight: 18}
+      - {type: GEN_SLOTS, amount: 1, weight: 4}
+      - {type: KEY, key: legendary, amount: 1, weight: 5}
+      - {type: SEASONAL_RANK, rank: coral, days: 7, weight: 2}
+      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 0.5}
+  legendary:
+    name: "Legendary Key"
+    color: "#FFD740"
+    icon: TRIPWIRE_HOOK
+    rewards:
+      - {type: POTION, reward: ALL,    multi: 3, minutes: 30, weight: 15}
+      - {type: POTION, reward: MONEY,  multi: 5, minutes: 20, weight: 12}
+      - {type: POTION, reward: TOKENS, multi: 5, minutes: 20, weight: 12}
+      - {type: POTION, reward: PEARLS, multi: 5, minutes: 20, weight: 10}
+      - {type: POTION, reward: SHARDS, multi: 5, minutes: 20, weight: 10}
+      - {type: GLOBAL_BOOSTER, booster: shards_3x, minutes: 15, weight: 3}
+      - {type: GLOBAL_BOOSTER, booster: everything_3x, minutes: 10, weight: 1}
+      - {type: PERK_TICKETS, amount: 8, weight: 22}
+      - {type: GEN_SLOTS, amount: 2, weight: 5}
+      - {type: KEY, key: abyssal, amount: 1, weight: 5}
+      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 2}
+      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 0.4}
+  abyssal:
+    name: "Abyssal Key"
+    color: "#7C4DFF"
+    icon: TRIPWIRE_HOOK
+    rewards:
+      # v3: the x5 and x10 All potions are gone, replaced by x7.5 Money / Tokens / Pearls; Shards x10 -> x7.5
+      - {type: POTION, reward: MONEY,  multi: 7.5, minutes: 20, weight: 11}
+      - {type: POTION, reward: TOKENS, multi: 7.5, minutes: 20, weight: 11}
+      - {type: POTION, reward: PEARLS, multi: 7.5, minutes: 20, weight: 11}
+      - {type: POTION, reward: SHARDS, multi: 7.5, minutes: 20, weight: 10}
+      - {type: GLOBAL_BOOSTER, booster: shards_3x, minutes: 30, weight: 5}
+      - {type: GLOBAL_BOOSTER, booster: everything_3x, minutes: 15, weight: 3}
+      - {type: PERK_TICKETS, amount: 20, weight: 30}
+      - {type: GEN_SLOTS, amount: 3, weight: 6}
+      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 4}
+      - {type: SEASONAL_RANK, rank: kraken, days: 7, weight: 2}
+  monthly:
+    name: "Monthly Crate"
+    color: "#FF1744"
+    icon: NETHER_STAR
+    store-price: 1000
+    about:
+      - "<gray>The only place to win <#FF6D00>Abilities<gray>!"
+      - "<gray>Buy keys in <white>/store <gray>(Credits tab)."
+    rewards:
+      # v6: the weights add up to 100, so each weight is its % chance
+      # OP potions
+      - {type: POTION, reward: ALL,    multi: 7.5, minutes: 60, weight: 11}
+      - {type: POTION, reward: MONEY,  multi: 10,  minutes: 45, weight: 9}
+      - {type: POTION, reward: TOKENS, multi: 10,  minutes: 45, weight: 9}
+      - {type: POTION, reward: PEARLS, multi: 10,  minutes: 45, weight: 9}
+      - {type: POTION, reward: SHARDS, multi: 10,  minutes: 45, weight: 8}
+      - {type: POTION, reward: XP,     multi: 5,   minutes: 45, weight: 7}
+      # Shards
+      - {type: SHARDS,  amount: 10000,   weight: 10}
+      - {type: SHARDS,  amount: 100000,  weight: 5}
+      - {type: SHARDS,  amount: 1000000, weight: 1}
+      # v6: the only Credits: 1000 (0.5%) and 2750 (0.1%)
+      - {type: CREDITS, amount: 1000, weight: 0.5}
+      - {type: CREDITS, amount: 2750, weight: 0.1}
+      # global boosters (low chance)
+      - {type: GLOBAL_BOOSTER, booster: everything_3x, minutes: 15, weight: 1.5}
+      - {type: GLOBAL_BOOSTER, booster: shards_3x,     minutes: 30, weight: 1.5}
+      # abilities (one you don't have yet; a duplicate is a voucher copy you can trade)
+      - {type: ABILITY, ability: random, weight: 12}
+      # v6: 1-week ranks: the 3rd and 4th highest at a low chance (Leviathan and Kraken were taken out)
+      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 1}
+      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 2}
+      # the 2 lowest permanent ranks
+      - {type: STORE_RANK, rank: tide,  weight: 6}
+      - {type: STORE_RANK, rank: coral, weight: 3}
+      - {type: PERK_TICKETS, amount: 25, weight: 3.4}

@@ -71,6 +71,11 @@ public final class GameplaySettings {
     public int firstLevel;
     public int levelStep;
     public boolean autoPrestigeDefault;
+    /** Economy overhaul: prestige costs (gameplay.yml prestige.curve), slot curve and active-only mechanics. */
+    public com.abyssalgens.economy.PrestigeCurve curve;
+    public com.abyssalgens.economy.GenEconomy.SlotMode slotMode = com.abyssalgens.economy.GenEconomy.SlotMode.POWER;
+    public double slotA = 2, slotB = 0.55;
+    public boolean activeOnlyMomentum = true, activeOnlyCharge = true;
     public boolean progressBar;
     public boolean vanillaXpBar;
 
@@ -240,6 +245,19 @@ public final class GameplaySettings {
         autoPrestigeDefault = y.getBoolean("prestige.auto-default", true);
         progressBar = y.getBoolean("prestige.progress-bar", true);
         vanillaXpBar = y.getBoolean("prestige.vanilla-xp-bar", true);
+        curve = com.abyssalgens.economy.CurveConfig.parse(y.getConfigurationSection("prestige"));
+        String slots = y.getString("prestige.slots.mode", "POWER");
+        slotMode = "LINEAR".equalsIgnoreCase(slots) ? com.abyssalgens.economy.GenEconomy.SlotMode.LINEAR
+                : com.abyssalgens.economy.GenEconomy.SlotMode.POWER;
+        if (slotMode == com.abyssalgens.economy.GenEconomy.SlotMode.LINEAR) {
+            slotA = prestigeSlotReward;
+            slotB = prestigeSlotEvery;
+        } else {
+            slotA = Math.max(0, y.getDouble("prestige.slots.coefficient", 2));
+            slotB = Math.max(0, Math.min(1, y.getDouble("prestige.slots.exponent", 0.55)));
+        }
+        activeOnlyMomentum = y.getBoolean("active-only.momentum", true);
+        activeOnlyCharge = y.getBoolean("active-only.charge", true);
     }
 
     private static Material block(String name, Material fallback) {

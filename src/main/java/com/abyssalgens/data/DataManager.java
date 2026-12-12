@@ -227,6 +227,8 @@ public final class DataManager {
             data.toolStage(mode, yaml.getInt("omnitool.skin-levels." + mode.key(), 0)); // 41
         }
         data.toolAscends(yaml.getInt("omnitool.ascends", 0));     // 27B
+        data.economyVersion(yaml.getInt("economy.version", 0));        // economy overhaul
+        data.genOverclock(yaml.getInt("generators.overclock", 0));
         data.toolTaken(yaml.getBoolean("omnitool.taken", false)); // 29D
         data.stats(yaml.getLong("stats.blocks-mined"), yaml.getLong("stats.crops-harvested"), yaml.getLong("stats.fish-caught"));
         data.moneySpent(yaml.getDouble("stats.money-spent", 0));
@@ -402,6 +404,8 @@ public final class DataManager {
             yaml.set("omnitool.ascends", data.toolAscends());
             yaml.set("omnitool.taken", data.toolTaken() ? true : null);
         }
+        yaml.set("economy.version", data.economyVersion());   // economy overhaul
+        yaml.set("generators.overclock", data.genOverclock());
         yaml.set("stats.blocks-mined", data.blocksMined());
         yaml.set("stats.crops-harvested", data.cropsHarvested());
         yaml.set("stats.fish-caught", data.fishCaught());

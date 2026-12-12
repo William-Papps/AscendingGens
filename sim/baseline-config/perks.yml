@@ -1,0 +1,139 @@
+# =========================================================
+#            ABYSSAL GENS - Tool Perks
+# Right-click the Omnitool -> Tool Perks. Buy Perk Tickets with Credits, click Roll a Perk.
+# Every roll gives a random perk with a random TIER (1-5, 5 = best).
+# v10: ONE perk per player, and it works on EVERY tool (pickaxe, hoe and rod).
+# v11: one perk list for every tool (same names everywhere), Save Perks, and Pity Luck every 150 rolls = Legendary+.
+# v12: Save Perks cost 5 Credits each, or 50 for 90 Credits.
+# A roll replaces it at once (players can ask to confirm first, per rarity).
+#
+# effects (the numbers are for Tier 1; higher tiers multiply them by tier-power):
+#   MONEY / TOKENS / PEARLS / SHARDS / XP -> +% of that currency everywhere (shows as "Perks" in /multi)
+#   ENCHANT_MULTI -> +% proc chance for every enchant on every tool (adds up with other Enchant Multi)
+# Each rarity's effects are given to all of its perks. A perk can also have its own
+# "effects:" which are added on top (or replace a rarity value with the same name).
+# =========================================================
+version: 12
+
+# Credits for a pack of Perk Tickets (bulk is cheaper). 1 ticket = 1 roll.
+roll-packs:
+  - {rolls: 1, credits: 13}
+  - {rolls: 10, credits: 113}
+  - {rolls: 25, credits: 250}
+
+# Save Perks (Credits). Using one locks your current perk at the top of the Perks menu. While it's locked,
+# every roll costs 1 Perk Ticket + 1 Save Perk and you keep whichever perk is better: the locked one can't be lost.
+# Right-click the locked perk to unlock it (free).
+save-packs:
+  - {saves: 1, credits: 5}
+  - {saves: 50, credits: 90}
+
+# Chance of each tier (1-5) and how strong it is (x Tier 1)
+tier-chances: [40, 28, 18, 10, 4]
+tier-power: [1, 1.5, 2, 2.75, 3.5]
+
+# Chance of each rarity (weights), its look, and what its perks give.
+# At Tier 5 (x3.5):          Money   Tokens  Shards  Pearls  Enchant Multi
+#   Universal                +375%   +375%   +300%   +250%   +150%
+#   Legendary (5/6)          +312.5% +312.5% +250%   +208%   +125%
+#   Epic      (4/6)          +250%   +250%   +200%   +167%   +100%
+#   Rare      (3/6)          +187.5% +187.5% +150%   +125%   +75%
+#   Uncommon  (2/6)          +125%   +125%   +100%   +83%    +50%
+#   Common    (1/6)          +62.5%  +62.5%  +50%    +42%    +25%
+rarities:
+  common:
+    name: "Common"
+    color: "#B0BEC5"
+    chance: 45
+    pane: LIGHT_GRAY_STAINED_GLASS_PANE
+    effects: {MONEY: 17.857142857, TOKENS: 17.857142857, SHARDS: 14.285714286, PEARLS: 11.904761905, ENCHANT_MULTI: 7.142857143}
+  uncommon:
+    name: "Uncommon"
+    color: "#69F0AE"
+    chance: 27
+    pane: LIME_STAINED_GLASS_PANE
+    effects: {MONEY: 35.714285714, TOKENS: 35.714285714, SHARDS: 28.571428571, PEARLS: 23.80952381, ENCHANT_MULTI: 14.285714286}
+  rare:
+    name: "Rare"
+    color: "#40C4FF"
+    chance: 15
+    pane: LIGHT_BLUE_STAINED_GLASS_PANE
+    effects: {MONEY: 53.571428571, TOKENS: 53.571428571, SHARDS: 42.857142857, PEARLS: 35.714285714, ENCHANT_MULTI: 21.428571429}
+  epic:
+    name: "Epic"
+    color: "#E040FB"
+    chance: 8.5
+    pane: PURPLE_STAINED_GLASS_PANE
+    effects: {MONEY: 71.428571429, TOKENS: 71.428571429, SHARDS: 57.142857143, PEARLS: 47.619047619, ENCHANT_MULTI: 28.571428571}
+  legendary:
+    name: "Legendary"
+    color: "#FFD740"
+    chance: 4
+    pane: ORANGE_STAINED_GLASS_PANE
+    effects: {MONEY: 89.285714286, TOKENS: 89.285714286, SHARDS: 71.428571429, PEARLS: 59.523809524, ENCHANT_MULTI: 35.714285714}
+  universal:
+    name: "Universal"
+    color: "rainbow"
+    chance: 0.5
+    pane: MAGENTA_STAINED_GLASS_PANE
+    effects: {MONEY: 107.142857143, TOKENS: 107.142857143, SHARDS: 85.714285714, PEARLS: 71.428571429, ENCHANT_MULTI: 42.857142857}
+
+# Pity Luck: after <rolls> rolls in a row without a <rarity> (or better) perk, the next one is guaranteed.
+pity:
+  rolls: 150
+  rarity: legendary
+
+# Rarities that ask "are you sure?" before a roll replaces them, until a player changes it in Confirmations.
+confirm-default: [legendary, universal]
+
+# The perks (the same list for every tool; they give their rarity's effects).
+perks:
+  pebble_luck:      {name: "Pebble Luck",        rarity: common,    icon: COBBLESTONE}
+  miners_grit:      {name: "Sea Grit",           rarity: common,    icon: ECHO_SHARD}
+  quick_strike:     {name: "Quick Hands",        rarity: common,    icon: FEATHER}
+  token_tide:       {name: "Rising Tide",        rarity: uncommon,  icon: PRISMARINE_SHARD}
+  deep_focus:       {name: "Deep Focus",         rarity: uncommon,  icon: AMETHYST_SHARD}
+  blast_core:       {name: "Pressure Wave",      rarity: uncommon,  icon: TNT}
+  coral_fortune:    {name: "Coral Fortune",      rarity: rare,      icon: BRAIN_CORAL_BLOCK}
+  twin_veins:       {name: "Twin Currents",      rarity: rare,      icon: AMETHYST_CLUSTER}
+  lucky_charge:     {name: "Lucky Charm",        rarity: rare,      icon: RABBIT_FOOT}
+  abyssal_vein:     {name: "Abyssal Fortune",    rarity: epic,      icon: DIAMOND}
+  shockwave:        {name: "Shockwave",          rarity: epic,      icon: FIRE_CHARGE}
+  riches_below:     {name: "Sunken Riches",      rarity: epic,      icon: EMERALD}
+  leviathans_hoard: {name: "Leviathan's Hoard",  rarity: legendary, icon: NETHERITE_INGOT}
+  tsunami_strike:   {name: "Tsunami",            rarity: legendary, icon: TRIDENT}
+  heart_of_ocean_p: {name: "Heart of the Ocean", rarity: universal, icon: HEART_OF_THE_SEA}
+
+# Old per-tool perks (v10 and before) -> the perk that replaced them (same rarity, same place in the list).
+# Players who had one keep it at the same tier.
+aliases:
+  green_thumb: pebble_luck
+  pocket_change: miners_grit
+  quick_harvest: quick_strike
+  harvest_moon: token_tide
+  market_day: deep_focus
+  wide_swing: blast_core
+  golden_fields: coral_fortune
+  fertile_soil: twin_veins
+  bountiful: lucky_charge
+  tide_farmer: abyssal_vein
+  sages_bloom: shockwave
+  reapers_arc: riches_below
+  krakens_orchard: leviathans_hoard
+  endless_harvest: tsunami_strike
+  heart_of_ocean_h: heart_of_ocean_p
+  shiny_bait: pebble_luck
+  patient_angler: miners_grit
+  lucky_hook: quick_strike
+  pearl_hunter: token_tide
+  swift_line: deep_focus
+  double_hook: blast_core
+  oyster_king: coral_fortune
+  net_caster: twin_veins
+  sea_charm: lucky_charge
+  sirens_song: abyssal_vein
+  tidal_net: shockwave
+  deep_current: riches_below
+  poseidons_blessing: leviathans_hoard
+  leviathans_net: tsunami_strike
+  heart_of_ocean_r: heart_of_ocean_p

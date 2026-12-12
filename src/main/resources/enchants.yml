@@ -1,230 +1,332 @@
 # =========================================================
-#              ABYSSAL GENS - Omnitool Enchants
-# 5 tiers x 8 enchants + 1 Key Finder per mode. All bought with Tokens. Every tier of every tool uses the
-# same 9 slots in the menu, sorted by kind. Momentum sits in Tier 1.
-# Requirements go from Prestige 0 up to Prestige 10,000 (v20; smooth curve), and prices grow with them.
-# v10: enchants never give a multi any more - every paying enchant is a PROC (bonus on a lucky hit).
-# v11 (16A): Credit enchants pay 1-10 Credits with a 1 in 10,000 chance at max; Charity enchants removed.
-# v13 (20A): the potion-effect enchants (Haste, Swiftness, Fleet Foot, Spring Step, Dolphin's Grace, Conduit Core,
-#            Conduit Blessing) are gone. Players get back the Tokens they spent on them the next time they join.
-# XP from enchant procs is scaled by gameplay.yml enchant-xp-scale (default 0.1).
-# Order inside a tier = order in the GUI (5 on the top row, 3 below).
-#   Pickaxe = Tokens + Shards (no XP)     Hoe = XP + some Tokens (no Shards)     Rod = Pearls      (all can find Credits)
-#   v15 (25A): Shards come from mining: the pickaxe has one Shard enchant per tier (1.5x stronger each tier, 2.5% max proc).
-#   (They kept their ids, so players keep the levels they bought on the hoe.) The hoe got one Token enchant per tier in
-#   their place: it pays 4/10 of the pickaxe Token enchant with the same prestige requirement, valued at your selected ore.
+#              ABYSSAL GENS - Omnitool Enchants  (v24: economy overhaul)
+# Every enchant now has its own MECHANIC, not just a bigger number. See docs/ENCHANTMENT_CATALOG.md.
+#   Pickaxe = destruction + jackpots (Tokens, Shards)    Hoe = growth, charge meters, temporary booms (XP, Tokens)
+#   Rod     = catches, rarity and luck (Pearls)          Every tool: Momentum, one Key Finder, one Credit enchant
 #
 # Fields:
-#   id        unique id (never rename once players own it)
-#   name      display name
-#   tier      1-5: which tier tab it shows under (max 8 per tier)
-#   kind      what it does (see below)
-#   reward    TOKENS / PEARLS / SHARDS / CREDITS / XP   (BOOST and PROC_BONUS)
-#   max       max level
-#   cost      Token price of level 1
-#   inc       each further level costs this much more (0.02 = +2% of base per level)
-#   value     % per level (BOOST, LURE, DISCOUNT)
-#   chance    % proc chance per level            cap = max proc chance %
-#   power     strength: multiplier / radius / layers / extra catches / % given
-#   type      optional: what shows after "Type:" (default from the kind, e.g. "XP Enchant")
-#   desc      optional: the description line (default from the kind)
-#   flat      true = PROC_BONUS pays power x (selected tier number) instead of power x base reward
-#   prestige  prestige needed to buy it
+#   id        unique id (never rename once players own it)        name / desc / type   display text
+#   tier      1-5: which tier tab it shows under                  prestige             prestige needed to buy it
+#   kind      what it does (below)                                reward               what it pays (where relevant)
+#   max       max level                                           cost                 Token price of level 1
+#   growth    each level costs this many times the one before (geometric). Without growth: inc (old arithmetic step)
+#   chance    % proc chance per level                             cap                  max proc chance %
+#   power     strength (units / multiplier / payout)              milestones           level -> new mechanic (below)
+#   radius    EXPLOSION blast radius (blocks in the sphere are paid: r1 = 7, r2 = 33, r3 = 123, r4 = 257, r5 = 515)
+#   links / spread   CHAIN: max links / chance each link sets off the next (0.5 = 50%)
+#   duration  OVERCHARGE / CHARGE: seconds the effect lasts     actions   OVERCHARGE counted in actions instead
+#   threshold / charge   CHARGE: meter size / charge per action per level (only active play charges it)
+#   proc-boost  CHARGE: proc chance x this while the event runs   target  AMPLIFY: DESTRUCTION, TEMPORARY or JACKPOT
+#   pity / pity-max  JACKPOT bad-luck protection (chance ramps up after misses, to at most pity-max x)
+#   keys      KEY_FINDER: key id -> level it unlocks at (better keys are rolled rarer)
 #
 # Kinds:
-#   BOOST        +value% of a reward per level, always on (different boost enchants MULTIPLY together)
-#   PROC_BONUS   chance to get a bonus of power x the base reward
-#   EXPLOSION    chance for a (virtual) blast that pays power x your ore/crop reward
-#   LAYER        chance to (virtually) clear a layer / line that pays power x your ore/crop reward
-#   MULTIPLIER   chance to multiply the whole reward by power
-#   MULTI_CATCH  rod: chance to catch power extra fish
-#   KEY_FINDER   chance to find power crate keys of type "key" (crates.yml). One per tier (centre slot).
-#   MOMENTUM     (own button) builds up while you keep using that tool, up to 1 + value x level
-#                times the tool's main reward (pickaxe Tokens, hoe XP, rod Pearls) after power minutes.
-#                Pauses when you stop, resets after momentum-reset-minutes without using that tool.
+#   BOOST        always on: +value% of reward per level (reliable)
+#   PROC_BONUS   chance per action: + power x your ore/crop/fish reward of `reward` (reliable, frequent)
+#   EXPLOSION    chance: blows up a sphere of `radius`; every block in it pays (destruction)
+#   LAYER        chance: clears a whole layer / row worth `power` blocks (destruction)
+#   CHAIN        chance: a cascade: each link pays `power` blocks and sets off the next with `spread` chance (bounded)
+#   JACKPOT      rare: pays `power` x the action's whole reward, with bad-luck protection and an announcement
+#   OVERCHARGE   chance: every reward of this tool x power for `duration` s (or the next `actions` actions); a new proc
+#                refreshes the timer, it never stacks
+#   CHARGE       a meter fills with every ACTIVE action; when full: reward x power and proc chance x proc-boost for
+#                `duration` s (ultimates and Blood Moon). AFK pads never charge it.
+#   ECHO         chance (when another enchant procs on the same action) to repeat the biggest proc once. Never echoes
+#                itself or a jackpot, never chains.
+#   AMPLIFY      always on: +value% per level to one family (DESTRUCTION blocks, TEMPORARY multipliers, JACKPOT payouts)
+#   DISCOVERY    chance: finds another activity's currency (power x what that activity pays you per action)
+#   LUCK         rod: +value% fishing luck per level (rarer fish, bigger Pearl multis)
+#   MULTI_CATCH  rod: chance to catch `power` extra fish        LURE   rod: -value% wait per level (max lure in gameplay.yml)
+#   MOMENTUM     builds up over `power` minutes of ACTIVE use to 1 + value x level on the main reward
+#   KEY_FINDER   chance to find a crate key; better keys unlock with levels (keys:)
 #
-# Every proc enchant tops out at 2.5% at max level, and every paying enchant pays more than the one
-# before it in the same tool (x1.25 each: 3x, 3.8x, 4.7x, 5.9x ... up to ~400x).
-# Pickaxe Token procs (v14) go x1.2 each instead: 870x, 1040x, 1250x ... up to 57,600x.
-#   LURE         rod: -value% fish wait time per level (all lure stacks cap at 85%)
-#   (CHARITY enchants that gave other players your rewards were removed in v11)
-#   OVERLOAD     chance to roll every other proc a second time
-#   DISCOUNT     -value% price of this mode's enchants per level (caps at 50%)
+# Milestones: {level, effect, value, name}. effect: POWER (x value), RADIUS (+), LINKS (+), SPREAD (+), DURATION (+),
+#   CAP (+% max chance), REPEAT (+1 detonation / payout / echo), CHARGE_RATE (x), PITY (x).
 # =========================================================
 
 # Bumped when the enchant list changes. An older enchants.yml is backed up and replaced automatically.
-# v14 (24G): pickaxe Token procs buffed ~435x (Token Greed ~10k Tokens a proc at the start), and each
-#            better Token enchant pays 1.2x the one before it (870 up to 57,600 x your ore's Token reward).
-# v16 (25D): every XP proc enchant on the hoe pays 3.75x more (power x 3.75: Green Thumb 2 -> 7.5 ... Demeter's Gift 650 -> 2,437.5).
-# v17 (26B): pickaxe Shard enchants pay 3.5x more, and every paying rod enchant (Pearl procs + multi catch) is 6x stronger.
-# v18 (26E): Key Finders max out lower, and better keys are rarer: Common 0.5%, Rare 0.25%, Epic 0.125%, Legendary 0.0625%, Abyssal 0.03%.
-# v19 (29A): every XP enchant on the hoe is 30% stronger (XP procs power x1.3, XP Momentum +0.5 -> +0.65 per level).
-# v20 (30B): the cheapest enchants cost 15x more, tapering off to the same price for the most expensive one of
-#            each tool. Prestige requirements are 1/25 of v19: the last enchant of each tool unlocks at Prestige 10,000.
-# v21: every Tier 1-3 enchant costs 2x (Tier 4 and 5 keep their price).
-# v22: every enchant cost 3x fewer Tokens. v23: undone, back to the v21 prices.
-version: 23
+# v24 (economy overhaul): 120 near-identical enchants -> 13-14 distinct enchants per tool. Removed / merged enchants are
+#      refunded at their old price the next time the player joins (retired: at the bottom).
+version: 24
 
-# No proc enchant can go over this chance (%), whatever its cap says.
-max-proc-chance: 2.5
-
+# No enchant's own cap can go over this (%).
+max-proc-chance: 25
+# Proc-chance boosts (perks, Prestige Shop, AFK pads, Dragon Fury, CHARGE events) can at most multiply an enchant's own
+# max chance by this. Stops boosts stacking into 100% procs.
+proc-boost-cap: 2.0
 momentum-reset-minutes: 5
 
-pickaxe:
-  # ---- Tier 1 ----
-  - {id: token_greed, name: "Token Greed", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 870}
-  - {id: coin_greed, name: "Token Magnet", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 1040}
-  - {id: experienced, name: "Token Sense", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 1250}
-  - {id: token_finder, name: "Token Finder", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 1500, cost: 1180}
-  - {id: explosive, name: "Explosive", tier: 1, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 4.8, cost: 3200}
-  - {id: jackpot, name: "Jackpot", tier: 1, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 1800, cost: 4000, reward: TOKENS}
-  - {id: wisdom_sprout, name: "Shard Sprout", tier: 1, kind: PROC_BONUS, reward: SHARDS, max: 2000, chance: 0.00125, cap: 2.5, power: 10.5, cost: 1180, desc: "Chance to dig up bonus Shards from every ore."}
-  # ---- Tier 2 ----
-  - {id: wisdom, name: "Token Wisdom", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 2160, cost: 18200, prestige: 10}
-  - {id: ruby_vein, name: "Gem Vein", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 2600, cost: 162000, prestige: 40}
-  - {id: credit_finder, name: "Credit Finder", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 900000, prestige: 92}
-  - {id: token_vein, name: "Token Vein", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 3120, cost: 2400000, prestige: 168}
-  - {id: blast, name: "Blast", tier: 2, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 15, cost: 15800000, prestige: 260}
-  - {id: shockwave, name: "Shockwave", tier: 2, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 18, cost: 120000000, prestige: 376}
-  - {id: token_hoarder, name: "Token Hoarder", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 30000000, prestige: 520, chance: 0.0025, cap: 2.5, power: 3740}
-  - {id: treasure_hunter, name: "Treasure Hunter", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 4490, cost: 120000000, prestige: 680}
-  - {id: momentum_pickaxe, name: "Momentum", tier: 2, kind: MOMENTUM, reward: TOKENS, max: 8, value: 0.5, power: 60, inc: 2.0, cost: 184000, icon: BLAZE_POWDER}
-  - {id: ruby_root, name: "Crystal Roots", tier: 2, kind: PROC_BONUS, reward: SHARDS, max: 2000, chance: 0.00125, cap: 2.5, power: 15.75, cost: 38000000, prestige: 520, desc: "Chance to hit a crystal vein full of Shards."}
-  # ---- Tier 3 ----
-  - {id: lucky_strike, name: "Lucky Strike", tier: 3, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 5390, cost: 760000000, prestige: 840, reward: TOKENS}
-  - {id: merchants_eye, name: "Merchant's Eye", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 380000000, prestige: 1040, chance: 0.0025, cap: 2.5, power: 6460}
-  - {id: detonate, name: "Detonate", tier: 3, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 55, cost: 3800000000, prestige: 1240}
-  - {id: scholar, name: "Token Scholar", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 1940000000, prestige: 1480, chance: 0.0025, cap: 2.5, power: 7760}
-  - {id: token_geyser, name: "Token Geyser", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 9310, cost: 6000000000, prestige: 1760}
-  - {id: tremor, name: "Tremor", tier: 3, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 110, cost: 56000000000, prestige: 2040}
-  - {id: enlightenment, name: "Token Enlightenment", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 11200, cost: 22000000000, prestige: 2360}
-  - {id: abyssal_greed, name: "Abyssal Greed", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 44000000000, prestige: 2680, chance: 0.0025, cap: 2.5, power: 13400}
-  - {id: gold_rush, name: "Shard Harvest", tier: 3, kind: PROC_BONUS, reward: SHARDS, max: 2000, chance: 0.00125, cap: 2.5, power: 23.625, cost: 22000000000, prestige: 2360, desc: "Chance to break open a big pile of Shards."}
-  # ---- Tier 4 ----
-  - {id: gem_sense, name: "Gem Sense", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 16100, cost: 48000000000, prestige: 3000}
-  - {id: mega_jackpot, name: "Mega Jackpot", tier: 4, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 19300, cost: 230000000000, prestige: 3360, reward: TOKENS}
-  - {id: sunken_treasure, name: "Sunken Treasure", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 23200, cost: 180000000000, prestige: 3760}
-  - {id: overload, name: "Overload", tier: 4, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 10000000000000, prestige: 4200}
-  - {id: depth_charge, name: "Depth Charge", tier: 4, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 410, cost: 1700000000000, prestige: 4600}
-  - {id: sunken_merchant, name: "Sunken Merchant", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 1200000000000, prestige: 5000, chance: 0.0025, cap: 2.5, power: 27800}
-  - {id: token_tsunami, name: "Token Tsunami", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 33400, cost: 2600000000000, prestige: 5600}
-  - {id: deep_scholar, name: "Deep Token Scholar", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 5100000000000, prestige: 6000, chance: 0.0025, cap: 2.5, power: 40000}
-  - {id: sage, name: "Prism Bloom", tier: 4, kind: PROC_BONUS, reward: SHARDS, max: 2000, chance: 0.00125, cap: 2.5, power: 35.455, cost: 48000000000, prestige: 3000, desc: "Chance for ore to split into prisms of Shards."}
-  # ---- Tier 5 ----
-  - {id: credit_surge, name: "Credit Surge", tier: 5, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 11000000000000, prestige: 6600}
-  - {id: seismic_collapse, name: "Seismic Collapse", tier: 5, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 1000, cost: 98000000000000, prestige: 7000}
-  - {id: leviathans_greed, name: "Leviathan's Greed", tier: 5, kind: PROC_BONUS, reward: TOKENS, max: 1000, cost: 35000000000000, prestige: 7600, chance: 0.0025, cap: 2.5, power: 48000}
-  - {id: riptide_overload, name: "Riptide Overload", tier: 5, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 2.1E+15, prestige: 8200}
-  - {id: poseidons_fortune, name: "Poseidon's Fortune", tier: 5, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 57600, cost: 420000000000000, prestige: 8800, reward: TOKENS}
-  - {id: krakens_wrath, name: "Kraken's Wrath", tier: 5, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 2000, cost: 1.6E+15, prestige: 10000}
-  - {id: ancient_knowledge, name: "Shard Storm", tier: 5, kind: PROC_BONUS, reward: SHARDS, max: 2000, chance: 0.00125, cap: 2.5, power: 53.165, cost: 19000000000000, prestige: 7000, desc: "Chance for a storm of Shards to rain down."}
+# Player feedback (everything also has a /toggles switch per player)
+feedback:
+  jackpot-broadcast: true          # tell the server about jackpots (players can mute it: /toggles)
+  jackpot-broadcast-min-power: 1000
+  event-titles: true               # a title when an OVERCHARGE / CHARGE event starts
+  milestone-messages: true         # chat line + sound when an enchant reaches a milestone
+  max-particles: 40                # particles one proc may spawn
 
-  # ---- Key Finders: one in every tier (find crate keys, open them in /crates) ----
-  - {id: pickaxe_common_keys, name: "Common Key Finder", tier: 1, kind: KEY_FINDER, key: common, max: 500, chance: 0.001, cap: 0.5, power: 1, cost: 11800, inc: 0.05}
-  - {id: pickaxe_rare_keys, name: "Rare Key Finder", tier: 2, kind: KEY_FINDER, key: rare, max: 500, chance: 0.0005, cap: 0.25, power: 1, cost: 4400000, inc: 0.05, prestige: 21}
-  - {id: pickaxe_epic_keys, name: "Epic Key Finder", tier: 3, kind: KEY_FINDER, key: epic, max: 500, chance: 0.00025, cap: 0.125, power: 1, cost: 240000000, inc: 0.05, prestige: 840}
-  - {id: pickaxe_legendary_keys, name: "Legendary Key Finder", tier: 4, kind: KEY_FINDER, key: legendary, max: 500, chance: 0.000125, cap: 0.0625, power: 1, cost: 58000000000, inc: 0.05, prestige: 3000}
-  - {id: pickaxe_abyssal_keys, name: "Abyssal Key Finder", tier: 5, kind: KEY_FINDER, key: abyssal, max: 500, chance: 0.00006, cap: 0.03, power: 1, cost: 27000000000000, inc: 0.05, prestige: 6600}
+pickaxe:
+  # ---- Tier 1 (Prestige 0) ----
+  - {id: token_greed, name: "Token Greed", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
+     desc: "Often finds a small pile of Tokens. Steady, cheap income.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Greedier"}, {level: 200, effect: CAP, value: 5, name: "Deep Pockets"}, {level: 300, effect: POWER, value: 2, name: "Token Hoard"}]}
+  - {id: explosive, name: "Explosive", tier: 1, kind: EXPLOSION, radius: 1, power: 1, max: 300, cost: 350, growth: 1.015, chance: 0.01, cap: 3,
+     desc: "Blows up the ore around you. Every block in the blast pays.",
+     milestones: [{level: 50, effect: RADIUS, value: 1, name: "Bigger Bang"}, {level: 150, effect: RADIUS, value: 1, name: "Breach Charge"}, {level: 300, effect: REPEAT, value: 1, name: "Aftershock"}]}
+  - {id: wisdom_sprout, name: "Prospector", tier: 1, kind: PROC_BONUS, reward: SHARDS, max: 400, cost: 500, growth: 1.012, chance: 0.02, cap: 8, power: 6,
+     desc: "Digs up Shards for your armor.",
+     milestones: [{level: 200, effect: POWER, value: 2, name: "Rich Seam"}, {level: 400, effect: POWER, value: 2, name: "Mother Lode"}]}
+  - {id: momentum_pickaxe, name: "Momentum", tier: 1, kind: MOMENTUM, reward: TOKENS, max: 10, value: 0.25, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
+     desc: "Builds up while you keep mining by hand (not on AFK pads)."}
+  - {id: pickaxe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
+     desc: "Finds crate keys. Better keys unlock as it levels."}
+  # ---- Tier 2 ----
+  - {id: jackpot, name: "Jackpot", tier: 2, kind: JACKPOT, max: 250, cost: 40000, growth: 1.02, chance: 0.0002, cap: 0.05, power: 1500, pity: 2, pity-max: 3, prestige: 150,
+     desc: "Very rarely pays 1,500x the whole block. Misses make the next hit more likely.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Bigger Pot"}, {level: 200, effect: PITY, value: 2, name: "Loaded Dice"}, {level: 250, effect: REPEAT, value: 1, name: "Double Jackpot"}]}
+  - {id: credit_finder, name: "Credit Finder", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
+     desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
+  - {id: shockwave, name: "Shockwave", tier: 2, kind: LAYER, power: 250, max: 200, cost: 60000, growth: 1.02, chance: 0.004, cap: 0.8, prestige: 400,
+     desc: "Sweeps away a whole layer of the mine.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Fault Line"}, {level: 200, effect: POWER, value: 2, name: "Earthquake"}]}
+  - {id: overcharge, name: "Overcharge", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 15, max: 200, cost: 120000, growth: 1.02, chance: 0.002, cap: 0.4, prestige: 800,
+     desc: "Supercharges your pickaxe: every reward x2.5 for 15s.",
+     milestones: [{level: 100, effect: DURATION, value: 10, name: "Supercharged"}, {level: 200, effect: POWER, value: 1.4, name: "Overdrive"}]}
+  # ---- Tier 3 ----
+  - {id: chain_reaction, name: "Chain Reaction", tier: 3, kind: CHAIN, power: 100, links: 6, spread: 0.5, max: 200, cost: 2.0E+9, growth: 1.025, chance: 0.005, cap: 1, prestige: 5000,
+     desc: "Sets off a cascade of blasts. Each one can set off the next.",
+     milestones: [{level: 100, effect: SPREAD, value: 0.15, name: "Volatile Ore"}, {level: 150, effect: LINKS, value: 6, name: "Long Fuse"}, {level: 200, effect: POWER, value: 2, name: "Meltdown"}]}
+  - {id: echo, name: "Echo", tier: 3, kind: ECHO, max: 200, cost: 5.0E+9, growth: 1.03, chance: 0.1, cap: 20, prestige: 10000,
+     desc: "When another enchant procs, it may echo and pay again.",
+     milestones: [{level: 100, effect: CAP, value: 10, name: "Resonance"}, {level: 200, effect: REPEAT, value: 1, name: "Twin Echo"}]}
+  - {id: treasure_hunter, name: "Treasure Hunter", tier: 3, kind: DISCOVERY, reward: PEARLS, power: 60, max: 200, cost: 1.0E+10, growth: 1.02, chance: 0.01, cap: 2, prestige: 20000,
+     desc: "Digs up sunken treasure full of Pearls (worth 60 catches of your fish).",
+     milestones: [{level: 100, effect: POWER, value: 2, name: "Shipwreck"}, {level: 200, effect: POWER, value: 2, name: "Lost City"}]}
+  # ---- Tier 4 ----
+  - {id: demolition, name: "Demolition Expert", tier: 4, kind: AMPLIFY, target: DESTRUCTION, value: 1, max: 300, cost: 1.0E+14, growth: 1.02, prestige: 80000,
+     desc: "+1% blocks from Explosive, Shockwave and Chain Reaction per level.",
+     milestones: [{level: 150, effect: POWER, value: 1.5, name: "Controlled Demolition"}, {level: 300, effect: POWER, value: 1.5, name: "Scorched Earth"}]}
+  # ---- Tier 5 ----
+  - {id: abyssal_surge, name: "Abyssal Surge", tier: 5, kind: CHARGE, threshold: 100000, charge: 1, duration: 20, power: 5, proc-boost: 2, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 400000,
+     desc: "ULTIMATE. Mining charges the abyss; when full, every reward x5 and procs x2 for 20s.",
+     milestones: [{level: 50, effect: DURATION, value: 10, name: "Deep Current"}, {level: 100, effect: POWER, value: 2, name: "Abyssal Ascension"}]}
 
 hoe:
   # ---- Tier 1 ----
-  - {id: green_thumb, name: "Green Thumb", tier: 1, kind: PROC_BONUS, reward: XP, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 9.75}
-  - {id: token_harvest, name: "Harvest Wisdom", tier: 1, kind: PROC_BONUS, reward: XP, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 11.7}
-  - {id: market_value, name: "Growth Spurt", tier: 1, kind: PROC_BONUS, reward: XP, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 14.625}
-  - {id: token_seedling, name: "Token Seedling", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 600, cost: 1180, desc: "Chance for a crop to sprout Tokens (4/10 of mining)."}
-  - {id: token_seed, name: "Wisdom Seed", tier: 1, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 18.525, cost: 1180}
-  - {id: sweep, name: "Sweep", tier: 1, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 4.8, cost: 3200}
-  - {id: lucky_harvest, name: "Lucky Harvest", tier: 1, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 29.25, cost: 4000, reward: XP}
+  - {id: green_thumb, name: "Green Thumb", tier: 1, kind: BOOST, reward: XP, value: 0.5, max: 400, cost: 200, growth: 1.012,
+     desc: "Always on: +0.5% XP per level.",
+     milestones: [{level: 200, effect: POWER, value: 1.25, name: "Lush"}, {level: 400, effect: POWER, value: 1.5, name: "Evergreen"}]}
+  - {id: token_seedling, name: "Token Seedling", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 240, cost: 300, growth: 1.012, chance: 0.05, cap: 12, power: 4,
+     desc: "Crops sometimes sprout Tokens (worth 4 of your ore)."}
+  - {id: sweep, name: "Sweep", tier: 1, kind: LAYER, power: 12, max: 200, cost: 400, growth: 1.015, chance: 0.02, cap: 4,
+     desc: "Harvests the whole row in front of you.",
+     milestones: [{level: 100, effect: POWER, value: 2, name: "Wide Sweep"}]}
+  - {id: momentum_hoe, name: "Momentum", tier: 1, kind: MOMENTUM, reward: XP, max: 10, value: 0.3, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
+     desc: "Builds up while you keep farming by hand (not on AFK pads)."}
+  - {id: hoe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
+     desc: "Finds crate keys. Better keys unlock as it levels."}
   # ---- Tier 2 ----
-  - {id: coin_crop, name: "Knowledge Crop", tier: 2, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 36.075, cost: 18200, prestige: 10}
-  - {id: credit_seed, name: "Credit Seed", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 920000, prestige: 92}
-  - {id: scythe, name: "Scythe", tier: 2, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 9.3, cost: 7000000, prestige: 168}
-  - {id: plow, name: "Plow", tier: 2, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 12, cost: 32000000, prestige: 260}
-  - {id: fertilizer, name: "Fertilizer", tier: 2, kind: PROC_BONUS, reward: XP, max: 1000, cost: 17200000, prestige: 376, chance: 0.0025, cap: 2.5, power: 73.125}
-  - {id: token_roots, name: "Token Roots", tier: 2, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 1500, cost: 40000000, prestige: 520, desc: "Chance to pull up roots full of Tokens (4/10 of mining)."}
-  - {id: enlightened_harvest, name: "Enlightened Harvest", tier: 2, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 87.75, cost: 122000000, prestige: 680}
-  - {id: momentum_hoe, name: "Momentum", tier: 2, kind: MOMENTUM, reward: XP, max: 8, value: 0.65, power: 60, inc: 2.0, cost: 184000, icon: BLAZE_POWDER}
+  - {id: fertilizer, name: "Fertilizer", tier: 2, kind: OVERCHARGE, power: 2, actions: 60, max: 200, cost: 40000, growth: 1.02, chance: 0.003, cap: 0.6, prestige: 150,
+     desc: "Your next 60 harvests pay double.",
+     milestones: [{level: 100, effect: DURATION, value: 60, name: "Rich Soil"}, {level: 200, effect: POWER, value: 1.5, name: "Super Compost"}]}
+  - {id: credit_seed, name: "Credit Seed", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
+     desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
+  - {id: harvest_moon, name: "Blood Moon", tier: 2, kind: CHARGE, threshold: 50000, charge: 1, duration: 30, power: 3, proc-boost: 1.5, max: 100, cost: 80000, growth: 1.04, prestige: 600,
+     desc: "Every harvest by hand charges the moon. When it rises: XP x3 and procs x1.5 for 30s.",
+     milestones: [{level: 50, effect: CHARGE_RATE, value: 1.5, name: "Crimson Tide"}, {level: 100, effect: POWER, value: 1.5, name: "Eclipse"}]}
   # ---- Tier 3 ----
-  - {id: golden_harvest, name: "Golden Harvest", tier: 3, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 112.125, cost: 780000000, prestige: 840, reward: XP}
-  - {id: farmers_market, name: "Farmer's Insight", tier: 3, kind: PROC_BONUS, reward: XP, max: 1000, cost: 380000000, prestige: 1040, chance: 0.0025, cap: 2.5, power: 136.5}
-  - {id: token_crop, name: "Sage Crop", tier: 3, kind: PROC_BONUS, reward: XP, max: 1000, cost: 1080000000, prestige: 1240, chance: 0.0025, cap: 2.5, power: 170.625}
-  - {id: reaper, name: "Reaper", tier: 3, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 44, cost: 7000000000, prestige: 1480}
-  - {id: token_sprout, name: "Scholar Sprout", tier: 3, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 268.125, cost: 6000000000, prestige: 1760}
-  - {id: tractor, name: "Tractor", tier: 3, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 69, cost: 58000000000, prestige: 2040}
-  - {id: token_orchard, name: "Token Orchard", tier: 3, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 4480, cost: 22000000000, prestige: 2360, desc: "Chance to shake a tree of Tokens loose (4/10 of mining)."}
-  - {id: bountiful, name: "Bountiful", tier: 3, kind: PROC_BONUS, reward: XP, max: 1000, cost: 44000000000, prestige: 2680, chance: 0.0025, cap: 2.5, power: 424.125}
+  - {id: golden_harvest, name: "Golden Harvest", tier: 3, kind: JACKPOT, max: 250, cost: 2.0E+9, growth: 1.02, chance: 0.0002, cap: 0.05, power: 1200, pity: 2, pity-max: 3, prestige: 5000,
+     desc: "Very rarely a golden crop pays 1,200x the whole harvest.",
+     milestones: [{level: 125, effect: POWER, value: 1.5, name: "Gilded Fields"}, {level: 250, effect: REPEAT, value: 1, name: "Midas Touch"}]}
+  - {id: bountiful, name: "Bountiful", tier: 3, kind: AMPLIFY, target: TEMPORARY, value: 1, max: 200, cost: 5.0E+9, growth: 1.02, prestige: 12000,
+     desc: "+1% per level to the bonus of Fertilizer, Blood Moon and Harvest Festival."}
+  - {id: seed_pouch, name: "Seed Pouch", tier: 3, kind: DISCOVERY, reward: SHARDS, power: 15, max: 200, cost: 8.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 20000,
+     desc: "Finds crystal seeds full of Shards (worth 15 of your ore's Shards)."}
   # ---- Tier 4 ----
-  - {id: token_blossom, name: "Token Blossom", tier: 4, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 6440, cost: 50000000000, prestige: 3000, desc: "Chance for crops to bloom into Tokens (4/10 of mining)."}
-  - {id: harvest_moon, name: "Harvest Moon", tier: 4, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 536.25, cost: 240000000000, prestige: 3360, reward: XP}
-  - {id: cash_crop, name: "Ripe Wisdom", tier: 4, kind: PROC_BONUS, reward: XP, max: 1000, cost: 140000000000, prestige: 3760, chance: 0.0025, cap: 2.5, power: 682.5}
-  - {id: overgrowth, name: "Overgrowth", tier: 4, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 10000000000000, prestige: 4200}
-  - {id: crimson_bloom, name: "Crimson Bloom", tier: 4, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 828.75, cost: 640000000000, prestige: 4600}
-  - {id: whirlwind, name: "Whirlwind", tier: 4, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 210, cost: 4400000000000, prestige: 5000}
-  - {id: token_bloom, name: "Wisdom Bloom", tier: 4, kind: PROC_BONUS, reward: XP, max: 2000, chance: 0.00125, cap: 2.5, power: 1267.5, cost: 2700000000000, prestige: 5600}
-  - {id: golden_field, name: "Golden Field", tier: 4, kind: PROC_BONUS, reward: XP, max: 1000, cost: 5300000000000, prestige: 6000, chance: 0.0025, cap: 2.5, power: 1608.75}
+  - {id: combine_harvester, name: "Combine Harvester", tier: 4, kind: LAYER, power: 600, max: 200, cost: 1.0E+14, growth: 1.02, chance: 0.002, cap: 0.4, prestige: 100000,
+     desc: "Harvests the whole field at once.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Twin Blades"}, {level: 200, effect: POWER, value: 2, name: "Industrial Farm"}]}
   # ---- Tier 5 ----
-  - {id: credit_grove, name: "Credit Grove", tier: 5, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 12000000000000, prestige: 6600}
-  - {id: token_rain, name: "Token Rain", tier: 5, kind: PROC_BONUS, reward: TOKENS, max: 2000, chance: 0.00125, cap: 2.5, power: 16000, cost: 19000000000000, prestige: 7000, desc: "Chance for Tokens to rain on your field (4/10 of mining)."}
-  - {id: combine_harvester, name: "Combine Harvester", tier: 5, kind: LAYER, max: 250, chance: 0.01, cap: 2.5, power: 410, cost: 250000000000000, prestige: 7600}
-  - {id: gaias_blessing, name: "Gaia's Blessing", tier: 5, kind: PROC_BONUS, reward: XP, max: 1000, cost: 58000000000000, prestige: 8200, chance: 0.0025, cap: 2.5, power: 2535}
-  - {id: wild_growth, name: "Wild Growth", tier: 5, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 3.6E+15, prestige: 8800}
-  - {id: demeters_gift, name: "Demeter's Gift", tier: 5, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 3168.75, cost: 1.3E+15, prestige: 9400, reward: XP}
-  - {id: monsoon, name: "Monsoon", tier: 5, kind: EXPLOSION, max: 500, chance: 0.005, cap: 2.5, power: 810, cost: 1.7E+15, prestige: 10000}
-
-  # ---- Key Finders: one in every tier (find crate keys, open them in /crates) ----
-  - {id: hoe_common_keys, name: "Common Key Finder", tier: 1, kind: KEY_FINDER, key: common, max: 500, chance: 0.001, cap: 0.5, power: 1, cost: 11800, inc: 0.05}
-  - {id: hoe_rare_keys, name: "Rare Key Finder", tier: 2, kind: KEY_FINDER, key: rare, max: 500, chance: 0.0005, cap: 0.25, power: 1, cost: 4600000, inc: 0.05, prestige: 21}
-  - {id: hoe_epic_keys, name: "Epic Key Finder", tier: 3, kind: KEY_FINDER, key: epic, max: 500, chance: 0.00025, cap: 0.125, power: 1, cost: 240000000, inc: 0.05, prestige: 840}
-  - {id: hoe_legendary_keys, name: "Legendary Key Finder", tier: 4, kind: KEY_FINDER, key: legendary, max: 500, chance: 0.000125, cap: 0.0625, power: 1, cost: 60000000000, inc: 0.05, prestige: 3000}
-  - {id: hoe_abyssal_keys, name: "Abyssal Key Finder", tier: 5, kind: KEY_FINDER, key: abyssal, max: 500, chance: 0.00006, cap: 0.03, power: 1, cost: 28000000000000, inc: 0.05, prestige: 6600}
+  - {id: demeters_gift, name: "Harvest Festival", tier: 5, kind: CHARGE, threshold: 120000, charge: 1, duration: 25, power: 4, proc-boost: 3, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 450000,
+     desc: "ULTIMATE. When the festival starts: XP x4 and every proc x3 as likely for 25s.",
+     milestones: [{level: 50, effect: DURATION, value: 10, name: "Long Summer"}, {level: 100, effect: POWER, value: 2, name: "Demeter's Gift"}]}
 
 rod:
   # ---- Tier 1 ----
-  - {id: chum, name: "Chum", tier: 1, kind: LURE, max: 20, inc: 0.2, value: 0.5, cost: 9600}
-  - {id: lure, name: "Lure", tier: 1, kind: LURE, max: 50, inc: 0.1, value: 0.5, cost: 9600}
-  - {id: ruby_greed, name: "Pearl Greed", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 12}
-  - {id: token_lure, name: "Pearl Lure", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 14.4}
-  - {id: fishmonger, name: "Fishmonger", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 900, chance: 0.0025, cap: 2.5, power: 18}
-  - {id: ruby_finder, name: "Pearl Finder", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 22.8, cost: 1180}
-  - {id: double_hook, name: "Double Hook", tier: 1, kind: MULTI_CATCH, max: 500, chance: 0.005, cap: 2.5, power: 28.8, cost: 2200}
-  - {id: lucky_catch, name: "Lucky Catch", tier: 1, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 36, cost: 4000, reward: PEARLS}
+  - {id: lure, name: "Lure", tier: 1, kind: LURE, max: 40, value: 1.5, cost: 300, growth: 1.15,
+     desc: "Fish bite 1.5% faster per level."}
+  - {id: ruby_greed, name: "Pearl Greed", tier: 1, kind: PROC_BONUS, reward: PEARLS, max: 300, cost: 200, growth: 1.012, chance: 0.05, cap: 15, power: 3,
+     desc: "Often finds a few extra Pearls."}
+  - {id: double_hook, name: "Double Hook", tier: 1, kind: MULTI_CATCH, power: 2, max: 200, cost: 300, growth: 1.015, chance: 0.05, cap: 10,
+     desc: "Sometimes reels in 2 extra fish.",
+     milestones: [{level: 100, effect: POWER, value: 2, name: "Triple Hook"}]}
+  - {id: momentum_rod, name: "Momentum", tier: 1, kind: MOMENTUM, reward: PEARLS, max: 10, value: 0.25, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
+     desc: "Builds up while you keep fishing."}
+  - {id: rod_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
+     desc: "Finds crate keys. Better keys unlock as it levels."}
   # ---- Tier 2 ----
-  - {id: anglers_wisdom, name: "Angler's Wisdom", tier: 2, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 124000, prestige: 40, chance: 0.0025, cap: 2.5, power: 44.4}
-  - {id: token_catch, name: "Pearl Catch", tier: 2, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 55.8, cost: 900000, prestige: 92}
-  - {id: sunken_chest, name: "Sunken Chest", tier: 2, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 72, cost: 2400000, prestige: 168}
-  - {id: wisdom_pearl, name: "Wisdom Pearl", tier: 2, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 90, cost: 6800000, prestige: 260}
-  - {id: credit_pearl, name: "Credit Pearl", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 18800000, prestige: 376}
-  - {id: quick_bite, name: "Quick Bite", tier: 2, kind: LURE, max: 50, inc: 0.1, value: 0.5, cost: 380000000, prestige: 520}
-  - {id: crimson_tide, name: "Violet Tide", tier: 2, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 88000000, prestige: 680, chance: 0.0025, cap: 2.5, power: 108}
-  - {id: momentum_rod, name: "Momentum", tier: 2, kind: MOMENTUM, reward: PEARLS, max: 8, value: 0.5, power: 60, inc: 2.0, cost: 182000, icon: BLAZE_POWDER}
+  - {id: lucky_catch, name: "Rare Bait", tier: 2, kind: LUCK, value: 1, max: 200, cost: 40000, growth: 1.02, prestige: 150,
+     desc: "+1% fishing luck per level: rarer fish, bigger Pearl multis.",
+     milestones: [{level: 100, effect: POWER, value: 1.5, name: "Golden Bait"}]}
+  - {id: credit_pearl, name: "Credit Pearl", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 50000, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
+     desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
+  - {id: feeding_frenzy, name: "Feeding Frenzy", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 30, max: 200, cost: 80000, growth: 1.02, chance: 0.01, cap: 2, prestige: 600,
+     desc: "The fish go wild: Pearls x2.5 for 30s.",
+     milestones: [{level: 100, effect: DURATION, value: 15, name: "Shoal"}, {level: 200, effect: POWER, value: 1.4, name: "Frenzy"}]}
   # ---- Tier 3 ----
-  - {id: golden_catch, name: "Golden Catch", tier: 3, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 138, cost: 740000000, prestige: 840, reward: PEARLS}
-  - {id: net_cast, name: "Net Cast", tier: 3, kind: MULTI_CATCH, max: 500, chance: 0.005, cap: 2.5, power: 168, cost: 900000000, prestige: 1040}
-  - {id: ruby_geyser, name: "Pearl Geyser", tier: 3, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 210, cost: 1120000000, prestige: 1240}
-  - {id: market_fresh, name: "Market Fresh", tier: 3, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 1900000000, prestige: 1480, chance: 0.0025, cap: 2.5, power: 264}
-  - {id: token_current, name: "Pearl Current", tier: 3, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 4400000000, prestige: 1760, chance: 0.0025, cap: 2.5, power: 330}
-  - {id: deep_knowledge, name: "Deep Knowledge", tier: 3, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 7400000000, prestige: 2040, chance: 0.0025, cap: 2.5, power: 414}
-  - {id: siren_song, name: "Siren Song", tier: 3, kind: LURE, max: 50, inc: 0.1, value: 0.5, cost: 172000000000, prestige: 2360}
-  - {id: token_whirlpool, name: "Pearl Whirlpool", tier: 3, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 522, cost: 46000000000, prestige: 2680}
+  - {id: net_cast, name: "Net Cast", tier: 3, kind: CHAIN, power: 5, links: 8, spread: 0.5, max: 200, cost: 2.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 5000,
+     desc: "Hauls in a school of fish; each haul can bring in the next.",
+     milestones: [{level: 100, effect: SPREAD, value: 0.15, name: "Trawl Net"}, {level: 200, effect: LINKS, value: 8, name: "Drift Net"}]}
+  - {id: sunken_chest, name: "Sunken Chest", tier: 3, kind: DISCOVERY, reward: TOKENS, power: 20, max: 200, cost: 6.0E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 15000,
+     desc: "Reels in a chest of Tokens (worth 20 blocks of your ore).",
+     milestones: [{level: 100, effect: POWER, value: 2, name: "Captain's Chest"}]}
   # ---- Tier 4 ----
-  - {id: ruby_reef, name: "Pearl Reef", tier: 4, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 35000000000, prestige: 3000, chance: 0.0025, cap: 2.5, power: 660}
-  - {id: pirates_booty, name: "Pirate's Booty", tier: 4, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 840, cost: 68000000000, prestige: 3360}
-  - {id: legendary_catch, name: "Legendary Catch", tier: 4, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 1020, cost: 690000000000, prestige: 3760, reward: PEARLS}
-  - {id: trawler, name: "Trawler", tier: 4, kind: MULTI_CATCH, max: 500, chance: 0.005, cap: 2.5, power: 1260, cost: 670000000000, prestige: 4200}
-  - {id: feeding_frenzy, name: "Feeding Frenzy", tier: 4, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 19000000000000, prestige: 4600}
-  - {id: ruby_tsunami, name: "Pearl Tsunami", tier: 4, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 1560, cost: 1500000000000, prestige: 5000}
-  - {id: sage_of_the_sea, name: "Sage of the Sea", tier: 4, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 1980, cost: 3000000000000, prestige: 5600}
-  - {id: credit_trench, name: "Credit Trench", tier: 4, kind: PROC_BONUS, reward: CREDITS, max: 500, chance: 0.00002, cap: 0.01, power: 1, flat: true, desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level).", cost: 6700000000000, prestige: 6000}
+  - {id: pirates_booty, name: "Pirate's Booty", tier: 4, kind: JACKPOT, max: 250, cost: 1.0E+14, growth: 1.02, chance: 0.0005, cap: 0.1, power: 800, pity: 2, pity-max: 3, prestige: 90000,
+     desc: "Very rarely hooks a treasure worth 800x the catch.",
+     milestones: [{level: 125, effect: PITY, value: 2, name: "Treasure Map"}, {level: 250, effect: POWER, value: 2, name: "Davy Jones"}]}
+  - {id: siren_song, name: "Siren Song", tier: 4, kind: ECHO, max: 150, cost: 2.0E+14, growth: 1.03, chance: 0.1, cap: 15, prestige: 150000,
+     desc: "When another rod enchant procs, the Siren may sing it again."}
   # ---- Tier 5 ----
-  - {id: abyssal_call, name: "Abyssal Call", tier: 5, kind: LURE, max: 50, inc: 0.1, value: 0.5, cost: 110000000000000, prestige: 6600}
-  - {id: leviathans_hoard, name: "Leviathan's Hoard", tier: 5, kind: PROC_BONUS, reward: PEARLS, max: 1000, cost: 17000000000000, prestige: 7000, chance: 0.0025, cap: 2.5, power: 2460}
-  - {id: riptide, name: "Riptide", tier: 5, kind: OVERLOAD, max: 100, inc: 0.05, chance: 0.025, cap: 2.5, cost: 1.2E+15, prestige: 7600}
-  - {id: poseidons_blessing, name: "Poseidon's Blessing", tier: 5, kind: PROC_BONUS, max: 500, chance: 0.005, cap: 2.5, power: 3120, cost: 290000000000000, prestige: 8200, reward: PEARLS}
-  - {id: krakens_grasp, name: "Kraken's Grasp", tier: 5, kind: MULTI_CATCH, max: 500, chance: 0.005, cap: 2.5, power: 3900, cost: 560000000000000, prestige: 9400}
-  - {id: heart_of_the_sea, name: "Heart of the Sea", tier: 5, kind: PROC_BONUS, reward: PEARLS, max: 2000, chance: 0.00125, cap: 2.5, power: 4860, cost: 590000000000000, prestige: 10000}
-  # ---- Key Finders: one in every tier (find crate keys, open them in /crates) ----
-  - {id: rod_common_keys, name: "Common Key Finder", tier: 1, kind: KEY_FINDER, key: common, max: 500, chance: 0.001, cap: 0.5, power: 1, cost: 11800, inc: 0.05}
-  - {id: rod_rare_keys, name: "Rare Key Finder", tier: 2, kind: KEY_FINDER, key: rare, max: 500, chance: 0.0005, cap: 0.25, power: 1, cost: 4400000, inc: 0.05, prestige: 21}
-  - {id: rod_epic_keys, name: "Epic Key Finder", tier: 3, kind: KEY_FINDER, key: epic, max: 500, chance: 0.00025, cap: 0.125, power: 1, cost: 240000000, inc: 0.05, prestige: 840}
-  - {id: rod_legendary_keys, name: "Legendary Key Finder", tier: 4, kind: KEY_FINDER, key: legendary, max: 500, chance: 0.000125, cap: 0.0625, power: 1, cost: 56000000000, inc: 0.05, prestige: 3000}
-  - {id: rod_abyssal_keys, name: "Abyssal Key Finder", tier: 5, kind: KEY_FINDER, key: abyssal, max: 500, chance: 0.00006, cap: 0.03, power: 1, cost: 31000000000000, inc: 0.05, prestige: 6600}
+  - {id: leviathans_call, name: "Leviathan's Call", tier: 5, kind: CHARGE, threshold: 3000, charge: 1, duration: 30, power: 5, proc-boost: 2, max: 100, cost: 1.0E+20, growth: 1.05, prestige: 500000,
+     desc: "ULTIMATE. Catches call the Leviathan: Pearls x5 and procs x2 for 30s.",
+     milestones: [{level: 50, effect: DURATION, value: 15, name: "Rising Tide"}, {level: 100, effect: POWER, value: 2, name: "Leviathan Wakes"}]}
+
+# Economy overhaul migration (players data version < 24): EVERY enchant level and enchant-prestige star a player bought
+# under the old enchant list is refunded in Tokens at the OLD price below (old formula: cost x levels + cost x inc x
+# levels(levels-1)/2, prestige N = full cost x 4^N), then cleared, so nobody keeps a level whose mechanic changed and
+# nobody loses what they paid. Runs once per player on join. Never remove entries.
+migration:
+  version: 24
+  old-prices:
+    - {id: abyssal_call, cost: 110000000000000, inc: 0.1, max: 50}
+    - {id: abyssal_greed, cost: 44000000000, inc: 0.02, max: 1000}
+    - {id: ancient_knowledge, cost: 19000000000000, inc: 0.02, max: 2000}
+    - {id: anglers_wisdom, cost: 124000, inc: 0.02, max: 1000}
+    - {id: blast, cost: 15800000, inc: 0.02, max: 500}
+    - {id: bountiful, cost: 44000000000, inc: 0.02, max: 1000}
+    - {id: cash_crop, cost: 140000000000, inc: 0.02, max: 1000}
+    - {id: chum, cost: 9600, inc: 0.2, max: 20}
+    - {id: coin_crop, cost: 18200, inc: 0.02, max: 2000}
+    - {id: coin_greed, cost: 900, inc: 0.02, max: 1000}
+    - {id: combine_harvester, cost: 250000000000000, inc: 0.02, max: 250}
+    - {id: credit_finder, cost: 900000, inc: 0.02, max: 500}
+    - {id: credit_grove, cost: 12000000000000, inc: 0.02, max: 500}
+    - {id: credit_pearl, cost: 18800000, inc: 0.02, max: 500}
+    - {id: credit_seed, cost: 920000, inc: 0.02, max: 500}
+    - {id: credit_surge, cost: 11000000000000, inc: 0.02, max: 500}
+    - {id: credit_trench, cost: 6700000000000, inc: 0.02, max: 500}
+    - {id: crimson_bloom, cost: 640000000000, inc: 0.02, max: 2000}
+    - {id: crimson_tide, cost: 88000000, inc: 0.02, max: 1000}
+    - {id: deep_knowledge, cost: 7400000000, inc: 0.02, max: 1000}
+    - {id: deep_scholar, cost: 5100000000000, inc: 0.02, max: 1000}
+    - {id: demeters_gift, cost: 1.3E+15, inc: 0.02, max: 500}
+    - {id: depth_charge, cost: 1700000000000, inc: 0.02, max: 500}
+    - {id: detonate, cost: 3800000000, inc: 0.02, max: 500}
+    - {id: double_hook, cost: 2200, inc: 0.02, max: 500}
+    - {id: enlightened_harvest, cost: 122000000, inc: 0.02, max: 2000}
+    - {id: enlightenment, cost: 22000000000, inc: 0.02, max: 2000}
+    - {id: experienced, cost: 900, inc: 0.02, max: 1000}
+    - {id: explosive, cost: 3200, inc: 0.02, max: 500}
+    - {id: farmers_market, cost: 380000000, inc: 0.02, max: 1000}
+    - {id: feeding_frenzy, cost: 19000000000000, inc: 0.05, max: 100}
+    - {id: fertilizer, cost: 17200000, inc: 0.02, max: 1000}
+    - {id: fishmonger, cost: 900, inc: 0.02, max: 1000}
+    - {id: gaias_blessing, cost: 58000000000000, inc: 0.02, max: 1000}
+    - {id: gem_sense, cost: 48000000000, inc: 0.02, max: 2000}
+    - {id: gold_rush, cost: 22000000000, inc: 0.02, max: 2000}
+    - {id: golden_catch, cost: 740000000, inc: 0.02, max: 500}
+    - {id: golden_field, cost: 5300000000000, inc: 0.02, max: 1000}
+    - {id: golden_harvest, cost: 780000000, inc: 0.02, max: 500}
+    - {id: green_thumb, cost: 900, inc: 0.02, max: 1000}
+    - {id: harvest_moon, cost: 240000000000, inc: 0.02, max: 500}
+    - {id: heart_of_the_sea, cost: 590000000000000, inc: 0.02, max: 2000}
+    - {id: hoe_abyssal_keys, cost: 28000000000000, inc: 0.05, max: 500}
+    - {id: hoe_common_keys, cost: 11800, inc: 0.05, max: 500}
+    - {id: hoe_epic_keys, cost: 240000000, inc: 0.05, max: 500}
+    - {id: hoe_legendary_keys, cost: 60000000000, inc: 0.05, max: 500}
+    - {id: hoe_rare_keys, cost: 4600000, inc: 0.05, max: 500}
+    - {id: jackpot, cost: 4000, inc: 0.02, max: 500}
+    - {id: krakens_grasp, cost: 560000000000000, inc: 0.02, max: 500}
+    - {id: krakens_wrath, cost: 1.6E+15, inc: 0.02, max: 500}
+    - {id: legendary_catch, cost: 690000000000, inc: 0.02, max: 500}
+    - {id: leviathans_greed, cost: 35000000000000, inc: 0.02, max: 1000}
+    - {id: leviathans_hoard, cost: 17000000000000, inc: 0.02, max: 1000}
+    - {id: lucky_catch, cost: 4000, inc: 0.02, max: 500}
+    - {id: lucky_harvest, cost: 4000, inc: 0.02, max: 500}
+    - {id: lucky_strike, cost: 760000000, inc: 0.02, max: 500}
+    - {id: lure, cost: 9600, inc: 0.1, max: 50}
+    - {id: market_fresh, cost: 1900000000, inc: 0.02, max: 1000}
+    - {id: market_value, cost: 900, inc: 0.02, max: 1000}
+    - {id: mega_jackpot, cost: 230000000000, inc: 0.02, max: 500}
+    - {id: merchants_eye, cost: 380000000, inc: 0.02, max: 1000}
+    - {id: momentum_hoe, cost: 184000, inc: 2.0, max: 8}
+    - {id: momentum_pickaxe, cost: 184000, inc: 2.0, max: 8}
+    - {id: momentum_rod, cost: 182000, inc: 2.0, max: 8}
+    - {id: monsoon, cost: 1.7E+15, inc: 0.02, max: 500}
+    - {id: net_cast, cost: 900000000, inc: 0.02, max: 500}
+    - {id: overgrowth, cost: 10000000000000, inc: 0.05, max: 100}
+    - {id: overload, cost: 10000000000000, inc: 0.05, max: 100}
+    - {id: pickaxe_abyssal_keys, cost: 27000000000000, inc: 0.05, max: 500}
+    - {id: pickaxe_common_keys, cost: 11800, inc: 0.05, max: 500}
+    - {id: pickaxe_epic_keys, cost: 240000000, inc: 0.05, max: 500}
+    - {id: pickaxe_legendary_keys, cost: 58000000000, inc: 0.05, max: 500}
+    - {id: pickaxe_rare_keys, cost: 4400000, inc: 0.05, max: 500}
+    - {id: pirates_booty, cost: 68000000000, inc: 0.02, max: 2000}
+    - {id: plow, cost: 32000000, inc: 0.02, max: 250}
+    - {id: poseidons_blessing, cost: 290000000000000, inc: 0.02, max: 500}
+    - {id: poseidons_fortune, cost: 420000000000000, inc: 0.02, max: 500}
+    - {id: quick_bite, cost: 380000000, inc: 0.1, max: 50}
+    - {id: reaper, cost: 7000000000, inc: 0.02, max: 500}
+    - {id: riptide, cost: 1.2E+15, inc: 0.05, max: 100}
+    - {id: riptide_overload, cost: 2.1E+15, inc: 0.05, max: 100}
+    - {id: rod_abyssal_keys, cost: 31000000000000, inc: 0.05, max: 500}
+    - {id: rod_common_keys, cost: 11800, inc: 0.05, max: 500}
+    - {id: rod_epic_keys, cost: 240000000, inc: 0.05, max: 500}
+    - {id: rod_legendary_keys, cost: 56000000000, inc: 0.05, max: 500}
+    - {id: rod_rare_keys, cost: 4400000, inc: 0.05, max: 500}
+    - {id: ruby_finder, cost: 1180, inc: 0.02, max: 2000}
+    - {id: ruby_geyser, cost: 1120000000, inc: 0.02, max: 2000}
+    - {id: ruby_greed, cost: 900, inc: 0.02, max: 1000}
+    - {id: ruby_reef, cost: 35000000000, inc: 0.02, max: 1000}
+    - {id: ruby_root, cost: 38000000, inc: 0.02, max: 2000}
+    - {id: ruby_tsunami, cost: 1500000000000, inc: 0.02, max: 2000}
+    - {id: ruby_vein, cost: 162000, inc: 0.02, max: 2000}
+    - {id: sage, cost: 48000000000, inc: 0.02, max: 2000}
+    - {id: sage_of_the_sea, cost: 3000000000000, inc: 0.02, max: 2000}
+    - {id: scholar, cost: 1940000000, inc: 0.02, max: 1000}
+    - {id: scythe, cost: 7000000, inc: 0.02, max: 500}
+    - {id: seismic_collapse, cost: 98000000000000, inc: 0.02, max: 250}
+    - {id: shockwave, cost: 120000000, inc: 0.02, max: 250}
+    - {id: siren_song, cost: 172000000000, inc: 0.1, max: 50}
+    - {id: sunken_chest, cost: 2400000, inc: 0.02, max: 2000}
+    - {id: sunken_merchant, cost: 1200000000000, inc: 0.02, max: 1000}
+    - {id: sunken_treasure, cost: 180000000000, inc: 0.02, max: 2000}
+    - {id: sweep, cost: 3200, inc: 0.02, max: 500}
+    - {id: token_bloom, cost: 2700000000000, inc: 0.02, max: 2000}
+    - {id: token_blossom, cost: 50000000000, inc: 0.02, max: 2000}
+    - {id: token_catch, cost: 900000, inc: 0.02, max: 2000}
+    - {id: token_crop, cost: 1080000000, inc: 0.02, max: 1000}
+    - {id: token_current, cost: 4400000000, inc: 0.02, max: 1000}
+    - {id: token_finder, cost: 1180, inc: 0.02, max: 2000}
+    - {id: token_geyser, cost: 6000000000, inc: 0.02, max: 2000}
+    - {id: token_greed, cost: 900, inc: 0.02, max: 1000}
+    - {id: token_harvest, cost: 900, inc: 0.02, max: 1000}
+    - {id: token_hoarder, cost: 30000000, inc: 0.02, max: 1000}
+    - {id: token_lure, cost: 900, inc: 0.02, max: 1000}
+    - {id: token_orchard, cost: 22000000000, inc: 0.02, max: 2000}
+    - {id: token_rain, cost: 19000000000000, inc: 0.02, max: 2000}
+    - {id: token_roots, cost: 40000000, inc: 0.02, max: 2000}
+    - {id: token_seed, cost: 1180, inc: 0.02, max: 2000}
+    - {id: token_seedling, cost: 1180, inc: 0.02, max: 2000}
+    - {id: token_sprout, cost: 6000000000, inc: 0.02, max: 2000}
+    - {id: token_tsunami, cost: 2600000000000, inc: 0.02, max: 2000}
+    - {id: token_vein, cost: 2400000, inc: 0.02, max: 2000}
+    - {id: token_whirlpool, cost: 46000000000, inc: 0.02, max: 2000}
+    - {id: tractor, cost: 58000000000, inc: 0.02, max: 250}
+    - {id: trawler, cost: 670000000000, inc: 0.02, max: 500}
+    - {id: treasure_hunter, cost: 120000000, inc: 0.02, max: 2000}
+    - {id: tremor, cost: 56000000000, inc: 0.02, max: 250}
+    - {id: whirlwind, cost: 4400000000000, inc: 0.02, max: 500}
+    - {id: wild_growth, cost: 3.6E+15, inc: 0.05, max: 100}
+    - {id: wisdom, cost: 18200, inc: 0.02, max: 2000}
+    - {id: wisdom_pearl, cost: 6800000, inc: 0.02, max: 2000}
+    - {id: wisdom_sprout, cost: 1180, inc: 0.02, max: 2000}

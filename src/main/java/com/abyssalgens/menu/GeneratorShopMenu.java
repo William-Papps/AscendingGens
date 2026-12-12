@@ -127,6 +127,18 @@ public final class GeneratorShopMenu extends Menu {
                 : "<gray>Drops go straight into your Collector.");
         if (island != null) info.add("<gray>Right-click a generator to upgrade it.");
         set(4, Items.icon(Material.HOPPER, "<gradient:#00F5FF:#0066FF><bold>" + s.pageName(page), info, true));
+        // economy overhaul: Generator Overclock
+        var oc = plugin.islands().settings().overclock();
+        if (oc.enabled()) {
+            List<String> ocLore = new ArrayList<>();
+            ocLore.add("<gray>Every generator earns more Money.");
+            ocLore.add("<gray>Level <white>" + data.genOverclock() + "<dark_gray>/" + oc.cap(data) + " <dark_gray>· <#3DDC84>x" + Format.compact(oc.multi(data)));
+            ocLore.add(data.prestige() < oc.unlockPrestige() ? "<red>Unlocks at Prestige " + Format.full(oc.unlockPrestige()) : "<yellow>➜ Click to open");
+            set(8, Items.icon(Material.BLAST_FURNACE, "<gradient:#FFD54F:#FF6D00><bold>Overclock", ocLore, data.genOverclock() > 0), e -> {
+                click();
+                new OverclockMenu(plugin, viewer).open();
+            });
+        }
         fill(Material.CYAN_STAINED_GLASS_PANE);
     }
 
