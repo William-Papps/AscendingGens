@@ -110,11 +110,22 @@ public final class FxDriver implements Listener {
 
     /** @param withoutViewers admin/testing only: play even if nobody can see it (entities still spawn and clean up). */
     public WorldFx play(Choreography choreography, Player owner, Location at, boolean withoutViewers) {
+        return play(choreography, owner, at, withoutViewers, null, -1);
+    }
+
+    /**
+     * @param viewerFilter extra condition on who sees it (null = everyone in range)
+     * @param range        view distance in blocks for this effect (-1 = the configured view-distance)
+     */
+    public WorldFx play(Choreography choreography, Player owner, Location at, boolean withoutViewers,
+                        java.util.function.Predicate<Player> viewerFilter, double range) {
         if (!enabled || at.getWorld() == null) return null;
+        double rangeSq = range < 0 ? viewDistanceSq : range * range;
         List<Player> viewers = new ArrayList<>();
         Quality best = null;
         for (Player p : at.getWorld().getPlayers()) {
-            if (p.getLocation().distanceSquared(at) > viewDistanceSq || off.getOrDefault(p.getUniqueId(), false)) continue;
+            if (p.getLocation().distanceSquared(at) > rangeSq || off.getOrDefault(p.getUniqueId(), false)) continue;
+            if (viewerFilter != null && !viewerFilter.test(p)) continue;
             viewers.add(p);
             Quality q = quality(p.getUniqueId());
             if (best == null || q.ordinal() > best.ordinal()) best = q;

@@ -24,7 +24,7 @@ public enum Toggle {
     AUTO_FORGE(false, Material.ANVIL, "Auto Merge Pets", "After every hatch, 5 of the same pet are", "merged into 1 of the next level by themselves", "(Golden, Rainbow, Void ...). Off by default."),
     // economy overhaul
     JACKPOT_BROADCASTS(Material.GOLD_BLOCK, "Jackpot Announcements", "See when someone hits an enchant jackpot."),
-    ENCHANT_EVENTS(Material.END_CRYSTAL, "Enchant Event Titles", "A title and sound when Overcharge, Blood Moon,", "an Ultimate or an enchant milestone starts.", "Off = only the action bar shows it.");
+    ENCHANT_EVENTS(Material.END_CRYSTAL, "Enchant Event Titles", "A title and sound when Divine Formation, Blood Moon,", "an Ultimate or an enchant milestone starts.", "Off = only the action bar shows it.");
 
     public final Material icon;
     public final String title;

@@ -110,6 +110,8 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.fx.bukkit.FxDriver fx;
     /** AscendingGens: cultivation realms (realms.yml). */
     private com.ascendinggens.cultivation.Realms realms;
+    /** AscendingGens: spiritual technique animations. */
+    private com.ascendinggens.technique.Techniques techniques;
 
     @Override
     public void onEnable() {
@@ -373,8 +375,9 @@ public final class AbyssalGens extends JavaPlugin {
         // AscendingGens: technique animation framework (budgets, quality settings, cleanup, /fx).
         fx = new com.ascendinggens.fx.bukkit.FxDriver(this);
         fx.start();
-        register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
+        register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx, () -> techniques));
         realms = new com.ascendinggens.cultivation.Realms(this);
+        techniques = new com.ascendinggens.technique.Techniques(this);
         register("realm", new com.ascendinggens.cultivation.RealmCommand(this));
         getLogger().info("AscendingGens core enabled.");
     }
@@ -503,6 +506,7 @@ public final class AbyssalGens extends JavaPlugin {
     public Multipliers multipliers() { return multipliers; }
     public com.ascendinggens.fx.bukkit.FxDriver fx() { return fx; }
     public com.ascendinggens.cultivation.Realms realms() { return realms; }
+    public com.ascendinggens.technique.Techniques techniques() { return techniques; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

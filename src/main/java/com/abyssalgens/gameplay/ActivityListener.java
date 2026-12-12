@@ -217,6 +217,9 @@ public final class ActivityListener implements Listener {
     private RewardEngine.Area mineArea(Block center, Player player) {
         Region mine = s().region("mine");
         return new RewardEngine.Area() {
+            private boolean quiet;
+            @Override public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
+            @Override public void quiet() { quiet = true; }
             @Override
             public int explode(int radius) {
                 int count = 0;
@@ -230,9 +233,11 @@ public final class ActivityListener implements Listener {
                         }
                     }
                 }
-                // 27A: only the player who blasted sees and hears it
-                player.spawnParticle(Particle.EXPLOSION, center.getLocation().add(0.5, 0.5, 0.5), 1);
-                player.playSound(center.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.4f, 1.3f);
+                // 27A: only the player who blasted sees and hears it (AscendingGens: unless a technique animation shows it)
+                if (!quiet) {
+                    player.spawnParticle(Particle.EXPLOSION, center.getLocation().add(0.5, 0.5, 0.5), 1);
+                    player.playSound(center.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.4f, 1.3f);
+                }
                 return count;
             }
 
@@ -249,7 +254,7 @@ public final class ActivityListener implements Listener {
                         }
                     }
                 }
-                player.playSound(center.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 1.5f);
+                if (!quiet) player.playSound(center.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f, 1.5f);
                 return count;
             }
         };
@@ -284,6 +289,7 @@ public final class ActivityListener implements Listener {
     private RewardEngine.Area farmArea(Block center, BlockFace facing, Player player) {
         Region farm = s().region("farm");
         return new RewardEngine.Area() {
+            @Override public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
             @Override
             public int explode(int radius) {
                 int count = 0;

@@ -51,6 +51,22 @@ public final class RewardEngine implements Listener {
     public interface Area {
         int explode(int radius);
         int layer(int power);
+        /** AscendingGens: where a technique animation should play (null = at the player). */
+        default org.bukkit.Location center() { return null; }
+        /** AscendingGens: a technique animation is showing this proc, so skip the generic blast particle/sound. */
+        default void quiet() {}
+    }
+
+    /** AscendingGens: plays a technique animation for a proc if it has one. Never changes rewards. */
+    private void technique(Player player, Enchant e, int level, Area area, double size) {
+        var t = plugin.techniques();
+        if (t == null || !t.has(e.id())) return;
+        org.bukkit.Location at = area != null ? area.center() : null;
+        if (at == null) {
+            org.bukkit.util.Vector d = player.getLocation().getDirection().setY(0);
+            at = player.getLocation().add(d.lengthSquared() < 1e-6 ? new org.bukkit.util.Vector() : d.normalize().multiply(2));
+        }
+        if (t.proc(player, e, level, at, size) && area != null) area.quiet();
     }
 
     /**
@@ -266,6 +282,7 @@ public final class RewardEngine implements Listener {
                     roll.hits.add(Hit.note(e, "<#B388FF>event started: x" + Format.compact(strength) + " for "
                             + Format.compact(e.durationAt(level)) + "s!"));
                     eventStarted(player, data, e, strength, e.durationAt(level));
+                    technique(player, e, level, area, 1);
                 } else {
                     state.meter.put(e.id(), meter);
                 }
@@ -488,6 +505,7 @@ public final class RewardEngine implements Listener {
                 case EXPLOSION -> {
                     int times = 1 + e.repeats(level);
                     double units = e.blastBlocks(level) * pf * ampD * times;
+                    if (!visualBlast) technique(player, e, level, area, e.radiusAt(level));
                     if (area != null && !visualBlast) area.explode(Math.min(4, Math.max(1, e.radiusAt(level))));
                     visualBlast = true;
                     roll.units += units;
@@ -496,6 +514,7 @@ public final class RewardEngine implements Listener {
                 }
                 case LAYER -> {
                     double units = e.power() * pf * ampD;
+                    technique(player, e, level, area, 1);
                     if (area != null) area.layer(e.mode() == ToolMode.HOE ? 4 * Math.max(1, e.tier()) : 1);
                     roll.units += units;
                     roll.bigProcs.add(e.name());
@@ -508,6 +527,7 @@ public final class RewardEngine implements Listener {
                     double q = e.spreadAt(level);
                     while (links < max && random.nextDouble() < q) links++;
                     double units = e.power() * pf * ampD * links;
+                    if (!visualBlast) technique(player, e, level, area, links);
                     if (area != null && !visualBlast) area.explode(Math.min(3, 1 + links / 4));
                     visualBlast = true;
                     roll.units += units;
