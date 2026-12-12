@@ -55,7 +55,19 @@ public enum EnchantKind {
     /** Always on: when a temporary effect of this tool ends, chance% to be reborn once at `power` x strength for `duration` s. */
     REBIRTH(false, Material.BLAZE_ROD),
     /** Proc: `power` rune energy (Spiritual Runes). */
-    JADE(true, Material.EMERALD);
+    JADE(true, Material.EMERALD),
+    /** AscendingGens: a proc gives your Domain `actions` extra production cycles (cooldown `duration` s). Generator interaction. */
+    PULSE(true, Material.MOSS_BLOCK),
+    /** AscendingGens: a proc raises your generators' mutation chance by `value`% for `duration` s. Mutation interaction. */
+    CATALYST(true, Material.BREWING_STAND),
+    /** AscendingGens: a proc moves your companions' next ability `actions` actions / `duration` s closer and finds `power` essence. */
+    BOND(true, Material.LEAD),
+    /** AscendingGens: always on: +`value`% per distinct rune you own (at max level), at most `cap`%. Rune interaction. */
+    ATTUNE(false, Material.AMETHYST_CLUSTER),
+    /** AscendingGens: always on: +`value`% per second since your last catch (at max level), counting at most `duration` s. */
+    PATIENCE(false, Material.LILY_PAD),
+    /** AscendingGens: a proc makes your next `actions` catches at least `target` rarity. */
+    CHARM(true, Material.NAUTILUS_SHELL);
 
     private final boolean proc;
     private final Material icon;

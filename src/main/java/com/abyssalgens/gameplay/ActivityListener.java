@@ -221,6 +221,31 @@ public final class ActivityListener implements Listener {
             public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
 
             @Override
+            public double fill(int radius) {
+                int total = 0, real = 0, r2 = radius * radius;
+                for (int dx = -radius; dx <= radius; dx++) for (int dy = -radius; dy <= radius; dy++) for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx * dx + dy * dy + dz * dz > r2) continue;
+                    total++;
+                    Block b = center.getRelative(dx, dy, dz);
+                    if (mine.contains(b) && mineable(b) && !plugin.views().isHarvested(player, b)) real++;
+                }
+                return total == 0 ? 1 : real / (double) total;
+            }
+
+            @Override
+            public double line(int length) {
+                BlockFace f = player.getFacing();
+                int real = 0;
+                Block b = center;
+                for (int i = 0; i < length; i++) {
+                    if (!mine.contains(b)) break;
+                    if (mineable(b) && !plugin.views().isHarvested(player, b)) real++;
+                    b = b.getRelative(f);
+                }
+                return real / (double) Math.max(1, length);
+            }
+
+            @Override
             public int explode(int radius) {
                 int count = 0;
                 int r2 = radius * radius;
@@ -289,6 +314,29 @@ public final class ActivityListener implements Listener {
         return new RewardEngine.Area() {
             @Override
             public org.bukkit.Location center() { return center.getLocation().add(0.5, 0.5, 0.5); }
+
+            @Override
+            public double fill(int radius) {
+                int total = 0, real = 0;
+                for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+                    total++;
+                    Block b = center.getRelative(dx, 0, dz);
+                    if (farm.contains(b) && harvestable(b) && !plugin.views().isHarvested(player, b)) real++;
+                }
+                return total == 0 ? 1 : real / (double) total;
+            }
+
+            @Override
+            public double line(int length) {
+                int real = 0;
+                Block b = center;
+                for (int i = 0; i < length; i++) {
+                    if (!farm.contains(b)) break;
+                    if (harvestable(b) && !plugin.views().isHarvested(player, b)) real++;
+                    b = b.getRelative(facing);
+                }
+                return real / (double) Math.max(1, length);
+            }
 
             @Override
             public int explode(int radius) {

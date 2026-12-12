@@ -190,7 +190,7 @@ public final class AutoFishing implements Listener {
     public void catchAt(Player player, PlayerData data, Location at) {
         boolean hot = inHotspot(at);
         double luck = luck(player, data, hot);
-        FishRarity rarity = FishRarity.roll(plugin.getConfig(), luck);
+        FishRarity rarity = plugin.rewards().charmed(player, FishRarity.roll(plugin.getConfig(), luck));  // AscendingGens: Siren's Charm
         double rarityPearls = rarity.pearls(plugin.getConfig());
         double pearls = (hot ? s().hotspotPearls : 1) * rarityPearls;
         StringBuilder tag = new StringBuilder();

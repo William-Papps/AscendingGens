@@ -55,6 +55,15 @@ public final class Mutations {
             double b = MutationCore.collectionBonus(config, state(data.uuid()));
             if (b > 0) out.accept(Modifier.additive("mutations", "mutations", stat, b));
         });
+        // Spirit Catalyst: a temporary mutation_chance bonus (group "catalyst", at most +300%)
+        plugin.multipliers().engine().capGroup("catalyst", 3.0);
+        plugin.multipliers().engine().register((data, stat, activity, out) -> {
+            if (data == null || !"mutation_chance".equals(stat)) return;
+            double[] c = catalysts.get(data.uuid());
+            if (c == null) return;
+            if (c[1] < System.currentTimeMillis()) { catalysts.remove(data.uuid()); return; }
+            out.accept(Modifier.additive("catalyst", "catalyst", stat, c[0]));
+        });
     }
 
     public MutationCore.Config config() { return config; }
@@ -131,6 +140,14 @@ public final class Mutations {
         if (java.util.Objects.equals(label, s.mutation)) return;
         s.mutation = label;
         plugin.islands().refreshHologram(s);
+    }
+
+    private final Map<UUID, double[]> catalysts = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Spirit Catalyst: +bonus to mutation_chance until {@code untilMillis} (a new proc replaces a weaker one). */
+    public void catalyze(UUID player, double bonus, long untilMillis) {
+        double[] cur = catalysts.get(player);
+        if (cur == null || cur[1] < System.currentTimeMillis() || cur[0] <= bonus) catalysts.put(player, new double[]{bonus, untilMillis});
     }
 
     /** The Domain was deleted: forget every stack's mutation (discoveries stay). */

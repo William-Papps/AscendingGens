@@ -71,6 +71,19 @@ public final class Companions extends CollectionSystem implements Listener {
         followers.clear();
     }
 
+    /**
+     * Spirit Bond: every active companion's next ability comes sooner (strike counters +actions, burst timers
+     * -seconds). Nothing is paid here; the abilities pay when they trigger. False without an active companion.
+     */
+    public boolean bond(Player p, int actions, double seconds) {
+        UUID id = p.getUniqueId();
+        CollectionCore.State st = state(id);
+        if (st.active.isEmpty()) return false;
+        strikeCount.merge(id, Math.max(0, actions), Integer::sum);
+        burstAt.computeIfPresent(id, (k, t) -> t - (long) (seconds * 1000));
+        return true;
+    }
+
     private static String type(CollectionCore.Entry e) { return String.valueOf(e.ability().getOrDefault("type", "stats-only")); }
 
     private static double num(CollectionCore.Entry e, String k, double d) {

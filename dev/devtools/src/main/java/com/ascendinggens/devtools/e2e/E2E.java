@@ -381,6 +381,38 @@ public final class E2E {
             return gt("money factor", v.get("money_factor0"), ag.multipliers().stat(d(), "money"));
         });
 
+        // ---- the interaction enchants (Verdant Pulse, Spirit Bond, Spirit Catalyst, Rune Attunement, Still Water,
+        // Siren's Charm) and the directional Wind Slash at max level: their code paths run in real harvests / catches
+        step("interaction enchants: farm with Verdant Pulse and Spirit Bond", () -> {
+            for (String[] e : new String[][]{{"credit_seed", "200"}, {"hoe_common_keys", "200"}, {"credit_pearl", "200"},
+                    {"rod_common_keys", "200"}, {"momentum_rod", "100"}, {"siren_song", "150"}, {"shockwave", "200"}}) {
+                d().enchant(e[0], Integer.parseInt(e[1]));
+            }
+            ag.multipliers().invalidate(d());
+            Block crop = find("farm", bl -> bl.getType() == ag.gameplay().farmBase);
+            go(crop.getLocation().add(0.5, 1, 0.5));
+            v.put("xp_i0", d().xp() + d().level() * 1e12 + d().prestige() * 1e15);
+            Bukkit.getScheduler().runTaskLater(host, () -> breakAround("farm", 60, ag.gameplay().farmBase), 30L);
+        }, 360, () -> gt("farming XP", v.get("xp_i0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15));
+        step("interaction enchants: fish with Rune Attunement, Still Water, Siren's Charm", () -> {
+            Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir());
+            p.setAllowFlight(true);
+            go(water.getLocation().add(0.5, 3, 0.5).setDirection(new org.bukkit.util.Vector(0, -1, 0)));
+            v.put("pearls_i0", cur(Currency.PEARLS));
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                p.setAllowFlight(true); p.setFlying(true);
+                ag.tools().setMode(p, ToolMode.ROD, false);
+                holdTool();
+                hook = p.launchProjectile(FishHook.class);
+                ag.autoFishing().cast(p, hook);
+            }, 20L);
+        }, 400, () -> gt("pearls", v.get("pearls_i0"), cur(Currency.PEARLS)));
+        step("interaction enchants: mine with the directional Wind Slash", () -> {
+            go(regionTop("mine"));
+            v.put("tok_i0", cur(Currency.TOKENS));
+            Bukkit.getScheduler().runTaskLater(host, () -> breakAround("mine", 40, null), 30L);
+        }, 260, () -> gt("tokens", v.get("tok_i0"), cur(Currency.TOKENS)));
+
         // ---- collection log
         step("collection: claim the first milestone once", () -> {
             int first = ag.collectionLog().milestoneScores().get(0);

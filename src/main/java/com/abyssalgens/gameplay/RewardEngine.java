@@ -53,6 +53,13 @@ public final class RewardEngine implements Listener {
         int layer(int power);
         /** The struck block's centre (AscendingGens techniques play there); null if unknown. */
         default org.bukkit.Location center() { return null; }
+        /**
+         * AscendingGens: share (0..1) of a blast of this radius that is real, still-unbroken (for this player) mine
+         * or farm blocks. Blasts pay by it: blasting at an edge or into mined-out blocks pays less.
+         */
+        default double fill(int radius) { return 1; }
+        /** AscendingGens: share (0..1) of a line of this length, in the direction the player faces, that is unbroken. */
+        default double line(int length) { return 1; }
     }
 
     /**
@@ -255,13 +262,15 @@ public final class RewardEngine implements Listener {
             if (e.kind() == EnchantKind.CHARGE) {
                 Long until = state.eventUntil.get(e.id());
                 if (until != null && until > now) {
-                    roll.temp *= strength;
+                    // a reborn run (Phoenix Rebirth) keeps its boost for the whole run, not just its first action
+                    roll.temp *= strength * state.rebornBoost.getOrDefault(e.id(), 1.0);
                     eventProc *= Math.max(1, e.mech().procBoost());
                     roll.effects.add(e.name() + " " + (int) Math.ceil((until - now) / 1000.0) + "s");
                     continue;
                 }
                 if (until != null) {
                     state.eventUntil.remove(e.id());
+                    state.rebornBoost.remove(e.id());
                     double reborn = rebirth(player, data, owned, state, e, now);       // AscendingGens: Phoenix Rebirth
                     if (reborn > 0) {
                         roll.temp *= strength * reborn;
@@ -448,6 +457,21 @@ public final class RewardEngine implements Listener {
         var st = state.ascend;
         for (Enchant e : owned) {
             int level = data.enchant(e.id());
+            // ---- rune and patience interactions (always on, scale with level / max)
+            if (e.kind() == EnchantKind.ATTUNE) {
+                if (plugin.runes() == null || !plugin.runes().unlocked(data)) continue;
+                long kinds = plugin.runes().state(player.getUniqueId()).copies.values().stream().filter(c -> c > 0).count();
+                double pct = Math.min(Math.max(0, e.cap()), e.value() * kinds * share(e, level)) * EnchantPrestige.factor(data, e);
+                if (pct > 0) { roll.temp *= 1 + pct / 100.0; roll.effects.add(e.name() + " +" + Format.compact(pct) + "%"); }
+                continue;
+            }
+            if (e.kind() == EnchantKind.PATIENCE) {
+                double waited = st.lastCatch <= 0 ? 0 : Math.min(Math.max(1, e.mech().duration()), (now - st.lastCatch) / 1000.0);
+                st.lastCatch = now;
+                double pct = e.value() * waited * share(e, level) * EnchantPrestige.factor(data, e);
+                if (pct > 0) { roll.temp *= 1 + pct / 100.0; roll.effects.add(e.name() + " +" + Format.compact(pct) + "%"); }
+                continue;
+            }
             double pf = EnchantPrestige.factor(data, e) * e.milestonePower(level);
             switch (e.kind()) {
                 case HUNT -> {
@@ -510,6 +534,9 @@ public final class RewardEngine implements Listener {
                 if (h.enchant() == e) continue;
                 destruction |= DESTRUCTIVE.contains(h.enchant().kind());
                 creation |= CREATIVE.contains(h.enchant().kind());
+                // jackpots, judgments and void releases are not multiplied again (no proc compounding a proc)
+                EnchantKind k = h.enchant().kind();
+                if (k == EnchantKind.JACKPOT || k == EnchantKind.JUDGMENT || k == EnchantKind.DEVOUR) continue;
                 procUnits += h.units() + h.bonus();
             }
             int level = data.enchant(e.id());
@@ -669,7 +696,9 @@ public final class RewardEngine implements Listener {
                 // destruction is virtual: it pays a number of blocks; the area only shows (bounded) particles / blocks
                 case EXPLOSION -> {
                     int times = 1 + e.repeats(level);
-                    double units = e.blastBlocks(level) * pf * ampD * times;
+                    // area harvesting: the blast pays for the blocks that are really there for you
+                    double fill = area == null ? 1 : area.fill(Math.max(1, Math.min(6, e.radiusAt(level))));
+                    double units = e.blastBlocks(level) * pf * ampD * times * fill;
                     if (area != null && !visualBlast) area.explode(Math.min(4, Math.max(1, e.radiusAt(level))));
                     visualBlast = true;
                     roll.units += units;
@@ -677,7 +706,9 @@ public final class RewardEngine implements Listener {
                     echoCandidate(roll, roll.hits.get(roll.hits.size() - 1), units);
                 }
                 case LAYER -> {
-                    double units = e.power() * pf * ampD;
+                    // directional harvesting: the slash / sweep pays for the unbroken blocks in the line you face
+                    int length = e.mode() == ToolMode.HOE ? 4 * Math.max(1, e.tier()) : (int) Math.max(4, e.mech().radius() > 0 ? e.mech().radius() : 24);
+                    double units = e.power() * pf * ampD * (area == null ? 1 : area.line(length));
                     if (area != null) area.layer(e.mode() == ToolMode.HOE ? 4 * Math.max(1, e.tier()) : 1);
                     roll.units += units;
                     roll.bigProcs.add(e.name());
@@ -778,6 +809,38 @@ public final class RewardEngine implements Listener {
                     if (plugin.runes() != null) plugin.runes().grantEnergy(player, energy);
                     roll.hits.add(Hit.note(e, "<#3FCB8E>+" + Format.compact(energy) + " rune energy"));
                 }
+                // ---- AscendingGens: interactions with other systems (none of them pays through this roll)
+                case PULSE -> {
+                    // generator interaction: extra production cycles for your Domain, paid by the Domain's own path
+                    long ready = state.ascend.pulseAt.getOrDefault(e.id(), 0L);
+                    if (now < ready) continue;
+                    int cycles = (int) Math.max(1, Math.min(20, e.mech().actions()));
+                    if (plugin.islands() == null || !plugin.islands().pulse(player.getUniqueId(), cycles)) continue;
+                    state.ascend.pulseAt.put(e.id(), now + (long) (Math.max(1, e.mech().duration()) * 1000));
+                    roll.hits.add(Hit.note(e, "<#9CCC65>your Domain surges: +" + cycles + " production cycles"));
+                }
+                case CATALYST -> {
+                    // mutation interaction: a temporary, capped mutation_chance bonus
+                    if (plugin.mutations() == null) continue;
+                    double bonus = e.value() / 100.0 * pf;
+                    plugin.mutations().catalyze(player.getUniqueId(), bonus, now + (long) (Math.max(1, e.mech().duration()) * 1000));
+                    roll.hits.add(Hit.note(e, "<#9B7BFF>your generators stir: +" + Format.compact(bonus * 100) + "% mutation chance for "
+                            + Format.compact(e.mech().duration()) + "s"));
+                }
+                case BOND -> {
+                    // companion interaction: the next abilities come sooner, and a little Spirit Essence
+                    if (plugin.companions() == null) continue;
+                    if (!plugin.companions().bond(player, (int) Math.max(1, e.mech().actions()), Math.max(0, e.mech().duration()))) continue;
+                    if (plugin.essence() != null && e.power() > 0) plugin.essence().add(player.getUniqueId(), e.power());
+                    roll.hits.add(Hit.note(e, "<#4DB6AC>your companions answer the bond"));
+                }
+                case CHARM -> {
+                    // rarity control: the next catches are at least the target rarity (AutoFishing applies it)
+                    state.ascend.charmLeft = (int) Math.max(1, e.mech().actions());
+                    state.ascend.charmFloor = e.mech().target() == null ? "RARE" : e.mech().target().toUpperCase(java.util.Locale.ROOT);
+                    roll.hits.add(Hit.note(e, "<#80DEEA>the water is charmed: " + state.ascend.charmLeft + " catches at least "
+                            + state.ascend.charmFloor.charAt(0) + state.ascend.charmFloor.substring(1).toLowerCase(java.util.Locale.ROOT)));
+                }
                 // 16A: Charity (giving other players your rewards) is gone; old yml entries do nothing
                 case CHARITY -> { continue; }
                 case KEY_FINDER -> {
@@ -794,6 +857,22 @@ public final class RewardEngine implements Listener {
                 default -> { continue; }
             }
             roll.procs.add(e.name());
+        }
+    }
+
+    /**
+     * Siren's Charm (CHARM): raises a catch's rarity to the charm's floor while charges are left, using one charge.
+     * Called by AutoFishing right after it rolls the rarity.
+     */
+    public FishRarity charmed(Player player, FishRarity rolled) {
+        Live st = live.get(player.getUniqueId());
+        if (st == null || st.ascend.charmLeft <= 0 || st.ascend.charmFloor == null) return rolled;
+        st.ascend.charmLeft--;
+        try {
+            FishRarity floor = FishRarity.valueOf(st.ascend.charmFloor);
+            return rolled.ordinal() < floor.ordinal() ? floor : rolled;
+        } catch (IllegalArgumentException e) {
+            return rolled;
         }
     }
 

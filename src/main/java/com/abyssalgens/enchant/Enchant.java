@@ -180,7 +180,12 @@ public record Enchant(
             case BLOSSOM -> "Growth";
             case RHYTHM -> "Rhythm";
             case REBIRTH -> "Temporary Boost";
-            case JADE -> "Rune";
+            case JADE, ATTUNE -> "Rune";
+            case PULSE -> "Generator";
+            case CATALYST -> "Mutation";
+            case BOND -> "Companion";
+            case PATIENCE -> "Patience";
+            case CHARM -> "Rarity";
         } + " Enchant";
     }
 
@@ -221,6 +226,12 @@ public record Enchant(
             case RHYTHM -> "Every few actions is a guaranteed perfect strike.";
             case REBIRTH -> "Expired effects of this tool may be reborn, stronger.";
             case JADE -> "Sometimes finds rune energy.";
+            case PULSE -> "Sometimes sends a pulse to your Domain: your generators produce extra cycles at once.";
+            case CATALYST -> "Sometimes stirs your generators: higher mutation chance for a while.";
+            case BOND -> "Sometimes strengthens your bond: your companions' next abilities come sooner.";
+            case ATTUNE -> "Pays more for every different rune you own.";
+            case PATIENCE -> "The longer a fish took to bite, the more the catch pays.";
+            case CHARM -> "Sometimes charms the water: your next catches are at least Rare.";
         };
     }
 

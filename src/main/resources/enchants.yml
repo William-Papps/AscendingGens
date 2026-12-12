@@ -65,7 +65,7 @@
 # 25: the first five enchants carry their AscendingGens technique names (techniques.yml)
 # 26: twelve AscendingGens techniques with new mechanics (HUNT, FORMATION, DEVOUR, JUDGMENT, STORM, DUALITY, STEP,
 #     BLOSSOM, RHYTHM, REBIRTH, JADE)
-version: 27
+version: 28
 
 # No enchant's own cap can go over this (%).
 max-proc-chance: 25
@@ -88,14 +88,14 @@ pickaxe:
      desc: "Often finds a small pile of Tokens. Steady, cheap income.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Greedier"}, {level: 200, effect: CAP, value: 5, name: "Deep Pockets"}, {level: 300, effect: POWER, value: 2, name: "Token Hoard"}]}
   - {id: explosive, name: "Thunder Palm", tier: 1, kind: EXPLOSION, radius: 1, power: 1, max: 300, cost: 350, growth: 1.015, chance: 0.01, cap: 3,
-     desc: "Blows up the ore around you. Every block in the blast pays.",
+     desc: "Blows up the ore around you. It pays for the unbroken ore in the blast: blast into fresh ore, not at a wall.",
      milestones: [{level: 50, effect: RADIUS, value: 1, name: "Bigger Bang"}, {level: 150, effect: RADIUS, value: 1, name: "Breach Charge"}, {level: 300, effect: REPEAT, value: 1, name: "Aftershock"}]}
   - {id: wisdom_sprout, name: "Prospector", tier: 1, kind: PROC_BONUS, reward: SHARDS, max: 400, cost: 500, growth: 1.012, chance: 0.02, cap: 8, power: 6,
      desc: "Digs up Shards for your armor.",
      milestones: [{level: 200, effect: POWER, value: 2, name: "Rich Seam"}, {level: 400, effect: POWER, value: 2, name: "Mother Lode"}]}
   - {id: momentum_pickaxe, name: "Momentum", tier: 1, kind: MOMENTUM, reward: TOKENS, max: 10, value: 0.25, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
      desc: "Builds up while you keep mining by hand (not on AFK pads)."}
-  - {id: pickaxe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
+  - {id: pickaxe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.001, cap: 0.5, power: 1,
      desc: "Finds crate keys. Better keys unlock as it levels."}
   # ---- Tier 2 ----
   - {id: jackpot, name: "Golden Lotus", tier: 2, kind: JACKPOT, max: 250, cost: 1.19E+6, growth: 1.02, chance: 0.0002, cap: 0.05, power: 1500, pity: 2, pity-max: 3, prestige: 150,
@@ -104,7 +104,7 @@ pickaxe:
   - {id: credit_finder, name: "Credit Finder", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 1.14E+7, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
      desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
   - {id: shockwave, name: "Wind Slash", tier: 2, kind: LAYER, power: 250, max: 200, cost: 1.99E+8, growth: 1.02, chance: 0.004, cap: 0.8, prestige: 400,
-     desc: "Sweeps away a whole layer of the mine.",
+     desc: "Slashes along the way you face: 250 blocks for a full 24-block line of unmined blocks. Near a wall or through mined-out blocks it pays less.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Fault Line"}, {level: 200, effect: POWER, value: 2, name: "Earthquake"}]}
   - {id: overcharge, name: "Overcharge", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 15, max: 200, cost: 3.17E+9, growth: 1.02, chance: 0.002, cap: 0.4, prestige: 800,
      desc: "Supercharges your pickaxe: every reward x2.5 for 15s.",
@@ -121,7 +121,7 @@ pickaxe:
      milestones: [{level: 100, effect: POWER, value: 2, name: "Shipwreck"}, {level: 200, effect: POWER, value: 2, name: "Lost City"}]}
   # ---- Tier 4 ----
   - {id: demolition, name: "Demolition Expert", tier: 4, kind: AMPLIFY, target: DESTRUCTION, value: 1, max: 300, cost: 1.08E+16, growth: 1.02, prestige: 80000,
-     desc: "+1% blocks from Explosive, Shockwave and Chain Reaction per level.",
+     desc: "+1% per level to the blocks of every destruction enchant: blasts, Wind Slash, Chain Reaction, Spirit Wolves, Heavenly Tribulation, the Sword Formation.",
      milestones: [{level: 150, effect: POWER, value: 1.5, name: "Controlled Demolition"}, {level: 300, effect: POWER, value: 1.5, name: "Scorched Earth"}]}
   # ---- Tier 5 ----
   - {id: abyssal_surge, name: "Dragon's Descent", tier: 5, kind: CHARGE, threshold: 100000, charge: 1, duration: 20, power: 5, proc-boost: 2, max: 100, cost: 2.13E+19, growth: 1.05, prestige: 400000,
@@ -132,20 +132,20 @@ pickaxe:
   - {id: phantom_step, name: "Phantom Step", tier: 2, kind: STEP, value: 1, radius: 8, max: 150, cost: 1.39E+8, growth: 1.04, prestige: 500,
      desc: "Rewards moving: each action pays +1% of its blocks per level for every block you moved since the last one (max 8).",
      milestones: [{level: 75, effect: RADIUS, value: 4, name: "Fleeting Shadow"}, {level: 150, effect: POWER, value: 1.5, name: "Step Between Worlds"}]}
-  - {id: spirit_wolves, name: "Spirit Wolves", tier: 3, kind: HUNT, links: 3, actions: 20, power: 6, chance: 0.002, cap: 0.6, max: 200, cost: 1.34E+12, growth: 1.03, prestige: 6000,
+  - {id: spirit_wolves, name: "Spirit Wolves", tier: 3, kind: HUNT, links: 3, actions: 20, power: 6, chance: 0.002, cap: 0.4, max: 200, cost: 1.34E+12, growth: 1.03, prestige: 6000,
      desc: "Summons a spirit wolf that hunts with you for 20 actions, each paying 6 blocks. The pack grows to 3.",
      milestones: [{level: 100, effect: LINKS, value: 2, name: "Alpha's Call"}, {level: 200, effect: POWER, value: 2, name: "Moon Pack"}]}
   - {id: heavenly_storm, name: "Heavenly Tribulation", tier: 3, kind: STORM, duration: 6, power: 40, max: 200, cost: 1.77E+13, growth: 1.03, prestige: 12000,
      desc: "While you keep mining, lightning strikes every 6 s, each worth up to 40 blocks (full at max level).",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Gathering Clouds"}, {level: 200, effect: POWER, value: 2, name: "Nine Heavens"}]}
   - {id: sword_formation, name: "Thousand Sword Formation", tier: 4, kind: FORMATION, threshold: 100, duration: 5, power: 60, max: 250, cost: 6.51E+16, growth: 1.02, prestige: 100000,
-     desc: "Every action adds a sword. At 100 swords the formation fires for 60 x 100 blocks. Stop for 5 s and the swords scatter.",
+     desc: "Every action adds a sword. At 100 swords the formation fires for up to 60 x 100 blocks (full at max level). Stop for 5 s and the swords scatter.",
      milestones: [{level: 125, effect: POWER, value: 1.5, name: "Ten Thousand Swords"}, {level: 250, effect: POWER, value: 2, name: "Sword Domain"}]}
-  - {id: heavens_judgment, name: "Heaven's Judgment", tier: 4, kind: JUDGMENT, power: 50, chance: 0.0005, cap: 0.02, max: 200, cost: 3.38E+17, growth: 1.025, prestige: 150000,
+  - {id: heavens_judgment, name: "Heaven's Judgment", tier: 4, kind: JUDGMENT, power: 50, chance: 0.0001, cap: 0.02, max: 200, cost: 3.38E+17, growth: 1.025, prestige: 150000,
      desc: "Rare: pays 50 x the action's blocks x (1 + your cultivation realm). The higher you ascend, the harder it strikes.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Mandate of Heaven"}, {level: 200, effect: REPEAT, value: 1, name: "Twin Verdicts"}]}
   - {id: void_devourer, name: "Void Devourer", tier: 5, kind: DEVOUR, actions: 40, spread: 0.5, power: 4, chance: 0.001, cap: 0.1, max: 150, cost: 2.46E+19, growth: 1.04, prestige: 600000,
-     desc: "Opens a void that swallows half of your next 40 actions' blocks, then releases them x4. Idle too long and it gives them back x1.",
+     desc: "Opens a void that swallows half of your next 40 actions' blocks, then releases them x4. Idle too long (2 min) and it gives them back x1; leaving the server closes the void.",
      milestones: [{level: 75, effect: POWER, value: 1.25, name: "Hunger"}, {level: 150, effect: POWER, value: 1.5, name: "Event Horizon"}]}
   - {id: creation_destruction, name: "Creation and Destruction", tier: 5, kind: DUALITY, value: 2, max: 100, cost: 2.25E+20, growth: 1.05, prestige: 800000,
      desc: "Yin and yang: a destruction proc right after a creation proc (or the reverse) adds +2% per level to those procs.",
@@ -158,18 +158,18 @@ hoe:
   - {id: token_seedling, name: "Token Seedling", tier: 1, kind: PROC_BONUS, reward: TOKENS, max: 240, cost: 300, growth: 1.012, chance: 0.05, cap: 12, power: 4,
      desc: "Crops sometimes sprout Tokens (worth 4 of your ore)."}
   - {id: sweep, name: "Sweep", tier: 1, kind: LAYER, power: 12, max: 200, cost: 400, growth: 1.015, chance: 0.02, cap: 4,
-     desc: "Harvests the whole row in front of you.",
+     desc: "Harvests the row in front of you: it pays for the grown crops in the row you face.",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Wide Sweep"}]}
   - {id: momentum_hoe, name: "Momentum", tier: 1, kind: MOMENTUM, reward: XP, max: 10, value: 0.3, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
      desc: "Builds up while you keep farming by hand (not on AFK pads)."}
-  - {id: hoe_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
-     desc: "Finds crate keys. Better keys unlock as it levels."}
+  - {id: hoe_common_keys, name: "Spirit Bond", tier: 2, kind: BOND, actions: 10, duration: 8, power: 1, max: 200, cost: 2000, growth: 1.03, chance: 0.0025, cap: 0.5, prestige: 1000, icon: LEAD,
+     desc: "Companion bond: sometimes your active companions' next ability comes 10 actions / 8 s sooner, and you find 1 Spirit Essence."}
   # ---- Tier 2 ----
   - {id: fertilizer, name: "Fertilizer", tier: 2, kind: OVERCHARGE, power: 2, actions: 60, max: 200, cost: 3.26E+6, growth: 1.02, chance: 0.003, cap: 0.6, prestige: 150,
      desc: "Your next 60 harvests pay double.",
      milestones: [{level: 100, effect: DURATION, value: 60, name: "Rich Soil"}, {level: 200, effect: POWER, value: 1.5, name: "Super Compost"}]}
-  - {id: credit_seed, name: "Credit Seed", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 1.14E+7, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
-     desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
+  - {id: credit_seed, name: "Verdant Pulse", tier: 2, kind: PULSE, actions: 2, duration: 60, max: 200, cost: 2000, growth: 1.03, chance: 0.01, cap: 2, prestige: 300, icon: MOSS_BLOCK,
+     desc: "Generator pulse: sometimes your Domain's generators produce 2 extra cycles at once (at most once a minute)."}
   - {id: harvest_moon, name: "Blood Moon", tier: 2, kind: CHARGE, threshold: 50000, charge: 1, duration: 30, power: 3, proc-boost: 1.5, max: 100, cost: 2.08E+9, growth: 1.04, prestige: 600,
      desc: "Every harvest by hand charges the moon. When it rises: XP x3 and procs x1.5 for 30s.",
      milestones: [{level: 50, effect: CHARGE_RATE, value: 1.5, name: "Crimson Tide"}, {level: 100, effect: POWER, value: 1.5, name: "Eclipse"}]}
@@ -197,8 +197,8 @@ hoe:
   - {id: eternal_blossom, name: "Eternal Blossom", tier: 3, kind: BLOSSOM, actions: 60, links: 3, power: 2, chance: 0.003, cap: 0.5, max: 200, cost: 1.34E+12, growth: 1.03, prestige: 6000,
      desc: "Plants a blossom that grows with your next 60 harvests, then pays 2 x everything it grew. More procs while it grows add stages (max 3).",
      milestones: [{level: 100, effect: LINKS, value: 1, name: "Fourfold Bloom"}, {level: 200, effect: POWER, value: 2, name: "Eternal Spring"}]}
-  - {id: phoenix_rebirth, name: "Phoenix Rebirth", tier: 4, kind: REBIRTH, chance: 0.05, cap: 30, power: 1.5, duration: 20, max: 200, cost: 2.47E+17, growth: 1.02, prestige: 110000,
-     desc: "When a hoe effect (Fertilizer, Blood Moon, Harvest Festival) ends, up to 30% chance it is reborn once at x1.5 strength.",
+  - {id: phoenix_rebirth, name: "Phoenix Rebirth", tier: 4, kind: REBIRTH, chance: 0.05, cap: 10, power: 1.5, duration: 20, max: 200, cost: 2.47E+17, growth: 1.02, prestige: 110000,
+     desc: "When a hoe effect (Fertilizer, Blood Moon, Harvest Festival) ends, up to 10% chance (at max level) it is reborn once at x1.5 strength for the whole run.",
      milestones: [{level: 100, effect: POWER, value: 1.25, name: "Rising Flame"}, {level: 200, effect: DURATION, value: 10, name: "Undying Phoenix"}]}
 rod:
   # ---- Tier 1 ----
@@ -209,16 +209,16 @@ rod:
   - {id: double_hook, name: "Double Hook", tier: 1, kind: MULTI_CATCH, power: 2, max: 200, cost: 300, growth: 1.015, chance: 0.05, cap: 10,
      desc: "Sometimes reels in 2 extra fish.",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Triple Hook"}]}
-  - {id: momentum_rod, name: "Momentum", tier: 1, kind: MOMENTUM, reward: PEARLS, max: 10, value: 0.25, power: 30, cost: 2000, growth: 2.2, icon: BLAZE_POWDER,
-     desc: "Builds up while you keep fishing."}
-  - {id: rod_common_keys, name: "Key Finder", tier: 1, kind: KEY_FINDER, key: common, keys: {common: 0, rare: 150, epic: 300, legendary: 450}, max: 500, cost: 2000, growth: 1.01, chance: 0.0005, cap: 0.25, power: 1,
-     desc: "Finds crate keys. Better keys unlock as it levels."}
+  - {id: momentum_rod, name: "Still Water", tier: 1, kind: PATIENCE, value: 4, duration: 20, max: 100, cost: 2000, growth: 1.05, icon: LILY_PAD,
+     desc: "Patience: +4% per second the fish took to bite (at max level, up to 20 s). Lure makes fish bite sooner, so choose."}
+  - {id: rod_common_keys, name: "Rune Attunement", tier: 2, kind: ATTUNE, value: 1, cap: 40, max: 200, cost: 2000, growth: 1.03, prestige: 10, icon: AMETHYST_CLUSTER,
+     desc: "Rune attunement: +1% fishing rewards for every different rune you own (at max level), up to +40%."}
   # ---- Tier 2 ----
   - {id: lucky_catch, name: "Rare Bait", tier: 2, kind: LUCK, value: 1, max: 200, cost: 3.26E+6, growth: 1.02, prestige: 150,
      desc: "+1% fishing luck per level: rarer fish, bigger Pearl multis.",
      milestones: [{level: 100, effect: POWER, value: 1.5, name: "Golden Bait"}]}
-  - {id: credit_pearl, name: "Credit Pearl", tier: 2, kind: PROC_BONUS, reward: CREDITS, max: 500, cost: 1.14E+7, growth: 1.01, chance: 0.00002, cap: 0.01, power: 1, flat: true, prestige: 300,
-     desc: "Very rarely finds 1-10 Credits (1 in 10,000 at max level)."}
+  - {id: credit_pearl, name: "Spirit Catalyst", tier: 3, kind: CATALYST, value: 50, duration: 120, max: 200, cost: 2000, growth: 1.03, chance: 0.005, cap: 1, prestige: 10000, icon: BREWING_STAND,
+     desc: "Mutation catalyst: sometimes your generators' mutation chance is +50% for 2 minutes."}
   - {id: feeding_frenzy, name: "Feeding Frenzy", tier: 2, kind: OVERCHARGE, power: 2.5, duration: 30, max: 200, cost: 1.00E+9, growth: 1.02, chance: 0.01, cap: 2, prestige: 600,
      desc: "The fish go wild: Pearls x2.5 for 30s.",
      milestones: [{level: 100, effect: DURATION, value: 15, name: "Shoal"}, {level: 200, effect: POWER, value: 1.4, name: "Frenzy"}]}
@@ -233,8 +233,8 @@ rod:
   - {id: pirates_booty, name: "Pirate's Booty", tier: 4, kind: JACKPOT, max: 250, cost: 4.45E+16, growth: 1.02, chance: 0.0005, cap: 0.1, power: 800, pity: 2, pity-max: 3, prestige: 90000,
      desc: "Very rarely hooks a treasure worth 800x the catch.",
      milestones: [{level: 125, effect: PITY, value: 2, name: "Treasure Map"}, {level: 250, effect: POWER, value: 2, name: "Davy Jones"}]}
-  - {id: siren_song, name: "Siren Song", tier: 4, kind: ECHO, max: 150, cost: 6.75E+17, growth: 1.03, chance: 0.1, cap: 15, prestige: 150000,
-     desc: "When another rod enchant procs, the Siren may sing it again."}
+  - {id: siren_song, name: "Siren's Charm", tier: 4, kind: CHARM, actions: 8, target: RARE, chance: 0.033, cap: 5, max: 150, cost: 6.75E+17, growth: 1.03, prestige: 150000, icon: NAUTILUS_SHELL,
+     desc: "Charm: sometimes the water is charmed and your next 8 catches are at least Rare."}
   # ---- Tier 5 ----
   - {id: leviathans_call, name: "Leviathan's Call", tier: 5, kind: CHARGE, threshold: 3000, charge: 1, duration: 30, power: 5, proc-boost: 2, max: 100, cost: 4.54E+19, growth: 1.05, prestige: 500000,
      desc: "ULTIMATE. Catches call the Leviathan: Pearls x5 and procs x2 for 30s.",
@@ -248,8 +248,8 @@ rod:
   - {id: moon_tide, name: "Moon Tide", tier: 2, kind: RHYTHM, threshold: 20, power: 10, max: 150, cost: 1.39E+8, growth: 1.04, prestige: 500,
      desc: "Every 20th catch rides the moon tide for up to 10 x its fish (full at max level).",
      milestones: [{level: 150, effect: POWER, value: 1.5, name: "Spring Tide"}]}
-  - {id: jade_fortune, name: "Jade Fortune", tier: 3, kind: JADE, power: 20, chance: 0.01, cap: 3, max: 200, cost: 1.34E+12, growth: 1.03, prestige: 6000,
-     desc: "Fishing up jade: +20 rune energy (Spiritual Runes). Feeds your rune rolls.",
+  - {id: jade_fortune, name: "Jade Fortune", tier: 3, kind: JADE, power: 20, chance: 0.01, cap: 2, max: 200, cost: 1.34E+12, growth: 1.03, prestige: 6000,
+     desc: "Fishing up jade: +20 rune energy (Spiritual Runes, from Qi Awakening). Feeds your rune rolls.",
      milestones: [{level: 100, effect: POWER, value: 2, name: "Jade Current"}, {level: 200, effect: POWER, value: 2, name: "River of Jade"}]}
 migration:
   version: 24

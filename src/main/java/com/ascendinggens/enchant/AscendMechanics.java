@@ -26,6 +26,11 @@ public final class AscendMechanics {
         // STORM
         final Map<String, Long> stormAt = new HashMap<>();
         long lastAction;
+        // PULSE: enchant id -> next allowed time; CHARM: catches left and the rarity floor; PATIENCE: last catch
+        public final Map<String, Long> pulseAt = new HashMap<>();
+        public int charmLeft;
+        public String charmFloor;
+        public long lastCatch;
         // DUALITY: last proc family: 1 destruction, 2 creation
         int lastFamily;
         // STEP

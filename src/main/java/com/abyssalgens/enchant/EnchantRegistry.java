@@ -189,7 +189,8 @@ public final class EnchantRegistry {
             case KEY_FINDER -> 10;
             // AscendingGens mechanics
             case STEP, RHYTHM -> 1;
-            case JADE -> 2;
+            case JADE, ATTUNE, PATIENCE -> 2;
+            case PULSE, CATALYST, BOND, CHARM -> 3;
             case HUNT, STORM -> 4;
             case JUDGMENT, DEVOUR -> 5;
             case BLOSSOM, FORMATION, REBIRTH -> 7;

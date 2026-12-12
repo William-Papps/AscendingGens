@@ -1031,6 +1031,17 @@ public final class IslandManager {
         });
     }
 
+    /**
+     * AscendingGens (Verdant Pulse): the player's Domain produces {@code cycles} extra production cycles at its next
+     * generation slot, through the normal path (collector, auto-sell, drops, mutations). False without a Domain.
+     */
+    public boolean pulse(UUID player, int cycles) {
+        Island island = islandOf(player);
+        if (island == null || island.gens().isEmpty() || cycles <= 0) return false;
+        island.genCarry = Math.min(island.genCarry + cycles, 40);     // bounded: never more than 40 banked cycles
+        return true;
+    }
+
     /** Updates a stack's hologram text now (public for AscendingGens mutations). */
     public void refreshHologram(GenStack s) {
         if (s.hologram != null && s.hologram.isValid()) s.hologram.text(hologramText(s));

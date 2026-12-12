@@ -284,7 +284,7 @@ final class Model {
         // AscendingGens: proc_chance (Dao of Destruction, Heavenly Tiger ...), still bounded by the proc-boost cap
         if (pl.asc != null) procF *= pl.asc.factor("proc_chance");
 
-        double units = 0, jack = 0, procEv = 0, overload = 0, credits = 0, keys = 0, echo = 0, procCount = 0;
+        double units = 0, jack = 0, procEv = 0, overload = 0, credits = 0, keys = 0, echo = 0, procCount = 0, pulseCycles = 0;
         double[] bonus = new double[5], disc = new double[5];
         double tempProcs = 1;
         double devour = 1;
@@ -381,6 +381,19 @@ final class Model {
                     units += u;
                     procEv += u;
                 }
+                // ---- AscendingGens interactions (PULSE pays generator money; CATALYST / BOND / CHARM aren't income)
+                case "PULSE" -> pulseCycles += Math.min(cc, 1.0 / Math.max(1e-9, aps * Math.max(1, e.duration()))) * Math.max(1, e.actions());
+                case "ATTUNE" -> {
+                    if (pl.asc == null || !pl.asc.unlocked("runes")) break;
+                    long kinds = pl.asc.runes.copies.values().stream().filter(x -> x > 0).count();
+                    double share = Math.min(1, lv / (double) Math.max(1, e.max()));
+                    temp *= 1 + Math.min(Math.max(0, e.cap()), e.value() * kinds * share) * enchPrestigeFactor(pl, e) / 100.0;
+                }
+                case "PATIENCE" -> {
+                    double share = Math.min(1, lv / (double) Math.max(1, e.max()));
+                    double waited = Math.min(Math.max(1, e.duration()), 1.0 / Math.max(1e-9, aps));
+                    temp *= 1 + e.value() * waited * share * enchPrestigeFactor(pl, e) / 100.0;
+                }
                 case "DEVOUR" -> {
                     double duty = Math.min(1, cc * Math.max(1, e.actions()));
                     devour *= 1 + duty * e.spread() * Math.max(0, e.power() * pf - 1);
@@ -450,6 +463,8 @@ final class Model {
             for (int r = 0; r < 5; r++) amount[r] *= 1 + burst;
             amount[big] += bigAmt * strike;
         }
+        // Verdant Pulse: extra production cycles of the Domain (the generators' Money per cycle)
+        if (pulseCycles > 0) amount[MONEY] += pulseCycles * genPerSecond(pl) * c.genInterval;
         double ef = (1 + units + jack) * temp * mom;
         return new Action(amount, credits, keys, ef, 1 + units, procCount);
     }

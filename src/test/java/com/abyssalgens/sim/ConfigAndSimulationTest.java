@@ -22,7 +22,8 @@ class ConfigAndSimulationTest {
     static final Set<String> KINDS = Set.of("BOOST", "PROC_BONUS", "EXPLOSION", "LAYER", "CHAIN", "JACKPOT", "OVERCHARGE",
             "CHARGE", "ECHO", "AMPLIFY", "DISCOVERY", "LUCK", "MULTI_CATCH", "LURE", "MOMENTUM", "KEY_FINDER",
             // AscendingGens mechanics
-            "HUNT", "FORMATION", "DEVOUR", "JUDGMENT", "STORM", "DUALITY", "STEP", "BLOSSOM", "RHYTHM", "REBIRTH", "JADE");
+            "HUNT", "FORMATION", "DEVOUR", "JUDGMENT", "STORM", "DUALITY", "STEP", "BLOSSOM", "RHYTHM", "REBIRTH", "JADE",
+            "PULSE", "CATALYST", "BOND", "ATTUNE", "PATIENCE", "CHARM");
 
     @Test
     void enchantsAreDistinctAndValid() {
