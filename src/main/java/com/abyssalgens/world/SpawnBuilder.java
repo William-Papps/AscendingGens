@@ -1,0 +1,1327 @@
+package com.abyssalgens.world;
+
+import com.abyssalgens.AbyssalGens;
+import com.abyssalgens.gameplay.SelectorNpcs;
+import com.abyssalgens.util.Text;
+import org.bukkit.Bukkit;
+import org.bukkit.ChunkSnapshot;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.Leaves;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.bukkit.util.noise.SimplexNoiseGenerator;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * Builds the spawn as a sunken reef canyon: a sandy bowl ringed by tall jagged cliffs, a prismarine
+ * mosaic plaza, a big crop field, a pond with palms and a dock, a mossy ore cave, giant corals, kelp,
+ * brain-coral boulders, rock spires, floating bubbles and an island portal.
+ * <p>
+ * Pass 1 works column by column, a few chunks per tick (and clears whatever was there before).
+ * Pass 2 places the big decorations, one per tick. Then the mine/farm/pond regions, NPCs,
+ * labels and sea-life centre are updated to match.
+ */
+public final class SpawnBuilder {
+
+    // ---- layout (walking surface: blocks at Y=100, players stand at Y=101) ----
+    private static final int FLOOR = 100;
+    private static final int EDGE = 200;                 // everything in -200..200 is rebuilt/cleared
+    private static final int CEILING = 200, CEILING_HALF = 170;
+    private static final int PORTAL_X = 0, PORTAL_Z = 30;
+    /** 14B: warp pads at spawn that send you to the Mine, Farm and Lake zones. */
+    public static final int MINE_PAD_X = 0, MINE_PAD_Z = -60, FARM_PAD_X = 40, FARM_PAD_Z = 0, LAKE_PAD_X = -40, LAKE_PAD_Z = 0;
+
+    // ---- the Lake zone (north) - a big round lake with a beach, a dock and the Pet Egg ----
+    public static final int LX = 0, LZ = -600, LZONE = 110;
+    private static final double LAKE_R = 50;
+    /** Arrival plaza on the south shore. */
+    public static final int LPX = LX, LPZ = LZ + 72;
+    private static final int DOCK_Z1 = LZ + 34, DOCK_Z2 = LPZ - 7;
+
+    // ---- 14B: the Mine zone (east) - a 101 x 75 x 15 pit (7x the old mine) in a cave ----
+    public static final int MX = 600, MZ = 0, MZONE = 110;
+    private static final int PIT_X1 = MX - 50, PIT_X2 = MX + 50, PIT_Z1 = MZ - 37, PIT_Z2 = MZ + 37, PIT_Y1 = 86;
+    private static final int RIM = 5;
+    // ---- 14B: the Farm zone (west) - a flat, round-ish field (7x the old farm) in a meadow ----
+    public static final int FX = -600, FZ = 0, FZONE = 150;
+    private static final double FARM_R = 98;
+    private static final int FARM_BOX = 116;
+
+    /** Pedestals for the Ore / Crop / Fish selector NPCs (block positions): mine zone, farm zone, lake zone. */
+    // 25B: the 4th pedestal is the Ring Zones NPC, across the Mine warp from the Ore Selector
+    // 25C: the 5th is the Ring Forger, beside the Mine warp arrival spot
+    public static final int[][] PEDESTALS = {{MX + 5, PIT_Z2 + 9}, {FX + 5, FZ + 3}, {LPX + 5, LPZ}, {MX - 5, PIT_Z2 + 9},
+            {MX - 5, PIT_Z2 + 14}};
+    /** Where each NPC looks (block positions): the warp arrival spots. */
+    public static final int[][] NPC_LOOK = {{MX, PIT_Z2 + 11}, {FX, FZ + 6}, {LPX, LPZ + 4}, {MX, PIT_Z2 + 11}, {MX, PIT_Z2 + 11}};
+    /** Warp arrival spots: {x, z, yaw}. */
+    public static final double[] MINE_WARP = {MX + 0.5, PIT_Z2 + 11.5, 180}, FARM_WARP = {FX + 0.5, FZ + 6.5, 180},
+            LAKE_WARP = {LPX + 0.5, LPZ + 4.5, 180};
+
+    private static final int CHUNKS_IN_FLIGHT = 3;
+    private static boolean running;
+
+    private final AbyssalGens plugin;
+    private final World world;
+    private final CommandSender sender;
+    private final SimplexNoiseGenerator noise = new SimplexNoiseGenerator(20261204L);
+    private final Deque<int[]> chunks = new ArrayDeque<>();
+    private final Deque<Runnable> jobs = new ArrayDeque<>();
+    private int inFlight, done, total, lastPercent;
+    private BukkitTask task;
+
+    private final BlockData palmLeaves;
+
+    private SpawnBuilder(AbyssalGens plugin, World world, CommandSender sender) {
+        this.plugin = plugin;
+        this.world = world;
+        this.sender = sender;
+        Leaves l = (Leaves) Material.JUNGLE_LEAVES.createBlockData();
+        l.setPersistent(true);
+        palmLeaves = l;
+    }
+
+    public static boolean isRunning() {
+        return running;
+    }
+
+    public static boolean start(AbyssalGens plugin, World world, CommandSender sender) {
+        if (running) return false;
+        running = true;
+        new SpawnBuilder(plugin, world, sender).run();
+        return true;
+    }
+
+    private void run() {
+        int min = -EDGE >> 4, max = EDGE >> 4;
+        for (int cx = min; cx <= max; cx++) {
+            for (int cz = min; cz <= max; cz++) chunks.add(new int[]{cx, cz});
+        }
+        // 14B: the Mine and Farm zones
+        addChunks(MX - MZONE, MZ - MZONE, MX + MZONE, MZ + MZONE);
+        addChunks(FX - FZONE, FZ - FZONE, FX + FZONE, FZ + FZONE);
+        addChunks(LX - LZONE, LZ - LZONE, LX + LZONE, LZ + LZONE);
+        total = chunks.size();
+        Text.send(plugin, sender, "<#00E5FF>Building the spawn, the Mine, the Farm and the Lake in <white><world></white> (<total> chunks). This takes 3-5 minutes...",
+                Text.ph("world", world.getName()), Text.ph("total", total));
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::terrainTick, 1L, 1L);
+    }
+
+    private void addChunks(int x1, int z1, int x2, int z2) {
+        for (int cx = x1 >> 4; cx <= x2 >> 4; cx++) {
+            for (int cz = z1 >> 4; cz <= z2 >> 4; cz++) chunks.add(new int[]{cx, cz});
+        }
+    }
+
+    // ================================================================== pass 1: terrain
+
+    private void terrainTick() {
+        while (inFlight < CHUNKS_IN_FLIGHT && !chunks.isEmpty()) {
+            int[] c = chunks.poll();
+            inFlight++;
+            world.getChunkAtAsync(c[0], c[1]).whenComplete((chunk, error) -> {
+                if (error == null && chunk != null) {
+                    try {
+                        ChunkSnapshot snap = chunk.getChunkSnapshot(false, false, false);
+                        for (int lx = 0; lx < 16; lx++) {
+                            for (int lz = 0; lz < 16; lz++) column(snap, (c[0] << 4) + lx, (c[1] << 4) + lz, lx, lz);
+                        }
+                    } catch (Throwable t) {
+                        plugin.getLogger().severe("Spawn build failed in chunk " + c[0] + "," + c[1] + ": " + t);
+                    }
+                }
+                inFlight--;
+                done++;
+                int percent = done * 100 / total;
+                if (percent >= lastPercent + 20 && percent < 100) {
+                    lastPercent = percent - percent % 20;
+                    Text.send(plugin, sender, "<gray>Terrain: <#00E5FF><p>%", Text.ph("p", lastPercent));
+                }
+                if (done == total) startDecorations();
+            });
+        }
+    }
+
+    private void column(ChunkSnapshot snap, int x, int z, int lx, int lz) {
+        clear(snap, x, z, lx, lz);
+        if (inMineZone(x, z)) { mineZone(x, z); return; }
+        if (inFarmZone(x, z)) { farmZone(x, z); return; }
+        if (inLakeZone(x, z)) { lakeZone(x, z); return; }
+        if (Math.abs(x) > EDGE || Math.abs(z) > EDGE) return;
+        if (Math.abs(x) <= CEILING_HALF && Math.abs(z) <= CEILING_HALF) set(x, CEILING, z, Material.BARRIER);
+        // 14B: the world border is bigger now (it holds the zones too), so the spawn has its own invisible wall
+        if (Math.max(Math.abs(x), Math.abs(z)) == CEILING_HALF) {
+            for (int y = 60; y < CEILING; y++) set(x, y, z, Material.BARRIER);
+            return;
+        }
+
+        double d = Math.sqrt((double) x * x + (double) z * z);
+        double r = bowlRadius(x, z);
+        int wall = wallTop(x, z);
+        if (wall != Integer.MIN_VALUE) {
+            buildWall(x, z, wall);
+        } else if (d <= r) {
+            floor(x, z, d, r);
+        }
+    }
+
+    /** Removes everything a previous build left in this column (only looks at sections that had blocks). */
+    private void clear(ChunkSnapshot snap, int x, int z, int lx, int lz) {
+        int minH = world.getMinHeight();
+        for (int y = 40; y <= CEILING; y++) {
+            if (snap.isSectionEmpty((y - minH) >> 4)) {
+                y = ((((y - minH) >> 4) + 1) << 4) + minH - 1; // skip the rest of this empty section
+                continue;
+            }
+            if (!snap.getBlockType(lx, y, lz).isAir()) set(x, y, z, Material.AIR);
+        }
+    }
+
+    // ---- the bowl and its cliff walls ----
+
+    /** Radius of the sandy bowl in this direction (100-116 blocks). */
+    private double bowlRadius(int x, int z) {
+        double a = Math.atan2(z, x);
+        return 108 + 8 * noise.noise(Math.cos(a) * 1.3 + 50, Math.sin(a) * 1.3 + 50);
+    }
+
+    /** Top Y of the cliff at this column, or MIN_VALUE if there's no cliff here. Terraced every 3 blocks. */
+    private int wallTop(int x, int z) {
+        double t = Math.sqrt((double) x * x + (double) z * z) - bowlRadius(x, z);
+        if (t <= 0 || t > 48) return Integer.MIN_VALUE;
+        double h = 4 + t * 2.4 + 7 * noise.noise(x / 10.0, z / 10.0, 3);
+        double cap = 62 + 22 * noise.noise(x / 40.0 + 7, z / 40.0 + 7);
+        int q = (int) (Math.floor(Math.min(h, cap) / 3) * 3);
+        if (noise.noise(x / 5.0, z / 5.0, 11) > 0.35) q++;
+        return FLOOR + Math.max(1, q);
+    }
+
+    private boolean mossy(int x, int z) {
+        return z < -50 && Math.abs(x) < 60;
+    }
+
+    private void buildWall(int x, int z, int top) {
+        boolean sandCap = noise.noise(x / 7.0, z / 7.0, 5) > -0.2;
+        boolean moss = mossy(x, z);
+        for (int y = 94; y <= top; y++) {
+            Material m;
+            if (y == top) {
+                m = moss && rnd(x, y, z) < 0.6 ? Material.MOSS_BLOCK
+                        : sandCap ? pick(x, y, z, Material.SMOOTH_SANDSTONE, 50, Material.END_STONE, 30, Material.SANDSTONE, 20)
+                        : rock(x, y, z, moss);
+            } else if (y == top - 1 && sandCap && rnd(x, y, z) < 0.4) {
+                m = Material.SANDSTONE;
+            } else {
+                m = rock(x, y, z, moss);
+            }
+            set(x, y, z, m);
+        }
+    }
+
+    private Material rock(int x, int y, int z, boolean moss) {
+        if (moss) {
+            return pick(x, y, z, Material.STONE, 25, Material.MOSSY_COBBLESTONE, 20, Material.ANDESITE, 15,
+                    Material.TUFF, 12, Material.MOSSY_STONE_BRICKS, 12, Material.COBBLESTONE, 10, Material.MOSS_BLOCK, 6);
+        }
+        return pick(x, y, z, Material.STONE, 28, Material.ANDESITE, 18, Material.TUFF, 14, Material.STONE_BRICKS, 12,
+                Material.CRACKED_STONE_BRICKS, 6, Material.COBBLESTONE, 6, Material.POLISHED_ANDESITE, 6,
+                Material.COBBLED_DEEPSLATE, 6, Material.DIORITE, 4);
+    }
+
+    // ---- the bowl floor ----
+
+    private void floor(int x, int z, double d, double r) {
+        for (int y = 94; y < FLOOR; y++) set(x, y, z, pick(x, y, z, Material.SANDSTONE, 60, Material.STONE, 40));
+
+        if (warpPad(x, z)) return;
+        if (plaza(x, z)) return;
+        if (portalPad(x, z)) return;
+        if (pedestal(x, z)) return;
+
+        // sand with brown mud patches
+        boolean mud = noise.noise(x / 14.0, z / 14.0, 21) > 0.38;
+        set(x, FLOOR, z, mud
+                ? pick(x, FLOOR, z, Material.PACKED_MUD, 50, Material.ROOTED_DIRT, 25, Material.COARSE_DIRT, 25)
+                : pick(x, FLOOR, z, Material.SAND, 62, Material.SMOOTH_SANDSTONE, 18, Material.SANDSTONE, 12, Material.END_STONE, 8));
+        // low dunes away from paths and features
+        if (!reserved(x, z) && d < r - 3) {
+            double dune = noise.noise(x / 18.0, z / 18.0, 31);
+            if (dune > 0.5) set(x, FLOOR + 1, z, Material.SAND);
+            if (dune > 0.68) set(x, FLOOR + 2, z, Material.SMOOTH_SANDSTONE);
+        }
+    }
+
+    /** 14B: 5x5 pads at spawn: standing on one warps you to the Mine / Farm / Lake (see Warps). */
+    private boolean warpPad(int x, int z) {
+        int[][] pads = {{MINE_PAD_X, MINE_PAD_Z}, {FARM_PAD_X, FARM_PAD_Z}, {LAKE_PAD_X, LAKE_PAD_Z}};
+        Material[][] mats = {
+                {Material.LODESTONE, Material.POLISHED_DEEPSLATE, Material.CYAN_CONCRETE},
+                {Material.HAY_BLOCK, Material.MOSS_BLOCK, Material.LIME_CONCRETE},
+                {Material.SEA_LANTERN, Material.PRISMARINE_BRICKS, Material.BLUE_CONCRETE}};
+        for (int i = 0; i < pads.length; i++) {
+            int dx = x - pads[i][0], dz = z - pads[i][1];
+            if (Math.abs(dx) > 2 || Math.abs(dz) > 2) continue;
+            Material m;
+            if (dx == 0 && dz == 0) m = mats[i][0];
+            else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) m = mats[i][1];
+            else m = mats[i][2];
+            set(x, FLOOR, z, m);
+            return true;
+        }
+        return false;
+    }
+
+    // ================================================================== 14B: the Mine zone
+
+    private static boolean inMineZone(int x, int z) {
+        return Math.abs(x - MX) <= MZONE && Math.abs(z - MZ) <= MZONE;
+    }
+
+    private static boolean inPit(int x, int z) {
+        return x >= PIT_X1 && x <= PIT_X2 && z >= PIT_Z1 && z <= PIT_Z2;
+    }
+
+    /** Blocks outside the pit (0 = inside the pit). */
+    private static int rimDistance(int x, int z) {
+        int dx = Math.max(PIT_X1 - x, x - PIT_X2), dz = Math.max(PIT_Z1 - z, z - PIT_Z2);
+        return Math.max(0, Math.max(dx, dz));
+    }
+
+    private static boolean minePlatform(int x, int z) {
+        return Math.abs(x - MX) <= 6 && z >= PIT_Z2 + RIM + 1 && z <= PIT_Z2 + RIM + 10;
+    }
+
+    /** How far out the cave goes (1 = cave wall). */
+    private double caveDistance(int x, int z) {
+        return Math.hypot((x - MX) / 92.0, (z - MZ) / 78.0) + 0.05 * noise.noise(x / 12.0, z / 12.0, 61);
+    }
+
+    private void mineZone(int x, int z) {
+        if (Math.abs(x - MX) == MZONE || Math.abs(z - MZ) == MZONE) {
+            for (int y = 60; y <= CEILING; y++) set(x, y, z, Material.BARRIER);
+            return;
+        }
+        set(x, CEILING, z, Material.BARRIER);
+        for (int y = 80; y < PIT_Y1 - 1; y++) set(x, y, z, deepRock(x, y, z));
+        if (inPit(x, z)) {
+            set(x, PIT_Y1 - 1, z, Material.BEDROCK);
+            // one plain block; every player sees it as the ore they picked at the Ore Selector
+            for (int y = PIT_Y1; y <= FLOOR; y++) set(x, y, z, plugin.gameplay().mineBase);
+            return;
+        }
+        for (int y = PIT_Y1 - 1; y < FLOOR; y++) set(x, y, z, deepRock(x, y, z));
+        int k = rimDistance(x, z);
+        if (k <= RIM) { mineRim(x, z, k); return; }
+        if (minePlatform(x, z)) { minePlatformColumn(x, z); return; }
+        if (pedestal(x, z)) return;
+
+        double d = caveDistance(x, z);
+        if (d > 1) {
+            // cave wall, terraced, with ore veins
+            double t = (d - 1) * 85;
+            double h = 5 + t * 2.2 + 6 * noise.noise(x / 9.0, z / 9.0, 63);
+            int top = FLOOR + Math.max(2, (int) Math.min(h, 72 + 10 * noise.noise(x / 30.0, z / 30.0, 65)));
+            for (int y = FLOOR; y <= top; y++) {
+                double v = rnd(x, y, z);
+                Material m = v < 0.025 ? pick(x, y + 7, z, Material.COAL_ORE, 30, Material.IRON_ORE, 25, Material.COPPER_ORE, 20,
+                        Material.GOLD_ORE, 10, Material.LAPIS_ORE, 8, Material.DIAMOND_ORE, 4, Material.EMERALD_ORE, 3)
+                        : y > top - 2 && noise.noise(x / 6.0, z / 6.0, 67) > 0.2 ? Material.MOSS_BLOCK
+                        : y < FLOOR + 20 ? deepRock(x, y, z) : rock(x, y, z, true);
+                set(x, y, z, m);
+            }
+            return;
+        }
+        // cave floor
+        boolean moss = noise.noise(x / 11.0, z / 11.0, 69) > 0.35;
+        set(x, FLOOR, z, moss ? pick(x, FLOOR, z, Material.MOSS_BLOCK, 70, Material.MOSSY_COBBLESTONE, 30)
+                : pick(x, FLOOR, z, Material.GRAVEL, 25, Material.STONE, 20, Material.TUFF, 20, Material.COBBLESTONE, 15,
+                Material.ANDESITE, 10, Material.COBBLED_DEEPSLATE, 10));
+        if (moss && rnd(x, FLOOR + 1, z) < 0.12) set(x, FLOOR + 1, z, Material.MOSS_CARPET);
+        else if (!moss && rnd(x, FLOOR + 1, z) < 0.015) set(x, FLOOR + 1, z, Material.POINTED_DRIPSTONE);
+    }
+
+    private Material deepRock(int x, int y, int z) {
+        return pick(x, y, z, Material.DEEPSLATE, 40, Material.TUFF, 20, Material.COBBLED_DEEPSLATE, 15,
+                Material.STONE, 15, Material.SMOOTH_BASALT, 10);
+    }
+
+    /** Deepslate walkway around the pit with a minecart track and timber posts with lanterns. */
+    private void mineRim(int x, int z, int k) {
+        Material m;
+        if (k == 1 || k == RIM) m = Material.POLISHED_DEEPSLATE;
+        else if (k == 3) m = Material.STONE_BRICKS;
+        else m = pick(x, FLOOR, z, Material.DEEPSLATE_TILES, 55, Material.DEEPSLATE_BRICKS, 30, Material.CRACKED_DEEPSLATE_TILES, 15);
+        set(x, FLOOR, z, m);
+        boolean corner = Math.max(PIT_X1 - x, x - PIT_X2) > 0 && Math.max(PIT_Z1 - z, z - PIT_Z2) > 0;
+        if (k == 3 && !corner && !(Math.abs(x - MX) <= 6 && z > PIT_Z2)) set(x, FLOOR + 1, z, Material.RAIL);
+        // timber posts every 8 blocks along the outer edge, a lantern on top
+        if (k == RIM && !corner && Math.floorMod((z > PIT_Z2 || z < PIT_Z1) ? x - MX : z - MZ, 8) == 0
+                && !(Math.abs(x - MX) <= 6 && z > PIT_Z2)) {
+            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) set(x, y, z, Material.STRIPPED_SPRUCE_LOG);
+            set(x, FLOOR + 4, z, Material.LANTERN);
+        }
+    }
+
+    /** Arrival platform south of the pit: blackstone with a sea-lantern inlay and the Ore Selector. */
+    private void minePlatformColumn(int x, int z) {
+        if (pedestal(x, z)) return;
+        int dx = Math.abs(x - MX), dz = z - (PIT_Z2 + RIM + 1);
+        Material m;
+        if (dx == 6 || dz == 9) m = Material.POLISHED_BLACKSTONE;
+        else if (dx == 0 && dz % 3 == 1) m = Material.SEA_LANTERN;
+        else if (dx == 0) m = Material.CHISELED_POLISHED_BLACKSTONE;
+        else m = Material.POLISHED_BLACKSTONE_BRICKS;
+        set(x, FLOOR, z, m);
+        if ((dx == 6) && (dz == 0 || dz == 9)) {
+            set(x, FLOOR + 1, z, Material.POLISHED_BLACKSTONE_WALL);
+            set(x, FLOOR + 2, z, Material.SOUL_LANTERN);
+        }
+    }
+
+    // ================================================================== 14B: the Farm zone
+
+    private static boolean inFarmZone(int x, int z) {
+        return Math.abs(x - FX) <= FZONE && Math.abs(z - FZ) <= FZONE;
+    }
+
+    /** Radius of the field in this direction: a wobbly, petal-shaped circle (not a square). */
+    private double farmEdge(int x, int z) {
+        double a = Math.atan2(z - FZ, x - FX);
+        return FARM_R + 9 * noise.noise(Math.cos(a) * 1.5 + 200, Math.sin(a) * 1.5 + 200) + 5 * Math.sin(3 * a + 0.7);
+    }
+
+    private static boolean farmPath(int x, int z, double r) {
+        return Math.abs(x - FX) <= 1 || Math.abs(z - FZ) <= 1 || (r >= 48 && r < 50.6);
+    }
+
+    private void farmZone(int x, int z) {
+        if (Math.abs(x - FX) == FZONE || Math.abs(z - FZ) == FZONE) {
+            for (int y = 60; y <= CEILING; y++) set(x, y, z, Material.BARRIER);
+            return;
+        }
+        set(x, CEILING, z, Material.BARRIER);
+        for (int y = 94; y < FLOOR; y++) set(x, y, z, y < 97 ? Material.STONE : Material.DIRT);
+        double r = Math.hypot(x - FX, z - FZ);
+        double edge = farmEdge(x, z);
+
+        if (r <= 7.5) { farmPlaza(x, z, r); return; }
+        if (r < edge) {
+            if (farmPath(x, z, r)) {
+                set(x, FLOOR, z, Material.DIRT_PATH);
+            } else {
+                // a field of plants on rooted dirt; every player sees it as the crop they picked
+                set(x, FLOOR, z, Material.ROOTED_DIRT);
+                set(x, FLOOR + 1, z, plugin.gameplay().farmBase);
+            }
+            return;
+        }
+        if (r < edge + 1.3) {
+            // azalea hedge around the field, open where the paths go through
+            set(x, FLOOR, z, Material.GRASS_BLOCK);
+            if (!(Math.abs(x - FX) <= 1 || Math.abs(z - FZ) <= 1)) {
+                Leaves hedge = (Leaves) (rnd(x, FLOOR + 1, z) < 0.3 ? Material.FLOWERING_AZALEA_LEAVES : Material.AZALEA_LEAVES).createBlockData();
+                hedge.setPersistent(true);
+                data(x, FLOOR + 1, z, hedge);
+            } else {
+                set(x, FLOOR, z, Material.DIRT_PATH);
+            }
+            return;
+        }
+        if (r < edge + 5) {
+            // gravel path around the hedge, lantern posts now and then
+            set(x, FLOOR, z, pick(x, FLOOR, z, Material.DIRT_PATH, 60, Material.COARSE_DIRT, 25, Material.GRAVEL, 15));
+            return;
+        }
+        double hill = r - 128 - 8 * noise.noise(x / 25.0, z / 25.0, 71);
+        if (hill > 0) {
+            int top = FLOOR + (int) Math.min(46, hill * 1.1 + 3 * noise.noise(x / 8.0, z / 8.0, 73));
+            for (int y = FLOOR; y <= top; y++) {
+                set(x, y, z, y == top ? Material.GRASS_BLOCK : y > top - 3 ? Material.DIRT
+                        : pick(x, y, z, Material.STONE, 60, Material.ANDESITE, 20, Material.TUFF, 20));
+            }
+            if (top > FLOOR) meadowPlant(x, top + 1, z);
+            return;
+        }
+        // meadow
+        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 75) > 0.55 ? Material.PODZOL : Material.GRASS_BLOCK);
+        meadowPlant(x, FLOOR + 1, z);
+    }
+
+    private void meadowPlant(int x, int y, int z) {
+        double v = rnd(x, y, z);
+        if (v < 0.10) set(x, y, z, pick(x, y + 3, z, Material.FERN, 30, Material.POPPY, 12, Material.DANDELION, 12,
+                Material.CORNFLOWER, 10, Material.OXEYE_DAISY, 10, Material.AZURE_BLUET, 10, Material.ALLIUM, 8, Material.LILY_OF_THE_VALLEY, 8));
+    }
+
+    /** Stone plaza in the middle of the field with a little fountain and the Crop Selector. */
+    private void farmPlaza(int x, int z, double r) {
+        if (pedestal(x, z)) return;
+        if (r < 1.6) {
+            set(x, FLOOR - 1, z, Material.STONE_BRICKS);
+            set(x, FLOOR, z, Material.WATER);
+            if (x == FX && z == FZ) {
+                set(x, FLOOR - 1, z, Material.SEA_LANTERN);
+            }
+            return;
+        }
+        if (r < 2.6) {
+            set(x, FLOOR, z, Material.MOSSY_STONE_BRICKS);
+            set(x, FLOOR + 1, z, Material.MOSSY_STONE_BRICK_WALL);
+            return;
+        }
+        set(x, FLOOR, z, r > 6.5 ? Material.STONE_BRICKS
+                : pick(x, FLOOR, z, Material.STONE_BRICKS, 45, Material.MOSSY_STONE_BRICKS, 35, Material.CRACKED_STONE_BRICKS, 20));
+    }
+
+    // ================================================================== the Lake zone
+
+    private static boolean inLakeZone(int x, int z) {
+        return Math.abs(x - LX) <= LZONE && Math.abs(z - LZ) <= LZONE;
+    }
+
+    /** Radius of the lake in this direction (a wobbly circle, about 44-58). */
+    private double lakeEdge(int x, int z) {
+        double a = Math.atan2(z - LZ, x - LX);
+        return LAKE_R + 6 * noise.noise(Math.cos(a) * 1.4 + 300, Math.sin(a) * 1.4 + 300) + 3 * Math.sin(2 * a + 1.3);
+    }
+
+    private static boolean lakeDock(int x, int z) {
+        return Math.abs(x - LX) <= 1 && z >= DOCK_Z1 && z <= DOCK_Z2;
+    }
+
+    private void lakeZone(int x, int z) {
+        if (Math.abs(x - LX) == LZONE || Math.abs(z - LZ) == LZONE) {
+            for (int y = 60; y <= CEILING; y++) set(x, y, z, Material.BARRIER);
+            return;
+        }
+        set(x, CEILING, z, Material.BARRIER);
+        for (int y = 88; y < FLOOR; y++) set(x, y, z, y < 95 ? Material.STONE : Material.DIRT);
+        double r = Math.hypot(x - LX, z - LZ);
+        double edge = lakeEdge(x, z);
+
+        // arrival plaza on the south shore
+        double pr = Math.hypot(x - LPX, z - LPZ);
+        if (pr <= 7.3) { lakePlaza(x, z, pr); return; }
+
+        if (r < 5.5) {
+            // little sand island in the middle with a lantern
+            set(x, FLOOR, z, r < 2 ? Material.GRASS_BLOCK : Material.SAND);
+            if (x == LX && z == LZ) {
+                set(x, FLOOR + 1, z, Material.SPRUCE_FENCE);
+                set(x, FLOOR + 2, z, Material.SPRUCE_FENCE);
+                set(x, FLOOR + 3, z, Material.LANTERN);
+            }
+            return;
+        }
+        if (r < edge) {
+            double fromShore = edge - r, fromIsland = r - 5.5;
+            int depth = (int) Math.min(7, 1 + Math.min(fromShore, fromIsland) / 3);
+            int bottom = FLOOR - depth;
+            set(x, bottom, z, pick(x, bottom, z, Material.SAND, 55, Material.GRAVEL, 20, Material.CLAY, 15, Material.MUD, 10));
+            for (int y = bottom + 1; y <= FLOOR; y++) set(x, y, z, Material.WATER);
+            double v = rnd(x, bottom, z);
+            if (depth >= 3 && v < 0.04) {
+                int h = 1 + (int) (rnd(x, bottom + 2, z) * (depth - 2));
+                for (int y = 1; y <= h; y++) set(x, bottom + y, z, y == h ? Material.KELP : Material.KELP_PLANT);
+            } else if (depth >= 2 && v < 0.14) {
+                set(x, bottom + 1, z, Material.SEAGRASS);
+            }
+            if (!lakeDock(x, z) && fromShore < 6 && rnd(x, FLOOR + 1, z) < 0.03) set(x, FLOOR + 1, z, Material.LILY_PAD);
+            if (lakeDock(x, z)) dock(x, z);
+            if (Math.abs(x - LX) == 2 && z >= DOCK_Z1 && z <= DOCK_Z2 && Math.floorMod(z, 3) == 0) dockPost(x, z, bottom);
+            return;
+        }
+        if (lakeDock(x, z)) {
+            set(x, FLOOR, z, Material.SPRUCE_PLANKS);
+            return;
+        }
+        if (r < edge + 7) {
+            // sandy beach with sugar cane at the water's edge
+            set(x, FLOOR - 1, z, Material.SANDSTONE);
+            set(x, FLOOR, z, pick(x, FLOOR, z, Material.SAND, 80, Material.SMOOTH_SANDSTONE, 12, Material.GRAVEL, 8));
+            if (r < edge + 1.4 && rnd(x, FLOOR + 1, z) < 0.10) {
+                int h = 1 + (int) (rnd(x, FLOOR + 2, z) * 3);
+                for (int y = 1; y <= h; y++) set(x, FLOOR + y, z, Material.SUGAR_CANE);
+            }
+            return;
+        }
+        double hill = r - 92 - 6 * noise.noise(x / 22.0, z / 22.0, 81);
+        if (hill > 0) {
+            int top = FLOOR + (int) Math.min(40, hill * 1.15 + 3 * noise.noise(x / 8.0, z / 8.0, 83));
+            for (int y = FLOOR; y <= top; y++) {
+                set(x, y, z, y == top ? Material.GRASS_BLOCK : y > top - 3 ? Material.DIRT
+                        : pick(x, y, z, Material.STONE, 60, Material.ANDESITE, 25, Material.MOSSY_COBBLESTONE, 15));
+            }
+            if (top > FLOOR) meadowPlant(x, top + 1, z);
+            return;
+        }
+        // meadow around the beach
+        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 85) > 0.55 ? Material.PODZOL : Material.GRASS_BLOCK);
+        if (Math.abs(x - LPX) <= 1 && z > LPZ) set(x, FLOOR, z, Material.DIRT_PATH);
+        else meadowPlant(x, FLOOR + 1, z);
+    }
+
+    private void dock(int x, int z) {
+        set(x, FLOOR, z, Material.SPRUCE_PLANKS);
+        set(x, FLOOR + 1, z, Material.AIR);
+        if (z == DOCK_Z1 && x == LX) set(x, FLOOR + 1, z, Material.LANTERN);
+    }
+
+    private void dockPost(int x, int z, int bottom) {
+        for (int y = bottom; y <= FLOOR; y++) set(x, y, z, Material.SPRUCE_LOG);
+        set(x, FLOOR + 1, z, Material.SPRUCE_FENCE);
+        if (Math.floorMod(z, 9) == 0) set(x, FLOOR + 2, z, Material.LANTERN);
+    }
+
+    /** Prismarine and spruce plaza where you arrive at the lake: the Fish Selector and the Pet Egg stand here. */
+    private void lakePlaza(int x, int z, double r) {
+        set(x, FLOOR - 1, z, Material.STONE_BRICKS);
+        if (pedestal(x, z)) return;
+        int ax = Math.abs(x - LPX), az = Math.abs(z - LPZ);
+        Material m;
+        if (r < 1.6) m = Material.SEA_LANTERN;
+        else if (r < 3.6) m = (ax == 0 || az == 0) ? Material.DARK_PRISMARINE : Material.PRISMARINE_BRICKS;
+        else if (r < 5.4) m = Math.floorMod(x + z, 2) == 0 ? Material.SPRUCE_PLANKS : Material.STRIPPED_SPRUCE_WOOD;
+        else if (r < 6.4) m = Material.DARK_PRISMARINE;
+        else m = Material.PRISMARINE_BRICKS;
+        // the Pet Egg's spot (west side)
+        if (Math.abs(x - (LPX - 5)) <= 1 && Math.abs(z - LPZ) <= 1) m = (x == LPX - 5 && z == LPZ) ? Material.SEA_LANTERN : Material.PURPUR_BLOCK;
+        set(x, FLOOR, z, m);
+        if (ax == 5 && az == 5) {
+            set(x, FLOOR + 1, z, Material.PRISMARINE_WALL);
+            set(x, FLOOR + 2, z, Material.SEA_LANTERN);
+        }
+    }
+
+    /** Prismarine mosaic plaza (radius 10) around the spawn point. */
+    private boolean plaza(int x, int z) {
+        double r = Math.sqrt((double) x * x + (double) z * z);
+        if (r > 10.3) return false;
+        int ax = Math.abs(x), az = Math.abs(z);
+        Material m;
+        if (r < 1.6) m = Material.SEA_LANTERN;
+        else if (r < 3.6) m = (x == 0 || z == 0) ? Material.POLISHED_DIORITE : Material.PRISMARINE_BRICKS;
+        else if (r < 5.2) m = (x == 0 || z == 0 || ax == az) ? Material.DARK_PRISMARINE : Material.PRISMARINE;
+        else if (r < 6.2) m = Material.CALCITE;
+        else if (r < 8.2) m = Math.floorMod(x + z, 2) == 0 ? Material.PRISMARINE_BRICKS : Material.DARK_PRISMARINE;
+        else if (r < 9.2) m = Material.POLISHED_DIORITE;
+        else m = Material.DARK_PRISMARINE;
+        set(x, FLOOR, z, m);
+        // four lantern posts on the diagonals
+        if (ax == 6 && az == 6) {
+            set(x, FLOOR + 1, z, Material.PRISMARINE_WALL);
+            set(x, FLOOR + 2, z, Material.SEA_LANTERN);
+        }
+        return true;
+    }
+
+    /** 5x5 purple pad south of the plaza. Standing on it takes you to your island (IslandPortal). */
+    private boolean portalPad(int x, int z) {
+        int dx = x - PORTAL_X, dz = z - PORTAL_Z;
+        if (Math.abs(dx) > 2 || Math.abs(dz) > 2) return false;
+        Material m;
+        if (dx == 0 && dz == 0) m = Material.CRYING_OBSIDIAN;
+        else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) m = Material.PURPUR_BLOCK;
+        else m = Material.PURPLE_CONCRETE;
+        set(x, FLOOR, z, m);
+        return true;
+    }
+
+    private boolean pedestal(int x, int z) {
+        for (int[] p : PEDESTALS) {
+            if (Math.abs(x - p[0]) <= 1 && Math.abs(z - p[1]) <= 1) {
+                set(x, FLOOR, z, Material.POLISHED_BLACKSTONE_BRICKS);
+                if (x == p[0] && z == p[1]) set(x, FLOOR + 1, z, Material.POLISHED_BLACKSTONE);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Areas kept clear of dunes and decorations: plaza, paths, pads, portal, pedestals, the zones' fields. */
+    private boolean reserved(int x, int z) {
+        if (inMineZone(x, z)) return rimDistance(x, z) <= RIM + 3 || minePlatform(x, z)
+                || com.abyssalgens.afk.AfkZone.reserved(x, z);
+        if (inFarmZone(x, z)) return Math.hypot(x - FX, z - FZ) < farmEdge(x, z) + 6
+                || com.abyssalgens.afk.AfkZone.reserved(x, z);
+        if (inLakeZone(x, z)) return Math.hypot(x - LX, z - LZ) < lakeEdge(x, z) + 8
+                || Math.hypot(x - LPX, z - LPZ) < 12 || (Math.abs(x - LPX) <= 3 && z > LPZ);
+        if (x * x + z * z < 14 * 14) return true;
+        if (Math.abs(x - PORTAL_X) <= 6 && z >= PORTAL_Z - 6 && z <= PORTAL_Z + 7) return true;
+        if (Math.abs(x - MINE_PAD_X) <= 6 && Math.abs(z - MINE_PAD_Z) <= 6) return true;
+        if (Math.abs(x - FARM_PAD_X) <= 6 && Math.abs(z - FARM_PAD_Z) <= 6) return true;
+        if (Math.abs(x - LAKE_PAD_X) <= 6 && Math.abs(z - LAKE_PAD_Z) <= 6) return true;
+        if (Math.abs(z) <= 4 && x >= LAKE_PAD_X && x <= FARM_PAD_X) return true;   // east + west paths
+        if (Math.abs(x) <= 4 && z >= MINE_PAD_Z && z <= PORTAL_Z) return true; // north + south paths
+        for (int[] p : PEDESTALS) if (Math.abs(x - p[0]) <= 4 && Math.abs(z - p[1]) <= 4) return true;
+        return false;
+    }
+
+    // ================================================================== pass 2: decorations
+
+    private void startDecorations() {
+        task.cancel();
+        Random rng = new Random(424242L);
+        List<int[]> used = new ArrayList<>();
+
+        // portal spires first (fixed positions)
+        jobs.add(() -> portalSpire(PORTAL_X - 4, PORTAL_Z + 1, 8, new Random(1)));
+        jobs.add(() -> portalSpire(PORTAL_X + 3, PORTAL_Z + 1, 6, new Random(2)));
+
+        // on the bowl floor
+        floorJobs(rng, used, 9, 22, (x, z, r) -> spire(x, z, r));
+        floorJobs(rng, used, 14, 12, (x, z, r) -> coral(x, FLOOR + 1, z, r));
+        floorJobs(rng, used, 10, 9, (x, z, r) -> kelp(x, FLOOR + 1, z, r));
+        floorJobs(rng, used, 14, 9, (x, z, r) -> blob(x, FLOOR, z, 2.5 + r.nextDouble() * 2, 2 + r.nextDouble() * 1.5, r,
+                Material.CALCITE, 35, Material.DIORITE, 25, Material.POLISHED_DIORITE, 15, Material.WHITE_CONCRETE_POWDER, 15, Material.SMOOTH_QUARTZ, 10));
+        floorJobs(rng, used, 8, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble() * 1.5, 1.8 + r.nextDouble(), r,
+                Material.PACKED_MUD, 50, Material.MUD_BRICKS, 25, Material.BROWN_TERRACOTTA, 25));
+        floorJobs(rng, used, 6, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble(), 1.5 + r.nextDouble(), r,
+                Material.SPONGE, 50, Material.YELLOW_CONCRETE, 30, Material.HORN_CORAL_BLOCK, 20));
+        floorJobs(rng, used, 6, 10, (x, z, r) -> palm(x, FLOOR + 1, z, r));
+
+        // ---- the Lake zone: palms around the beach, trees and lamp posts in the meadow ----
+        for (int i = 0; i < 14; i++) {
+            double a = Math.toRadians(i * (360.0 / 14) + 9 + rng.nextInt(12));
+            jobs.add(() -> {
+                // walk outwards until the beach, then put a palm on it
+                for (double d = LAKE_R - 12; d < LAKE_R + 26; d += 0.5) {
+                    int x = LX + (int) Math.round(Math.cos(a) * d), z = LZ + (int) Math.round(Math.sin(a) * d);
+                    double rr = Math.hypot(x - LX, z - LZ);
+                    if (rr > lakeEdge(x, z) + 8.5) {
+                        if (Math.hypot(x - LPX, z - LPZ) < 14 || Math.abs(x - LX) <= 4) return; // keep the plaza and dock clear
+                        palm(x, FLOOR + 1, z, new Random(x * 31L + z));
+                        return;
+                    }
+                }
+            });
+        }
+        List<int[]> lakeUsed = new ArrayList<>();
+        zoneJobs(rng, lakeUsed, 30, 9, this::lakeDecoSpot, (x, z, r) -> tree(x, FLOOR + 1, z, r));
+        zoneJobs(rng, lakeUsed, 12, 12, this::lakeDecoSpot, (x, z, r) -> lampPost(x, z, false));
+
+        // on top of the cliffs
+        wallJobs(rng, 16, (x, y, z, r) -> coral(x, y, z, r));
+        wallJobs(rng, 12, (x, y, z, r) -> kelp(x, y, z, r));
+        wallJobs(rng, 6, (x, y, z, r) -> blob(x, y - 1, z, 2 + r.nextDouble() * 1.5, 1.5 + r.nextDouble(), r,
+                Material.SPONGE, 50, Material.YELLOW_CONCRETE, 30, Material.HORN_CORAL_BLOCK, 20));
+        wallJobs(rng, 4, (x, y, z, r) -> palm(x, y, z, r));
+
+        // ---- 14B: Mine zone: rock spires and amethyst geodes on the cave floor ----
+        List<int[]> mineUsed = new ArrayList<>();
+        zoneJobs(rng, mineUsed, 12, 14, this::mineDecoSpot, (x, z, r) -> spire(x, z, r));
+        zoneJobs(rng, mineUsed, 10, 10, this::mineDecoSpot, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble() * 1.5, 2 + r.nextDouble(), r,
+                Material.AMETHYST_BLOCK, 55, Material.CALCITE, 25, Material.SMOOTH_BASALT, 20));
+        zoneJobs(rng, mineUsed, 14, 8, this::mineDecoSpot, (x, z, r) -> lampPost(x, z, true));
+
+        // ---- 14B: Farm zone: barn, windmill, trees, hay and lantern posts ----
+        jobs.add(() -> barn(FX, FZ - 124));
+        jobs.add(() -> windmill(FX + 124, FZ));
+        jobs.add(() -> barn(FX, FZ + 124));
+        List<int[]> farmUsed = new ArrayList<>(List.of(new int[]{FX, FZ - 124}, new int[]{FX + 124, FZ}, new int[]{FX, FZ + 124}));
+        zoneJobs(rng, farmUsed, 45, 9, this::farmDecoSpot, (x, z, r) -> tree(x, FLOOR + 1, z, r));
+        zoneJobs(rng, farmUsed, 14, 7, this::farmDecoSpot, (x, z, r) -> hay(x, z, r));
+        for (int i = 0; i < 24; i++) {
+            double a = Math.toRadians(i * 15 + 7.5);
+            double rr = FARM_R + 30; // placed on the path ring below
+            int px = FX + (int) Math.round(Math.cos(a) * rr), pz = FZ + (int) Math.round(Math.sin(a) * rr);
+            jobs.add(() -> {
+                // walk inwards until the path ring around the hedge
+                double ang = Math.atan2(pz - FZ, px - FX);
+                for (double d = FARM_R + 25; d > 50; d -= 0.5) {
+                    int x = FX + (int) Math.round(Math.cos(ang) * d), z = FZ + (int) Math.round(Math.sin(ang) * d);
+                    double r = Math.hypot(x - FX, z - FZ);
+                    if (r < farmEdge(x, z) + 3.5) { lampPost(x, z, false); return; }
+                }
+            });
+        }
+
+        // floating bubbles
+        for (int i = 0; i < 26; i++) {
+            double a = rng.nextDouble() * Math.PI * 2, dist = Math.sqrt(rng.nextDouble()) * 115;
+            int bx = (int) (Math.cos(a) * dist), bz = (int) (Math.sin(a) * dist), by = 112 + rng.nextInt(55);
+            double br = 1.8 + rng.nextDouble() * 3.4;
+            jobs.add(() -> bubble(bx, by, bz, br));
+        }
+
+        Text.send(plugin, sender, "<gray>Terrain done. Placing <#00E5FF><n></#00E5FF> corals, kelp, spires, palms and bubbles...",
+                Text.ph("n", jobs.size()));
+        task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            for (int i = 0; i < 2 && !jobs.isEmpty(); i++) {
+                try {
+                    jobs.poll().run();
+                } catch (Throwable t) {
+                    plugin.getLogger().warning("Spawn decoration failed: " + t);
+                }
+            }
+            if (jobs.isEmpty()) finish();
+        }, 1L, 1L);
+    }
+
+    private interface FloorJob { void place(int x, int z, Random r); }
+    private interface WallJob { void place(int x, int y, int z, Random r); }
+
+    private void floorJobs(Random rng, List<int[]> used, int count, int spacing, FloorJob job) {
+        for (int n = 0; n < count; n++) {
+            for (int attempt = 0; attempt < 300; attempt++) {
+                double a = rng.nextDouble() * Math.PI * 2, dist = 16 + rng.nextDouble() * 100;
+                int x = (int) Math.round(Math.cos(a) * dist), z = (int) Math.round(Math.sin(a) * dist);
+                if (dist > bowlRadius(x, z) - 6 || reservedNear(x, z, 4) || tooClose(used, x, z, spacing)) continue;
+                used.add(new int[]{x, z});
+                long seed = rng.nextLong();
+                jobs.add(() -> job.place(x, z, new Random(seed)));
+                break;
+            }
+        }
+    }
+
+    private interface Spot { int[] next(Random rng); }
+
+    private void zoneJobs(Random rng, List<int[]> used, int count, int spacing, Spot spot, FloorJob job) {
+        for (int n = 0; n < count; n++) {
+            for (int attempt = 0; attempt < 300; attempt++) {
+                int[] p = spot.next(rng);
+                if (p == null || tooClose(used, p[0], p[1], spacing)) continue;
+                used.add(p);
+                long seed = rng.nextLong();
+                jobs.add(() -> job.place(p[0], p[1], new Random(seed)));
+                break;
+            }
+        }
+    }
+
+    /** A free spot on the mine's cave floor (between the rim and the cave wall). */
+    private int[] mineDecoSpot(Random rng) {
+        int x = MX - MZONE + rng.nextInt(MZONE * 2), z = MZ - MZONE + rng.nextInt(MZONE * 2);
+        double d = caveDistance(x, z);
+        if (d > 0.93 || reservedNear(x, z, 9)) return null;
+        return new int[]{x, z};
+    }
+
+    /** A free spot in the meadow around the farm (not on the hedge, path or hills). */
+    private int[] farmDecoSpot(Random rng) {
+        int x = FX - FZONE + 4 + rng.nextInt(FZONE * 2 - 8), z = FZ - FZONE + 4 + rng.nextInt(FZONE * 2 - 8);
+        double r = Math.hypot(x - FX, z - FZ);
+        if (r < farmEdge(x, z) + 9 || r > 124) return null;
+        return new int[]{x, z};
+    }
+
+    /** A free spot in the meadow around the lake (not on the beach, plaza, path or hills). */
+    private int[] lakeDecoSpot(Random rng) {
+        int x = LX - LZONE + 4 + rng.nextInt(LZONE * 2 - 8), z = LZ - LZONE + 4 + rng.nextInt(LZONE * 2 - 8);
+        double r = Math.hypot(x - LX, z - LZ);
+        if (r < lakeEdge(x, z) + 11 || r > 90 || reservedNear(x, z, 5)) return null;
+        return new int[]{x, z};
+    }
+
+    private void wallJobs(Random rng, int count, WallJob job) {
+        for (int n = 0; n < count; n++) {
+            for (int attempt = 0; attempt < 100; attempt++) {
+                double a = rng.nextDouble() * Math.PI * 2;
+                double dist = 0;
+                int x = 0, z = 0;
+                // walk outwards from the bowl edge a few blocks onto the cliff
+                double base = 108 + 8 * noise.noise(Math.cos(a) * 1.3 + 50, Math.sin(a) * 1.3 + 50);
+                dist = base + 3 + rng.nextDouble() * 18;
+                x = (int) Math.round(Math.cos(a) * dist);
+                z = (int) Math.round(Math.sin(a) * dist);
+                int top = wallTop(x, z);
+                if (top == Integer.MIN_VALUE || (Math.abs(x) < 40 && z < -56)) continue;
+                int fx = x, fz = z, fy = top + 1;
+                long seed = rng.nextLong();
+                jobs.add(() -> job.place(fx, fy, fz, new Random(seed)));
+                break;
+            }
+        }
+    }
+
+    private boolean reservedNear(int x, int z, int r) {
+        return reserved(x, z) || reserved(x + r, z) || reserved(x - r, z) || reserved(x, z + r) || reserved(x, z - r);
+    }
+
+    private static boolean tooClose(List<int[]> used, int x, int z, int spacing) {
+        for (int[] u : used) {
+            int dx = u[0] - x, dz = u[1] - z;
+            if (dx * dx + dz * dz < spacing * spacing) return true;
+        }
+        return false;
+    }
+
+    // ---- structures ----
+
+    private static final Material[][] CORAL_COLORS = {
+            {Material.ORANGE_CONCRETE, Material.ORANGE_WOOL},
+            {Material.ORANGE_CONCRETE, Material.ORANGE_TERRACOTTA},
+            {Material.RED_CONCRETE, Material.RED_WOOL},
+            {Material.PINK_CONCRETE, Material.PINK_WOOL},
+            {Material.MAGENTA_CONCRETE, Material.PURPLE_CONCRETE},
+    };
+
+    /** Branching giant coral, 12-25 blocks tall. */
+    private void coral(int x, int y, int z, Random r) {
+        Material[] colors = CORAL_COLORS[r.nextInt(CORAL_COLORS.length)];
+        int trunk = 3 + r.nextInt(4);
+        for (int i = 0; i < trunk; i++) {
+            setDeco(x, y + i, z, colors[0]);
+            if (i < 2) setDeco(x + 1, y + i, z, colors[1]);
+        }
+        int branches = 3 + r.nextInt(3);
+        for (int b = 0; b < branches; b++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            branch(x + 0.5, y + trunk, z + 0.5, Math.cos(a) * 0.55, Math.sin(a) * 0.55, 5 + r.nextInt(6), 2, colors, r);
+        }
+    }
+
+    private void branch(double x, double y, double z, double dx, double dz, int length, int depth, Material[] colors, Random r) {
+        for (int i = 0; i < length; i++) {
+            x += dx;
+            y += 1;
+            z += dz;
+            dx += (r.nextDouble() - 0.5) * 0.25;
+            dz += (r.nextDouble() - 0.5) * 0.25;
+            setDeco((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), colors[r.nextInt(colors.length)]);
+            setDeco((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z), colors[0]);
+        }
+        if (depth <= 0) {
+            setDeco((int) Math.floor(x), (int) Math.floor(y) + 1, (int) Math.floor(z), colors[1]);
+            return;
+        }
+        int subs = 2 + r.nextInt(2);
+        for (int s = 0; s < subs; s++) {
+            double turn = (r.nextDouble() - 0.5) * 1.6;
+            double ndx = dx * Math.cos(turn) - dz * Math.sin(turn), ndz = dx * Math.sin(turn) + dz * Math.cos(turn);
+            branch(x, y, z, ndx * 1.2, ndz * 1.2, Math.max(2, (int) (length * 0.65)), depth - 1, colors, r);
+        }
+    }
+
+    /** Tall swaying kelp stalk with blades. */
+    private void kelp(int x, int y, int z, Random r) {
+        int height = 16 + r.nextInt(18);
+        double phase = r.nextDouble() * 6;
+        for (int i = 0; i < height; i++) {
+            int ox = (int) Math.round(Math.sin(i * 0.22 + phase) * 1.6);
+            int oz = (int) Math.round(Math.cos(i * 0.17 + phase) * 1.2);
+            setDeco(x + ox, y + i, z + oz, pick(x, y + i, z, Material.GREEN_CONCRETE, 50, Material.LIME_TERRACOTTA, 30, Material.GREEN_TERRACOTTA, 20));
+            if (i > 3 && i % 4 == 0) {
+                int dir = r.nextInt(4);
+                int bx = dir == 0 ? 1 : dir == 1 ? -1 : 0, bz = dir == 2 ? 1 : dir == 3 ? -1 : 0;
+                int len = 2 + r.nextInt(2);
+                for (int k = 1; k <= len; k++) setDeco(x + ox + bx * k, y + i + k, z + oz + bz * k, Material.LIME_CONCRETE);
+            }
+        }
+    }
+
+    /** Lumpy half-buried ellipsoid: brain coral, mud rocks or sponge. */
+    private void blob(int cx, int cy, int cz, double rxz, double ry, Random r, Object... mats) {
+        int R = (int) Math.ceil(rxz + 1), RY = (int) Math.ceil(ry + 1);
+        double seed = r.nextDouble() * 100;
+        for (int dx = -R; dx <= R; dx++) {
+            for (int dz = -R; dz <= R; dz++) {
+                for (int dy = -1; dy <= RY; dy++) {
+                    double v = (dx * dx + dz * dz) / (rxz * rxz) + (dy * dy) / (ry * ry);
+                    if (v < 1 + 0.3 * noise.noise((cx + dx) / 2.5 + seed, (cy + dy) / 2.5, (cz + dz) / 2.5)) {
+                        setDeco(cx + dx, cy + dy, cz + dz, pick(cx + dx, cy + dy, cz + dz, mats));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Tapered rock spire with sandstone ledges on top. */
+    private void spire(int cx, int cz, Random r) {
+        double r0 = 3 + r.nextDouble() * 3;
+        int height = 14 + r.nextInt(28);
+        int R = (int) Math.ceil(r0 + 2);
+        for (int dy = 0; dy <= height; dy++) {
+            int y = FLOOR + 1 + dy;
+            double frac = dy / (double) height;
+            double rad = r0 * (1 - 0.5 * frac);
+            for (int dx = -R; dx <= R; dx++) {
+                for (int dz = -R; dz <= R; dz++) {
+                    double dist = Math.sqrt(dx * dx + dz * dz) + 0.9 * noise.noise((cx + dx) / 3.0, y / 4.0, (cz + dz) / 3.0);
+                    if (dist > rad) continue;
+                    boolean cap = dy >= height - 1 || (dy % 7 == 6 && dist > rad - 1.2);
+                    setDeco(cx + dx, y, cz + dz, cap
+                            ? pick(cx + dx, y, cz + dz, Material.SMOOTH_SANDSTONE, 55, Material.END_STONE, 25, Material.SANDSTONE, 20)
+                            : rock(cx + dx, y, cz + dz, false));
+                }
+            }
+        }
+    }
+
+    /** Curved palm tree with drooping fronds. */
+    private void palm(int x, int y, int z, Random r) {
+        int height = 7 + r.nextInt(5);
+        double a = r.nextDouble() * Math.PI * 2;
+        int tx = x, tz = z;
+        for (int i = 0; i < height; i++) {
+            double bend = (double) i * i / (height * 3.0);
+            tx = x + (int) Math.round(Math.cos(a) * bend);
+            tz = z + (int) Math.round(Math.sin(a) * bend);
+            setDeco(tx, y + i, tz, Material.JUNGLE_LOG);
+        }
+        int top = y + height;
+        dataDeco(tx, top, tz, palmLeaves);
+        for (int f = 0; f < 7; f++) {
+            double fa = f * Math.PI * 2 / 7 + r.nextDouble() * 0.4;
+            for (int s = 1; s <= 4; s++) {
+                int fy = top - (s <= 2 ? 0 : s - 2);
+                dataDeco(tx + (int) Math.round(Math.cos(fa) * s), fy, tz + (int) Math.round(Math.sin(fa) * s), palmLeaves);
+            }
+        }
+        setDeco(tx + 1, top - 1, tz, Material.BROWN_TERRACOTTA);
+        setDeco(tx, top - 1, tz - 1, Material.BROWN_TERRACOTTA);
+    }
+
+    /** Hollow glass sphere floating above the canyon. */
+    private void bubble(int cx, int cy, int cz, double radius) {
+        int R = (int) Math.ceil(radius + 1);
+        for (int dx = -R; dx <= R; dx++) {
+            for (int dy = -R; dy <= R; dy++) {
+                for (int dz = -R; dz <= R; dz++) {
+                    double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (Math.abs(d - radius) < 0.5) {
+                        set(cx + dx, cy + dy, cz + dz, rnd(cx + dx, cy + dy, cz + dz) < 0.85
+                                ? Material.WHITE_STAINED_GLASS : Material.LIGHT_BLUE_STAINED_GLASS);
+                    }
+                }
+            }
+        }
+        set(cx - (int) (radius * 0.5), cy + (int) (radius * 0.5), cz, Material.WHITE_STAINED_GLASS);
+    }
+
+    // ---- 14B: zone structures ----
+
+    /** Fence (or deepslate wall) post with a lantern on top. */
+    private void lampPost(int x, int z, boolean mine) {
+        set(x, FLOOR + 1, z, mine ? Material.DEEPSLATE_BRICK_WALL : Material.SPRUCE_FENCE);
+        set(x, FLOOR + 2, z, mine ? Material.DEEPSLATE_BRICK_WALL : Material.SPRUCE_FENCE);
+        set(x, FLOOR + 3, z, mine ? Material.SOUL_LANTERN : Material.LANTERN);
+    }
+
+    /** Oak or birch tree with a round crown (leaves never decay). */
+    private void tree(int x, int y, int z, Random r) {
+        boolean birch = r.nextDouble() < 0.35;
+        Material log = birch ? Material.BIRCH_LOG : Material.OAK_LOG;
+        Leaves leaves = (Leaves) (birch ? Material.BIRCH_LEAVES : r.nextDouble() < 0.2 ? Material.FLOWERING_AZALEA_LEAVES : Material.OAK_LEAVES).createBlockData();
+        leaves.setPersistent(true);
+        int height = 5 + r.nextInt(4);
+        for (int i = 0; i < height; i++) set(x, y + i, z, log);
+        int cy = y + height - 1;
+        double rad = 2.4 + r.nextDouble() * 1.1;
+        int R = (int) Math.ceil(rad);
+        for (int dx = -R; dx <= R; dx++) {
+            for (int dy = -1; dy <= R; dy++) {
+                for (int dz = -R; dz <= R; dz++) {
+                    if (dx == 0 && dz == 0 && dy <= 0) continue;
+                    double d = Math.sqrt(dx * dx + dy * dy * 1.4 + dz * dz) + 0.6 * noise.noise((x + dx) / 2.0, (cy + dy) / 2.0, (z + dz) / 2.0);
+                    if (d <= rad && world.getBlockAt(x + dx, cy + dy, z + dz).getType().isAir()) data(x + dx, cy + dy, z + dz, leaves);
+                }
+            }
+        }
+    }
+
+    /** A little pile of hay bales. */
+    private void hay(int x, int z, Random r) {
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (r.nextDouble() < 0.75) set(x + dx, FLOOR + 1, z + dz, Material.HAY_BLOCK);
+            }
+        }
+        set(x, FLOOR + 2, z, Material.HAY_BLOCK);
+        if (r.nextBoolean()) set(x + 1, FLOOR + 2, z, Material.HAY_BLOCK);
+    }
+
+    /** Red barn (11 x 9) with white trim, a dark roof, open doors and hay inside. */
+    private void barn(int cx, int cz) {
+        int hx = 5, hz = 4, wall = 5;
+        for (int dx = -hx - 1; dx <= hx + 1; dx++) {
+            for (int dz = -hz - 1; dz <= hz + 1; dz++) {
+                for (int y = FLOOR + 1; y <= FLOOR + 14; y++) set(cx + dx, y, cz + dz, Material.AIR);
+                set(cx + dx, FLOOR, cz + dz, Math.abs(dx) <= hx && Math.abs(dz) <= hz ? Material.SPRUCE_PLANKS : Material.COARSE_DIRT);
+            }
+        }
+        for (int dx = -hx; dx <= hx; dx++) {
+            for (int dz = -hz; dz <= hz; dz++) {
+                boolean edgeX = Math.abs(dx) == hx, edgeZ = Math.abs(dz) == hz;
+                if (!edgeX && !edgeZ) continue;
+                for (int y = 1; y <= wall; y++) {
+                    boolean door = edgeX && Math.abs(dz) <= 1 && y <= 3;
+                    if (door) continue;
+                    Material m = (edgeX && edgeZ) || y == wall ? Material.STRIPPED_BIRCH_LOG
+                            : (edgeZ && Math.abs(dx) == 2 && y == 3) ? Material.GLASS_PANE : Material.RED_TERRACOTTA;
+                    set(cx + dx, FLOOR + y, cz + dz, m);
+                }
+            }
+        }
+        // gable roof along x: each layer one block narrower in z
+        for (int layer = 0; layer <= hz + 1; layer++) {
+            int y = FLOOR + wall + 1 + layer;
+            int w = hz + 1 - layer;
+            for (int dx = -hx - 1; dx <= hx + 1; dx++) {
+                for (int dz = -w; dz <= w; dz++) {
+                    boolean outer = Math.abs(dz) == w;
+                    boolean gable = Math.abs(dx) == hx && !outer;
+                    if (outer) set(cx + dx, y, cz + dz, Material.DARK_OAK_PLANKS);
+                    else if (gable) set(cx + dx, y, cz + dz, layer == hz ? Material.STRIPPED_BIRCH_LOG : Material.RED_TERRACOTTA);
+                }
+            }
+        }
+        set(cx + hx, FLOOR + wall + 2, cz, Material.BIRCH_TRAPDOOR);
+        set(cx - hx, FLOOR + wall + 2, cz, Material.BIRCH_TRAPDOOR);
+        for (int dz = -hz + 1; dz <= hz - 1; dz++) {
+            set(cx - 3, FLOOR + 1, cz + dz, Material.HAY_BLOCK);
+            if (dz % 2 == 0) set(cx - 3, FLOOR + 2, cz + dz, Material.HAY_BLOCK);
+        }
+        set(cx + 3, FLOOR + 1, cz - hz + 1, Material.BARREL);
+        set(cx + 3, FLOOR + 1, cz + hz - 1, Material.COMPOSTER);
+        set(cx, FLOOR + wall, cz, Material.LANTERN);
+    }
+
+    /** Stone and plank windmill with four white sails facing the field. */
+    private void windmill(int cx, int cz) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int y = FLOOR + 1; y <= FLOOR + 26; y++) set(cx + dx, y, cz + dz, Material.AIR);
+                set(cx + dx, FLOOR, cz + dz, Material.COBBLESTONE);
+            }
+        }
+        for (int y = 1; y <= 16; y++) {
+            int rad = y <= 4 ? 3 : y <= 12 ? 2 : 1;
+            for (int dx = -rad; dx <= rad; dx++) {
+                for (int dz = -rad; dz <= rad; dz++) {
+                    if (Math.abs(dx) != rad && Math.abs(dz) != rad) continue;
+                    Material m = y <= 4 ? pick(cx + dx, y, cz + dz, Material.COBBLESTONE, 60, Material.MOSSY_COBBLESTONE, 40)
+                            : (Math.abs(dx) == rad && Math.abs(dz) == rad) ? Material.STRIPPED_SPRUCE_LOG : Material.SPRUCE_PLANKS;
+                    if (y == 2 && dx == -rad && dz == 0) m = Material.AIR; // door facing the field
+                    if (y == 3 && dx == -rad && dz == 0) m = Material.AIR;
+                    if (y == 9 && dz == 0 && Math.abs(dx) == rad) m = Material.GLASS_PANE;
+                    set(cx + dx, FLOOR + y, cz + dz, m);
+                }
+            }
+        }
+        for (int y = 17; y <= 19; y++) {
+            int rad = 19 - y;
+            for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) set(cx + dx, FLOOR + y, cz + dz, Material.DARK_OAK_PLANKS);
+        }
+        // hub and sails on the west face (towards the field)
+        int hubY = FLOOR + 13, hubX = cx - 3;
+        set(hubX, hubY, cz, Material.STRIPPED_DARK_OAK_LOG);
+        set(hubX + 1, hubY, cz, Material.STRIPPED_DARK_OAK_LOG);
+        for (int i = 1; i <= 8; i++) {
+            set(hubX, hubY + i, cz, Material.DARK_OAK_FENCE);
+            set(hubX, hubY - i, cz, Material.DARK_OAK_FENCE);
+            set(hubX, hubY, cz + i, Material.DARK_OAK_FENCE);
+            set(hubX, hubY, cz - i, Material.DARK_OAK_FENCE);
+            if (i >= 3) {
+                set(hubX, hubY + i, cz + 1, Material.WHITE_WOOL);
+                set(hubX, hubY + i, cz + 2, Material.WHITE_WOOL);
+                set(hubX, hubY - i, cz - 1, Material.WHITE_WOOL);
+                set(hubX, hubY - i, cz - 2, Material.WHITE_WOOL);
+                set(hubX, hubY - 1, cz + i, Material.WHITE_WOOL);
+                set(hubX, hubY - 2, cz + i, Material.WHITE_WOOL);
+                set(hubX, hubY + 1, cz - i, Material.WHITE_WOOL);
+                set(hubX, hubY + 2, cz - i, Material.WHITE_WOOL);
+            }
+        }
+    }
+
+    private void portalSpire(int x, int z, int height, Random r) {
+        for (int i = 0; i < height; i++) {
+            int w = i < height / 2 ? 2 : 1;
+            int ox = (int) Math.round(Math.sin(i * 0.6) * 0.6);
+            for (int dx = 0; dx < w; dx++) {
+                for (int dz = 0; dz < w; dz++) {
+                    set(x + dx + ox, FLOOR + 1 + i, z + dz, pick(x + dx, FLOOR + i, z + dz,
+                            Material.OBSIDIAN, 40, Material.CRYING_OBSIDIAN, 30, Material.PURPLE_STAINED_GLASS, 30));
+                }
+            }
+        }
+    }
+
+    // ================================================================== layout (regions + warps)
+
+    /**
+     * Points the mine/farm/lake regions, every warp and the spawn pads at the built zones. Used at the end
+     * of a build, by /abyss fixzones, and on startup when the saved spots don't match what's built.
+     */
+    public static void applyLayout(AbyssalGens plugin, World world) {
+        var g = plugin.gameplay();
+        g.setRegion("mine", world, PIT_X1, PIT_Y1, PIT_Z1, PIT_X2, FLOOR, PIT_Z2);
+        g.setRegion("farm", world, FX - FARM_BOX, FLOOR + 1, FZ - FARM_BOX, FX + FARM_BOX, FLOOR + 1, FZ + FARM_BOX);
+        // fishing ("pond" region) is the big lake now
+        int lr = (int) Math.ceil(LAKE_R + 10);
+        g.setRegion("pond", world, LX - lr, FLOOR - 8, LZ - lr, LX + lr, FLOOR + 4, LZ + lr);
+
+        // 14B: warps (/warps, /mine, /farm, /lake) and the spawn pads
+        var warps = plugin.warps();
+        warps.set("spawn", new Location(world, 0.5, FLOOR + 1, 0.5, 0, 0));
+        warps.set("mine", new Location(world, MINE_WARP[0], FLOOR + 1, MINE_WARP[1], (float) MINE_WARP[2], 0));
+        warps.set("farm", new Location(world, FARM_WARP[0], FLOOR + 1, FARM_WARP[1], (float) FARM_WARP[2], 0));
+        warps.set("lake", new Location(world, LAKE_WARP[0], FLOOR + 1, LAKE_WARP[1], (float) LAKE_WARP[2], 0));
+        warps.setPad("mine", MINE_PAD_X, FLOOR + 1, MINE_PAD_Z);
+        warps.setPad("farm", FARM_PAD_X, FLOOR + 1, FARM_PAD_Z);
+        warps.setPad("lake", LAKE_PAD_X, FLOOR + 1, LAKE_PAD_Z);
+        plugin.afkZone().setWarps(world);
+
+        plugin.getConfig().set("spawn-world.portal.x", PORTAL_X);
+        plugin.getConfig().set("spawn-world.portal.y", FLOOR + 1);
+        plugin.getConfig().set("spawn-world.portal.z", PORTAL_Z);
+        plugin.saveConfig();
+        // 28A: the zones may have just been (re)built: work out where the mine / farm blocks are again
+        if (plugin.views() != null) plugin.views().invalidate();
+    }
+
+    /** True if the zones have been built in this world (the mine pit's bedrock floor is there). */
+    public static boolean built(World world) {
+        return world.getBlockAt(MX, PIT_Y1 - 1, MZ).getType() == Material.BEDROCK;
+    }
+
+    /**
+     * Startup check: if the zones are built but the saved regions or warps point somewhere else
+     * (lost or old config files), puts them back. Returns true if anything was fixed.
+     */
+    public static boolean repairIfNeeded(AbyssalGens plugin, World world) {
+        if (world == null || !built(world)) return false;
+        var g = plugin.gameplay();
+        boolean ok = world.getName().equals(g.world)
+                && g.region("mine") != null && g.region("mine").contains(new Location(world, MX, FLOOR, MZ))
+                && g.region("farm") != null && g.region("farm").contains(new Location(world, FX, FLOOR + 1, FZ))
+                && g.region("pond") != null && g.region("pond").contains(new Location(world, LX, FLOOR, LZ))
+                && plugin.getConfig().isConfigurationSection("warps.mine")
+                && plugin.getConfig().isConfigurationSection("warps.farm")
+                && plugin.getConfig().isConfigurationSection("warps.lake")
+                && plugin.getConfig().isConfigurationSection("warp-pads.mine")
+                && plugin.getConfig().isConfigurationSection("warps.afkmine");
+        if (ok) return false;
+        applyLayout(plugin, world);
+        return true;
+    }
+
+    // ================================================================== finish
+
+    private void finish() {
+        task.cancel();
+        running = false;
+        String name = world.getName();
+        world.setSpawnLocation(0, FLOOR + 1, 0);
+        world.getWorldBorder().setCenter(0.5, 0.5);
+        // 14B: big enough for the spawn and both zones (each zone and the spawn have their own barrier walls)
+        world.getWorldBorder().setSize(Math.max(MX + MZONE, -(FX - FZONE)) * 2 + 64);
+
+        applyLayout(plugin, world);
+
+        SelectorNpcs.spawnDefaults(plugin, world);
+        plugin.petEggs().resetPositions();
+        labels();
+        plugin.ambience().setCenter(new Location(world, 0.5, 122, 0.5));
+        for (org.bukkit.entity.Player p : world.getPlayers()) plugin.views().refresh(p);
+        Text.send(plugin, sender, "<green><bold>Spawn finished!</bold> <gray>Mine, Farm and Lake regions, NPCs, the Pet Egg and the island portal are set up in <white><world></white>.",
+                Text.ph("world", name));
+        // the AFK pads live inside the Mine and the Farm
+        plugin.afkZone().build(sender);
+    }
+
+    private void labels() {
+        NamespacedKey key = new NamespacedKey(plugin, "spawn_label");
+        for (TextDisplay old : world.getEntitiesByClass(TextDisplay.class)) {
+            if (old.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) old.remove();
+        }
+        label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>ISLAND PORTAL</bold></gradient><newline><gray>Step on the pad to go to your island");
+        label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
+        label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
+        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#00F5FF:#0066FF><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");
+        label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#00B4FF><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>XP<newline><dark_gray>/warps to leave");
+        label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
+        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#00E5FF:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
+        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#00F5FF:#00B4FF:#0047FF><bold>ABYSSAL GENS</bold></gradient>");
+        skyLogo(key);
+    }
+
+    /** The big Abyssal Gens logo high above spawn: look up to see it. */
+    private void skyLogo(NamespacedKey key) {
+        world.spawn(new Location(world, 0.5, FLOOR + 52, 0.5), TextDisplay.class, d -> {
+            d.text(Text.parse("<gradient:#00F5FF:#00B4FF:#0047FF:#B388FF><bold>✦ ABYSSAL GENS ✦</bold></gradient><newline>"
+                    + "<#7FDBFF>abyssalxgens.minehut.gg"));
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setAlignment(TextDisplay.TextAlignment.CENTER);
+            d.setShadowed(true);
+            d.setDefaultBackground(false);
+            d.setBackgroundColor(org.bukkit.Color.fromARGB(0, 0, 0, 0));
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setViewRange(4f);
+            d.setPersistent(true);
+            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(12f, 12f, 12f), new AxisAngle4f()));
+            d.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        });
+    }
+
+    private void label(NamespacedKey key, double x, double y, double z, String text) {
+        world.spawn(new Location(world, x, y, z), TextDisplay.class, d -> {
+            d.text(Text.parse(text));
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setAlignment(TextDisplay.TextAlignment.CENTER);
+            d.setShadowed(true);
+            d.setPersistent(true);
+            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.6f, 1.6f, 1.6f), new AxisAngle4f()));
+            d.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+        });
+    }
+
+    // ================================================================== helpers
+
+    private void set(int x, int y, int z, Material m) {
+        world.getBlockAt(x, y, z).setType(m, false);
+    }
+
+    private void data(int x, int y, int z, BlockData d) {
+        world.getBlockAt(x, y, z).setBlockData(d, false);
+    }
+
+    /** Decorations never overwrite the plaza, paths, farm, pond or mine. */
+    private void setDeco(int x, int y, int z, Material m) {
+        if (y <= FLOOR + 2 && reserved(x, z)) return;
+        set(x, y, z, m);
+    }
+
+    private void dataDeco(int x, int y, int z, BlockData d) {
+        if (y <= FLOOR + 2 && reserved(x, z)) return;
+        data(x, y, z, d);
+    }
+
+    /** Deterministic 0..1 random per block, so rebuilding gives the same result. */
+    private static double rnd(int x, int y, int z) {
+        long h = x * 73856093L ^ y * 19349663L ^ z * 83492791L;
+        h ^= (h >>> 33);
+        h *= 0xff51afd7ed558ccdL;
+        h ^= (h >>> 33);
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    /** Weighted random pick: pick(x,y,z, MAT_A, weightA, MAT_B, weightB, ...). */
+    private static Material pick(int x, int y, int z, Object... pairs) {
+        double totalWeight = 0;
+        for (int i = 1; i < pairs.length; i += 2) totalWeight += ((Number) pairs[i]).doubleValue();
+        double roll = rnd(x, y, z) * totalWeight;
+        for (int i = 0; i < pairs.length; i += 2) {
+            roll -= ((Number) pairs[i + 1]).doubleValue();
+            if (roll < 0) return (Material) pairs[i];
+        }
+        return (Material) pairs[0];
+    }
+}

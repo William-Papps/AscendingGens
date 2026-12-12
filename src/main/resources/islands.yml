@@ -1,0 +1,38 @@
+# =========================================================
+#              ABYSSAL GENS - Islands (Phase 3)
+# The plugin creates this world itself (empty void ocean).
+# =========================================================
+
+# Phase 14E: every island is its own world, named world-prefix + owner id. This old shared world
+# is only read once, to move islands that were made before 14E into their own worlds.
+world: islands
+world-prefix: island_
+# An island world nobody has been in for this long is unloaded (its gens keep filling the collector).
+unload-after-seconds: 120
+
+team:
+  max-size: 3          # players per island, owner included
+
+plot:
+  chunks: 5            # each island is chunks x chunks (5 = 80x80 blocks)
+  spacing-chunks: 10   # distance between island corners (gap = spacing - chunks)
+  grid-width: 100      # islands per row before starting a new row
+  height: 100          # Y level of the island's top layer
+  build-height: 64     # players can build this many blocks above the top layer
+  # Layers from the top down. The top layer is the one you stand on.
+  layers: [GRASS_BLOCK, DIRT, DIRT, SAND]
+  rim: DARK_PRISMARINE       # edge of the top layer (the visible border)
+  corners: SEA_LANTERN
+  world-border: true         # personal world border around the island you're on
+
+collector:
+  # Generator drops have to fall into this hopper to be collected. Move it from its menu.
+  block: HOPPER
+  # true = every drop that reaches the hopper is sold straight away (toggle per island in the menu).
+  autosell-default: true
+  hologram: "<gradient:#00F5FF:#0066FF><bold>Infinite Collector</bold></gradient><newline><gray>Drops go in the hopper · Right-click"
+
+# Commands
+names:
+  min-length: 3
+  max-length: 24

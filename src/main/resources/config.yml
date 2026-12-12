@@ -1,0 +1,209 @@
+# =========================================================
+#                    ABYSSAL GENS - Core
+# All text uses MiniMessage: https://docs.advntr.dev/minimessage/format
+# =========================================================
+
+# Don't change this: it lets the plugin update this file when a new version needs to.
+config-version: 16
+
+prefix: "<gradient:#00F5FF:#0066FF><bold>ABYSSAL</bold></gradient> <dark_gray>»</dark_gray> "
+
+# Players who can fly (/fly) keep flying after a teleport or a world change (spawn <-> islands).
+keep-flight-on-teleport: true
+
+# Balances a brand-new player starts with (and what /wipe resets them to).
+starting-balances:
+  money: 25000
+  tokens: 0
+  pearls: 0
+  shards: 0
+  credits: 0
+
+gen-slots:
+  default: 20
+
+# How often (minutes) to save all loaded player data.
+autosave-minutes: 5
+
+# Where should the Rank line come from (needs LuckPerms)?
+#   group  -> primary group name, capitalised (e.g. "Member")
+#   prefix -> the group's prefix (supports & colour codes)
+rank-source: group
+default-rank: "Member"
+
+# 34: ranks come from LuckPerms.
+#   - Chat, tab, the tag above heads and the sidebar Rank line show the player's LuckPerms prefix
+#     (MiniMessage like <red>[Mod] or & colour codes like &c[Mod] both work).
+#   - Staff ranks: being in the LuckPerms group helper/mod/srmod/admin/manager/dev/owner makes you that
+#     staff rank (to use other group names, add  group: <name>  under that rank in staff.yml).
+rank-display:
+  # Players with no LuckPerms prefix show the plugin's own tag (store rank like Tide, or staff rank) instead.
+  # false = they show no tag at all.
+  plugin-tag-fallback: true
+  # 35: a worn cosmetic set (Rank Style) repaints the LuckPerms prefix in the set's animated colours.
+  # The text stays your LuckPerms prefix. false = always the LuckPerms colours.
+  cosmetics-recolor: true
+  # 36: the LuckPerms prefix is animated like the old rank tags: its own colours with a white shine
+  # sweeping through (in chat too, with the resource pack). false = a still prefix.
+  animate: true
+
+# ---------------------------------------------------------
+# Resource pack (custom Omnitool skin textures, see the resourcepack folder / PHASE6D_SETUP.md)
+#   enabled: true  -> tools use the pack's skins. Only turn on once players get the pack,
+#                     either from the url below or from Minehut's server.properties.
+#   url:  a DIRECT download link to AbyssalGens-Pack.zip (e.g. from mc-packs.net)
+#   sha1: the pack's SHA-1 (AbyssalGens-Pack.sha1.txt, or shown on mc-packs.net)
+# ---------------------------------------------------------
+resource-pack:
+  enabled: false
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "<gradient:#00F5FF:#0066FF><bold>Abyssal Gens</bold></gradient> <gray>uses a small pack for the Omnitool skins."
+
+# ---------------------------------------------------------
+# Spawn world settings (applied every time the plugin starts)
+# ---------------------------------------------------------
+spawn-world:
+  name: spawn
+  apply-rules: true      # freeze time at noon, clear weather, no mob spawning
+  time: 6000
+  protect: true          # no building, damage or hunger at spawn (ops in Creative can still build)
+
+# ---------------------------------------------------------
+# Player safety (24F)
+# ---------------------------------------------------------
+pay:
+  allow-credits: true           # /pay and /credits pay can send Credits too (24I)
+
+safety:
+  keep-inventory: true          # keep your items and levels when you die
+  join-protection-seconds: 10   # no damage at all for this long after joining
+  # Anyone who joins in a world that isn't the spawn world or an island they can enter
+  # (like the server's default survival world) is sent to spawn. Add worlds here to allow them.
+  allowed-worlds: []
+
+# ---------------------------------------------------------
+# Staff tools: /s (26A) and /staff (33A).
+#   /s <message> = staff chat     /s = every tool you can use
+# Mutes, bans, kicks and warnings are saved in punishments.yml.
+#
+# WHO CAN USE WHAT: only LuckPerms decides. Each tool is the node abyssalgens.staff.<tool>
+# (list: STAFF_COMMANDS.md, or "lp editor"). Set it true to give the tool, false to take it away.
+# A staff rank or this file gives no tools. Ops and abyssalgens.admin can use a tool whose node isn't set.
+# ---------------------------------------------------------
+staff-tools:
+  max-tempban: 7d
+  # Tell everyone (not just staff) when someone is banned / kicked / muted.
+  announce-public: [ban, kick, mute]
+  # Shown on the ban screen, e.g. "Appeal at discord.gg/yourserver". Empty = nothing.
+  appeal: ""
+  # Muted players can't use these either.
+  muted-commands: [msg, tell, w, whisper, r, reply, m, t, pm, me, say, mail]
+  # Frozen players can only use these.
+  frozen-commands: [msg, tell, w, r, reply, m]
+
+# 33A Staff Suite: inventory snapshots (plugins/AbyssalGens/inventories/<uuid>.yml)
+staff-suite:
+  snapshots:
+    every-minutes: 10       # autosave, only if the inventory changed since the last one
+    max-per-player: 54      # oldest autosaves are dropped first
+    max-deaths: 20          # death snapshots kept per player
+  staff-mode:
+    vanish: true            # 33D: vanish when entering staff mode (if you may vanish); off again when you leave
+
+# 33C: /report
+reports:
+  cooldown-seconds: 60      # between two reports from the same player
+  keep-resolved: 500        # resolved reports kept in reports.yml (oldest go first)
+
+# ---------------------------------------------------------
+# Sidebar scoreboard
+# ---------------------------------------------------------
+scoreboard:
+  enabled: true
+  title-text: "ABYSSAL GENS"
+  # Gradient colours. Repeat the first colour at the end so the loop is seamless.
+  title-colors: ["#00F5FF", "#00B4FF", "#0047FF", "#00B4FF", "#00F5FF"]
+  title-bold: true
+  title-frames: 40          # more frames = smoother/slower wave
+  title-interval-ticks: 2   # ticks between frames (20 ticks = 1 second)
+  line-interval-ticks: 10
+  # Placeholders: <player> <rank> <slots_used> <slots_max> <money> <tokens> <pearls> <shards> <credits>
+  #               <level> <xp> (XP to next level) <prestige> <prestige_pct> <money_multi> <token_multi> <pearl_multi> <xp_multi> <shard_multi>
+  #               <istop_place> (#3, Unranked, No island) <istop_trophies> (Island Top trophies, max 300)
+  # Max 15 lines. Lines are shown top to bottom.
+  # 45: with the texture on (below), start a line with [center] to centre it, or [header] for a centred section title on
+  # a dark plaque. Lines that are only strikethrough (the dividers) become a gold rule with a pearl.
+  # Without the texture these markers are just left out.
+  lines:
+    - "<dark_gray><st>                         </st>"
+    - "<white>Welcome, <#00E5FF><player>"
+    - "<dark_gray>▪ <gray>Rank: <rank>"
+    - "<dark_gray>▪ <gray>Prestige: <#B388FF><prestige> <dark_gray>| <gray>Lvl <#B388FF><level>"
+    - "<dark_gray>▪ <gray>Gen Slots: <#00E5FF><slots_used><dark_gray>/<#00B4FF><slots_max>"
+    - "<dark_gray>▪ <gray>Multi: <#3DDC84>x<money_multi>"
+    - "<dark_gray>▪ <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>"
+    - "[header]<gradient:#00F5FF:#0066FF><bold>Currencies</bold></gradient>"
+    - "<#3DDC84>$ <gray>Money: <#3DDC84><money>"
+    - "<#4FC3F7>⛃ <gray>Tokens: <#4FC3F7><tokens>"
+    - "<#C77DFF>◉ <gray>Pearls: <#C77DFF><pearls>"
+    - "<#FF5C8A>❖ <gray>Shards: <#FF5C8A><shards>"
+    - "<#FFD54F>✦ <gray>Credits: <#FFD54F><credits>"
+    - "<dark_gray><st>                         </st><reset> "
+    - "[center]<#00B4FF>abyssalxgens.minehut.gg"
+  # 45: the Atlantis sidebar (needs resource-pack.enabled): the title becomes a big animated "ABYSSAL GENS" logo and the
+  # lines sit on a gold-framed tablet. A player gets it once their game has loaded the pack; players without it
+  # (declined, failed, Bedrock) keep the plain sidebar above. The logo moves at title-interval-ticks.
+  texture:
+    enabled: true
+
+# ---------------------------------------------------------
+# Player Vaults (/pv): 54 slots each, max 10. How many each rank gets.
+# ---------------------------------------------------------
+vaults:
+  default: 1
+  admin: 10
+  ranks: {tide: 2, coral: 3, riptide: 4, tsunami: 5, kraken: 7, leviathan: 10}
+
+# ---------------------------------------------------------
+# Flying ocean life that circles above spawn
+# ---------------------------------------------------------
+ambience:
+  enabled: true
+  world: spawn
+  center: {x: 0.5, y: 118, z: 0.5}
+  update-ticks: 2
+  # speed = degrees travelled around the circle per tick
+  creatures:
+    - {type: DOLPHIN,       count: 6,  radius-min: 18, radius-max: 34, height-min: 0,  height-max: 10, speed-min: 0.5, speed-max: 0.9, bob: 1.5}
+    - {type: TROPICAL_FISH, count: 24, radius-min: 8,  radius-max: 30, height-min: -6, height-max: 8,  speed-min: 0.8, speed-max: 1.6, bob: 0.8}
+    - {type: TURTLE,        count: 3,  radius-min: 20, radius-max: 30, height-min: 4,  height-max: 12, speed-min: 0.2, speed-max: 0.35, bob: 0.5}
+    - {type: GLOW_SQUID,    count: 4,  radius-min: 10, radius-max: 26, height-min: 6,  height-max: 14, speed-min: 0.3, speed-max: 0.5, bob: 2.0}
+    - {type: AXOLOTL,       count: 4,  radius-min: 6,  radius-max: 16, height-min: -4, height-max: 4,  speed-min: 0.6, speed-max: 1.0, bob: 0.6}
+    - {type: PUFFERFISH,    count: 3,  radius-min: 6,  radius-max: 20, height-min: -2, height-max: 6,  speed-min: 0.4, speed-max: 0.7, bob: 0.4}
+
+# ---------------------------------------------------------
+# Fishing: every catch is a fish of one rarity and pays Pearls straight away (your Pearl multis x the
+# fish's "pearls"). The fish that jumps out of the water shows how many Pearls you got.
+#   chance: % of catches. Common gets whatever is left of 100 (never less than 10).
+#   pearls: the Pearl multiplier for that fish.
+#   name:   the fish's name in the pop-up, the title and the Secret announcement.
+# Luck (all in %) makes Uncommon and rarer fish more likely: Rare and up get chance x (1 + luck),
+# Uncommon gets half of that.
+# ---------------------------------------------------------
+fishing-luck:
+  hotspot: 50            # while fishing in the hotspot
+  event-per-x: 10        # per x of a fishing event (a x4 event = +40%)
+  luck-of-the-sea: 100   # while the Luck of the Sea ability is on
+  per-rank: 5            # per store rank (1st rank +5%, 2nd +10%, ...)
+  announce-secret: true  # tell the whole server about a Secret catch
+  rarities:
+    common:    {chance: 70,   pearls: 1,    name: "Driftfin Cod"}
+    uncommon:  {chance: 18,   pearls: 1.25, name: "Reedback Perch"}
+    rare:      {chance: 8,    pearls: 1.75, name: "Azure Tang"}
+    epic:      {chance: 2.8,  pearls: 3,    name: "Orchid Betta"}
+    legendary: {chance: 0.9,  pearls: 5,    name: "Golden Koi"}
+    mythic:    {chance: 0.25, pearls: 10,   name: "Ember Dragonfish"}
+    divine:    {chance: 0.04, pearls: 25,   name: "Seraph Angelfish"}
+    secret:    {chance: 0.01, pearls: 100,  name: "Voidscale Leviathan"}

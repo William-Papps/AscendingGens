@@ -1,0 +1,127 @@
+# Abyssal Gens - Tool Upgrades (Omnitool skins)
+# Right-click the Omnitool -> Tool Upgrades. Every tool has 5 tiers bought with Money;
+# after tier 5 you move on to tier 1 of the next tool (and your Omnitool gets its look).
+#
+#   Pickaxe -> Token multi      Hoe -> Money multi + XP multi      Rod -> Pearl multi
+#
+# Level = how many tiers you've bought in total (0-140 with 28 tools = 5 pages in the menu).
+# Price of level L = base-cost * growth^(L-1)
+#   With max-cost set, growth is worked out so the LAST upgrade costs exactly max-cost
+#   (base 1000 -> max 999Qi gives about x1.35 per level). max-cost: 0 uses cost-growth instead.
+# Multi at level L = per-level^L   (e.g. 1.023^140 = x24)
+# These multis count everywhere (they show as "Tools" in /multi).
+#
+# Ascend (27B): once pickaxe, hoe AND rod are all maxed, the Ascend button in the menu resets
+# every tool to the start. Each Ascend:
+#   - makes the whole tool buff bonus-per-ascend stronger (0.25 = +25%, 3 Ascends = +75%)
+#   - multiplies every upgrade price by cost-multiplier (3 = x3, x9, x27, x81 ... after 1, 2, 3, 4 Ascends)
+#
+# material: the real item (its look when the resource pack is off).
+# model: the look from the Abyssal Gens resource pack (resourcepack/AbyssalGens-Pack.zip).
+#        Only used when resource-pack.enabled is true in config.yml. Any vanilla model (minecraft:...) always works.
+# v4: every one of the 28 tools per mode has its own skin in the resource pack.
+# v5 (27B): tool buffs x3 at max (x8 -> x24, x5.3 -> x16), last upgrade costs 999Qi, Ascend added.
+# v6 (30B): every Ascend makes upgrades 5x more expensive (was 2x).
+version: 7
+
+settings:
+  base-cost: 1000
+  cost-growth: 2.9
+  max-cost: 9.99E+20
+  pickaxe: {tokens: 1.023}
+  hoe: {money: 1.02, xp: 1.02}
+  rod: {pearls: 1.023}
+
+ascend:
+  bonus-per-ascend: 0.25
+  cost-multiplier: 3
+
+pickaxe:
+  - {name: "Driftwood Pickaxe",       color: "#C8A97E", material: WOODEN_PICKAXE,    model: "abyssal:driftwood_pickaxe"}
+  - {name: "Coral Pickaxe",           color: "#FF6F91", material: STONE_PICKAXE,     model: "abyssal:coral_pickaxe"}
+  - {name: "Kelp Pickaxe",            color: "#4CAF50", material: COPPER_PICKAXE,    model: "abyssal:kelp_pickaxe"}
+  - {name: "Prismarine Pickaxe",      color: "#4FC3B5", material: IRON_PICKAXE,      model: "abyssal:prismarine_pickaxe"}
+  - {name: "Pearl Pickaxe",           color: "#EADCF0", material: IRON_PICKAXE,      model: "abyssal:pearl_pickaxe"}
+  - {name: "Glacier Pickaxe",         color: "#8FD8F5", material: DIAMOND_PICKAXE,   model: "abyssal:glacier_pickaxe"}
+  - {name: "Gilded Tide Pickaxe",     color: "#FFD54F", material: GOLDEN_PICKAXE,    model: "abyssal:gilded_pickaxe"}
+  - {name: "Amethyst Abyss Pickaxe",  color: "#B388FF", material: DIAMOND_PICKAXE,   model: "abyssal:amethyst_pickaxe"}
+  - {name: "Magma Vent Pickaxe",      color: "#FF6D00", material: NETHERITE_PICKAXE, model: "abyssal:magma_pickaxe"}
+  - {name: "Leviathan Pickaxe",       color: "#00BFA5", material: NETHERITE_PICKAXE, model: "abyssal:leviathan_pickaxe"}
+  - {name: "Sunken Bronze Pickaxe", color: "#B87333", material: IRON_PICKAXE, model: "abyssal:sunken_bronze_pickaxe"}
+  - {name: "Barnacle Pickaxe", color: "#9E9D89", material: IRON_PICKAXE, model: "abyssal:barnacle_pickaxe"}
+  - {name: "Seafoam Pickaxe", color: "#9FFFE0", material: IRON_PICKAXE, model: "abyssal:seafoam_pickaxe"}
+  - {name: "Riptide Pickaxe", color: "#26C6DA", material: IRON_PICKAXE, model: "abyssal:riptide_pickaxe"}
+  - {name: "Moonlit Tide Pickaxe", color: "#C5CAE9", material: IRON_PICKAXE, model: "abyssal:moonlit_pickaxe"}
+  - {name: "Abyssal Iron Pickaxe", color: "#78909C", material: GOLDEN_PICKAXE, model: "abyssal:abyssal_iron_pickaxe"}
+  - {name: "Sapphire Current Pickaxe", color: "#2962FF", material: GOLDEN_PICKAXE, model: "abyssal:sapphire_pickaxe"}
+  - {name: "Obsidian Deep Pickaxe", color: "#4A148C", material: GOLDEN_PICKAXE, model: "abyssal:obsidian_pickaxe"}
+  - {name: "Kraken Bone Pickaxe", color: "#EFEBE9", material: GOLDEN_PICKAXE, model: "abyssal:kraken_bone_pickaxe"}
+  - {name: "Siren Pickaxe", color: "#F48FB1", material: DIAMOND_PICKAXE, model: "abyssal:siren_pickaxe"}
+  - {name: "Stormcaller Pickaxe", color: "#90A4AE", material: DIAMOND_PICKAXE, model: "abyssal:stormcaller_pickaxe"}
+  - {name: "Frostbite Trench Pickaxe", color: "#80D8FF", material: DIAMOND_PICKAXE, model: "abyssal:frostbite_pickaxe"}
+  - {name: "Hydrothermal Pickaxe", color: "#FF3D00", material: DIAMOND_PICKAXE, model: "abyssal:hydrothermal_pickaxe"}
+  - {name: "Bioluminescent Pickaxe", color: "#18FFFF", material: DIAMOND_PICKAXE, model: "abyssal:bioluminescent_pickaxe"}
+  - {name: "Atlantean Pickaxe", color: "#FFD740", material: NETHERITE_PICKAXE, model: "abyssal:atlantean_pickaxe"}
+  - {name: "Tidelord Pickaxe", color: "#00E676", material: NETHERITE_PICKAXE, model: "abyssal:tidelord_pickaxe"}
+  - {name: "Void Current Pickaxe", color: "#7C4DFF", material: NETHERITE_PICKAXE, model: "abyssal:void_current_pickaxe"}
+  - {name: "Eternal Abyss Pickaxe", color: "#D500F9", material: NETHERITE_PICKAXE, model: "abyssal:eternal_abyss_pickaxe"}
+
+hoe:
+  - {name: "Driftwood Hoe",           color: "#C8A97E", material: WOODEN_HOE,        model: "abyssal:driftwood_hoe"}
+  - {name: "Coral Hoe",               color: "#FF6F91", material: STONE_HOE,         model: "abyssal:coral_hoe"}
+  - {name: "Kelp Hoe",                color: "#4CAF50", material: COPPER_HOE,        model: "abyssal:kelp_hoe"}
+  - {name: "Prismarine Hoe",          color: "#4FC3B5", material: IRON_HOE,          model: "abyssal:prismarine_hoe"}
+  - {name: "Pearl Hoe",               color: "#EADCF0", material: IRON_HOE,          model: "abyssal:pearl_hoe"}
+  - {name: "Glacier Hoe",             color: "#8FD8F5", material: DIAMOND_HOE,       model: "abyssal:glacier_hoe"}
+  - {name: "Gilded Tide Hoe",         color: "#FFD54F", material: GOLDEN_HOE,        model: "abyssal:gilded_hoe"}
+  - {name: "Amethyst Abyss Hoe",      color: "#B388FF", material: DIAMOND_HOE,       model: "abyssal:amethyst_hoe"}
+  - {name: "Magma Vent Hoe",          color: "#FF6D00", material: NETHERITE_HOE,     model: "abyssal:magma_hoe"}
+  - {name: "Leviathan Hoe",           color: "#00BFA5", material: NETHERITE_HOE,     model: "abyssal:leviathan_hoe"}
+  - {name: "Sunken Bronze Hoe", color: "#B87333", material: IRON_HOE, model: "abyssal:sunken_bronze_hoe"}
+  - {name: "Barnacle Hoe", color: "#9E9D89", material: IRON_HOE, model: "abyssal:barnacle_hoe"}
+  - {name: "Seafoam Hoe", color: "#9FFFE0", material: IRON_HOE, model: "abyssal:seafoam_hoe"}
+  - {name: "Riptide Hoe", color: "#26C6DA", material: IRON_HOE, model: "abyssal:riptide_hoe"}
+  - {name: "Moonlit Tide Hoe", color: "#C5CAE9", material: IRON_HOE, model: "abyssal:moonlit_hoe"}
+  - {name: "Abyssal Iron Hoe", color: "#78909C", material: GOLDEN_HOE, model: "abyssal:abyssal_iron_hoe"}
+  - {name: "Sapphire Current Hoe", color: "#2962FF", material: GOLDEN_HOE, model: "abyssal:sapphire_hoe"}
+  - {name: "Obsidian Deep Hoe", color: "#4A148C", material: GOLDEN_HOE, model: "abyssal:obsidian_hoe"}
+  - {name: "Kraken Bone Hoe", color: "#EFEBE9", material: GOLDEN_HOE, model: "abyssal:kraken_bone_hoe"}
+  - {name: "Siren Hoe", color: "#F48FB1", material: DIAMOND_HOE, model: "abyssal:siren_hoe"}
+  - {name: "Stormcaller Hoe", color: "#90A4AE", material: DIAMOND_HOE, model: "abyssal:stormcaller_hoe"}
+  - {name: "Frostbite Trench Hoe", color: "#80D8FF", material: DIAMOND_HOE, model: "abyssal:frostbite_hoe"}
+  - {name: "Hydrothermal Hoe", color: "#FF3D00", material: DIAMOND_HOE, model: "abyssal:hydrothermal_hoe"}
+  - {name: "Bioluminescent Hoe", color: "#18FFFF", material: DIAMOND_HOE, model: "abyssal:bioluminescent_hoe"}
+  - {name: "Atlantean Hoe", color: "#FFD740", material: NETHERITE_HOE, model: "abyssal:atlantean_hoe"}
+  - {name: "Tidelord Hoe", color: "#00E676", material: NETHERITE_HOE, model: "abyssal:tidelord_hoe"}
+  - {name: "Void Current Hoe", color: "#7C4DFF", material: NETHERITE_HOE, model: "abyssal:void_current_hoe"}
+  - {name: "Eternal Abyss Hoe", color: "#D500F9", material: NETHERITE_HOE, model: "abyssal:eternal_abyss_hoe"}
+
+rod:
+  - {name: "Driftwood Rod",           color: "#C8A97E", material: FISHING_ROD,       model: "abyssal:driftwood_rod"}
+  - {name: "Coral Rod",               color: "#FF6F91", material: FISHING_ROD,       model: "abyssal:coral_rod"}
+  - {name: "Kelp Rod",                color: "#4CAF50", material: FISHING_ROD,       model: "abyssal:kelp_rod"}
+  - {name: "Prismarine Rod",          color: "#4FC3B5", material: FISHING_ROD,       model: "abyssal:prismarine_rod"}
+  - {name: "Pearl Rod",               color: "#EADCF0", material: FISHING_ROD,       model: "abyssal:pearl_rod"}
+  - {name: "Glacier Rod",             color: "#8FD8F5", material: FISHING_ROD,       model: "abyssal:glacier_rod"}
+  - {name: "Gilded Tide Rod",         color: "#FFD54F", material: FISHING_ROD,       model: "abyssal:gilded_rod"}
+  - {name: "Amethyst Abyss Rod",      color: "#B388FF", material: FISHING_ROD,       model: "abyssal:amethyst_rod"}
+  - {name: "Magma Vent Rod",          color: "#FF6D00", material: FISHING_ROD,       model: "abyssal:magma_rod"}
+  - {name: "Leviathan Rod",           color: "#00BFA5", material: FISHING_ROD,       model: "abyssal:leviathan_rod"}
+  - {name: "Sunken Bronze Rod", color: "#B87333", material: FISHING_ROD, model: "abyssal:sunken_bronze_rod"}
+  - {name: "Barnacle Rod", color: "#9E9D89", material: FISHING_ROD, model: "abyssal:barnacle_rod"}
+  - {name: "Seafoam Rod", color: "#9FFFE0", material: FISHING_ROD, model: "abyssal:seafoam_rod"}
+  - {name: "Riptide Rod", color: "#26C6DA", material: FISHING_ROD, model: "abyssal:riptide_rod"}
+  - {name: "Moonlit Tide Rod", color: "#C5CAE9", material: FISHING_ROD, model: "abyssal:moonlit_rod"}
+  - {name: "Abyssal Iron Rod", color: "#78909C", material: FISHING_ROD, model: "abyssal:abyssal_iron_rod"}
+  - {name: "Sapphire Current Rod", color: "#2962FF", material: FISHING_ROD, model: "abyssal:sapphire_rod"}
+  - {name: "Obsidian Deep Rod", color: "#4A148C", material: FISHING_ROD, model: "abyssal:obsidian_rod"}
+  - {name: "Kraken Bone Rod", color: "#EFEBE9", material: FISHING_ROD, model: "abyssal:kraken_bone_rod"}
+  - {name: "Siren Rod", color: "#F48FB1", material: FISHING_ROD, model: "abyssal:siren_rod"}
+  - {name: "Stormcaller Rod", color: "#90A4AE", material: FISHING_ROD, model: "abyssal:stormcaller_rod"}
+  - {name: "Frostbite Trench Rod", color: "#80D8FF", material: FISHING_ROD, model: "abyssal:frostbite_rod"}
+  - {name: "Hydrothermal Rod", color: "#FF3D00", material: FISHING_ROD, model: "abyssal:hydrothermal_rod"}
+  - {name: "Bioluminescent Rod", color: "#18FFFF", material: FISHING_ROD, model: "abyssal:bioluminescent_rod"}
+  - {name: "Atlantean Rod", color: "#FFD740", material: FISHING_ROD, model: "abyssal:atlantean_rod"}
+  - {name: "Tidelord Rod", color: "#00E676", material: FISHING_ROD, model: "abyssal:tidelord_rod"}
+  - {name: "Void Current Rod", color: "#7C4DFF", material: FISHING_ROD, model: "abyssal:void_current_rod"}
+  - {name: "Eternal Abyss Rod", color: "#D500F9", material: FISHING_ROD, model: "abyssal:eternal_abyss_rod"}

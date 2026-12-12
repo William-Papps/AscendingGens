@@ -1,0 +1,75 @@
+# =========================================================
+#              ABYSSAL GENS - Prestige Shop  (/pshop)
+# Every 10 prestiges give 1 Prestige Point (gameplay.yml: prestige.points-every / points-reward).
+# Spend them here on permanent multipliers. They show as "Prestige Shop" in /multi
+# and multiply with everything else. Inside one upgrade the levels ADD UP (not multiply).
+#
+#   type             MULTI (default) or ENCHANT (+% Enchant Multi on every tool, adds up with perks)
+#   reward           MONEY / TOKENS / PEARLS / XP / SHARDS   (MULTI only)
+#   add-per-level    every level adds this to the multi (0.025 -> level 250 = x7.25)
+#   max-multi        instead of multi-per-level: the multi at max level, spread over every level (3 -> +0.008 per level, x3 at 250)
+#   max-bonus        ENCHANT: Enchant Multi % at max level (75 -> +0.3% per level)
+#   max-level        highest level
+#   base-cost        Prestige Points for the first levels ...
+#   cost-step        ... +this much ...
+#   cost-every       ... every this many levels (1 point for levels 1-10, 2 for 11-20 ... 25 for 241-250)
+#   slot             where it sits in the menu (3 rows: 10-16 are the middle row)
+# =========================================================
+version: 4
+
+upgrades:
+  money:
+    name: "Money Multi"
+    reward: MONEY
+    icon: GOLD_INGOT
+    color: "#3DDC84"
+    slot: 11
+    add-per-level: 0.025
+    max-level: 250
+    base-cost: 1
+    cost-step: 1
+    cost-every: 10
+  tokens:
+    name: "Token Multi"
+    reward: TOKENS
+    icon: PRISMARINE_CRYSTALS
+    color: "#4FC3F7"
+    slot: 12
+    add-per-level: 0.025
+    max-level: 250
+    base-cost: 1
+    cost-step: 1
+    cost-every: 10
+  pearls:
+    name: "Pearl Multi"
+    reward: PEARLS
+    icon: ENDER_PEARL
+    color: "#C77DFF"
+    slot: 13
+    add-per-level: 0.025
+    max-level: 250
+    base-cost: 1
+    cost-step: 1
+    cost-every: 10
+  shards:
+    name: "Shard Multi"
+    reward: SHARDS
+    icon: ECHO_SHARD
+    color: "#FF5C8A"
+    slot: 14
+    max-multi: 3
+    max-level: 250
+    base-cost: 1
+    cost-step: 1
+    cost-every: 10
+  enchant:
+    name: "Enchant Multi"
+    type: ENCHANT
+    icon: ENCHANTED_BOOK
+    color: "#55FFFF"
+    slot: 15
+    max-bonus: 75
+    max-level: 250
+    base-cost: 1
+    cost-step: 1
+    cost-every: 10

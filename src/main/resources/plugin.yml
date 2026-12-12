@@ -1,0 +1,508 @@
+name: AbyssalGens
+version: '${version}'
+main: com.abyssalgens.AbyssalGens
+api-version: '1.21'
+description: Core plugin for the Abyssal Gens server.
+softdepend: [LuckPerms, Multiverse-Core]
+
+commands:
+  balance:
+    permission: abyssalgens.command.balance
+    description: View or manage Money.
+    aliases: [bal, money]
+  tokens:
+    permission: abyssalgens.command.tokens
+    description: View or manage Tokens.
+    aliases: [token]
+  pearls:
+    permission: abyssalgens.command.pearls
+    description: View or manage Pearls.
+    aliases: [pearl, rubies, ruby]
+  istop:
+    permission: abyssalgens.command.istop
+    description: Islands ranked by Money / Tokens / Pearls earned by their team.
+    aliases: [islandtop, topislands, istopvalue]
+  s:
+    description: Staff chat and staff tools (/s to see what you can use).
+    usage: /s [tool] or /s <message>
+  punish:
+    description: "Punish by category, like /staff -> Punish (the punish.yml ladder decides the action)."
+    usage: /punish <player> [category] [time] [details]
+    aliases: [pun]
+  warn:
+    description: Warn a player (saved in their history).
+    usage: /warn <player> <reason>
+  kick:
+    description: Kick a player with a reason.
+    usage: /kick <player> <reason>
+  mute:
+    description: Mute a player. No time = permanent.
+    usage: /mute <player> [time] <reason>
+  tempmute:
+    description: Mute a player for a time.
+    usage: /tempmute <player> <time> <reason>
+    aliases: [tmute]
+  unmute:
+    description: Unmute a player.
+    usage: /unmute <player> [reason]
+  ban:
+    description: Ban a player. No time = permanent.
+    usage: /ban <player> [time] <reason>
+  tempban:
+    description: Ban a player for a time.
+    usage: /tempban <player> <time> <reason>
+    aliases: [tban]
+  unban:
+    description: Unban a player.
+    usage: /unban <player> [reason]
+    aliases: [pardon]
+  freeze:
+    description: Freeze a player (they can't move or use commands).
+    usage: /freeze <player>
+  unfreeze:
+    description: Unfreeze a player.
+    usage: /unfreeze <player>
+  resetoffenses:
+    description: Reset a player's offense count in a punish category (or all).
+    usage: /resetoffenses <player> <category|all>
+    aliases: [resetoffense, clearoffenses]
+  kit:
+    permission: abyssalgens.command.kit
+    description: Claim the kit of your rank (rewards and cooldowns in the menu).
+    usage: /kit [claim | list | <rank>]
+    aliases: [kits, rankkit]
+  wipe:
+    description: Wipe all of a player's stats (keeps ranks).
+    permission: abyssalgens.admin
+  armor:
+    permission: abyssalgens.command.armor
+    description: Level up your Shard armor.
+    aliases: [armour, armorsets]
+  shards:
+    permission: abyssalgens.command.shards
+    description: View or manage Shards.
+    aliases: [shard]
+  credits:
+    permission: abyssalgens.command.credits
+    description: View or manage Credits.
+    aliases: [credit]
+  pay:
+    permission: abyssalgens.command.pay
+    description: "Send any currency to a player - /pay <player> <amount> [money|tokens|pearls|shards|credits]"
+    aliases: [send, transfer]
+  genslots:
+    permission: abyssalgens.command.genslots
+    description: View or manage generator slots.
+    aliases: [slots]
+  omnitool:
+    permission: abyssalgens.command.omnitool
+    description: Get your Omnitool back and open its menu.
+    aliases: [tool, ot]
+  enchants:
+    permission: abyssalgens.command.enchants
+    description: Open the enchant shop for your current Omnitool mode.
+    aliases: [enchant, ench]
+  selector:
+    permission: abyssalgens.command.selector
+    description: Open the Ore / Crop / Fish selector.
+  prestige:
+    permission: abyssalgens.command.prestige
+    description: Spend XP to prestige (as many times as you can afford).
+    aliases: [rebirth]
+  crates:
+    permission: abyssalgens.command.crates
+    description: Open crates with the keys you found.
+    aliases: [crate, keys, key]
+  prestigeshop:
+    permission: abyssalgens.command.prestigeshop
+    description: Spend Prestige Points on permanent Money / Token / Pearl multis.
+    aliases: [pshop, pstore, prestigestore]
+  level:
+    permission: abyssalgens.command.level
+    description: Show your XP and prestige progress.
+    aliases: [lvl, xp]
+  multi:
+    permission: abyssalgens.command.multi
+    description: "See all your multipliers. Admins: /multi set <player> <type|all> <multi>, /multi reset <player> [type|all]."
+    aliases: [multis, multiplier, boosts]
+  island:
+    permission: abyssalgens.command.island
+    description: Create and manage your island, its team and its upgrades.
+    aliases: [is, islands]
+  gens:
+    permission: abyssalgens.command.gens
+    description: Generator shop.
+    aliases: [generators, genshop]
+  collector:
+    permission: abyssalgens.command.collector
+    description: Open your Infinite Collector.
+    aliases: [collect]
+  pets:
+    permission: abyssalgens.command.pets
+    description: Your pets - equip, forge and buy slots.
+    aliases: [pet]
+  store:
+    permission: abyssalgens.command.store
+    description: Credits, ranks and gamepasses.
+  buy:
+    permission: abyssalgens.command.buy
+    description: The webstore link in chat (click it).
+    aliases: [donate, webstore]
+  ranks:
+    permission: abyssalgens.command.ranks
+    description: Open the ranks tab of the store.
+    aliases: [rankup]
+  gamepasses:
+    permission: abyssalgens.command.gamepasses
+    description: Open the gamepasses tab of the store.
+    aliases: [gamepass, passes]
+  warps:
+    permission: abyssalgens.command.warps
+    description: Open the warp menu (Spawn, Mine, Farm, Lake, your island).
+    aliases: [warpmenu]
+  warp:
+    permission: abyssalgens.command.warp
+    description: Warp to spawn, mine, farm or lake.
+  mine:
+    permission: abyssalgens.command.mine
+    description: Warp to the Mine.
+    aliases: [mines]
+  farm:
+    permission: abyssalgens.command.farm
+    description: Warp to the Farm.
+    aliases: [farms]
+  lake:
+    permission: abyssalgens.command.lake
+    description: Warp to the Lake.
+    aliases: [pond, fishing]
+  milestones:
+    permission: abyssalgens.command.milestones
+    description: Mining, Farming, Fishing and Prestige milestones (Credits rewards).
+    aliases: [milestone, ms, achievements]
+  leaderboards:
+    permission: abyssalgens.command.leaderboards
+    description: Every leaderboard's top 10 and your place (GUI).
+    aliases: [leaderboard, lb, lbs, tops]
+  moneytop:
+    permission: abyssalgens.command.moneytop
+    description: Money leaderboard in chat.
+    aliases: [baltop, balancetop]
+  prestigetop:
+    permission: abyssalgens.command.prestigetop
+    description: Prestige leaderboard in chat.
+    aliases: [ptop]
+  croptop:
+    permission: abyssalgens.command.croptop
+    description: Crops harvested leaderboard in chat.
+    aliases: [cropstop, farmtop]
+  blocktop:
+    permission: abyssalgens.command.blocktop
+    description: Blocks mined leaderboard in chat.
+    aliases: [blockstop, minetop]
+  fishtop:
+    permission: abyssalgens.command.fishtop
+    description: Fish caught leaderboard in chat.
+    aliases: [fishingtop]
+  tokentop:
+    permission: abyssalgens.command.tokentop
+    description: Tokens leaderboard in chat.
+    aliases: [tokenstop]
+  pearltop:
+    permission: abyssalgens.command.pearltop
+    description: Pearls leaderboard in chat.
+    aliases: [pearlstop]
+  credittop:
+    permission: abyssalgens.command.credittop
+    description: Credits leaderboard in chat.
+    aliases: [creditstop]
+  spenttop:
+    permission: abyssalgens.command.spenttop
+    description: Money spent leaderboard in chat.
+    aliases: [moneyspenttop, spendtop]
+  afk:
+    permission: abyssalgens.command.afk
+    description: AFK Mining / AFK Farming (/afk mine, /afk farm, or the warp menu).
+    aliases: [afkzone]
+  shop:
+    permission: abyssalgens.command.shop
+    description: Shop - generators, blocks, decoration, water bucket and Sell Wands.
+    aliases: [market]
+  toggles:
+    permission: abyssalgens.command.toggles
+    description: Turn messages, sounds, pets, the summary and the sidebar on or off.
+    aliases: [toggle, settings]
+  tutorial:
+    permission: abyssalgens.command.tutorial
+    description: Start, skip a step of, or quit the new-player tutorial.
+    usage: /tutorial [start|next|skip]
+    aliases: [tut, guide]
+  abilities:
+    permission: abyssalgens.command.abilities
+    description: Open your tool abilities, or fire the equipped one.
+    usage: /abilities [use]
+    aliases: [ability, abil]
+  rings:
+    permission: abyssalgens.command.rings
+    description: Equip the rings you found while mining.
+    usage: /rings [zones]
+    aliases: [ring]
+  ringzones:
+    permission: abyssalgens.command.ringzones
+    description: Pick the zone your rings come from.
+    usage: /ringzones
+    aliases: [ringzone]
+  forge:
+    permission: abyssalgens.command.forge
+    description: Fuse 2 rings of the same type into a starred ring.
+    usage: /forge
+    aliases: [ringforge]
+  cosmetics:
+    permission: abyssalgens.command.cosmetics
+    description: Wear or sell your cosmetic sets. /cosmetics ah - the AH. Admins - /cosmetics clear <player>.
+    usage: /cosmetics [clear <player>]
+    aliases: [cosmetic, cos]
+  case:
+    permission: abyssalgens.command.case
+    description: Go to the Christmas Case. Admins - /case release | lock | resetwinners [set].
+    usage: /case [release|lock|resetwinners [set]]
+    aliases: [christmascase, cosmeticcase]
+  ah:
+    permission: abyssalgens.command.ah
+    description: The Cosmetic AH - buy and sell cosmetic sets for Credits.
+    aliases: [auctionhouse, cosmeticah]
+  report:
+    permission: abyssalgens.command.report
+    description: Report a player to staff.
+    usage: /report <player> <reason>
+  staff:
+    description: "Staff Suite: /staff opens the control panel, /staff <player> opens a profile. Each part needs its abyssalgens.staff.<tool> node."
+    usage: /staff [menu | <player> | mode | spectate [player] | tp <player> | bring <player> | reports | report <id> | ac | cosmetics]
+  sell:
+    permission: abyssalgens.command.sell
+    description: "Sell your Collector. /sell hand and /sell all (inventory + Collector) are rank perks."
+    aliases: [gensell, selldrops]
+  pv:
+    permission: abyssalgens.command.pv
+    description: Your Player Vaults (more with better ranks).
+    aliases: [pvs, vault, vaults, playervault]
+  fishgame:
+    permission: abyssalgens.command.fishgame
+    description: "Play the fishing minigame you were offered (admins: /fishgame start <game> [player])."
+    aliases: [fishminigame, fg]
+  genmenu:
+    permission: abyssalgens.command.genmenu
+    description: "Every generator on your island - upgrade all or pick them all up."
+    aliases: [gensmenu, mygens, genlist]
+  boosterbackpack:
+    permission: abyssalgens.command.boosterbackpack
+    description: Store, activate, pause and merge your crate potions.
+    aliases: [bb, boosterbag, boosters, potionbag]
+  sellwands:
+    permission: abyssalgens.command.sellwands
+    description: Buy Sell Wands with Pearls.
+    aliases: [sellwand, wands]
+  menu:
+    permission: abyssalgens.command.menu
+    description: The server menu - every feature and command (same as the compass).
+    aliases: [compass, features]
+  anticheat:
+    description: Anti-cheat alerts and violations (LuckPerms node abyssalgens.anticheat.alerts).
+    aliases: [ac, acalerts]
+  fly:
+    description: "Toggle flight (rank perk: Tide and up, or abyssalgens.command.fly)."
+  feed:
+    description: Fill your hunger (rank perk).
+    aliases: [eat]
+  nick:
+    description: "Set a nickname shown in chat, tab and above your head (rank perk). /nick off to remove it."
+    usage: /nick <name|off> [player]
+    aliases: [nickname]
+  fix:
+    description: "Repair the item in your hand (/fix hand) or your whole inventory (/fix all) - rank perks."
+    usage: /fix <hand|all>
+    aliases: [repair]
+  enderchest:
+    description: Open your ender chest anywhere (rank perk).
+    aliases: [ec, echest]
+  craft:
+    description: Open a crafting table anywhere (rank perk).
+    aliases: [workbench, wb, crafting]
+  pwarp:
+    description: "Public player warps - /pwarp <name>, /pwarp set <name> (on your island), /pwarp delete <name>, /pwarp list."
+    usage: /pwarp [name | set <name> | delete <name> | list]
+    aliases: [playerwarp]
+    permission: abyssalgens.command.pwarp
+  pwarps:
+    description: Browse every public player warp.
+    aliases: [playerwarps]
+    permission: abyssalgens.command.pwarp
+  storeannounce:
+    description: "Announce a store purchase with the buyer's head (for Tebex): /storeannounce <player> <what they bought>"
+    usage: /storeannounce <player> <what they bought>
+    aliases: [purchaseannounce, buyannounce]
+    permission: abyssalgens.admin
+  abyss:
+    description: Abyssal Gens admin command.
+    permission: abyssalgens.admin
+
+permissions:
+  abyssalgens.anticheat.alerts:
+    description: Get anti-cheat alerts and use /ac (only this node; a staff rank doesn't give it).
+    default: op
+  abyssalgens.anticheat.bypass:
+    description: Movement checks skip this player (not for ops).
+    default: false
+  # Extra multis: abyssalgens.multi.<money|tokens|pearls|xp|shards|all>.<multi>, e.g. abyssalgens.multi.money.2 (any number, so not listed).
+  abyssalgens.admin:
+    description: "Admin: /abyss, admin parts of /crate /kit /pv /case /cosmetics, and every staff tool whose node isn't set."
+    default: op
+  # Staff tools: ONLY these LuckPerms nodes decide (a staff rank or config.yml gives nothing).
+  # true gives the tool, false takes it away (for ops and abyssalgens.admin too). Not set: only ops / abyssalgens.admin.
+  abyssalgens.staff.*:
+    description: Every staff tool (a node set false still takes that one away)
+    default: false
+    children:
+      abyssalgens.staff.staffmenu: true
+      abyssalgens.staff.punish: true
+      abyssalgens.staff.warn: true
+      abyssalgens.staff.kick: true
+      abyssalgens.staff.mute: true
+      abyssalgens.staff.tempban: true
+      abyssalgens.staff.ban: true
+      abyssalgens.staff.unban: true
+      abyssalgens.staff.freeze: true
+      abyssalgens.staff.resetoffenses: true
+      abyssalgens.staff.history: true
+      abyssalgens.staff.clearhistory: true
+      abyssalgens.staff.chat: true
+      abyssalgens.staff.online: true
+      abyssalgens.staff.clearchat: true
+      abyssalgens.staff.mutechat: true
+      abyssalgens.staff.slowmode: true
+      abyssalgens.staff.vanish: true
+      abyssalgens.staff.notes: true
+      abyssalgens.staff.notesdelete: true
+      abyssalgens.staff.invsee: true
+      abyssalgens.staff.invhistory: true
+      abyssalgens.staff.invrestore: true
+      abyssalgens.staff.stafflog: true
+      abyssalgens.staff.reports: true
+      abyssalgens.staff.acview: true
+      abyssalgens.staff.acclear: true
+      abyssalgens.staff.staffmode: true
+      abyssalgens.staff.teleport: true
+      abyssalgens.staff.spectate: true
+      abyssalgens.staff.tphere: true
+      abyssalgens.staff.tooltake: true
+      abyssalgens.staff.cosmetics: true
+  abyssalgens.staff.staffmenu: {description: "/staff control panel and player profiles", default: false}
+  abyssalgens.staff.punish: {description: "/punish and the punish menu (the action also needs warn/kick/mute/tempban/ban)", default: false}
+  abyssalgens.staff.warn: {description: "Warn (/warn, /s warn, punish steps)", default: false}
+  abyssalgens.staff.kick: {description: "Kick (/kick, /s kick, punish steps)", default: false}
+  abyssalgens.staff.mute: {description: "Mute, tempmute and unmute", default: false}
+  abyssalgens.staff.tempban: {description: "Bans up to staff-tools.max-tempban", default: false}
+  abyssalgens.staff.ban: {description: "Permanent bans and bans longer than max-tempban", default: false}
+  abyssalgens.staff.unban: {description: "Unban", default: false}
+  abyssalgens.staff.freeze: {description: "Freeze and unfreeze", default: false}
+  abyssalgens.staff.resetoffenses: {description: "Reset punish-category offense counts", default: false}
+  abyssalgens.staff.history: {description: "/s history", default: false}
+  abyssalgens.staff.clearhistory: {description: "/s clearhistory", default: false}
+  abyssalgens.staff.chat: {description: "Staff chat", default: false}
+  abyssalgens.staff.online: {description: "/s online", default: false}
+  abyssalgens.staff.clearchat: {description: "/s clearchat", default: false}
+  abyssalgens.staff.mutechat: {description: "/s mutechat", default: false}
+  abyssalgens.staff.slowmode: {description: "/s slowmode", default: false}
+  abyssalgens.staff.vanish: {description: "Vanish", default: false}
+  abyssalgens.staff.notes: {description: "Read and write staff notes", default: false}
+  abyssalgens.staff.notesdelete: {description: "Delete other staff members' notes", default: false}
+  abyssalgens.staff.invsee: {description: "See a player's inventory", default: false}
+  abyssalgens.staff.invhistory: {description: "Inventory snapshots and death logs", default: false}
+  abyssalgens.staff.invrestore: {description: "Restore an inventory snapshot", default: false}
+  abyssalgens.staff.stafflog: {description: "The Staff Log menu", default: false}
+  abyssalgens.staff.reports: {description: "The report queue", default: false}
+  abyssalgens.staff.acview: {description: "Anti-cheat flags", default: false}
+  abyssalgens.staff.acclear: {description: "Clear anti-cheat flags", default: false}
+  abyssalgens.staff.staffmode: {description: "/staff mode", default: false}
+  abyssalgens.staff.teleport: {description: "Teleport to players", default: false}
+  abyssalgens.staff.spectate: {description: "Spectate players", default: false}
+  abyssalgens.staff.tphere: {description: "Bring players to you", default: false}
+  abyssalgens.staff.tooltake: {description: "/omnitool take|give", default: false}
+  abyssalgens.staff.cosmetics: {description: "/staff cosmetics: own and wear every cosmetic set", default: false}
+  # Player commands: every player has these (default true). Set one to false in LuckPerms to take that command away,
+  # e.g. /lp group default permission set abyssalgens.command.pay false
+  abyssalgens.command.balance: {description: "/balance", default: true}
+  abyssalgens.command.tokens: {description: "/tokens", default: true}
+  abyssalgens.command.pearls: {description: "/pearls", default: true}
+  abyssalgens.command.istop: {description: "/istop", default: true}
+  abyssalgens.command.kit: {description: "/kit", default: true}
+  abyssalgens.command.armor: {description: "/armor", default: true}
+  abyssalgens.command.shards: {description: "/shards", default: true}
+  abyssalgens.command.credits: {description: "/credits", default: true}
+  abyssalgens.command.pay: {description: "/pay", default: true}
+  abyssalgens.command.genslots: {description: "/genslots", default: true}
+  abyssalgens.command.omnitool: {description: "/omnitool", default: true}
+  abyssalgens.command.enchants: {description: "/enchants", default: true}
+  abyssalgens.command.selector: {description: "/selector", default: true}
+  abyssalgens.command.prestige: {description: "/prestige", default: true}
+  abyssalgens.command.crates: {description: "/crates", default: true}
+  abyssalgens.command.prestigeshop: {description: "/prestigeshop", default: true}
+  abyssalgens.command.level: {description: "/level", default: true}
+  abyssalgens.command.multi: {description: "/multi", default: true}
+  abyssalgens.command.island: {description: "/island", default: true}
+  abyssalgens.command.gens: {description: "/gens", default: true}
+  abyssalgens.command.collector: {description: "/collector", default: true}
+  abyssalgens.command.pets: {description: "/pets", default: true}
+  abyssalgens.command.store: {description: "/store", default: true}
+  abyssalgens.command.buy: {description: "/buy (the webstore link)", default: true}
+  abyssalgens.command.ranks: {description: "/ranks", default: true}
+  abyssalgens.command.gamepasses: {description: "/gamepasses", default: true}
+  abyssalgens.command.warps: {description: "/warps", default: true}
+  abyssalgens.command.warp: {description: "/warp", default: true}
+  abyssalgens.command.mine: {description: "/mine", default: true}
+  abyssalgens.command.farm: {description: "/farm", default: true}
+  abyssalgens.command.lake: {description: "/lake", default: true}
+  abyssalgens.command.milestones: {description: "/milestones", default: true}
+  abyssalgens.command.leaderboards: {description: "/leaderboards", default: true}
+  abyssalgens.command.moneytop: {description: "/moneytop", default: true}
+  abyssalgens.command.prestigetop: {description: "/prestigetop", default: true}
+  abyssalgens.command.croptop: {description: "/croptop", default: true}
+  abyssalgens.command.blocktop: {description: "/blocktop", default: true}
+  abyssalgens.command.fishtop: {description: "/fishtop", default: true}
+  abyssalgens.command.tokentop: {description: "/tokentop", default: true}
+  abyssalgens.command.pearltop: {description: "/pearltop", default: true}
+  abyssalgens.command.credittop: {description: "/credittop", default: true}
+  abyssalgens.command.spenttop: {description: "/spenttop", default: true}
+  abyssalgens.command.afk: {description: "/afk", default: true}
+  abyssalgens.command.shop: {description: "/shop", default: true}
+  abyssalgens.command.toggles: {description: "/toggles", default: true}
+  abyssalgens.command.tutorial: {description: "/tutorial", default: true}
+  abyssalgens.command.abilities: {description: "/abilities", default: true}
+  abyssalgens.command.rings: {description: "/rings", default: true}
+  abyssalgens.command.ringzones: {description: "/ringzones", default: true}
+  abyssalgens.command.forge: {description: "/forge", default: true}
+  abyssalgens.command.cosmetics: {description: "/cosmetics", default: true}
+  abyssalgens.command.case: {description: "/case", default: true}
+  abyssalgens.command.ah: {description: "/ah", default: true}
+  abyssalgens.command.report: {description: "/report", default: true}
+  abyssalgens.command.sell: {description: "/sell", default: true}
+  abyssalgens.command.pv: {description: "/pv", default: true}
+  abyssalgens.command.fishgame: {description: "/fishgame", default: true}
+  abyssalgens.command.genmenu: {description: "/genmenu", default: true}
+  abyssalgens.command.boosterbackpack: {description: "/boosterbackpack", default: true}
+  abyssalgens.command.sellwands: {description: "/sellwands", default: true}
+  abyssalgens.command.menu: {description: "/menu", default: true}
+  abyssalgens.command.pwarp: {description: "/pwarp", default: true}
+  # Rank commands: the store rank's perks (store.yml ranks.<id>.perks.commands) give these. A node set in LuckPerms wins:
+  # true gives it to anyone, false takes it away even from a rank that has it. Ops have them.
+  abyssalgens.command.fly: {description: "/fly - rank perk", default: op}
+  abyssalgens.command.feed: {description: "/feed - rank perk", default: op}
+  abyssalgens.command.nick: {description: "/nick - rank perk", default: op}
+  abyssalgens.command.sell.hand: {description: "/sell hand - rank perk", default: op}
+  abyssalgens.command.sell.all: {description: "/sell all (inventory + Collector) - rank perk", default: op}
+  abyssalgens.command.fix.hand: {description: "/fix hand - rank perk", default: op}
+  abyssalgens.command.fix.all: {description: "/fix all - rank perk", default: op}
+  abyssalgens.command.enderchest: {description: "/enderchest (/ec) - rank perk", default: op}
+  abyssalgens.command.craft: {description: "/craft (/workbench) - rank perk", default: op}
+  # Amount perks (the highest of the store rank and the node counts), any number:
+  #   abyssalgens.vaults.<n>  abyssalgens.pwarps.<n>  abyssalgens.petslots.<n>  abyssalgens.petstorage.<n>
+  #   abyssalgens.ringstorage.<n>  abyssalgens.genslots.<n>

@@ -1,0 +1,409 @@
+# Abyssal Gens - pets
+# The Dragon Egg on its podium at the /lake hatches every egg. Right-click it, pick an egg in the Egg Selector
+# (13 eggs from Prestige 0 to 15,000 - you can pick any egg you have the prestige for) and hatch with Pearls.
+# v5 (20A): 18 eggs on a smooth curve up to Prestige 250,000, every pet has a rarity, prices end at 100T Pearls.
+#   Pets from the 18 eggs that were removed turn into the pet of the same rarity from the egg closest in strength
+#   (the retired: list at the bottom), keeping their Golden / Rainbow / Void / Celestial level.
+# A pet's multi boosts Tokens; its Money boost is settings.money-share (25%) of that bonus (x9 Tokens = x3 Money).
+# Equipped pets ADD together (x3 + x5 = x7),
+# and that pet total MULTIPLIES with every other multi (prestige, ranks ...).
+#
+# Forging: <forge-cost> copies of the same pet at the same level -> 1 copy at the next level.
+# The forge level multiplies the pet's multi (a x10 pet at Celestial = x30).
+#
+# rarity: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC or HUGE (used by the menus and Bulk Delete in /pets).
+# multi:  the pet's multi at Normal level.
+# chance: weight out of the egg's total (they add up to 100 here, so they are also the % chance).
+# price:  Pearls per hatch.  prestige: needed to pick the egg.  icon: the egg's item without the resource pack.
+# Huge pets are rare and are 175% as strong as the best normal pet in their egg.
+# v7 (29C): big pet nerf. Every pet's bonus is 1/4 of v6 (x378 -> x95.25), forge levels are x2 / x3.5 / x6 / x10
+#   (were x3 / x9 / x25 / x50), and Money only gets 25% of a pet's Token bonus.
+# v8 (30C): every pet slot costs 500 Credits (no scaling).
+# v9 (31): the 5 top eggs are gone (their pets become Hadal Trench pets of the same rarity), the last egg unlocks
+#   at Prestige 15,000, forge levels are x1.5 / x2 / x2.5 / x3 (were x2 / x3.5 / x6 / x10), Pet Power is +5% a level.
+version: 9
+
+settings:
+  free-slots: 3
+  # Credits for the extra slots, in order. Bought ONLY in /store (Gamepasses tab -> Pet Slot).
+  slot-prices: [500, 500, 500, 500]
+  # Any slot past that list (the 8th) costs this many Credits
+  extra-slot-price: 500
+  # Players who bought the old "Extra Pet Slot" gamepass keep this many bonus slots
+  store-slots: 1
+  max-pets: 250
+  forge-cost: 5
+  # 29C: a pet's Money bonus = this share of its Token bonus (0.25: x9 Tokens -> x3 Money)
+  money-share: 0.25
+  # How many of your best equipped pets float around you (0 = none)
+  followers: 3
+
+# Index matters: 0 Normal, 1 Golden, 2 Rainbow, 3 Void, 4 Celestial.
+# The Golden / Rainbow / Void pet upgrades can hatch pets straight at levels 1 / 2 / 3.
+forge-levels:
+  - {name: "Normal", color: "<white>", multiplier: 1, glow: "#FFFFFF"}
+  - {name: "Golden", color: "<gold>", multiplier: 1.5, glow: "#FFC400"}
+  - {name: "Rainbow", color: "<rainbow>", multiplier: 2, glow: "rainbow"}
+  - {name: "Void", color: "<gradient:#4A148C:#7C4DFF:#000000>", multiplier: 2.5, glow: "#4A148C"}
+  - {name: "Celestial", color: "<gradient:#FFF59D:#FF80AB:#B388FF>", multiplier: 3, glow: "#FFF59D"}
+
+# Pet upgrades, bought with Pearls (Egg menu -> Pet Upgrades, or /pets).
+#   power:   +per-level % to the bonus of every equipped pet (x7 pets with +50% = x10)
+#   golden / rainbow / void: +per-level % chance that a hatched pet is born at that forge level
+# Cost of the next level = base-cost * cost-growth ^ level.
+upgrades:
+  power:   {name: "Pet Power",     icon: BLAZE_POWDER,  color: "#FF8A65", max-level: 25, per-level: 5,   base-cost: 500,     cost-growth: 3.2}
+  golden:  {name: "Golden Hatch",  icon: GOLD_INGOT,    color: "#FFC400", max-level: 10, per-level: 1,   base-cost: 2000,    cost-growth: 4.5}
+  rainbow: {name: "Rainbow Hatch", icon: PRISMARINE_CRYSTALS, color: "rainbow", max-level: 10, per-level: 0.4, base-cost: 50000,   cost-growth: 5.5}
+  void:    {name: "Void Hatch",    icon: ECHO_SHARD,    color: "#7C4DFF", max-level: 10, per-level: 0.1, base-cost: 5000000, cost-growth: 7}
+
+eggs:
+  shallows:
+    name: "Shallows Egg"
+    color: "#4FC3F7"
+    icon: COD_SPAWN_EGG
+    prestige: 0
+    price: 110
+    pets:
+      cod: {name: "Cod", rarity: COMMON, icon: COD_SPAWN_EGG, chance: 40, multi: 1.0275}
+      salmon: {name: "Salmon", rarity: UNCOMMON, icon: SALMON_SPAWN_EGG, chance: 25, multi: 1.0325}
+      tadpole: {name: "Tadpole", rarity: RARE, icon: TADPOLE_SPAWN_EGG, chance: 16.5, multi: 1.0375}
+      frog: {name: "Frog", rarity: EPIC, icon: FROG_SPAWN_EGG, chance: 10, multi: 1.04}
+      tropical_fish: {name: "Tropical Fish", rarity: LEGENDARY, icon: TROPICAL_FISH_SPAWN_EGG, chance: 6, multi: 1.045}
+      turtle: {name: "Turtle", rarity: MYTHIC, icon: TURTLE_SPAWN_EGG, chance: 2, multi: 1.05}
+      huge_turtle: {name: "Huge Turtle", rarity: HUGE, icon: TURTLE_SPAWN_EGG, chance: 0.5, multi: 1.0875, huge: true}
+  tide_pool:
+    name: "Tide Pool Egg"
+    color: "#80DEEA"
+    icon: TURTLE_SPAWN_EGG
+    prestige: 100
+    price: 5400
+    pets:
+      barnacle: {name: "Barnacle", rarity: COMMON, icon: STONE_BUTTON, chance: 40, multi: 1.0875}
+      hermit_crab: {name: "Hermit Crab", rarity: UNCOMMON, icon: NAUTILUS_SHELL, chance: 25, multi: 1.1}
+      starfish: {name: "Starfish", rarity: RARE, icon: ORANGE_TULIP, chance: 16.5, multi: 1.115}
+      sea_urchin: {name: "Sea Urchin", rarity: EPIC, icon: CHORUS_FRUIT, chance: 10, multi: 1.13}
+      anemone: {name: "Anemone", rarity: LEGENDARY, icon: ALLIUM, chance: 6, multi: 1.1425}
+      octopus: {name: "Octopus", rarity: MYTHIC, icon: INK_SAC, chance: 2, multi: 1.1575}
+      huge_octopus: {name: "Huge Octopus", rarity: HUGE, icon: INK_SAC, chance: 0.5, multi: 1.275, huge: true}
+  kelp_forest:
+    name: "Kelp Forest Egg"
+    color: "#3DDC84"
+    icon: FROG_SPAWN_EGG
+    prestige: 420
+    price: 100000
+    pets:
+      squid: {name: "Squid", rarity: COMMON, icon: SQUID_SPAWN_EGG, chance: 40, multi: 1.1675}
+      pufferfish: {name: "Pufferfish", rarity: UNCOMMON, icon: PUFFERFISH_SPAWN_EGG, chance: 25, multi: 1.195}
+      kelp_sprite: {name: "Kelp Sprite", rarity: RARE, icon: KELP, chance: 16.5, multi: 1.22}
+      sea_pickle: {name: "Sea Pickle", rarity: EPIC, icon: SEA_PICKLE, chance: 10, multi: 1.2475}
+      glow_squid: {name: "Glow Squid", rarity: LEGENDARY, icon: GLOW_SQUID_SPAWN_EGG, chance: 6, multi: 1.275}
+      axolotl: {name: "Axolotl", rarity: MYTHIC, icon: AXOLOTL_SPAWN_EGG, chance: 2, multi: 1.3025}
+      huge_axolotl: {name: "Huge Axolotl", rarity: HUGE, icon: AXOLOTL_SPAWN_EGG, chance: 0.5, multi: 1.53, huge: true}
+  seagrass_meadow:
+    name: "Seagrass Meadow Egg"
+    color: "#9CCC65"
+    icon: SLIME_SPAWN_EGG
+    prestige: 940
+    price: 860000
+    pets:
+      grass_shrimp: {name: "Grass Shrimp", rarity: COMMON, icon: SEAGRASS, chance: 40, multi: 1.275}
+      pipefish: {name: "Pipefish", rarity: UNCOMMON, icon: BAMBOO, chance: 25, multi: 1.32}
+      seahorse: {name: "Seahorse", rarity: RARE, icon: HORSE_SPAWN_EGG, chance: 16.5, multi: 1.365}
+      cuttlefish: {name: "Cuttlefish", rarity: EPIC, icon: GLOW_INK_SAC, chance: 10, multi: 1.41}
+      dugong: {name: "Dugong", rarity: LEGENDARY, icon: COW_SPAWN_EGG, chance: 6, multi: 1.455}
+      manatee: {name: "Manatee", rarity: MYTHIC, icon: RAVAGER_SPAWN_EGG, chance: 2, multi: 1.5}
+      huge_manatee: {name: "Huge Manatee", rarity: HUGE, icon: RAVAGER_SPAWN_EGG, chance: 0.5, multi: 1.875, huge: true}
+  coral_reef:
+    name: "Coral Reef Egg"
+    color: "#FF6FB5"
+    icon: TROPICAL_FISH_SPAWN_EGG
+    prestige: 1700
+    price: 7300000
+    pets:
+      tube_critter: {name: "Tube Critter", rarity: COMMON, icon: TUBE_CORAL, chance: 40, multi: 1.4225}
+      brain_blob: {name: "Brain Blob", rarity: UNCOMMON, icon: BRAIN_CORAL, chance: 25, multi: 1.4925}
+      bubble_buddy: {name: "Bubble Buddy", rarity: RARE, icon: BUBBLE_CORAL, chance: 16.5, multi: 1.56}
+      fire_fan: {name: "Fire Fan", rarity: EPIC, icon: FIRE_CORAL_FAN, chance: 10, multi: 1.63}
+      horn_snail: {name: "Horn Snail", rarity: LEGENDARY, icon: HORN_CORAL, chance: 6, multi: 1.7}
+      reef_dolphin: {name: "Reef Dolphin", rarity: MYTHIC, icon: DOLPHIN_SPAWN_EGG, chance: 2, multi: 1.7675}
+      huge_reef_dolphin: {name: "Huge Reef Dolphin", rarity: HUGE, icon: DOLPHIN_SPAWN_EGG, chance: 0.5, multi: 2.345, huge: true}
+  pearl_bed:
+    name: "Pearl Bed Egg"
+    color: "#F8BBD0"
+    icon: AXOLOTL_SPAWN_EGG
+    prestige: 2600
+    price: 52000000
+    pets:
+      oyster: {name: "Oyster", rarity: COMMON, icon: SNOWBALL, chance: 40, multi: 1.6225}
+      giant_clam: {name: "Giant Clam", rarity: UNCOMMON, icon: SHULKER_SHELL, chance: 25, multi: 1.725}
+      pearl_snail: {name: "Pearl Snail", rarity: RARE, icon: TURTLE_EGG, chance: 16.5, multi: 1.8275}
+      nacre_crab: {name: "Nacre Crab", rarity: EPIC, icon: QUARTZ, chance: 10, multi: 1.9275}
+      pearl_diver: {name: "Pearl Diver", rarity: LEGENDARY, icon: ENDER_PEARL, chance: 6, multi: 2.03}
+      pearl_eel: {name: "Pearl Eel", rarity: MYTHIC, icon: END_ROD, chance: 2, multi: 2.1325}
+      huge_pearl_eel: {name: "Huge Pearl Eel", rarity: HUGE, icon: END_ROD, chance: 0.5, multi: 2.9825, huge: true}
+  lagoon:
+    name: "Lagoon Egg"
+    color: "#A5D6A7"
+    icon: PARROT_SPAWN_EGG
+    prestige: 3800
+    price: 270000000
+    pets:
+      lily_frog: {name: "Lily Frog", rarity: COMMON, icon: LILY_PAD, chance: 40, multi: 1.895}
+      duckling: {name: "Duckling", rarity: UNCOMMON, icon: CHICKEN_SPAWN_EGG, chance: 25, multi: 2.04}
+      otter: {name: "Otter", rarity: RARE, icon: FOX_SPAWN_EGG, chance: 16.5, multi: 2.1875}
+      mud_crab: {name: "Mud Crab", rarity: EPIC, icon: MUD, chance: 10, multi: 2.335}
+      flamingo: {name: "Flamingo", rarity: LEGENDARY, icon: PINK_TULIP, chance: 6, multi: 2.48}
+      pelican: {name: "Pelican", rarity: MYTHIC, icon: PARROT_SPAWN_EGG, chance: 2, multi: 2.6275}
+      huge_pelican: {name: "Huge Pelican", rarity: HUGE, icon: PARROT_SPAWN_EGG, chance: 0.5, multi: 3.85, huge: true}
+  mangrove_swamp:
+    name: "Mangrove Swamp Egg"
+    color: "#8D6E63"
+    icon: ARMADILLO_SPAWN_EGG
+    prestige: 5100
+    price: 1600000000
+    pets:
+      mudskipper: {name: "Mudskipper", rarity: COMMON, icon: MANGROVE_PROPAGULE, chance: 40, multi: 2.2625}
+      fiddler_crab: {name: "Fiddler Crab", rarity: UNCOMMON, icon: MANGROVE_ROOTS, chance: 25, multi: 2.47}
+      archerfish: {name: "Archerfish", rarity: RARE, icon: ARROW, chance: 16.5, multi: 2.6775}
+      bog_turtle: {name: "Bog Turtle", rarity: EPIC, icon: MOSS_BLOCK, chance: 10, multi: 2.885}
+      swamp_witch: {name: "Swamp Witch", rarity: LEGENDARY, icon: WITCH_SPAWN_EGG, chance: 6, multi: 3.09}
+      crocodile: {name: "Crocodile", rarity: MYTHIC, icon: ARMADILLO_SPAWN_EGG, chance: 2, multi: 3.3}
+      huge_crocodile: {name: "Huge Crocodile", rarity: HUGE, icon: ARMADILLO_SPAWN_EGG, chance: 0.5, multi: 5.025, huge: true}
+  shipwreck:
+    name: "Shipwreck Egg"
+    color: "#C8A165"
+    icon: DROWNED_SPAWN_EGG
+    prestige: 6700
+    price: 7500000000
+    pets:
+      ship_rat: {name: "Ship Rat", rarity: COMMON, icon: RABBIT_SPAWN_EGG, chance: 40, multi: 2.765}
+      pirate_parrot: {name: "Pirate Parrot", rarity: UNCOMMON, icon: PARROT_SPAWN_EGG, chance: 25, multi: 3.0525}
+      skeleton_mate: {name: "Skeleton Mate", rarity: RARE, icon: SKELETON_SPAWN_EGG, chance: 16.5, multi: 3.35}
+      drowned_sailor: {name: "Drowned Sailor", rarity: EPIC, icon: DROWNED_SPAWN_EGG, chance: 10, multi: 3.625}
+      ghost_captain: {name: "Ghost Captain", rarity: LEGENDARY, icon: VEX_SPAWN_EGG, chance: 6, multi: 3.925}
+      treasure_mimic: {name: "Treasure Mimic", rarity: MYTHIC, icon: CHEST, chance: 2, multi: 4.2}
+      huge_treasure_mimic: {name: "Huge Treasure Mimic", rarity: HUGE, icon: CHEST, chance: 0.5, multi: 6.625, huge: true}
+  open_ocean:
+    name: "Open Ocean Egg"
+    color: "#2979FF"
+    icon: DOLPHIN_SPAWN_EGG
+    prestige: 8400
+    price: 42000000000
+    pets:
+      seagull: {name: "Seagull", rarity: COMMON, icon: FEATHER, chance: 40, multi: 3.45}
+      flying_fish: {name: "Flying Fish", rarity: UNCOMMON, icon: PRISMARINE_SHARD, chance: 25, multi: 3.85}
+      manta_ray: {name: "Manta Ray", rarity: RARE, icon: PHANTOM_SPAWN_EGG, chance: 16.5, multi: 4.25}
+      sea_lion: {name: "Sea Lion", rarity: EPIC, icon: WOLF_SPAWN_EGG, chance: 10, multi: 4.65}
+      orca: {name: "Orca", rarity: LEGENDARY, icon: PANDA_SPAWN_EGG, chance: 6, multi: 5.05}
+      blue_whale: {name: "Blue Whale", rarity: MYTHIC, icon: SNIFFER_SPAWN_EGG, chance: 2, multi: 5.45}
+      huge_blue_whale: {name: "Huge Blue Whale", rarity: HUGE, icon: SNIFFER_SPAWN_EGG, chance: 0.5, multi: 8.775, huge: true}
+  hurricane_seas:
+    name: "Hurricane Seas Egg"
+    color: "#90A4AE"
+    icon: BREEZE_SPAWN_EGG
+    prestige: 10000
+    price: 240000000000
+    pets:
+      gale_gull: {name: "Gale Gull", rarity: COMMON, icon: FEATHER, chance: 40, multi: 4.375}
+      hurricane_seas_thunder_eel: {name: "Thunder Eel", rarity: UNCOMMON, icon: LIGHTNING_ROD, chance: 25, multi: 4.925}
+      hurricane_seas_squall_shark: {name: "Squall Shark", rarity: RARE, icon: GRAY_DYE, chance: 16.5, multi: 5.475}
+      cyclone_ray: {name: "Cyclone Ray", rarity: EPIC, icon: WIND_CHARGE, chance: 10, multi: 6.025}
+      storm_whale: {name: "Storm Whale", rarity: LEGENDARY, icon: BREEZE_ROD, chance: 6, multi: 6.575}
+      tempest_drake: {name: "Tempest Drake", rarity: MYTHIC, icon: BREEZE_SPAWN_EGG, chance: 2, multi: 7.125}
+      huge_tempest_drake: {name: "Huge Tempest Drake", rarity: HUGE, icon: BREEZE_SPAWN_EGG, chance: 0.5, multi: 11.7, huge: true}
+  glacier_bay:
+    name: "Glacier Bay Egg"
+    color: "#B3E5FC"
+    icon: POLAR_BEAR_SPAWN_EGG
+    prestige: 13000
+    price: 980000000000
+    pets:
+      krill: {name: "Krill", rarity: COMMON, icon: PINK_DYE, chance: 40, multi: 5.625}
+      ice_fish: {name: "Ice Fish", rarity: UNCOMMON, icon: SNOWBALL, chance: 25, multi: 6.375}
+      glacier_bay_penguin: {name: "Penguin", rarity: RARE, icon: CHICKEN_SPAWN_EGG, chance: 16.5, multi: 7.125}
+      glacier_bay_walrus: {name: "Walrus", rarity: EPIC, icon: BONE, chance: 10, multi: 7.875}
+      glacier_bay_narwhal: {name: "Narwhal", rarity: LEGENDARY, icon: END_ROD, chance: 6, multi: 8.65}
+      polar_bear: {name: "Polar Bear", rarity: MYTHIC, icon: POLAR_BEAR_SPAWN_EGG, chance: 2, multi: 9.4}
+      huge_polar_bear: {name: "Huge Polar Bear", rarity: HUGE, icon: POLAR_BEAR_SPAWN_EGG, chance: 0.5, multi: 15.7, huge: true}
+  hadal_trench:
+    name: "Hadal Trench Egg"
+    color: "#37474F"
+    icon: WARDEN_SPAWN_EGG
+    prestige: 15000
+    price: 5000000000000
+    pets:
+      snailfish: {name: "Snailfish", rarity: COMMON, icon: SLIME_BALL, chance: 40, multi: 7.325}
+      amphipod: {name: "Amphipod", rarity: UNCOMMON, icon: BONE_MEAL, chance: 25, multi: 8.35}
+      sea_pig: {name: "Sea Pig", rarity: RARE, icon: PINK_DYE, chance: 16.5, multi: 9.375}
+      trench_crab: {name: "Trench Crab", rarity: EPIC, icon: DEEPSLATE, chance: 10, multi: 10.425}
+      dumbo_octopus: {name: "Dumbo Octopus", rarity: LEGENDARY, icon: INK_SAC, chance: 6, multi: 11.45}
+      trench_leviathan: {name: "Trench Leviathan", rarity: MYTHIC, icon: SCULK, chance: 2, multi: 12.5}
+      huge_trench_leviathan: {name: "Huge Trench Leviathan", rarity: HUGE, icon: SCULK, chance: 0.5, multi: 21.1, huge: true}
+
+# Pets from eggs that no longer exist -> the pet they become (same rarity, closest egg strength).
+# Players' old pets are changed the next time they join; the forge level is kept.
+retired:
+  sand_flea: cod
+  clam: salmon
+  sand_dollar: tadpole
+  sandpiper: frog
+  ghost_crab: tropical_fish
+  sandbar_seagull: turtle
+  huge_seagull: huge_turtle
+  limpet: barnacle
+  mussel: hermit_crab
+  rock_crab: starfish
+  sea_slug: sea_urchin
+  puffin: anemone
+  harbor_seal: octopus
+  huge_harbor_seal: huge_octopus
+  estuary_mudskipper: squid
+  estuary_fiddler_crab: pufferfish
+  catfish: kelp_sprite
+  heron: sea_pickle
+  river_otter: glow_squid
+  beaver: axolotl
+  huge_beaver: huge_axolotl
+  sea_lettuce: grass_shrimp
+  kelp_crab: pipefish
+  sea_hare: seahorse
+  leafy_seadragon: cuttlefish
+  garibaldi: dugong
+  sea_otter: manatee
+  huge_sea_otter: huge_manatee
+  clownfish: tube_critter
+  butterflyfish: brain_blob
+  parrotfish: bubble_buddy
+  moray_eel: fire_fan
+  reef_shark: horn_snail
+  sea_turtle: reef_dolphin
+  huge_sea_turtle: huge_reef_dolphin
+  grotto_shrimp: oyster
+  cave_crab: giant_clam
+  pearl_oyster: pearl_snail
+  glowworm: nacre_crab
+  blind_cavefish: pearl_diver
+  grotto_guardian: pearl_eel
+  huge_grotto_guardian: huge_pearl_eel
+  coconut_crab: lily_frog
+  tropical_isles_flying_fish: duckling
+  island_iguana: otter
+  macaw: mud_crab
+  manta: flamingo
+  blue_marlin: pelican
+  huge_blue_marlin: huge_pelican
+  lost_compass: mudskipper
+  bermuda_triangle_ship_rat: fiddler_crab
+  bermuda_triangle_storm_petrel: archerfish
+  phantom_gull: bog_turtle
+  vortex_wisp: swamp_witch
+  siren: crocodile
+  huge_siren: huge_crocodile
+  inkling: ship_rat
+  spined_crab: pirate_parrot
+  tentacle_eel: skeleton_mate
+  reef_kraken: drowned_sailor
+  kraken_spawn: ghost_captain
+  elder_inkfish: treasure_mimic
+  huge_elder_inkfish: huge_treasure_mimic
+  powder_monkey: seagull
+  cannon_crab: flying_fish
+  sea_dog: manta_ray
+  cursed_doubloon: sea_lion
+  pirate_captain: orca
+  ghost_galleon: blue_whale
+  huge_ghost_galleon: huge_blue_whale
+  rain_frog: krill
+  storm_petrel: ice_fish
+  thunder_eel: glacier_bay_penguin
+  gale_jelly: glacier_bay_walrus
+  squall_shark: glacier_bay_narwhal
+  tempest_serpent: polar_bear
+  huge_tempest_serpent: huge_polar_bear
+  aurora_jelly: krill
+  sky_krill: ice_fish
+  polar_moth: glacier_bay_penguin
+  starlight_seal: glacier_bay_walrus
+  northern_narwhal: glacier_bay_narwhal
+  aurora_spirit: polar_bear
+  huge_aurora_spirit: huge_polar_bear
+  ice_crab: snailfish
+  penguin: amphipod
+  walrus: sea_pig
+  narwhal: trench_crab
+  frost_jelly: dumbo_octopus
+  glacier_golem: trench_leviathan
+  huge_glacier_golem: huge_trench_leviathan
+  lanternfish: snailfish
+  vampire_squid: amphipod
+  echo_eel: sea_pig
+  ghost_shark: trench_crab
+  glass_jelly: dumbo_octopus
+  twilight_ray: trench_leviathan
+  huge_twilight_ray: huge_trench_leviathan
+  anglerfish: snailfish
+  viperfish: amphipod
+  gulper_eel: sea_pig
+  abyss_squid: trench_crab
+  sculk_crawler: dumbo_octopus
+  warden_fish: trench_leviathan
+  huge_warden_fish: huge_trench_leviathan
+  coral_polyp: snailfish
+  brain_coral: amphipod
+  fire_coral: sea_pig
+  horn_coral: trench_crab
+  bubble_coral: dumbo_octopus
+  coral_monarch: trench_leviathan
+  huge_coral_monarch: huge_trench_leviathan
+  guardian: snailfish
+  elder_guardian: amphipod
+  temple_golem: sea_pig
+  pharaoh_fish: trench_crab
+  shulker_clam: dumbo_octopus
+  trident_knight: trench_leviathan
+  huge_trident_knight: huge_trench_leviathan
+  court_herald: snailfish
+  tide_nymph: amphipod
+  sea_chariot: sea_pig
+  storm_trident: trench_crab
+  throne_guard: dumbo_octopus
+  triton: trench_leviathan
+  huge_triton: huge_trench_leviathan
+
+  # 31: the 5 top eggs were removed: their pets become the same-rarity Hadal Trench pet
+  abyss_herald: amphipod
+  abyss_leech: snailfish
+  atlantean_guard: snailfish
+  atlantean_sage: dumbo_octopus
+  comb_jelly: sea_pig
+  deep_one: sea_pig
+  ember_fish: sea_pig
+  fire_shrimp: dumbo_octopus
+  firefly_squid: trench_crab
+  glow_plankton: snailfish
+  glow_shark: dumbo_octopus
+  hippocampus: trench_crab
+  huge_inferno_kraken: huge_trench_leviathan
+  huge_leviathan: huge_trench_leviathan
+  huge_poseidons_steed: huge_trench_leviathan
+  huge_sea_king: huge_trench_leviathan
+  huge_star_whale: huge_trench_leviathan
+  inferno_kraken: trench_leviathan
+  kraken: trench_crab
+  lantern_fish: amphipod
+  lava_eel: trench_crab
+  leviathan: dumbo_octopus
+  leviathan_spawn: dumbo_octopus
+  leviathans_throne_leviathan: trench_leviathan
+  magma_crab: snailfish
+  merfolk_scout: amphipod
+  orichalcum_crab: sea_pig
+  poseidons_steed: trench_leviathan
+  primordial_whale: trench_crab
+  sea_king: trench_leviathan
+  star_whale: trench_leviathan
+  throne_wyrm: snailfish
+  vent_worm: amphipod
+  void_kraken: sea_pig
+  void_ray: amphipod

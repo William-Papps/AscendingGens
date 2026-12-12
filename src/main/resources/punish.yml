@@ -1,0 +1,116 @@
+# =========================================================
+#          ABYSSAL GENS - Punishment categories (33B)
+# Staff punish from /staff -> a player -> Punish. Each category counts the player's offenses
+# separately and gives the NEXT step of its ladder. Past the last step, the last step repeats.
+#
+#   action:   WARN, KICK, MUTE or BAN
+#   duration: for MUTE and BAN, e.g. 30m, 2h, 1d, 7d, 2w, 1mo, or perm. Leave it out for WARN and KICK.
+#
+# The staff member still needs the LuckPerms node for the action itself:
+#   warn/kick/mute -> abyssalgens.staff.warn/kick/mute, bans up to max-tempban -> abyssalgens.staff.tempban,
+#   longer/perm -> abyssalgens.staff.ban. Opening the punish menu needs abyssalgens.staff.punish.
+# Change this file, then /abyss reload.
+# =========================================================
+
+# Bumped when this file's layout changes. An older punish.yml is backed up and replaced automatically.
+version: 1
+
+# Offenses older than this many days stop counting towards the ladder. 0 = they count forever.
+forget-after-days: 90
+
+categories:
+  chat_abuse:
+    name: "Chat Abuse"
+    icon: WRITABLE_BOOK
+    color: "#FFB74D"
+    description: "Spam, caps, flooding or offensive language."
+    reason: "Chat abuse"
+    steps:
+      - {action: WARN}
+      - {action: MUTE, duration: 30m}
+      - {action: MUTE, duration: 2h}
+      - {action: MUTE, duration: 1d}
+      - {action: MUTE, duration: 7d}
+
+  staff_disrespect:
+    name: "Staff Disrespect"
+    icon: IRON_HELMET
+    color: "#FF8A80"
+    description: "Insulting, arguing with or ignoring staff."
+    reason: "Disrespecting staff"
+    steps:
+      - {action: WARN}
+      - {action: MUTE, duration: 1h}
+      - {action: MUTE, duration: 1d}
+      - {action: BAN, duration: 1d}
+      - {action: BAN, duration: 7d}
+
+  harassment:
+    name: "Harassment"
+    icon: POINTED_DRIPSTONE
+    color: "#FF5252"
+    description: "Targeting, threatening or bullying another player."
+    reason: "Harassment"
+    steps:
+      - {action: MUTE, duration: 2h}
+      - {action: MUTE, duration: 1d}
+      - {action: BAN, duration: 3d}
+      - {action: BAN, duration: 14d}
+
+  advertising:
+    name: "Advertising"
+    icon: OAK_SIGN
+    color: "#FFD54F"
+    description: "Posting other servers, links or IPs."
+    reason: "Advertising"
+    steps:
+      - {action: MUTE, duration: 1h}
+      - {action: MUTE, duration: 1d}
+      - {action: BAN, duration: 7d}
+      - {action: BAN, duration: perm}
+
+  inappropriate:
+    name: "Inappropriate Content"
+    icon: PAINTING
+    color: "#CE93D8"
+    description: "Inappropriate names, builds, skins or items."
+    reason: "Inappropriate content"
+    steps:
+      - {action: WARN}
+      - {action: KICK}
+      - {action: BAN, duration: 1d}
+      - {action: BAN, duration: 7d}
+
+  scamming:
+    name: "Scamming"
+    icon: GOLD_NUGGET
+    color: "#FFC400"
+    description: "Scamming in trades, the AH or /pay."
+    reason: "Scamming"
+    steps:
+      - {action: BAN, duration: 3d}
+      - {action: BAN, duration: 14d}
+      - {action: BAN, duration: perm}
+
+  bug_abuse:
+    name: "Bug Abuse"
+    icon: SPIDER_EYE
+    color: "#80CBC4"
+    description: "Using a bug or exploit instead of reporting it."
+    reason: "Abusing a bug"
+    steps:
+      - {action: WARN}
+      - {action: BAN, duration: 3d}
+      - {action: BAN, duration: 14d}
+      - {action: BAN, duration: perm}
+
+  cheating:
+    name: "Cheating"
+    icon: DIAMOND_SWORD
+    color: "#FF1744"
+    description: "Hacked clients, X-ray, autoclickers or macros."
+    reason: "Cheating"
+    steps:
+      - {action: BAN, duration: 7d}
+      - {action: BAN, duration: 30d}
+      - {action: BAN, duration: perm}

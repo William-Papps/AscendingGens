@@ -1,0 +1,166 @@
+package com.abyssalgens.gameplay;
+
+import com.abyssalgens.AbyssalGens;
+import com.abyssalgens.currency.Reward;
+import com.abyssalgens.data.PlayerData;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Every global multiplier (prestige, rank, pets, gamepasses, boosters ...). All sources MULTIPLY together:
+ * x2 prestige and x3 rank = x6. Omnitool enchant/perk boosts multiply on top of this (see RewardEngine).
+ * Later systems register themselves with {@link #register(Source)}.
+ */
+public final class Multipliers {
+
+    /** One named source. Return 1 when it gives nothing for that reward. */
+    public interface Source {
+        String name();
+        double get(PlayerData data, Reward reward);
+    }
+
+    private final AbyssalGens plugin;
+    private final List<Source> sources = new ArrayList<>();
+
+    public Multipliers(AbyssalGens plugin) {
+        this.plugin = plugin;
+        register(new Source() {
+            @Override public String name() { return "Prestige"; }
+            @Override public double get(PlayerData data, Reward reward) {
+                if (reward == Reward.CREDITS || reward == Reward.SHARDS) return 1;
+                return plugin.leveling().prestigeMultiplier(data.prestige());
+            }
+        });
+        register(new Source() {
+            @Override public String name() { return "Admin"; }
+            @Override public double get(PlayerData data, Reward reward) { return data.adminMulti(reward); }
+        });
+        register(new Source() {
+            @Override public String name() { return "Permissions"; }
+            @Override public double get(PlayerData data, Reward reward) { return nodeMulti(data, reward); }
+        });
+    }
+
+    // ------------------------------------------------------------------ permission multis
+
+    /** The node prefix: abyssalgens.multi.<money|tokens|pearls|xp|shards|all>.<multi>, e.g. abyssalgens.multi.money.2 or .1.5 */
+    public static final String NODE = "abyssalgens.multi.";
+
+    private record NodeCache(double[] multis, long at) {}
+    private final Map<java.util.UUID, NodeCache> nodeCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The multi from LuckPerms permissions (online players only): the highest abyssalgens.multi.<type>.<n> set true,
+     * or abyssalgens.multi.all.<n> if that's higher. 1 when there's none. Read every 2 seconds at most.
+     */
+    public double nodeMulti(PlayerData data, Reward reward) {
+        org.bukkit.entity.Player p = org.bukkit.Bukkit.getPlayer(data.uuid());
+        if (p == null) return 1;
+        long now = System.currentTimeMillis();
+        NodeCache c = nodeCache.get(p.getUniqueId());
+        if (c == null || now - c.at() > 2000) {
+            c = new NodeCache(scan(p), now);
+            nodeCache.put(p.getUniqueId(), c);
+        }
+        return c.multis()[reward.ordinal()];
+    }
+
+    /** Forget a player's permission multis (on quit). */
+    public void forgetNodes(java.util.UUID id) { nodeCache.remove(id); }
+
+    /** Every abyssalgens.multi node the player has set to true, the highest per reward (1 = none). */
+    public static double[] scan(org.bukkit.permissions.Permissible p) {
+        double[] out = new double[Reward.values().length];
+        java.util.Arrays.fill(out, 1);
+        double all = 1;
+        for (org.bukkit.permissions.PermissionAttachmentInfo info : p.getEffectivePermissions()) {
+            if (!info.getValue()) continue;
+            String perm = info.getPermission().toLowerCase(java.util.Locale.ROOT);
+            if (!perm.startsWith(NODE)) continue;
+            String rest = perm.substring(NODE.length());
+            int dot = rest.indexOf('.');
+            if (dot <= 0) continue;
+            double v;
+            try {
+                v = Double.parseDouble(rest.substring(dot + 1));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (!(v > 0) || Double.isInfinite(v)) continue;
+            v = Math.min(v, 1_000_000);
+            String type = rest.substring(0, dot);
+            if (type.equals("all")) { all = Math.max(all, v); continue; }
+            Reward r = switch (type) {
+                case "money" -> Reward.MONEY;
+                case "tokens", "token" -> Reward.TOKENS;
+                case "pearls", "pearl" -> Reward.PEARLS;
+                case "xp" -> Reward.XP;
+                case "shards", "shard" -> Reward.SHARDS;
+                default -> null;
+            };
+            if (r != null) out[r.ordinal()] = Math.max(out[r.ordinal()], v);
+        }
+        for (Reward r : new Reward[]{Reward.MONEY, Reward.TOKENS, Reward.PEARLS, Reward.XP, Reward.SHARDS}) {
+            out[r.ordinal()] = Math.max(out[r.ordinal()], all);
+        }
+        return out;
+    }
+
+    public void register(Source source) {
+        sources.add(source);
+    }
+
+    public List<Source> sources() {
+        return Collections.unmodifiableList(sources);
+    }
+
+    /** How long a player's totals are reused (ticks). Purchases show up within this time. */
+    private static final int CACHE_TICKS = 10;
+
+    /** Per player: every reward's total, worked out at tick `at`. */
+    private static final class Cached {
+        final double[] totals = new double[Reward.values().length];
+        int at;
+        boolean filled; // false until the first compute (Integer.MIN_VALUE as "never" overflowed in now - at)
+    }
+
+    private final Map<PlayerData, Cached> cache = new java.util.WeakHashMap<>();
+
+    /**
+     * Product of every source for this reward. Rewards, the sidebar and the tab list ask for this many
+     * times a second, so the totals are worked out at most once every half a second per player.
+     */
+    public double total(PlayerData data, Reward reward) {
+        if (!org.bukkit.Bukkit.isPrimaryThread()) return compute(data, reward);
+        int now = org.bukkit.Bukkit.getCurrentTick();
+        Cached c = cache.computeIfAbsent(data, d -> new Cached());
+        if (!c.filled || now - c.at >= CACHE_TICKS || now < c.at) {
+            for (Reward r : Reward.values()) c.totals[r.ordinal()] = compute(data, r);
+            c.at = now;
+            c.filled = true;
+        }
+        return c.totals[reward.ordinal()];
+    }
+
+    /** Forget a player's cached totals (after a purchase, so the new multi shows at once). */
+    public void invalidate(PlayerData data) {
+        cache.remove(data);
+    }
+
+    private double compute(PlayerData data, Reward reward) {
+        double m = 1;
+        for (Source s : sources) m *= Math.max(0, s.get(data, reward));
+        return m;
+    }
+
+    /** Each source's value for this reward, in order (for /multi). */
+    public Map<String, Double> breakdown(PlayerData data, Reward reward) {
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (Source s : sources) out.put(s.name(), s.get(data, reward));
+        return out;
+    }
+}
