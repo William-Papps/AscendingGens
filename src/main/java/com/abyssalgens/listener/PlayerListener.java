@@ -44,13 +44,15 @@ public final class PlayerListener implements Listener {
         // Economy overhaul (v24): generator slots from prestige follow the new curve, and every old enchant level is
         // refunded at its old price (the enchant list was rebuilt). Runs once per player.
         boolean economyMigration = data.economyVersion() < plugin.enchants().migrationVersion();
+        // AscendingGens onboarding: a brand-new player has nothing to migrate, so no "update" notices for them
+        boolean returning = data.starterGiven();
         if (economyMigration) {
             int legacySlots = plugin.leveling().legacyGenSlotsFor(data.prestige());
             int newSlots = plugin.leveling().genSlotsFor(data.prestige());
             data.genSlotsMax(Math.max(0, data.genSlotsMax() - legacySlots + newSlots));
         }
         double economyRefund = plugin.enchants().migrateEconomy(data);
-        if (economyMigration) {
+        if (economyMigration && returning) {
             org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (!player.isOnline()) return;
                 com.abyssalgens.util.Text.send(plugin, player, "<gradient:#7DF0C4:#B388FF><bold>ECONOMY UPDATE</bold></gradient> "
@@ -81,7 +83,10 @@ public final class PlayerListener implements Listener {
                 var tier = plugin.islands().settings().tier(1);
                 plugin.islands().give(player, tier, amount);
                 com.abyssalgens.util.Text.send(plugin, player, "<green>Welcome! <gray>Here are <white>" + amount + "x "
-                        + tier.name() + "<gray> to get you started. Place them on your island: <white>/is");
+                        + tier.name() + "<gray> to get you started.");
+                com.abyssalgens.util.Text.send(plugin, player, "<gray>Next: <white><click:suggest_command:/domain create >/domain create <name></click>"
+                        + "<gray>, place them there, then mine at <white><click:run_command:/mine>/mine</click><gray> with your Omnitool. "
+                        + "Full bar? <white>/prestige<gray>. Everything else: <white>/ascend");
             }, 40L);
         }
     }

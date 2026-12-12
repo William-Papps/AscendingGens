@@ -102,6 +102,19 @@ public final class Techniques implements Listener {
 
     public void start() { plugin.profiles().register(MASTERY); }
 
+    /** Server-wide since start: activations (procs that trigger a technique) and animations actually played. */
+    private final Map<String, Long> activationCount = new java.util.concurrent.ConcurrentHashMap<>(), playCount = new java.util.concurrent.ConcurrentHashMap<>();
+    private final long since = System.currentTimeMillis();
+
+    /** technique id -> {activations, animations played} since the server started (admin diagnostics). */
+    public Map<String, long[]> stats() {
+        Map<String, long[]> out = new java.util.TreeMap<>();
+        for (String id : byId.keySet()) out.put(id, new long[]{activationCount.getOrDefault(id, 0L), playCount.getOrDefault(id, 0L)});
+        return out;
+    }
+
+    public long statsSince() { return since; }
+
     public Technique technique(String id) { return byId.get(id); }
 
     public long mastery(java.util.UUID player, String technique) {
@@ -138,6 +151,7 @@ public final class Techniques implements Listener {
         if (!triggers.isEmpty() && plugin.profiles() != null) {
             Map<String, Long> m = plugin.profiles().state(player.getUniqueId(), MASTERY);
             for (TechniqueThrottle.Trigger t : triggers) {
+                activationCount.merge(t.technique().id(), 1L, Long::sum);
                 long before = m.getOrDefault(t.technique().id(), 0L);
                 m.put(t.technique().id(), before + 1);
                 if (stage(before + 1) > stage(before)) evolved(player, t.technique(), stage(before + 1));
@@ -146,6 +160,7 @@ public final class Techniques implements Listener {
         }
         TechniqueThrottle.Trigger chosen = throttle.choose(player.getUniqueId(), triggers, Bukkit.getCurrentTick());
         if (chosen == null) return;
+        playCount.merge(chosen.technique().id(), 1L, Long::sum);
         Location target = center != null ? center : player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(3));
         Fired f = source.get(chosen.technique());
         play(new TechniqueCast(chosen.technique(), player, target, player.getLocation().getDirection(), f.magnitude(),

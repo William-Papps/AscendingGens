@@ -51,6 +51,9 @@ public final class ProfileStore {
 
     public boolean isLoaded(UUID id) { return loaded.containsKey(id); }
 
+    /** Diagnostics: {profiles in memory, profiles with unsaved changes}. */
+    public int[] counts() { return new int[]{loaded.size(), (int) dirty.values().stream().filter(Boolean::booleanValue).count()}; }
+
     /** The player's state for a component (loads the profile if needed, e.g. for an offline player). */
     @SuppressWarnings("unchecked")
     public <S> S state(UUID id, ProfileComponent<S> component) {

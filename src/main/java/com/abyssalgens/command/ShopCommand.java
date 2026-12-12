@@ -94,12 +94,18 @@ public final class ShopCommand implements TabExecutor {
             case "", "collector" -> {
                 var island = islands.islandOf(player.getUniqueId());
                 double money = island == null ? 0 : islands.sell(island, data, 0);
+                // AscendingGens onboarding: drops picked up from your own generators sell with plain /sell for everyone
+                // (the tutorial and generators.yml say so; a new player has no Pearls for a Sell Wand yet).
+                // config.yml sell.inventory-for-everyone: false restores the old rule (inventory only with a rank perk).
+                if (mode.isEmpty() && plugin.getConfig().getBoolean("sell.inventory-for-everyone", true)) {
+                    money += islands.drops().sellInventory(player, data, 1);
+                }
                 boolean inInventory = hasDrops(player);
                 if (money <= 0) {
                     Text.send(plugin, player, "<red>Your Collector is empty." + tip(player, inInventory));
                     return;
                 }
-                Text.send(plugin, player, "<gray>Sold your Collector for " + money$ + com.abyssalgens.util.Format.compact(money) + "<gray>."
+                Text.send(plugin, player, "<gray>Sold your drops for " + money$ + com.abyssalgens.util.Format.compact(money) + "<gray>."
                         + tip(player, inInventory));
                 player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.1f);
             }

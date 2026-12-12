@@ -251,6 +251,22 @@ public final class E2E {
             v.put("drops", (double) items);
             return items > 0 || cur(Currency.MONEY) > v.get("money_before_gens") ? null : "no drops and no auto-sale near the stack";
         });
+        step("generators: walk over the drops and /sell (what the tutorial says)", () -> {
+            Island is = ag.islands().islandOf(id);
+            GenStack s = is.gens().iterator().next();
+            go(new Location(p.getWorld(), s.x() + 0.5, s.y() + 1.1, s.z() + 0.5));
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                long held = 0;
+                for (var it : p.getInventory().getContents()) if (it != null && ag.islands().drops().tierOf(it) > 0) held += it.getAmount();
+                v.put("drops_held", (double) held);
+                v.put("money_before_sell", cur(Currency.MONEY));
+                p.performCommand("sell");
+            }, 40L);
+        }, 60, () -> {
+            if (v.getOrDefault("drops_held", 0.0) == 0) return "no drops were picked up";
+            return gt("money from /sell", v.get("money_before_sell"), cur(Currency.MONEY));
+        });
+
         // ---- mining, techniques
         step("mining: go to the mine", () -> { holdTool(); go(regionTop("mine")); }, 40,
                 () -> ag.gameplay().in("mine", p.getLocation().getBlock().getRelative(0, -1, 0)) ? null : "not above the mine");
