@@ -559,18 +559,38 @@ public final class SpawnBuilder {
             set(x, FLOOR, z, pick(x, FLOOR, z, Material.DIRT_PATH, 60, Material.COARSE_DIRT, 25, Material.GRAVEL, 15));
             return;
         }
-        double hill = r - 128 - 8 * noise.noise(x / 25.0, z / 25.0, 71);
+        // rice terraces (梯田) rising in rings around the field: four blocks deep, three high, mossy retaining walls,
+        // flooded paddies on every other level; above them the slopes go on to natural peaks (was bare dirt hills)
+        double hill = r - 134 - 5 * noise.noise(x / 25.0, z / 25.0, 71);
         if (hill > 0) {
-            int top = FLOOR + (int) Math.min(46, hill * 1.1 + 3 * noise.noise(x / 8.0, z / 8.0, 73));
-            for (int y = FLOOR; y <= top; y++) {
-                set(x, y, z, y == top ? Material.GRASS_BLOCK : y > top - 3 ? Material.DIRT
-                        : pick(x, y, z, Material.STONE, 60, Material.ANDESITE, 20, Material.TUFF, 20));
+            int level = (int) (hill / 4);
+            double frac = hill - level * 4;
+            if (level < 6) {
+                int top = FLOOR + 3 * level;
+                for (int y = FLOOR; y < top; y++) set(x, y, z, frac < 1 && y >= top - 3
+                        ? pick(x, y, z, Material.MOSSY_STONE_BRICKS, 55, Material.STONE_BRICKS, 25, Material.MOSSY_COBBLESTONE, 20)
+                        : rock(x, y, z, false));
+                boolean paddy = level % 2 == 1 && frac >= 1.2 && frac < 3.4;
+                if (paddy) {
+                    set(x, top - 1, z, Material.CLAY);
+                    set(x, top, z, Material.WATER);
+                    if (rnd(x, top + 1, z) < 0.06) set(x, top + 1, z, Material.LILY_PAD);
+                } else {
+                    set(x, top, z, level == 0 ? Material.GRASS_BLOCK : frac < 1 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
+                    if (frac >= 1 && rnd(x, top + 1, z) < 0.18) set(x, top + 1, z, Material.SHORT_GRASS);
+                }
+                return;
             }
-            if (top > FLOOR) meadowPlant(x, top + 1, z);
+            double over = hill - 24;
+            int top = FLOOR + 18 + (int) Math.min(48, over * 2.2 + 4 * noise.noise(x / 8.0, z / 8.0, 73));
+            for (int y = FLOOR; y <= top; y++) {
+                set(x, y, z, y == top && over < 12 ? Material.GRASS_BLOCK : rock(x, y, z, false));
+            }
+            if (over < 12) meadowPlant(x, top + 1, z);
             return;
         }
         // meadow
-        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 75) > 0.55 ? Material.PODZOL : Material.GRASS_BLOCK);
+        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 75) > 0.55 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
         meadowPlant(x, FLOOR + 1, z);
     }
 
@@ -1177,6 +1197,13 @@ public final class SpawnBuilder {
         zoneJobs(rng, mineUsed, 10, 12, this::mineDecoSpot, (x, z, r) -> stoneLantern(x, z));
 
         // ---- 14B: Farm zone: barn, windmill, trees, hay and lantern posts ----
+        // the harvest pavilion over the well where players arrive, and paifang gates where the paths leave the field
+        jobs.add(() -> architecture().pavilion(FX, FZ, FLOOR, 4, 6, com.ascendinggens.world.Architecture.CELESTIAL));
+        for (int[] dir : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int e = (int) Math.round(farmEdge(FX + dir[0] * 100, FZ + dir[1] * 100)) + 3;
+            int gx = FX + dir[0] * e, gz = FZ + dir[1] * e;
+            jobs.add(() -> architecture().paifang(gx, gz, dir[0] == 0, FLOOR, 3, 7, com.ascendinggens.world.Architecture.CELESTIAL));
+        }
         jobs.add(() -> barn(FX, FZ - 124));
         jobs.add(() -> windmill(FX + 124, FZ));
         jobs.add(() -> barn(FX, FZ + 124));

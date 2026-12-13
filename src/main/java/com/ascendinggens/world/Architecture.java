@@ -193,6 +193,27 @@ public final class Architecture {
     }
 
     /**
+     * An open pavilion (亭): columns on plinths at the corners and on a bay grid, a beam ring, brackets and a roof, no
+     * walls (a well house, a rest stop, a lookout). Returns the roof's ridge y.
+     */
+    public int pavilion(int cx, int cz, int y, int half, int height, Palette pal) {
+        int x0 = cx - half, x1 = cx + half, z0 = cz - half, z1 = cz + half;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean ex = x == x0 || x == x1, ez = z == z0 || z == z1;
+            if (!ex && !ez) continue;
+            boolean post = ex && ez;          // corner columns only: the sides stay open to the view
+            if (post) {
+                p.set(x, y, z, Material.CHISELED_STONE_BRICKS);
+                for (int k = 1; k <= height; k++) p.set(x, y + k, z, pal.column());
+            }
+            p.set(x, y + height + 1, z, pal.beam());
+            p.set(x, y + height + 2, z, pal.beamPaint());
+        }
+        brackets(x0 - 1, z0 - 1, x1 + 1, z1 + 1, y + height + 2, pal);
+        return roof(cx, cz, y + height + 3, half + 2, half + 2, 0, pal);
+    }
+
+    /**
      * A paifang (牌坊): a ceremonial gateway over a path, two columns on plinths, a double lintel with a gold name
      * plaque and a small hip-and-gable roof with flying corners. spansX: the gate spans x (the path runs along z);
      * otherwise it spans z (the path runs along x), built through an axis-swapped placer.
