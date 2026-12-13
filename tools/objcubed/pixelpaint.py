@@ -148,6 +148,34 @@ class Atlas:
         elif detail == "groove" and h >= 4:
             for i in range(w):
                 self._px(x + i, y + h // 2, m.deep)
+        elif detail == "lamellar" and h >= 4:
+            # rows of small overlapping scales, two texels tall: a lit top edge, a staggered seam every 3 texels
+            for j in range(1, h - 1):
+                row, top = (j - 1) // 2, (j - 1) % 2 == 0
+                for i in range(w):
+                    # calm: a light top edge per row, base below, one shade seam per scale on the lower row only
+                    if top:
+                        c = m.light
+                    else:
+                        c = m.shade if (i + 2 * (row % 2)) % 4 == 3 else m.base
+                    self._px(x + i, y + j, c)
+        elif detail == "talisman" and m.accent:
+            # paper charm: a vertical ink stroke with breaks and a square seal near the foot
+            ink = m.accent
+            if w >= 3:
+                for j in range(1, max(2, h - 3)):
+                    if j % 3 != 0:
+                        self._px(cx, y + j, ink)
+            if w >= 3 and h >= 5:
+                for i in (-1, 0, 1):
+                    for j in (h - 3, h - 2):
+                        self._px(cx + i, y + j, ink)
+        elif detail == "cloud" and m.accent and w >= 5 and h >= 4:
+            # an incised cloud scroll: a small curl and a tail
+            pts = [(1, 1), (2, 1), (3, 1), (3, 2), (2, 2), (1, 3), (2, 3), (3, 3), (4, 3)]
+            for (i, j) in pts:
+                if i < w - 1 and j < h - 1:
+                    self._px(x + i, y + j, m.accent)
 
     def paint(self, rects: dict, m: Material, trim: Material | None = None, detail: str | None = None,
               faces=FACES, cap: Material | None = None):

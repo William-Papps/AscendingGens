@@ -23,10 +23,12 @@ OVERLAY = "objcubed_75"
 # layer texture then carries only that piece's geometry instead of the whole set's. The helmet is not an obj^3 piece:
 # it becomes a vanilla item model worn on the head (item_model.py), which renders far cheaper.
 PIECES = ["chestplate", "leggings", "boots"]
-SET_NAMES = ["divine_ascendant_1"]
-SET_MODELS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1.bbmodel"}
+SET_NAMES = ["divine_ascendant_1", "jade_talisman_1"]
+SET_MODELS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1.bbmodel",
+              "jade_talisman_1": "art/jade-talisman/model/jade_talisman_1.bbmodel"}
 # optional animated helmet texture strips (written by the set's build script), played with a .mcmeta
-HELMET_ANIMATIONS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1_helmet_anim.png"}
+HELMET_ANIMATIONS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1_helmet_anim.png",
+                     "jade_talisman_1": "art/jade-talisman/model/jade_talisman_1_helmet_anim.png"}
 SETS = [{"bbmodel": f"build/objcubed-pieces/{n}_{p}.bbmodel", "name": n, "pieces": [p]} for n in SET_NAMES for p in PIECES]
 
 

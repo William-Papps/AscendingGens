@@ -19,9 +19,11 @@ not for armour.
 
 ## How a set is made
 
-1. **Geometry** in a Python build script with `tools/objcubed/bbmodel.py`, which writes an ordinary editable Blockbench
-   project (`art/<set>/model/<set>.bbmodel`) with bone groups at the vanilla joints and obj³ body-part tags.
-   Conventions: `tools/objcubed/README.md`.
+1. **Geometry** in a Python build script using `tools/objcubed/setkit.py` (`SetBuilder`: the nine bones at the
+   vanilla joints, mirrored pieces, arc plates, discs, face culling, budget check, per-piece staging) over
+   `bbmodel.py`, which writes an ordinary editable Blockbench project (`art/<set>/model/<set>.bbmodel`) with obj³
+   body-part tags. Example: `art/jade-talisman/model/build_jade_talisman_1.py`. Conventions: `tools/objcubed/README.md`.
+   Register the set in `SET_NAMES`, `SET_MODELS` (and `HELMET_ANIMATIONS`) in `build_equipment.py`.
 2. **UVs and texture**: `tools/objcubed/pixelpaint.py` gives every face its own atlas rectangle and paints it from the
    set's materials (rim, light, base, shade, deep; trims; faceted emissive crystals). Mirrored pieces share rectangles.
 3. **Inspect** in Blockbench: `node tools/objcubed/bbview.mjs <out-dir> <model.bbmodel>` captures textured and solid
@@ -61,6 +63,7 @@ The obj³ cost grows linearly with the number of armour layers. Each layer carri
 | DA1 chestplate, obj³ (70 layers) | +2.4 to +4.5 ms |
 | DA1 leggings + boots, obj³ (30 layers) | +0.9 ms |
 | **DA1 full set (current)** | **+4.7 ms (~0.23 ms per visible wearer)** |
+| **Jade Talisman I full set (67 obj³ layers)** | **+2.4 ms (~0.12 ms per visible wearer)** |
 
 Budget for new sets: ≤ ~280 faces on the busiest body box (body/torso), ≤ ~150 per limb. `bbmodel.cull_hidden()`
 removes buried faces automatically; `hide=(...)` in the build scripts removes faces that are covered in every pose.
