@@ -6,7 +6,9 @@ session that will replace every placeholder. Read with:
 * [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) — per-system status and what was checked in-game.
 * [`ASSET_SPECIFICATION.md`](ASSET_SPECIFICATION.md) — every asset ID: purpose, size, format, placeholder, status.
 * [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md) — the approved design and identity ("From Mortal to Divine").
-* [`DEPLOYMENT.md`](DEPLOYMENT.md), [`../dev/README.md`](../dev/README.md) — running it.
+* [`DEPLOYMENT.md`](DEPLOYMENT.md), [`OPERATIONS.md`](OPERATIONS.md), [`../dev/README.md`](../dev/README.md) — running it.
+* [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), [`TECHNICAL_READINESS_REPORT.md`](TECHNICAL_READINESS_REPORT.md) — the QA pass
+  (2026-12-13): what every system does for a player, measurements, open issues.
 
 ## 1. Status in one table
 
@@ -105,8 +107,13 @@ wide × (114 + 18 × rows) tall), and the slot maps are listed per system in the
 | `domain` | `generator [tier] [amount]` (place a stack on your Domain) |
 | `essence` | `give [n]` |
 | `interface` | `cultivation`, `dao`, `mutations`, `hub`, `constellations`, `techniques`, `collection`, `bloodlines`, `companions`, `artefacts` |
-| `profile` | `apply <early\|mid\|end\|reset>` — become an early / mid / endgame player in one command |
+| `profile` | `apply <new\|early\|mid\|late\|end\|complete\|reset>`: become a new / early / mid / late / endgame player, or one with **every collectible owned and maxed** (`complete`), in one command |
 | `fx` | `formation` |
+
+The six interaction enchants added in the QA pass (Verdant Pulse, Spirit Catalyst, Spirit Bond, Rune Attunement,
+Still Water, Siren's Charm) and the hoe/rod ultimates have **no technique animation yet**: candidates for new
+`technique.<id>.*` assets (register them in `techniques.yml` with a `sequence`, then add the IDs to `assets.yml` and the
+specification).
 
 Techniques: `qi_gathering`, `thunder_palm`, `wind_slash`, `golden_lotus`, `dragons_descent` (code) and
 `phantom_step`, `spirit_touch`, `moon_tide`, `spirit_wolves`, `heavenly_storm`, `eternal_blossom`, `jade_fortune`,
@@ -128,6 +135,14 @@ py dev\devenv.py shot dragon
 ```
 
 Full command list in `dev/README.md`. Screenshots land in `run/shots/`.
+
+**One command for the whole visual review:** `py dev\devenv.py tour complete` opens and screenshots every menu (the 11
+AscendingGens menus and 14 inherited ones) and plays and screenshots every technique at its last evolution stage, the
+breakthrough and a tribulation, with an index (`run/shots/tour-index.md`) giving the in-game command for each. After
+replacing art, run it again and compare.
+
+Testing the game itself: `py dev\devenv.py e2e loop` (28 gameplay steps through the real paths), `e2e verify` after a
+relog or restart, `bots <n>` with `e2e multi` / `e2e load` (see `dev/README.md`).
 
 ## 9. Remaining visual work
 

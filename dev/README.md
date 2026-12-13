@@ -80,6 +80,30 @@ py dev\devenv.py e2e crashcheck # ... and after a restart checks the upgrade and
 
 Exit code 0 when every step passed. The loop resets the test player to a new profile first (dev data only).
 
+## Bots, multiplayer and load tests
+
+`dev/bots` holds dev-only Mineflayer bots (`npm install` there once; Mineflayer 4.39 supports 1.21.11). They only
+connect to the local dev server and just stay online: the server-side harness drives them through the real paths.
+
+```powershell
+py dev\devenv.py bots 9          # whitelists Bot01..Bot09 and starts them (events: run\bots.log); `bots stop` ends them
+py dev\devenv.py e2e multi       # isolation, permissions, Domain privacy, /pay, concurrent purchases, disconnects
+py dev\devenv.py e2e load 60 8   # every online player mines 8 actions/s for 60 s; prints tick times and heap
+py dev\devenv.py e2e genload 1000  # 1,000 generator stacks on the test player's Domain; tick time with the owner away
+```
+
+The dev server allows 120 players. Measured results: `docs/TECHNICAL_READINESS_REPORT.md`.
+
+## Visual tour (for the visual workflow)
+
+```powershell
+py dev\devenv.py tour complete   # every menu + every technique at its last evolution stage + breakthrough + tribulation
+```
+
+Writes `run\shots\tour-*.png` and `run\shots\tour-index.md` (each screenshot with the in-game command to see it live).
+Profiles: `/showroom profile apply new|early|mid|late|end|complete|reset` (`complete` = every collectible owned and
+maxed, milestones left unclaimed).
+
 ## Resource pack
 
 `py dev\devenv.py packserve` serves `resourcepack\` on `http://127.0.0.1:8765/`. To test the pack the way players get it,

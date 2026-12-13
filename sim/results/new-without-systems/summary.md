@@ -6,9 +6,9 @@ Config: `src/main/resources` (new prestige curve). 10 seeds per archetype, media
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Casual (1.5h/day, F2P) | 5 | 16 | 36 | 101 <sub>(77-82)</sub> | 149 <sub>(128-136)</sub> | 214 <sub>(168-198)</sub> | 269 <sub>(217-257)</sub> | 312 <sub>(263-308)</sub> | 363 <sub>(296-367)</sub> | 402 <sub>(336-412)</sub> | 443 <sub>(387-458)</sub> | 484 <sub>(424-503)</sub> | 529 <sub>(472-554)</sub> | 567 <sub>(515-601)</sub> |
-| Regular / active (4h + 4h AFK, F2P) | 43 <sub>(39-54)</sub> | 279 <sub>(265-293)</sub> | 479 <sub>(443-451)</sub> | 794 | 1.37K | 1.89K | 2.44K | 2.98K <sub>(2.86K-2.94K)</sub> | 3.54K <sub>(3.39K-3.48K)</sub> | 4.07K <sub>(3.82K-4.06K)</sub> | 4.61K <sub>(4.32K-4.63K)</sub> | 5.1K <sub>(4.78K-5.26K)</sub> | 6.23K <sub>(5.38K-6.53K)</sub> | 7.17K <sub>(6.51K-7.59K)</sub> |
-| Competitive (8h + 10h AFK, F2P) | 330 | 869 | 2.3K | 3.6K <sub>(3.27K-3.51K)</sub> | 4.69K <sub>(4.43K-4.72K)</sub> | 6.48K <sub>(5.99K-6.5K)</sub> | 8.69K <sub>(8K-8.82K)</sub> | 10.45K <sub>(9.72K-10.72K)</sub> | 13.18K <sub>(11.75K-13.94K)</sub> | 18.36K <sub>(16.2K-19.52K)</sub> | 24.15K <sub>(21.3K-26.63K)</sub> | 31.79K <sub>(27.7K-34.01K)</sub> | 39.6K <sub>(34.73K-41.94K)</sub> | 47.09K <sub>(42.67K-49.42K)</sub> |
+| Casual (1.5h/day, F2P) | 5 <sub>(5-6)</sub> | 16 <sub>(12-15)</sub> | 36 <sub>(24-40)</sub> | 89 <sub>(64-94)</sub> | 128 <sub>(110-154)</sub> | 167 <sub>(145-211)</sub> | 214 <sub>(199-271)</sub> | 271 <sub>(247-319)</sub> | 319 <sub>(291-368)</sub> | 367 <sub>(332-408)</sub> | 408 <sub>(373-450)</sub> | 452 <sub>(407-496)</sub> | 498 <sub>(441-546)</sub> | 544 <sub>(485-589)</sub> |
+| Regular / active (4h + 4h AFK, F2P) | 44 | 284 <sub>(250-267)</sub> | 454 <sub>(406-428)</sub> | 740 <sub>(551-628)</sub> | 1.2K <sub>(854-1.12K)</sub> | 1.74K <sub>(1.32K-1.74K)</sub> | 2.29K <sub>(1.94K-2.36K)</sub> | 2.82K <sub>(2.57K-2.95K)</sub> | 3.34K <sub>(3.15K-3.52K)</sub> | 3.83K <sub>(3.68K-4K)</sub> | 4.38K <sub>(4.16K-4.55K)</sub> | 4.85K <sub>(4.67K-5.04K)</sub> | 5.55K <sub>(5.16K-6.12K)</sub> | 6.59K <sub>(6.17K-7.12K)</sub> |
+| Competitive (8h + 10h AFK, F2P) | 280 <sub>(228-294)</sub> | 647 <sub>(672-800)</sub> | 1.88K <sub>(1.71K-1.96K)</sub> | 3.31K <sub>(2.87K-3.35K)</sub> | 4.58K <sub>(3.97K-4.56K)</sub> | 6.31K <sub>(4.99K-6.18K)</sub> | 8.45K <sub>(6.79K-8.38K)</sub> | 10.25K <sub>(8.72K-10.43K)</sub> | 12.87K <sub>(10.46K-13.3K)</sub> | 17.54K <sub>(13.26K-18.42K)</sub> | 22.54K <sub>(18.16K-24.47K)</sub> | 29K <sub>(24.01K-32.14K)</sub> | 35.23K <sub>(31.1K-40.45K)</sub> | 43.42K <sub>(38.13K-47.32K)</sub> |
 | *Target: active* | 100 | 500 | 1.5K | 3K | 5K | 8K | 12K | 20K | 30K | 45K | 60K | 80K | 110K | 150K |
 | *Target: competitive* | 500 | 2K | 5K | 12K | 25K | 50K | 85K | 125K | 190K | 280K | 400K | 550K | 750K | 1M |
 
@@ -16,9 +16,9 @@ Config: `src/main/resources` (new prestige curve). 10 seeds per archetype, media
 
 | Archetype | Day 3 | Day 7 | Day 10 | Day 14 |
 |---|---:|---:|---:|---:|
-| casual | 21 / 25 / **32** / 33 / 45 | 204 / 217 / **252** / 269 / 275 | 336 / 372 / **391** / 402 / 412 | 515 / 534 / **567** / 590 / 601 |
-| regular | 392 / 432 / **449** / 472 / 479 | 2.11K / 2.23K / **2.42K** / 2.44K / 2.6K | 3.69K / 3.85K / **4.02K** / 4.07K / 4.24K | 6.51K / 6.82K / **7.17K** / 7.39K / 7.59K |
-| competitive | 1.95K / 2.03K / **2.08K** / 2.23K / 2.31K | 7.89K / 8.42K / **8.82K** / 8.97K / 9.1K | 16.2K / 17.77K / **19.13K** / 19.38K / 19.87K | 42.67K / 43.96K / **47.09K** / 47.88K / 49.42K |
+| casual | 21 / 25 / **33** / 39 / 47 | 197 / 203 / **218** / 242 / 284 | 332 / 342 / **367** / 387 / 408 | 485 / 503 / **544** / 563 / 589 |
+| regular | 353 / 400 / **428** / 444 / 482 | 1.91K / 1.96K / **2.03K** / 2.29K / 2.36K | 3.52K / 3.62K / **3.71K** / 3.81K / 4K | 6.17K / 6.28K / **6.59K** / 6.67K / 7.12K |
+| competitive | 1.71K / 1.84K / **1.96K** / 1.97K / 2.02K | 6.79K / 7.56K / **7.95K** / 8.38K / 8.7K | 13.26K / 14.96K / **16.01K** / 17.54K / 18.42K | 38.13K / 41.81K / **43.42K** / 45.47K / 47.32K |
 
 ## First session (median seed; play time, AFK time counts as play)
 
@@ -26,42 +26,42 @@ Prestige / purchases made / longest wait between two purchases so far.
 
 | Archetype | 1 min | 5 min | 15 min | 30 min | 1 h | 3 h |
 |---|---:|---:|---:|---:|---:|---:|
-| casual | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 64 / 60s | P4 / 133 / 60s | P5 / 233 / 90s | P16 / 537 / 5m |
-| regular | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 60 / 60s | P4 / 130 / 60s | P4 / 281 / 60s | P18 / 620 / 5m |
-| competitive | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 75 / 90s | P4 / 168 / 90s | P5 / 341 / 90s | P25 / 764 / 5m |
+| casual | P0 / 8 / 30s | P0 / 16 / 60s | P3 / 53 / 60s | P3 / 119 / 60s | P5 / 218 / 2m | P16 / 518 / 5m |
+| regular | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 60 / 60s | P4 / 130 / 60s | P4 / 281 / 60s | P20 / 627 / 5.5m |
+| competitive | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 60 / 90s | P4 / 147 / 90s | P5 / 299 / 90s | P21 / 691 / 5m |
 
 ## Prestiges per minute while online (median seed, average over the day)
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| casual | 0.06 | 0.12 | 0.22 | 0.72 | 0.53 | 0.72 | 0.61 | 0.48 | 0.57 | 0.43 | 0.46 | 0.46 | 0.5 | 0.42 |
-| regular | 0.09 | 0.49 | 0.42 | 0.66 | 1.2 | 1.09 | 1.14 | 1.12 | 1.17 | 1.1 | 1.13 | 1.02 | 2.36 | 1.96 |
-| competitive | 0.31 | 0.5 | 1.32 | 1.21 | 1.01 | 1.66 | 2.04 | 1.63 | 2.53 | 4.79 | 5.36 | 7.08 | 7.24 | 6.93 |
+| casual | 0.06 | 0.12 | 0.22 | 0.59 | 0.43 | 0.43 | 0.52 | 0.63 | 0.53 | 0.53 | 0.46 | 0.49 | 0.51 | 0.51 |
+| regular | 0.09 | 0.5 | 0.35 | 0.6 | 0.95 | 1.14 | 1.13 | 1.11 | 1.08 | 1.01 | 1.14 | 1 | 1.44 | 2.18 |
+| competitive | 0.26 | 0.34 | 1.14 | 1.32 | 1.18 | 1.6 | 1.98 | 1.67 | 2.42 | 4.32 | 4.63 | 5.98 | 5.77 | 7.58 |
 
 ## Combined multipliers (median seed)
 
 | Archetype | Day | Money | Tokens | XP | Pearls | Gens owned / slots | Best gen tier | Overclock | Enchant levels | Pet multi | Armor lv |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| casual | 1 | x2.75 | x3.16 | x1.55 | x2.07 | 24 / 24 | 7 | 0 | 242 | x1.14 | 5 |
-| casual | 3 | x29.39 | x84.33 | x4.96 | x10.57 | 33 / 34 | 13 | 0 | 2,610 | x5.68 | 82 |
-| casual | 7 | x868.61 | x2.92K | x88.05 | x95.39 | 63 / 63 | 29 | 1 | 4,560 | x12.95 | 998 |
-| casual | 14 | x11K | x19.15K | x266.3 | x329.84 | 85 / 85 | 33 | 9 | 6,710 | x19.94 | 1,249 |
-| regular | 1 | x19.09 | x97.42 | x5.97 | x7.44 | 35 / 35 | 16 | 0 | 2,870 | x9.24 | 155 |
-| regular | 3 | x3.04K | x8.59K | x213.47 | x181.57 | 79 / 79 | 32 | 8 | 5,760 | x16.27 | 1,164 |
-| regular | 7 | x1.34M | x714.37K | x3.81K | x5.15K | 165 / 165 | 41 | 25 | 7,210 | x44.29 | 1,689 |
-| regular | 14 | x78.3M | x22.72M | x30.18K | x51.7K | 284 / 284 | 47 | 37 | 8,460 | x87.51 | 2,003 |
-| competitive | 1 | x952.22 | x1.53K | x117.31 | x45.82 | 68 / 68 | 30 | 4 | 4,060 | x9.08 | 966 |
-| competitive | 3 | x654.04K | x163.12K | x3.11K | x791.55 | 161 / 161 | 41 | 25 | 5,210 | x26.2 | 1,517 |
-| competitive | 7 | x89.16M | x5.25M | x37.48K | x7.39K | 313 / 313 | 48 | 39 | 6,260 | x63.24 | 1,928 |
-| competitive | 14 | x53.42B | x618.14M | x1.34M | x179.75K | 763 / 763 | 58 | 57 | 7,260 | x170.88 | 2,581 |
+| casual | 1 | x2.89 | x3.68 | x1.32 | x2.83 | 24 / 24 | 7 | 0 | 227 | x1.2 | 3 |
+| casual | 3 | x12.02 | x38.15 | x3.07 | x5.21 | 34 / 34 | 12 | 0 | 2,384 | x5.68 | 101 |
+| casual | 7 | x381.76 | x1.38K | x48.52 | x70.28 | 57 / 58 | 28 | 0 | 3,850 | x9.12 | 894 |
+| casual | 14 | x7.42K | x14.98K | x311.02 | x444.09 | 83 / 83 | 33 | 9 | 5,200 | x16.77 | 1,221 |
+| regular | 1 | x18.96 | x77.02 | x6.98 | x7.33 | 36 / 36 | 17 | 0 | 2,662 | x8.32 | 171 |
+| regular | 3 | x1.95K | x5.15K | x145.26 | x143.08 | 77 / 77 | 32 | 7 | 4,750 | x14.63 | 1,171 |
+| regular | 7 | x908.75K | x435.74K | x2.93K | x3.29K | 160 / 160 | 41 | 25 | 5,900 | x36.97 | 1,667 |
+| regular | 14 | x43.24M | x11.16M | x23K | x36.22K | 272 / 272 | 47 | 36 | 7,150 | x75.78 | 1,980 |
+| competitive | 1 | x513.5 | x773.88 | x68.9 | x22.31 | 64 / 64 | 29 | 2 | 3,650 | x10.48 | 923 |
+| competitive | 3 | x185.93K | x57.6K | x1.73K | x430.65 | 146 / 146 | 40 | 22 | 4,800 | x21.6 | 1,456 |
+| competitive | 7 | x43.01M | x3.13M | x26.57K | x5.75K | 309 / 309 | 48 | 39 | 5,850 | x54.48 | 1,914 |
+| competitive | 14 | x34.73B | x362.33M | x1M | x134.88K | 730 / 730 | 57 | 56 | 6,850 | x167.1 | 2,559 |
 
 ## Where prestige currencies came from (median seed; Money, Tokens and XP weighted equally)
 
 | Archetype | Mining | Farming | Fishing* | Generators | AFK pads |
 |---|---:|---:|---:|---:|---:|
-| casual | 30% | 36% | 0% | 33% | 0% |
-| regular | 31% | 36% | 0% | 33% | 1% |
-| competitive | 28% | 39% | 0% | 33% | 0% |
+| casual | 31% | 39% | 0% | 30% | 0% |
+| regular | 30% | 38% | 0% | 30% | 2% |
+| competitive | 28% | 38% | 0% | 33% | 0% |
 
 *Fishing pays Pearls (pets, island upgrades) and, with Sunken Chest, some Tokens. Money only comes from generators, so generators are always at least a third.
 
@@ -69,17 +69,17 @@ Prestige / purchases made / longest wait between two purchases so far.
 
 | Archetype | Prestige | Rank+Passes | Tools | Perk | Pets | Armor | Rings | Prestige Shop | Island | Temporary | Overclock | Ascension |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| casual | x6.67 | x1 | x3.49 | x1.54 | x19.94 | x2.07 | x3.32 | x1.25 | x1.45 | x2.15 | x1 | x1 |
-| regular | x72.75 | x1 | x7.4 | x1.54 | x87.51 | x4.01 | x9.16 | x2.25 | x2.2 | x1.72 | x1 | x1 |
-| competitive | x471.88 | x1 | x2.37 | x1.54 | x170.88 | x7.17 | x15.75 | x4.28 | x2.35 | x1.85 | x1 | x1 |
+| casual | x6.44 | x1 | x3.41 | x1.54 | x16.77 | x2.03 | x3.34 | x1.25 | x1.45 | x2.15 | x1 | x1 |
+| regular | x66.93 | x1 | x7.07 | x1.54 | x75.78 | x3.92 | x7.57 | x2.25 | x2.05 | x1.48 | x1 | x1 |
+| competitive | x435.23 | x1 | x2.27 | x1.54 | x167.1 | x7.01 | x13.94 | x4.25 | x2.35 | x1.46 | x1 | x1 |
 
 ## Pacing: online time between meaningful moments (new ore / gen tier unlocked, or an upgrade worth +2% prestige rate)
 
 | Archetype | Moments | Median gap | 90th percentile gap | Longest gap | Purchases |
 |---|---:|---:|---:|---:|---:|
-| casual | 90 | 6m | 30m | 112m | 1156 |
-| regular | 158 | 10m | 2.4h | 8.6h | 2220 |
-| competitive | 175 | 8m | 3.7h | 16.7h | 3561 |
+| casual | 101 | 5m | 31m | 2.3h | 1276 |
+| regular | 153 | 10m | 2.4h | 9.2h | 2201 |
+| competitive | 183 | 9m | 2.3h | 15.6h | 3585 |
 
 ## When systems run out (median seed, days)
 
@@ -106,7 +106,7 @@ Prestige / purchases made / longest wait between two purchases so far.
 | pickaxe Demolition Expert | 300 | 0 | 0 |
 | pickaxe Dragon's Descent | 100 | 0 | 0 |
 | pickaxe Phantom Step | 150 | 150 ★5 | 150 ★5 |
-| pickaxe Spirit Wolves | 200 | 200 ★4 | 200 ★5 |
+| pickaxe Spirit Wolves | 200 | 200 ★2 | 200 ★5 |
 | pickaxe Heavenly Tribulation | 200 | 0 | 200 ★4 |
 | pickaxe Thousand Sword Formation | 250 | 0 | 0 |
 | pickaxe Heaven's Judgment | 200 | 0 | 0 |
@@ -116,9 +116,9 @@ Prestige / purchases made / longest wait between two purchases so far.
 | hoe Token Seedling | 240 | 240 ★5 | 240 ★5 |
 | hoe Sweep | 200 | 200 ★5 | 200 ★5 |
 | hoe Momentum | 10 | 10 | 10 |
-| hoe Key Finder | 500 | 500 | 500 |
+| hoe Spirit Bond | 200 | 200 ★5 | 0 |
 | hoe Fertilizer | 200 | 200 ★5 | 200 ★5 |
-| hoe Credit Seed | 500 | 500 | 0 |
+| hoe Verdant Pulse | 200 | 200 ★5 | 0 |
 | hoe Blood Moon | 100 | 100 ★5 | 100 ★5 |
 | hoe Golden Harvest | 250 | 250 ★4 | 250 ★5 |
 | hoe Bountiful | 200 | 0 | 200 ★5 |
@@ -126,21 +126,21 @@ Prestige / purchases made / longest wait between two purchases so far.
 | hoe Combine Harvester | 200 | 0 | 0 |
 | hoe Harvest Festival | 100 | 0 | 0 |
 | hoe Spirit Touch | 150 | 150 ★5 | 150 ★5 |
-| hoe Eternal Blossom | 200 | 200 ★4 | 200 ★5 |
+| hoe Eternal Blossom | 200 | 200 ★3 | 200 ★5 |
 | hoe Phoenix Rebirth | 200 | 0 | 0 |
 | rod Lure | 40 | 40 | 40 |
 | rod Pearl Greed | 300 | 300 ★5 | 300 |
 | rod Double Hook | 200 | 200 ★5 | 200 |
-| rod Momentum | 10 | 10 | 10 |
-| rod Key Finder | 500 | 500 | 0 |
+| rod Still Water | 100 | 100 ★5 | 100 |
+| rod Rune Attunement | 200 | 200 ★5 | 0 |
 | rod Rare Bait | 200 | 200 | 200 |
-| rod Credit Pearl | 500 | 500 | 0 |
+| rod Spirit Catalyst | 200 | 0 | 0 |
 | rod Feeding Frenzy | 200 | 200 ★5 | 200 |
 | rod Net Cast | 200 | 200 ★4 | 200 |
 | rod Sunken Chest | 200 | 0 | 0 |
 | rod Pirate's Booty | 250 | 0 | 0 |
-| rod Siren Song | 150 | 0 | 0 |
+| rod Siren's Charm | 150 | 0 | 0 |
 | rod Leviathan's Call | 100 | 0 | 0 |
 | rod Moon Tide | 150 | 150 ★5 | 150 |
-| rod Jade Fortune | 200 | 200 ★4 | 0 |
+| rod Jade Fortune | 200 | 200 ★2 | 0 |
 

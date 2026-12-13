@@ -122,24 +122,24 @@ Before the fit, the redesign went through these measured iterations (all in this
 
 ## 5. Results — prestige at the end of each day (median of 3 seeds)
 
-### New economy (2026-12-13: Phase 2-4 systems, repriced enchants, onboarding ramp, re-fitted curve; median of 10 seeds)
+### New economy (2026-12-13 final: Phase 2-4 systems, repriced enchants, new interaction enchants, onboarding ramp, re-fitted curve; median of 10 seeds)
 
 | Archetype | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | D9 | D10 | D11 | D12 | D13 | D14 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Casual (1.5h/day, F2P) | 6 | 15 | 46 | 111 | 177 | 275 | 367 | 444 | 546 | 697 | 951 | 1.23K | 1.48K | 1.83K |
-| Regular / active (4h + 4h AFK, F2P) | 59 | 405 | 992 | 2.08K | 3.51K | 5.26K | 9.36K | 15.95K | 26.53K | 37.09K | 49.66K | 62.29K | 76.04K | 87.97K |
-| Competitive (8h + 10h AFK, F2P) | 397 | 2.89K | 7.16K | 18.7K | 44.69K | 83K | 141.22K | 205.91K | 263.96K | 320.53K | 382.56K | 443.77K | 894.77K | 1.25M |
-| Highly optimized (12h + 11h AFK, F2P) | 1.43K | 13.16K | 70.37K | 170.82K | 294.96K | 423.01K | 1.2M | 1.72M | 2.12M | 2.45M | 2.71M | 2.94M | 3.15M | 3.36M |
-| Passive / AFK (0.5h + 16h AFK, F2P) | 13 | 60 | 132 | 217 | 306 | 395 | 473 | 548 | 631 | 770 | 922 | 1.06K | 1.21K | 1.36K |
-| Premium (regular hours, every paid boost) | 1.27K | 6.57K | 28.43K | 59.7K | 102.56K | 193.49K | 303.45K | 422.38K | 977.07K | 1.43M | 1.76M | 2.05M | 2.31M | 2.53M |
-| Competitive + every paid boost | 9.11K | 84.07K | 276.48K | 976.15K | 1.93M | 2.61M | 3.08M | 3.5M | 3.87M | 4.29M | 4.66M | 4.98M | 5.27M | 5.54M |
-| Exceptionally lucky regular | 167 | 802 | 3.19K | 6.3K | 18.67K | 40.42K | 63.37K | 91.71K | 129.47K | 164.04K | 203.15K | 236.62K | 273.5K | 307.56K |
-| Inefficient regular (poor purchases) | 80 | 400 | 1.11K | 2.41K | 3.89K | 5.86K | 9.4K | 14.63K | 23.3K | 32.76K | 41.94K | 52.15K | 62.35K | 73.61K |
-| Regular who misses days 5-8 | 57 | 399 | 1.14K | 2.56K | 2.56K | 2.56K | 2.56K | 2.56K | 3.81K | 5.27K | 8.82K | 13.46K | 24.49K | 37.28K |
-| Regular who ignores the optional systems | 55 | 385 | 956 | 1.97K | 2.92K | 3.85K | 4.89K | 6.9K | 9.56K | 13.01K | 19.82K | 26.85K | 34.05K | 42.15K |
-| *Without the Phase 2-4 systems:* Casual (1.5h/day, F2P) | 5 | 16 | 36 | 101 | 149 | 214 | 269 | 312 | 363 | 402 | 443 | 484 | 529 | 567 |
-| *Without the Phase 2-4 systems:* Regular / active (4h + 4h AFK, F2P) | 43 | 279 | 479 | 794 | 1.37K | 1.89K | 2.44K | 2.98K | 3.54K | 4.07K | 4.61K | 5.1K | 6.23K | 7.17K |
-| *Without the Phase 2-4 systems:* Competitive (8h + 10h AFK, F2P) | 330 | 869 | 2.3K | 3.6K | 4.69K | 6.48K | 8.69K | 10.45K | 13.18K | 18.36K | 24.15K | 31.79K | 39.6K | 47.09K |
+| Casual (1.5h/day, F2P) | 6 | 17 | 48 | 117 | 185 | 267 | 338 | 424 | 502 | 603 | 804 | 1.07K | 1.38K | 1.71K |
+| Regular / active (4h + 4h AFK, F2P) | 34 | 297 | 609 | 1.87K | 3.28K | 4.69K | 7.52K | 11.26K | 20.04K | 32.02K | 44.41K | 57.97K | 72.46K | 86.42K |
+| Competitive (8h + 10h AFK, F2P) | 336 | 2.74K | 8.84K | 24.7K | 50.89K | 79.9K | 121.72K | 186.04K | 242.87K | 304.01K | 368.82K | 426.3K | 789.95K | 1.18M |
+| Highly optimized (12h + 11h AFK, F2P) | 1.6K | 17.81K | 67.51K | 166.4K | 284.38K | 399.98K | 1.06M | 1.62M | 2.04M | 2.39M | 2.66M | 2.9M | 3.12M | 3.34M |
+| Passive / AFK (0.5h + 16h AFK, F2P) | 14 | 61 | 114 | 178 | 251 | 325 | 397 | 465 | 528 | 615 | 745 | 872 | 986 | 1.14K |
+| Premium (regular hours, every paid boost) | 757 | 6K | 27.33K | 64.94K | 127.98K | 219.72K | 320.97K | 417.71K | 931.01K | 1.4M | 1.73M | 1.97M | 2.23M | 2.46M |
+| Competitive + every paid boost | 8.03K | 83.86K | 288.08K | 1.22M | 1.99M | 2.64M | 3.1M | 3.52M | 3.9M | 4.3M | 4.65M | 4.96M | 5.26M | 5.53M |
+| Exceptionally lucky regular | 144 | 895 | 3.27K | 6.79K | 21.49K | 42.92K | 65.12K | 88.32K | 118.78K | 158.6K | 198.58K | 235.45K | 274.42K | 307.05K |
+| Inefficient regular (poor purchases) | 45 | 288 | 505 | 981 | 2.46K | 4.02K | 6.66K | 9.84K | 14.99K | 22.8K | 31.63K | 40.86K | 49.47K | 59.78K |
+| Regular who misses days 5-8 | 48 | 388 | 1.08K | 2.48K | 2.48K | 2.48K | 2.48K | 2.48K | 4.13K | 6.72K | 10.66K | 18.19K | 28.35K | 37.44K |
+| Regular who ignores the optional systems | 53 | 361 | 745 | 1.74K | 2.82K | 3.98K | 5.03K | 7.07K | 9.67K | 12.64K | 18.63K | 24.82K | 31.8K | 38.73K |
+| *Without the Phase 2-4 systems:* Casual (1.5h/day, F2P) | 5 | 16 | 36 | 89 | 128 | 167 | 214 | 271 | 319 | 367 | 408 | 452 | 498 | 544 |
+| *Without the Phase 2-4 systems:* Regular / active (4h + 4h AFK, F2P) | 44 | 284 | 454 | 740 | 1.2K | 1.74K | 2.29K | 2.82K | 3.34K | 3.83K | 4.38K | 4.85K | 5.55K | 6.59K |
+| *Without the Phase 2-4 systems:* Competitive (8h + 10h AFK, F2P) | 280 | 647 | 1.88K | 3.31K | 4.58K | 6.31K | 8.45K | 10.25K | 12.87K | 17.54K | 22.54K | 29K | 35.23K | 43.42K |
 | *Target: active* | 100 | 500 | 1.5K | 3K | 5K | 8K | 12K | 20K | 30K | 45K | 60K | 80K | 110K | 150K |
 | *Target: competitive* | 500 | 2K | 5K | 12K | 25K | 50K | 85K | 125K | 190K | 280K | 400K | 550K | 750K | 1M |
 
@@ -147,17 +147,17 @@ Spread across the 10 seeds (min / 25% / median / 75% / max):
 
 | Archetype | Day 3 | Day 7 | Day 10 | Day 14 |
 |---|---:|---:|---:|---:|
-| casual | 20 / 26 / **39** / 41 / 46 | 285 / 303 / **354** / 382 / 401 | 509 / 558 / **697** / 758 / 900 | 1.17K / 1.58K / **1.83K** / 2.05K / 2.56K |
-| regular | 590 / 889 / **1.14K** / 1.25K / 1.35K | 6.64K / 8.52K / **9.93K** / 11.2K / 13.63K | 27.58K / 32.34K / **37.28K** / 43.31K / 47.59K | 72.81K / 81.73K / **87.97K** / 100.26K / 106.01K |
-| competitive | 7.16K / 9.49K / **10.24K** / 10.79K / 12.64K | 133.82K / 141.57K / **153.39K** / 162.88K / 167.47K | 302.67K / 307.81K / **333.71K** / 350.81K / 359.5K | 1.05M / 1.23M / **1.25M** / 1.35M / 1.4M |
-| optimized | 69.05K / 71.94K / **73.09K** / 77.35K / 86.49K | 837.25K / 997.08K / **1.15M** / 1.24M / 1.32M | 2.34M / 2.35M / **2.41M** / 2.48M / 2.51M | 3.28M / 3.31M / **3.36M** / 3.4M / 3.43M |
-| passive | 110 / 117 / **123** / 132 / 144 | 387 / 416 / **461** / 493 / 511 | 627 / 650 / **765** / 812 / 901 | 1.14K / 1.31K / **1.36K** / 1.42K / 1.56K |
-| premium | 23.43K / 28.43K / **32.25K** / 34.69K / 44.63K | 291.4K / 315.17K / **325.8K** / 367.9K / 385.19K | 1.34M / 1.36M / **1.44M** / 1.59M / 1.65M | 2.45M / 2.47M / **2.53M** / 2.56M / 2.64M |
-| competitive_premium | 261.68K / 282.2K / **315.12K** / 345.71K / 366.01K | 3.04M / 3.06M / **3.11M** / 3.17M / 3.22M | 4.19M / 4.24M / **4.29M** / 4.39M / 4.42M | 5.45M / 5.45M / **5.54M** / 5.57M / 5.63M |
-| lucky | 2.43K / 2.6K / **2.71K** / 2.98K / 3.21K | 54.85K / 59.78K / **63.04K** / 68.47K / 70.28K | 141.34K / 147.54K / **164.04K** / 166.27K / 173.16K | 294.39K / 299.89K / **307.56K** / 318.69K / 324.07K |
-| inefficient | 546 / 578 / **707** / 840 / 1.11K | 4.47K / 6.88K / **7.71K** / 8.12K / 9.4K | 12.97K / 26.08K / **27.78K** / 30.03K / 33.56K | 57.46K / 64.89K / **73.61K** / 74.75K / 84.45K |
-| returning | 590 / 889 / **1.14K** / 1.25K / 1.35K | 1.49K / 1.96K / **2.56K** / 2.83K / 3.23K | 4.42K / 4.82K / **6.51K** / 7.62K / 9.04K | 27.58K / 32.34K / **37.28K** / 43.31K / 47.59K |
-| unoptimized | 592 / 611 / **698** / 869 / 1.03K | 4.28K / 4.46K / **4.86K** / 5.36K / 6.67K | 10.34K / 10.58K / **13.01K** / 16.5K / 19.62K | 32.42K / 33.76K / **42.15K** / 47.75K / 50.77K |
+| casual | 19 / 26 / **33** / 36 / 53 | 253 / 260 / **303** / 346 / 392 | 447 / 491 / **585** / 699 / 827 | 1.09K / 1.28K / **1.71K** / 1.92K / 2.08K |
+| regular | 586 / 835 / **915** / 948 / 1.08K | 6.74K / 7.61K / **9.02K** / 10.66K / 11.34K | 26.44K / 32.02K / **37.44K** / 40.09K / 43.05K | 74.36K / 81.27K / **86.42K** / 88.06K / 90.29K |
+| competitive | 6.93K / 7.65K / **8.99K** / 9.2K / 9.6K | 99.09K / 120.84K / **130.42K** / 144.34K / 157.43K | 271.33K / 299.01K / **306.42K** / 312.85K / 344.65K | 947.57K / 1.11M / **1.18M** / 1.22M / 1.29M |
+| optimized | 65.71K / 67.51K / **71.13K** / 74.39K / 87.4K | 761.2K / 893.02K / **1.13M** / 1.15M / 1.24M | 2.27M / 2.31M / **2.39M** / 2.43M / 2.49M | 3.26M / 3.29M / **3.34M** / 3.36M / 3.4M |
+| passive | 97 / 106 / **116** / 116 / 119 | 368 / 385 / **402** / 409 / 421 | 581 / 614 / **628** / 642 / 709 | 1.05K / 1.1K / **1.14K** / 1.19K / 1.3K |
+| premium | 19.61K / 27K / **32.51K** / 35.39K / 39.79K | 274.11K / 293.81K / **316.94K** / 353.74K / 393.45K | 1.19M / 1.23M / **1.41M** / 1.52M / 1.66M | 2.26M / 2.32M / **2.46M** / 2.5M / 2.63M |
+| competitive_premium | 287.2K / 296.22K / **328.44K** / 347.34K / 378.53K | 3.05M / 3.1M / **3.14M** / 3.18M / 3.24M | 4.18M / 4.28M / **4.3M** / 4.41M / 4.48M | 5.4M / 5.5M / **5.53M** / 5.63M / 5.71M |
+| lucky | 2.33K / 2.6K / **2.85K** / 3.06K / 3.39K | 52.4K / 54.87K / **62.31K** / 67.66K / 72.59K | 136.78K / 147.26K / **157.25K** / 164.97K / 168.69K | 286.64K / 293.29K / **307.05K** / 309.84K / 315.89K |
+| inefficient | 415 / 505 / **580** / 655 / 808 | 3.97K / 5.01K / **6.05K** / 6.36K / 7.03K | 13.07K / 17.23K / **21.61K** / 26.79K / 28.78K | 46.77K / 55.77K / **59.78K** / 67.38K / 79.91K |
+| returning | 586 / 835 / **915** / 948 / 1.08K | 1.65K / 2.17K / **2.21K** / 2.42K / 2.48K | 4.62K / 4.72K / **5.42K** / 6.72K / 7.73K | 26.44K / 32.02K / **37.44K** / 40.09K / 43.05K |
+| unoptimized | 564 / 581 / **729** / 795 / 901 | 4.52K / 4.58K / **4.78K** / 5.03K / 6.18K | 10.01K / 10.88K / **11.84K** / 12.8K / 18.51K | 31.27K / 33.55K / **38.73K** / 41.71K / 46.59K |
 
 First session (median seed; prestige / purchases / longest wait between purchases):
 
@@ -165,30 +165,29 @@ Prestige / purchases made / longest wait between two purchases so far.
 
 | Archetype | 1 min | 5 min | 15 min | 30 min | 1 h | 3 h |
 |---|---:|---:|---:|---:|---:|---:|
-| casual | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 51 / 60s | P4 / 123 / 60s | P5 / 215 / 2m | P15 / 513 / 5m |
-| regular | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 64 / 60s | P3 / 151 / 60s | P4 / 315 / 60s | P21 / 704 / 5.5m |
-| competitive | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 44 / 90s | P4 / 131 / 90s | P5 / 282 / 90s | P26 / 713 / 5.5m |
-| optimized | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 38 / 90s | P4 / 117 / 90s | P6 / 262 / 90s | P21 / 665 / 5.5m |
-| passive | P0 / 7 / 30s | P0 / 15 / 60s | P3 / 44 / 60s | P5 / 80 / 60s | P5 / 125 / 2m | P6 / 212 / 14m |
-| premium | P0 / 11 / 30s | P0 / 38 / 30s | P8 / 171 / 90s | P17 / 465 / 90s | P98 / 839 / 90s | P569 / 1173 / 7m |
-| competitive_premium | P0 / 12 / 30s | P0 / 39 / 30s | P11 / 187 / 2m | P23 / 481 / 2m | P117 / 825 / 2m | P737 / 1186 / 7m |
-| lucky | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 59 / 60s | P4 / 146 / 60s | P7 / 333 / 60s | P56 / 804 / 5.5m |
-| inefficient | P0 / 9 / 30s | P0 / 20 / 60s | P0 / 37 / 60s | P5 / 101 / 60s | P6 / 215 / 60s | P22 / 535 / 5m |
-| returning | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 56 / 60s | P3 / 135 / 90s | P4 / 295 / 90s | P21 / 696 / 5.5m |
-| unoptimized | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 56 / 60s | P3 / 135 / 90s | P4 / 295 / 90s | P20 / 694 / 5.5m |
+| casual | P0 / 8 / 30s | P0 / 17 / 60s | P3 / 60 / 60s | P3 / 137 / 60s | P6 / 256 / 90s | P17 / 562 / 5m |
+| regular | P0 / 8 / 30s | P0 / 17 / 60s | P3 / 65 / 60s | P3 / 144 / 60s | P4 / 276 / 2m | P14 / 598 / 5.5m |
+| competitive | P0 / 7 / 30s | P0 / 15 / 90s | P4 / 60 / 90s | P4 / 139 / 90s | P6 / 311 / 90s | P29 / 727 / 5m |
+| optimized | P0 / 7 / 30s | P0 / 15 / 90s | P5 / 43 / 90s | P5 / 126 / 90s | P6 / 283 / 90s | P34 / 696 / 5.5m |
+| passive | P0 / 7 / 30s | P0 / 14 / 60s | P3 / 46 / 60s | P6 / 89 / 60s | P6 / 152 / 60s | P7 / 245 / 30m |
+| premium | P0 / 12 / 30s | P0 / 39 / 30s | P8 / 172 / 90s | P16 / 447 / 90s | P56 / 862 / 90s | P421 / 1421 / 6m |
+| competitive_premium | P0 / 12 / 30s | P0 / 38 / 30s | P11 / 157 / 90s | P25 / 460 / 90s | P117 / 748 / 90s | P515 / 1137 / 6.5m |
+| lucky | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 44 / 60s | P4 / 129 / 60s | P6 / 314 / 60s | P38 / 764 / 10.5m |
+| inefficient | P0 / 7 / 30s | P0 / 18 / 30s | P0 / 37 / 60s | P5 / 93 / 90s | P7 / 204 / 90s | P19 / 446 / 15m |
+| returning | P0 / 7 / 30s | P0 / 16 / 60s | P3 / 56 / 60s | P3 / 135 / 90s | P4 / 295 / 90s | P18 / 636 / 5m |
+| unoptimized | P0 / 7 / 30s | P0 / 15 / 90s | P3 / 64 / 90s | P3 / 145 / 90s | P5 / 302 / 90s | P19 / 667 / 5m |
 
 Reading it:
-* **Regular** follows the target shape now (no plateau then jump): day 7 9.4K (12K), day 10 37K (45K), day 14 88K
-  (150K, 0.6x). Seeds spread +-20%.
-* **Competitive** is 1.5-1.8x ahead on days 4-8 and on target from day 10 (1.25M at day 14).
-* **Casual** 1.8K (was 0.6K), **passive** 1.4K: short-session and AFK players progress at a reasonable pace per hour.
-* **Optional systems** (unoptimized player: auto-roll and milestone claims only) reach 48% of a regular player; without
-  the Phase 2-4 systems at all a regular player would reach 7.2K. The systems are core progression, but ignoring
-  their decisions is not crippling.
-* **A 4-day break** (returning) leaves the player at 42% of a regular player at day 14 (nothing accrues offline).
-* **Paid boosts:** premium at regular hours reaches 2.5M (29x the F2P regular). This conflicts with the roadmap's
-  "no paid competitive advantages" rule; see the readiness report.
-* **First session:** the first prestige comes between minute 5 and 15, a purchase at least every 90 s in the first hour.
+* **Regular** follows the target shape (no plateau then jump): 0.6-0.8x the target from day 7, 86K at day 14.
+* **Competitive** is up to 2x ahead on days 3-5, within 0.8-1.5x from day 7, 1.18M at day 14.
+* **Casual** 1.7K (was 0.6K before this pass), **passive** 1.1K.
+* **Optional systems:** an unoptimized player (auto-roll and milestone claims only) reaches 45% of a regular player;
+  without the Phase 2-4 systems at all a regular player would reach 6.6K: the systems are core progression, but
+  skipping their decisions isn't crippling.
+* **A 4-day break** leaves the player at 43% of a regular player at day 14 (nothing accrues offline).
+* **Paid boosts:** premium at regular hours reaches 2.5M (28x the F2P regular): conflicts with the roadmap's "no paid
+  competitive advantages" rule (owner decision, see the readiness report).
+* **First session:** the first prestige between minute 5 and 15, a purchase at least every 60-90 s in the first hour.
 
 ### Original economy (baseline)
 

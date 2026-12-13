@@ -8,6 +8,15 @@ A unit test (`AssetContractTest`) fails when an ID is in `assets.yml` but not in
 document is always complete. Inherited Gens art (namespace `abyssal`, still shipped) is listed in
 [`ASSET_INVENTORY.md`](ASSET_INVENTORY.md) and is all to be replaced.
 
+**Reviewing art in-game:** `py dev\devenv.py tour complete` screenshots every menu (11 AscendingGens, 14 inherited) and
+every technique at its last evolution stage plus the breakthrough and a tribulation, into `run/shots/tour-*.png` with
+an index of the commands to see each one live. `/showroom profile apply new|early|mid|late|end|complete` sets the test
+player to any stage (`complete`: every collectible owned and maxed).
+
+**Not yet assets:** the six interaction enchants added in the QA pass (Verdant Pulse, Spirit Catalyst, Spirit Bond,
+Rune Attunement, Still Water, Siren's Charm) use their placeholder icon material and have no technique animation.
+When the visual workflow designs them, add `technique.<id>.*` IDs here and in `assets.yml`.
+
 ## 1. Conventions
 
 | Topic | Rule |

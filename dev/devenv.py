@@ -32,6 +32,7 @@ import socket
 import struct
 import subprocess
 import sys
+import re
 import time
 import urllib.request
 import uuid
@@ -510,6 +511,56 @@ def cmd_bots(args: list[str]) -> None:
     log(f"started {n} bots (pid {proc.pid}), events in run/bots.log")
 
 
+TOUR_MENUS = [  # (file name, command) - AscendingGens menus first, then the main inherited ones
+    ("hub", "ascend"), ("cultivation", "realm"), ("runes", "runes"), ("dao", "dao"), ("mutations", "mutations"),
+    ("bloodlines", "bloodlines"), ("companions", "companions"), ("artefacts", "artefacts"),
+    ("constellations", "constellations"), ("techniques", "techniques"), ("collection", "collection"),
+    ("enchants", "enchants"), ("gens", "gens"), ("shop", "shop"), ("pets", "pets"), ("prestigeshop", "prestigeshop"),
+    ("crates", "crates"), ("milestones", "milestones"), ("leaderboards", "leaderboards"), ("store", "store"),
+    ("toggles", "toggles"), ("abilities", "abilities"), ("rings", "rings"), ("cosmetics", "cosmetics"), ("menu", "menu"),
+]
+
+
+def cmd_tour(args: list[str]) -> None:
+    """tour [profile=complete] [--no-menus] [--no-fx]: screenshots every menu and previews every animation (techniques
+    at their last evolution stage, breakthrough, tribulation) into run/shots/tour-*.png with an index
+    (run/shots/tour-index.md). For the visual review; the profile is applied to the test player first."""
+    profile = next((a for a in args if not a.startswith("--")), "complete")
+    shots: list[tuple[str, str]] = []
+    print(rcon(f"agdev sudo {TEST_PLAYER} showroom profile apply {profile}"))
+    time.sleep(2)
+    if "--no-menus" not in args:
+        for name, cmd in TOUR_MENUS:
+            rcon(f"agdev sudo {TEST_PLAYER} {cmd}")
+            time.sleep(1.5)
+            cmd_shot([f"tour-menu-{name}", "--corner"])
+            shots.append((f"tour-menu-{name}.png", f"/{cmd}"))
+            rcon(f"agdev close {TEST_PLAYER}")
+            time.sleep(0.4)
+    if "--no-fx" not in args:
+        ids = re.findall(r"(?m)^  ([a-z_]+): \{name:", (ROOT / "src" / "main" / "resources" / "techniques.yml").read_text(encoding="utf-8"))
+        # an open field (the farm), facing along it: techniques play a few blocks ahead of the player
+        rcon(f"execute in minecraft:overworld run tp {TEST_PLAYER} -600.5 103 60.5 180 -5")
+        time.sleep(2)
+        for tid in ids:
+            rcon(f"agdev sudo {TEST_PLAYER} showroom technique play {tid} 3 3")
+            time.sleep(2.6)
+            cmd_shot([f"tour-fx-{tid}"])
+            shots.append((f"tour-fx-{tid}.png", f"/showroom technique play {tid} 3 3"))
+            time.sleep(3.5)
+        for name, cmd in [("breakthrough", "showroom realm breakthrough immortal"), ("tribulation", "showroom tribulation play immortal")]:
+            rcon(f"agdev sudo {TEST_PLAYER} {cmd}")
+            time.sleep(3.2)
+            cmd_shot([f"tour-fx-{name}"])
+            shots.append((f"tour-fx-{name}.png", "/" + cmd))
+            time.sleep(6)
+    index = SHOTS / "tour-index.md"
+    lines = [f"# Visual tour ({time.strftime('%Y-%m-%d %H:%M')}, profile `{profile}`)", "", "| Screenshot | How to see it in-game |", "|---|---|"]
+    lines += [f"| ![]({f}) `{f}` | `{c}` |" for f, c in shots]
+    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    log(f"tour: {len(shots)} screenshots, index {index}")
+
+
 def cmd_e2e(args: list[str]) -> None:
     """e2e [loop|verify] [player] [--timeout=s]: runs an end-to-end suite (dev/devtools e2e/E2E) and waits for it."""
     pos = [a for a in args if not a.startswith("--")]
@@ -538,7 +589,7 @@ def cmd_e2e(args: list[str]) -> None:
 
 COMMANDS = {
     "setup": cmd_setup, "deploy": cmd_deploy, "server": cmd_server, "client": cmd_client,
-    "rcon": cmd_rcon, "e2e": cmd_e2e, "kill": cmd_kill, "bots": cmd_bots, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
+    "rcon": cmd_rcon, "e2e": cmd_e2e, "kill": cmd_kill, "bots": cmd_bots, "tour": cmd_tour, "shot": cmd_shot, "key": cmd_key, "look": cmd_look, "sudo": cmd_sudo, "wait": cmd_wait, "burst": cmd_burst,
     "packserve": cmd_packserve,
 }
 

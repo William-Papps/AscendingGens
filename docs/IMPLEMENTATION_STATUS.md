@@ -102,13 +102,46 @@ _Last updated: 2026-12-13 (realms milestone)_
    placeholders behind asset IDs and document every asset in `ASSET_SPECIFICATION.md`. `art/` holds superseded
    procedural experiments (typeface, logo, realm emblems), not used by the pack. See CLAUDE.md.
 
+## QA session (2026-12-13)
+
+The functional game was evaluated and hardened. Full results: [`TECHNICAL_READINESS_REPORT.md`](TECHNICAL_READINESS_REPORT.md),
+per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATIONS.md`](OPERATIONS.md).
+
+* **Economy:**
+  - Enchants repriced (every mid-game enchant used to be maxed on unlock); Bountiful nerfed (the P10K jump).
+  - Cheaper first prestiges; curve re-fitted with casual pace in the objective.
+  - Simulator: probe, prices, traces, returning and unoptimized archetypes, seed spreads, first-session checkpoints.
+* **Techniques:**
+  - 31 distinct mechanics (was 23).
+  - Real area and directional payouts.
+  - Six new interaction kinds: generators, mutations, companions, runes, patience, rarity.
+  - Rebirth and Duality fixed.
+* **Runes:** odds verified statistically; the menu shows the real chance at your luck.
+* **Dev world:** mine, farm, pond via `rcon "abyss buildspawn confirm"`.
+* **Tests:**
+  - 28-step end-to-end loop, verify after relog and restart, hard-kill crash test.
+  - Multiplayer suite with Mineflayer bots.
+  - Load tests (10 / 25 / 50 players) and generator scaling; JFR profile.
+* **Exploits:** 6 confirmed problems fixed (stockpiled collector sales with temporary bonuses, split-stack mutations,
+  bloodline cooldown, wipe/reset leftovers, Lotus unequip, crash refund).
+* **Admin:** `/agadmin` modifiers, runes, domain, economy, techniques, perf, validate, backup, season dryrun;
+  admin log.
+* **Onboarding:**
+  - New-player chat fixed.
+  - The tutorial's `/sell` step works for free players (plain `/sell` sells picked-up drops;
+    `sell.inventory-for-everyone`).
+* **Handover:** dev profiles `new|early|mid|late|end|complete`; `py dev\devenv.py tour` screenshots every menu and
+  animation.
+
 ## Continue from here
 
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
 visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
 
-1. Smooth the mid-season: re-spread the inherited unlock ladder around P10K (`sim` `Respread.java`) so the regular
-   player isn't 2-4x behind on days 4-10, then re-fit the curve (`gradlew simulate --args="fit ..."`).
+1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (paid multipliers, `/sell`, season targets,
+   constellation/artefact thresholds, season carry-over), then act on them.
+2. Spread a large Domain's generator processing over several ticks (one ~35 ms tick per cycle at ~1,000 stacks).
+3. Technique animations for the six interaction enchants and the hoe/rod ultimates (asset IDs, data-driven sequences).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
 3. Rename the remaining ocean-themed player text (ranks Tide…Leviathan, zones, Atlantis armour) together with the
    visual session's new names.

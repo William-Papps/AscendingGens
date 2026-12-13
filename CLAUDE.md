@@ -37,6 +37,13 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 * `gradlew simulate` runs the 14-day economy simulation.
 * In-game checks: `py dev\devenv.py deploy`, run the server, launch the client, then script camera poses and
   screenshots (`look`, `sudo`, `shot`). Look at the screenshots before calling visual work done.
+* Gameplay tests: `py dev\devenv.py e2e loop` (end-to-end through the real paths, dev/devtools `e2e/E2E.java`),
+  `e2e verify` after a relog/restart, `kill` + `e2e crashcheck` for hard kills, `bots <n>` + `e2e multi|load` for
+  multiplayer and load, `tour` for screenshots of every menu and animation. A world with mine/farm/pond:
+  `rcon "abyss buildspawn confirm"` once.
+* Economy diagnostics: `gradlew simulate --args="probe <archetype> <hour>"` (what each enchant contributes),
+  `"probe prices"` (enchant prices vs. prestige cost), `SIM_TRACE=from,to` (purchase traces), `"respread reprice"`
+  (enchant prices from the curve), `"fit ..."` (prestige curve).
 
 ## Technical first; artwork belongs to the visual workflow (2026-12-13)
 
@@ -93,7 +100,10 @@ recommended redesign order). No long progress reports in between; keep the statu
 * **[`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md)** — what is done, partial and next, with exact
   continuation steps. Keep it current with every milestone.
 * **[`docs/TECHNICAL_HANDOVER.md`](docs/TECHNICAL_HANDOVER.md)** — architecture, showroom reference, pack integration
-  and redesign order for the visual workflow; **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)** — running a real server.
+  and redesign order for the visual workflow; **[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)** and
+  **[`docs/OPERATIONS.md`](docs/OPERATIONS.md)** — running a real server.
+* **[`docs/TECHNICAL_READINESS_REPORT.md`](docs/TECHNICAL_READINESS_REPORT.md)** — QA results, measurements and the
+  prioritised open issues; **[`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md)** — every system reviewed.
 
 Working rules in short: continue through the phases without asking between ordinary milestones; ask only for real
 blockers, missing permissions, irreversible decisions or changes to the approved design. Commit and push meaningful
