@@ -42,6 +42,19 @@ ROD = {
 }
 
 
+# icons and props (menu icons, artefacts, emblems, followers): GUI three-quarter view, held like a block
+ICON = {
+    "gui": {"rotation": [18, -32, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
+    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1.0, 1.0, 1.0]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]},
+    "head": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.4, 0.4, 0.4]},
+    "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]},
+}
+
+
 class ToolBuilder(SetBuilder):
     def __init__(self, name: str, out_dir: str, kind: str = "pickaxe", size: int = 64):
         # a SetBuilder with a single bone; the armour bones are not created
@@ -51,7 +64,7 @@ class ToolBuilder(SetBuilder):
         self.keys, self._painted = {}, set()
         self.tool = self.model.group("tool", (0, 0, 0))
 
-    def finish(self, pack, ns, path, animation=None, frames=0, cast_hide=()):
+    def finish(self, pack, ns, path, animation=None, frames=0, cast_hide=(), display=None):
         import sys
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from item_model import export_item_model
@@ -71,7 +84,7 @@ class ToolBuilder(SetBuilder):
                 strip.paste(frame, (0, self.size * f))
             anim_path = os.path.join(self.out_dir, f"{self.name}_anim.png")
             strip.save(anim_path)
-        display = ROD if self.kind == "rod" else HANDHELD
+        display = display or (ROD if self.kind == "rod" else ICON if self.kind == "icon" else HANDHELD)
         pack = pathlib.Path(pack)
         if self.kind == "rod":
             items = {"model": {"type": "minecraft:condition", "property": "minecraft:fishing_rod/cast",
