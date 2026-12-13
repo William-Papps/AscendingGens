@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-VOID = Material("void", _c("4A4060"), _c("332B46"), _c("241E33"), _c("181423"), _c("0C0A12"), accent=_c("7B5BC9"), kind="lacquer")
+VOID = Material("void", _c("4A4060"), _c("332B46"), _c("241E33"), _c("181423"), _c("0C0A12"), accent=_c("7B5BC9"), kind="cloth")
 VIOLET = Material("void_violet", _c("C7A6FF"), _c("9C78E8"), _c("7A55C6"), _c("5A3C9C"), _c("382266"), kind="cloth")
 SHARD = Material("void_shard", _c("5E5478"), _c("40385A"), _c("2C2640"), _c("1E1A2C"), _c("100E18"), kind="glow")
 TEAL = Material("void_teal", _c("E6FFFB"), _c("A8F7EC"), _c("5FE3D2"), _c("2FB9AA"), _c("16857A"), kind="lacquer")
