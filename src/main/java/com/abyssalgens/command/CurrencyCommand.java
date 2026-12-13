@@ -53,6 +53,19 @@ public final class CurrencyCommand implements TabExecutor {
 
         String action = args[0].toLowerCase(Locale.ROOT);
         if (action.equals("pay")) return pay(sender, label, args);
+        if (action.equals("history") && currency == Currency.CREDITS && plugin.jadeLedger() != null) {
+            // /jade history [player]: the Celestial Jade ledger (others' only for staff)
+            if (args.length > 1 && sender.hasPermission(ADMIN)) {
+                OfflinePlayer who = Targets.find(args[1]);
+                if (who == null) { Text.send(plugin, sender, "<red><name> has never joined.", Text.ph("name", args[1])); return true; }
+                plugin.jadeLedger().show(sender, who.getUniqueId(), Targets.nameOf(who, args[1]), 15);
+            } else if (sender instanceof Player p) {
+                plugin.jadeLedger().show(sender, p.getUniqueId(), p.getName(), 15);
+            } else {
+                Text.send(plugin, sender, "<red>Usage: /" + label + " history <player>");
+            }
+            return true;
+        }
         if (action.equals("top") || action.equals("leaderboard") || action.equals("lb")) {
             // 14G: /tokens top, /pearls top, /money top, /credits top
             var board = com.abyssalgens.leaderboard.Leaderboards.Board.parse(currency.key());

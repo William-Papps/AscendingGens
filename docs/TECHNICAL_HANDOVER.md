@@ -156,14 +156,16 @@ relog or restart, `bots <n>` with `e2e multi` / `e2e load` (see `dev/README.md`)
 
 ## 10. Known limitations
 
-* Economy numbers are provisional. The simulator models every system; season ends are on target, but the regular
-  player is 2-4x behind the target on days 4-10 (docs/ECONOMY_SIMULATION.md §5).
+* Economy numbers are provisional (`ECONOMY_SIMULATION.md`, multi-season: `MULTI_SEASON_ECONOMY.md`).
 * Not tested in-game: Dao/rune energy from real mining (the dev world has no mine region), multiplayer witness
   blessings with two real clients, a full season.
 * Drops piling on a generator without a collector show their name tags near the generator hologram (inherited).
 * The production spawn map is not in the repository; LuckPerms/Multiverse are not on the dev server.
 * Package names stay `com.abyssalgens`, permissions `abyssalgens.*`, pack namespace `abyssal:` for inherited art and
   internal world names `island_*` (not visible to players).
+
+Text colours can be remapped without code in `ui-palette.yml`; the entry point for the visual session is
+[`VISUAL_OVERHAUL_BRIEF.md`](VISUAL_OVERHAUL_BRIEF.md).
 
 ## 11. Recommended redesign order
 

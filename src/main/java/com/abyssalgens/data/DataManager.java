@@ -349,6 +349,7 @@ public final class DataManager {
         // starter gens: only brand-new players (no data file yet) get them, not everyone who played before this update
         data.starterGiven(yaml.contains("starter.given") ? yaml.getBoolean("starter.given") : !yaml.getKeys(false).isEmpty());
         data.clean();
+        data.startJadeTracking();
         return data;
     }
 
@@ -359,6 +360,7 @@ public final class DataManager {
         }
         data.genSlotsMax(defaultSlots());
         data.markDirty();
+        data.startJadeTracking();
         return data;
     }
 

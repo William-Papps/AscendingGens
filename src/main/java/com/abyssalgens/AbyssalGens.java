@@ -125,6 +125,7 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.collect.bukkit.Artefacts artefacts;
     private com.ascendinggens.constellation.Constellations constellations;
     private com.ascendinggens.collect.bukkit.CollectionLog collectionLog;
+    private com.ascendinggens.store.JadeLedger jadeLedger;
     private final java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks = new java.util.ArrayList<>();
 
     @Override
@@ -473,6 +474,9 @@ public final class AbyssalGens extends JavaPlugin {
         collectionLog.start();
         register("collection", collectionLog.command());
         collectionLog.registerShowroom(showroom);
+        // Celestial Jade ledger (/jade history): every Jade change, for players and staff (compliance)
+        jadeLedger = new com.ascendinggens.store.JadeLedger(this);
+        jadeLedger.start();
         register("agadmin", new com.ascendinggens.devtools.AdminCommand(this));
         // AscendingGens: developer profiles (/showroom profile apply early|mid|end|reset)
         devProfiles = new com.ascendinggens.devtools.DevProfiles(this);
@@ -482,6 +486,7 @@ public final class AbyssalGens extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (jadeLedger != null) jadeLedger.stop();   // finishes the queued ledger writes
         if (momentum != null) momentum.save();   // momentum is kept over a restart
         if (ggWave != null) ggWave.stop();
         if (vaults != null) vaults.saveAll();
@@ -525,6 +530,17 @@ public final class AbyssalGens extends JavaPlugin {
     }
 
     /** Reloads every yml file and restarts everything that reads them. */
+    /** ui-palette.yml: text colours the visual session can remap without code changes (Text.recolour). */
+    private void loadPalette() {
+        var yaml = new com.abyssalgens.config.ConfigFile(this, "ui-palette.yml").loadVersioned();
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        var section = yaml.getConfigurationSection("colors");
+        if (section != null) for (String k : section.getKeys(false)) map.put(k, section.getString(k, k));
+        com.abyssalgens.util.Text.palette(map);
+        long changed = map.entrySet().stream().filter(e -> !e.getKey().equalsIgnoreCase(e.getValue())).count();
+        if (changed > 0) getLogger().info("ui-palette.yml: " + changed + " text colours remapped.");
+    }
+
     public void reloadAll() {
         reloadConfig();
         loadContent();
@@ -559,6 +575,7 @@ public final class AbyssalGens extends JavaPlugin {
     }
 
     private void loadContent() {
+        loadPalette();
         models.load();
         gameplay.load();
         enchants.load();
@@ -623,6 +640,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.collect.bukkit.Artefacts artefacts() { return artefacts; }
     public com.ascendinggens.constellation.Constellations constellations() { return constellations; }
     public com.ascendinggens.collect.bukkit.CollectionLog collectionLog() { return collectionLog; }
+    public com.ascendinggens.store.JadeLedger jadeLedger() { return jadeLedger; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

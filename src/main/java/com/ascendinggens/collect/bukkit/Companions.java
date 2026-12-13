@@ -40,7 +40,22 @@ public final class Companions extends CollectionSystem implements Listener {
 
     private final Map<UUID, ItemDisplay> followers = new HashMap<>();
     private final Map<UUID, String> followerKey = new HashMap<>();
-    private final Map<UUID, Integer> strikeCount = new HashMap<>();
+    /** The strike companion's action counter, kept in the profile so a relog or restart doesn't reset it. */
+    static final com.ascendinggens.profile.ProfileComponent<int[]> STRIKES = new com.ascendinggens.profile.ProfileComponent<>() {
+        @Override public String key() { return "companion-strikes"; }
+        @Override public int[] fresh() { return new int[1]; }
+        @Override public int[] read(org.bukkit.configuration.ConfigurationSection in) { return new int[]{in == null ? 0 : in.getInt("count")}; }
+        @Override public void write(int[] s, org.bukkit.configuration.ConfigurationSection out) { out.set("count", s[0]); }
+    };
+
+    /** Adds to the strike counter and returns the new value (or resets it with set >= 0). */
+    private int strikes(UUID id, int add, int set) {
+        if (!plugin.profiles().isLoaded(id)) return 0;
+        int[] s = plugin.profiles().state(id, STRIKES);
+        s[0] = set >= 0 ? set : Math.max(0, s[0] + add);
+        plugin.profiles().markDirty(id);
+        return s[0];
+    }
     private final Map<UUID, Map<Reward, Double>> burstPool = new HashMap<>();
     private final Map<UUID, Long> burstAt = new HashMap<>(), lastActive = new HashMap<>();
 
@@ -51,6 +66,7 @@ public final class Companions extends CollectionSystem implements Listener {
     @Override
     public void start() {
         super.start();
+        plugin.profiles().register(STRIKES);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         plugin.bus().onSale(sale -> {
             CollectionCore.State st = state(sale.player().getUniqueId());
@@ -79,7 +95,7 @@ public final class Companions extends CollectionSystem implements Listener {
         UUID id = p.getUniqueId();
         CollectionCore.State st = state(id);
         if (st.active.isEmpty()) return false;
-        strikeCount.merge(id, Math.max(0, actions), Integer::sum);
+        strikes(id, Math.max(0, actions), -1);
         burstAt.computeIfPresent(id, (k, t) -> t - (long) (seconds * 1000));
         return true;
     }
@@ -107,9 +123,9 @@ public final class Companions extends CollectionSystem implements Listener {
             switch (type(e)) {
                 case "strike" -> {
                     if (a.passive()) continue;
-                    int n = strikeCount.merge(id, 1, Integer::sum);
+                    int n = strikes(id, 1, -1);
                     if (n < (int) num(e, "every", 40)) continue;
-                    strikeCount.put(id, 0);
+                    strikes(id, 0, 0);
                     Map.Entry<Reward, Double> main = mainReward(a.gained());
                     if (main == null || main.getKey().currency() == null) continue;
                     double extra = main.getValue() * share(e, lv);
@@ -232,7 +248,6 @@ public final class Companions extends CollectionSystem implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
         despawn(id);
-        strikeCount.remove(id);
         burstPool.remove(id);
         burstAt.remove(id);
         lastActive.remove(id);

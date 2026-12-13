@@ -36,6 +36,7 @@ public final class Sim {
         if (args.length > 0 && args[0].equals("calibrate")) { Calibrate.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         if (args.length > 0 && args[0].equals("probe")) { Probe.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         if (args.length > 0 && args[0].equals("respread")) { Respread.main(Arrays.copyOfRange(args, 1, args.length)); return; }
+        if (args.length > 0 && args[0].equals("seasons")) { Seasons.main(Arrays.copyOfRange(args, 1, args.length)); return; }
         String config = "src/main/resources", label = "new", out = "sim/results", only = null;
         int seeds = 3;
         double days = 14;

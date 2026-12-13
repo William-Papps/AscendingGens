@@ -316,10 +316,13 @@ Feature discovery:
 7. **A 4-day break** leaves a player at 40% of a regular player. Consider rested time or catch-up.
 8. **Generated technique animations:** the 26 techniques added this pass use template sequences and placeholder
    models. They're functional previews for the visual redesign.
-9. **Colours are literal hex values throughout the code;** `Brand` holds the palette but nothing uses it. A recolour
-   must search for hex values.
+9. **Done:** every text colour can be remapped from `ui-palette.yml` (172 colours, applied in `Text.parse`); a test
+   keeps the file complete. Particle colours stay in the FX configs.
 10. Not automated: auction-house trades, shared building on a team Domain.
-11. Low: the Spirit Serpent's strike counter resets on relog.
+11. **Done:** the strike companion's counter is kept in the profile (survives relogs and restarts).
+12. **Multi-season economy and compliance:** see `MULTI_SEASON_ECONOMY.md` (free players own every permanent perk
+    after 7 seasons at regular hours, 13 casual) and `MINECRAFT_COMPLIANCE.md` (paid gameplay advantages and paid
+    random rewards need an owner decision before launch). `/jade history` added.
 
 ## 11. How to reproduce
 

@@ -45,11 +45,14 @@ final class Run {
             "enchant_levels", "tool_levels", "pet_multi", "armor_levels", "ring_tokens", "prestige_per_min",
             "money_per_s", "tokens_per_s_mine", "xp_per_s_farm", "pearls_per_s_fish"};
 
-    Run(Cfg c, Archetype a, long seed, double days, double effScale) {
+    Run(Cfg c, Archetype a, long seed, double days, double effScale) { this(c, a, seed, days, effScale, null); }
+
+    /** A run that starts with these permanent store perks (multi-season model); null = the archetype's own set. */
+    Run(Cfg c, Archetype a, long seed, double days, double effScale, Owned owned) {
         this.c = c;
         this.m = new Model(c);
         this.a = a;
-        this.pl = new Player(a, c);
+        this.pl = owned == null ? new Player(a, c) : new Player(a, c, owned.copy());
         this.rng = new Random(seed);
         this.days = days;
         this.effScale = effScale;
@@ -127,6 +130,11 @@ final class Run {
             earnedSrc[r][src] += g;
         }
         pl.keysPerHourCommon = 0.9 * pl.keysPerHourCommon + 0.1 * act.keys() * aps * 3600;
+        // multi-season counters: milestone stats and Credit Finder Jade (expected value)
+        if (mode.equals("pickaxe")) pl.blocksMined += n * Math.max(1, act.blocks());
+        else if (mode.equals("hoe")) pl.cropsHarvested += n * Math.max(1, act.blocks());
+        else pl.fishCaught += n;
+        pl.jadeFound += act.credits() * n;
         if (mode.equals("pickaxe")) findRings(n);
         double gm = m.genPerSecond(pl) * DT;
         pl.money += gm;

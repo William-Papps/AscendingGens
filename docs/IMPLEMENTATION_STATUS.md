@@ -142,13 +142,23 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
 * **Milestones:** quick early milestones on every track (P5, 250 blocks, 25 fish), 11 Monthly Crate keys spread
   through the tracks; track menus page past 40 (`ui.common.previous` / `next` at slots 17 / 35).
 
+## Multi-season, compliance and visual handover (2026-12-13)
+
+* `gradlew simulate --args="seasons 20"`: free players over 1–20 seasons, Jade income and permanent purchases, under
+  the intended carry-over and today's `/wipe` (`MULTI_SEASON_ECONOMY.md`). Monetisation config unchanged.
+* `MINECRAFT_COMPLIANCE.md`: evaluation against the Minecraft Usage Guidelines and EULA; owner decisions listed.
+* `/jade history`: per-player Celestial Jade ledger (`jade-ledger/<uuid>.log`).
+* `ui-palette.yml`: all text colours remappable without code; `VISUAL_OVERHAUL_BRIEF.md` for the visual session.
+* Strike companion counter persisted in the profile.
+
 ## Continue from here
 
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
 visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
 
 1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (`/sell`, season targets,
-   constellation/artefact thresholds, season carry-over), then act on them.
+   constellation/artefact thresholds), the season reset spec (`MULTI_SEASON_ECONOMY.md` §5) and the compliance
+   findings (`MINECRAFT_COMPLIANCE.md` §2), then act on them.
 2. Visual redesign of the 26 generated template animations (specification section 14).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
 3. **Done (2026-12-13):** every name players see is cultivation-themed (ranks, currencies, tools, armour, pets,

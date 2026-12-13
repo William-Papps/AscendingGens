@@ -88,9 +88,19 @@ public final class PlayerData {
 
     public void set(Currency c, double amount) {
         // economy overhaul: NaN / Infinity / negative never reach a balance (Math.max(0, NaN) is NaN)
+        double before = c == Currency.CREDITS ? get(c) : 0;
         balances.put(c, com.abyssalgens.economy.Num.balance(amount));
         dirty = true;
+        JadeListener l = jadeListener;
+        if (c == Currency.CREDITS && jadeTracking && l != null) l.changed(uuid, before, get(c));
     }
+
+    /** Told about every Celestial Jade change after the data has loaded (com.ascendinggens.store.JadeLedger). */
+    public interface JadeListener { void changed(UUID player, double before, double after); }
+    public static volatile JadeListener jadeListener;
+    private transient boolean jadeTracking;
+    /** Called once the data is loaded: from now on Jade changes are recorded. */
+    public void startJadeTracking() { jadeTracking = true; }
 
     /** 14E: told about every positive add() (island /istop totals). Admin gives and /pay use set() and don't count. */
     public interface EarnListener { void earned(UUID player, Currency currency, double amount); }

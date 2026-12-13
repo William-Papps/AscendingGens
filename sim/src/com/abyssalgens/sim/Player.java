@@ -36,12 +36,20 @@ final class Player {
     double gapSum; long gapCount; double gapMax;
     final Map<String, Double> firstMax = new HashMap<>();
 
-    Player(Archetype a, Cfg c) {
+    /** Permanent store perks owned (rank, pet / ring slots, AFK pads): from the archetype or carried between seasons. */
+    final Owned owned;
+    /** Season counters for the multi-season model: milestone stats and Jade found by Credit Finder enchants. */
+    double blocksMined, cropsHarvested, fishCaught, jadeFound;
+
+    Player(Archetype a, Cfg c) { this(a, c, Owned.of(a, c)); }
+
+    Player(Archetype a, Cfg c, Owned owned) {
         this.a = a;
+        this.owned = owned;
         this.gens = new long[c.gens.size()];
         this.pshop = new int[c.pshop.size()];
         this.money = 25000;
-        if (a.premium()) afkLevel = c.afkMax;
+        afkLevel = owned.afkLevel;
     }
 
     /** AscendingGens Phase 2-4 systems (null when off). */

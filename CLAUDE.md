@@ -43,7 +43,8 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
   `rcon "abyss buildspawn confirm"` once.
 * Economy diagnostics: `gradlew simulate --args="probe <archetype> <hour>"` (what each enchant contributes),
   `"probe prices"` (enchant prices vs. prestige cost), `SIM_TRACE=from,to` (purchase traces), `"respread reprice"`
-  (enchant prices from the curve), `"fit ..."` (prestige curve).
+  (enchant prices from the curve), `"fit ..."` (prestige curve), `"seasons 20"` (free players over many seasons:
+  Celestial Jade income and permanent purchases).
 
 ## Technical first; artwork belongs to the visual workflow (2026-12-13)
 
@@ -104,6 +105,11 @@ recommended redesign order). No long progress reports in between; keep the statu
   **[`docs/OPERATIONS.md`](docs/OPERATIONS.md)** — running a real server.
 * **[`docs/TECHNICAL_READINESS_REPORT.md`](docs/TECHNICAL_READINESS_REPORT.md)** — QA results, measurements and the
   prioritised open issues; **[`docs/DESIGN_REVIEW.md`](docs/DESIGN_REVIEW.md)** — every system reviewed.
+* **[`docs/MULTI_SEASON_ECONOMY.md`](docs/MULTI_SEASON_ECONOMY.md)** and
+  **[`docs/MINECRAFT_COMPLIANCE.md`](docs/MINECRAFT_COMPLIANCE.md)** — the owner's monetisation model over many seasons
+  and the pre-launch compliance review. **Don't change monetisation config (ranks, Jade prices and sinks, store
+  perks) without the owner's approval.**
+* **[`docs/VISUAL_OVERHAUL_BRIEF.md`](docs/VISUAL_OVERHAUL_BRIEF.md)** — entry point for the visual session.
 
 Working rules in short: continue through the phases without asking between ordinary milestones; ask only for real
 blockers, missing permissions, irreversible decisions or changes to the approved design. Commit and push meaningful
