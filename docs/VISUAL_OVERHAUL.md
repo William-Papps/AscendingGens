@@ -1,4 +1,4 @@
-# Visual development status — 2026-12-13
+# Visual development status — 2026-12-14
 
 The owner's reference archive is indexed in [references/art-direction/README.md](references/art-direction/README.md).
 All 25 supplied images are preserved by category with source names and SHA-256 hashes.
@@ -148,6 +148,45 @@ instead of sand, the reef spires are karst peaks crowned with pines, corals beca
 kelp became bamboo groves, palms became mountain pines (cherry trees ring the lake), sponge clumps became azalea
 bushes and the floating glass bubbles became red spirit lanterns on chains. Built and checked on the dev server
 (`/abyss buildspawn confirm`). The plaza, pads, zones and their gameplay are unchanged.
+
+## Professional creative overhaul (owner brief of 2026-12-14)
+
+The owner judged the earlier output not good enough for a commercial server. Standards now live in
+[MODELLING_STANDARDS.md](MODELLING_STANDARDS.md), [UI_DESIGN_STANDARDS.md](UI_DESIGN_STANDARDS.md) and
+[BUILDING_STANDARDS.md](BUILDING_STANDARDS.md). Everything made before this brief counts as **Prototype** until it is
+redone to those standards. Status words: Placeholder, Prototype, Technically implemented, Visually reviewed, Needs
+improvement, Ready for owner review, Blocked. Nothing is "approved" until the owner says so.
+
+### Stage A: quality gate (benchmarks)
+
+| # | Benchmark | Status | Evidence | Known gaps |
+|---|---|---|---|---|
+| 1 | Mid-game armour: Jade Talisman I–IV (painter v2, rebuilt) | Ready for owner review | `visual-review/armour/jade_talisman-*.jpg` | waist area busy; vambraces plain |
+| 2 | Endgame armour: Divine Ascendant I–IV (divine emperor) | Ready for owner review | `visual-review/armour/divine_ascendant-*.jpg` | crown board reads heavy from the side |
+| 3 | Matching tools: Jade pickaxe, hoe and rod I–V (`art/tools/hero_jade.py`) | Ready for owner review | `visual-review/tools/jade*.jpg` | axe/shovel/sword not in the catalogue (tools.yml has pickaxe, hoe, rod) |
+| 4 | Professional generator | Needs improvement | — | the 75 generator models predate painter v2 |
+| 5 | Animated companion | Needs improvement | — | companions predate painter v2; no limb animation yet |
+| 6 | Dragon's Descent | Technically implemented | `visual-review/assets/technique_tour.jpg` | dragon model predates painter v2 |
+| 7 | Clean Minecraft-native menus | Visually reviewed | `visual-review/ui/native-menus-*.jpg` | the selector menu wasn't reviewed in game (the dev command didn't open it) |
+| 8 | Premium rune interface | Placeholder | — | needs a purpose-built layout |
+| 9 | Architectural landmark: Hall of Ascension | Ready for owner review | `visual-review/world/hall-*.jpg` | portal clashes in front; approach path unpaved; the rest of the valley still needs a full recomposition |
+
+### Continuation order
+
+1. Stage A remainder: a v2 generator benchmark, a companion with animated parts, Dragon's Descent with a v2 dragon,
+   and a purpose-built rune interface.
+2. Stage B: the other 28 armour families (120 sets in total) with painter v2, each with its own identity
+   (`art/armour/<family>/build.py`), and the remaining 27 tool themes as hand-designed `art/tools/hero_<theme>.py`
+   collections (`build_tools.HERO`).
+3. Stage C: technique choreographies (all 43), individually, with v2 props.
+4. Stage D: generators, companions, pets, eggs, runes, artefacts and icons redone with painter v2.
+5. Stage E: recompose the spawn valley (layered peaks, waterfalls, a paved approach, the portal as a jade moon gate,
+   gardens), then the Mine, Farm, Lake, domains, AFK, crates and leaderboards, using
+   `com.ascendinggens.world.Architecture`.
+6. Stage F: signature interfaces (rune rolling, constellations, cultivation, companion evolution, reward reveals).
+7. Stage G: polish, the Christmas skins and case, accessibility and performance passes.
+
+### Earlier roadmap (before the 2026-12-14 brief)
 
 Next on the creative roadmap (in this order):
 1. World, part 2: the Farm's barns are granary halls (tiled hip roofs with upturned eaves) and its windmill a
