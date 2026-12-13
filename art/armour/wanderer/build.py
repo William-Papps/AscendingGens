@@ -15,18 +15,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-FLAX = Material("flax", _c("F3E9CF"), _c("E6D6AE"), _c("D2BE8E"), _c("AE9668"), _c("7C6A47"), accent=_c("A98F66"))
-FLAX_DARK = Material("flax_dark", _c("DCCBA4"), _c("C6B183"), _c("AE9767"), _c("8A754C"), _c("5E4F31"),
-                     accent=_c("7C6A47"))
-LINEN = Material("linen", _c("FBF7EC"), _c("EEE6D2"), _c("DDD2B8"), _c("BBAE90"), _c("8E8266"), accent=_c("B8AA8A"))
-STRAW = Material("straw", _c("F6E7A6"), _c("E5CF7E"), _c("CDB25E"), _c("A68C42"), _c("6E5B2A"))
-ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"))
-LEATHER = Material("leather", _c("C79A6A"), _c("A87A4E"), _c("8A5F3A"), _c("6A4529"), _c("432A18"),
-                   accent=_c("A9825A"))
-INDIGO = Material("indigo", _c("8B9BC4"), _c("6B7DAE"), _c("55669A"), _c("404F7C"), _c("2A3456"), accent=_c("C9D2EA"))
-BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"))
-CORD = Material("cord", _c("F08A7A"), _c("D9594A"), _c("B23A2E"), _c("822922"), _c("501611"))
-GOURD = Material("gourd", _c("F2DE9A"), _c("DCC06A"), _c("BFA04A"), _c("957A33"), _c("62501F"))
+def M(name, kind, *hexes, accent=None):
+    return Material(name, *(_c(h) for h in hexes), accent=_c(accent) if accent else None, kind=kind)
+
+
+# painter v2, hue-shifted: warm highlights, cool shadows. Value structure: indigo cloth and leather dark, flax mid,
+# straw and linen light, bronze the accent.
+FLAX = M("flax", "cloth", "F6EDD2", "E8D7AC", "D0B988", "A48A62", "6E5C44", accent="A98F66")
+FLAX_DARK = M("flax_dark", "cloth", "DDCBA0", "C5AE80", "A89064", "7E6A4C", "524434", accent="7C6A47")
+LINEN = M("linen", "cloth", "FFFCF0", "F0E8D4", "DDD2B6", "B4A88E", "7E7464", accent="B8AA8A")
+STRAW = M("straw", "cloth", "FFF2B4", "EDD585", "D2B45E", "A48840", "6A5424")
+ROPE = M("rope", "cloth", "EED9A4", "D2B87C", "B49860", "887046", "56462E")
+LEATHER = M("leather", "lacquer", "CFA070", "AE7E50", "8C5E38", "653F28", "3C2418", accent="A9825A")
+INDIGO = M("indigo", "cloth", "96A6D0", "6E80B2", "50619A", "37467A", "222B50", accent="C9D2EA")
+BRONZE = M("bronze", "metal", "FFE0A0", "E4B060", "BE863A", "8A5A24", "4E3014")
+CORD = M("cord", "cloth", "FF9C84", "E2604A", "B83A2C", "802622", "4A1412")
+GOURD = M("gourd", "lacquer", "FAE6A0", "E2C46C", "C2A04A", "927430", "5A4418")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -61,9 +65,11 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.4, 24.1, 0.35, FLAX, "tunic")
-    add(B, (-0.7, 16.8, -2.78), (0.7, 24.7, -2.48), INDIGO, "lapel_r", rot=(0, 0, -27), origin=(0, 20.8, -2.6),
+    # the inner linen robe shows in the V of the cross collar (two layers, not one flat tunic)
+    add(B, (-1.7, 19.0, -2.62), (1.7, 24.2, -2.5), LINEN, "under_robe", hide=("south",))
+    add(B, (-0.95, 16.6, -2.8), (0.95, 24.7, -2.5), INDIGO, "lapel_r", rot=(0, 0, -27), origin=(0, 20.8, -2.6),
         detail="stitch")
-    add(B, (-0.7, 21.0, -2.85), (0.7, 24.7, -2.55), INDIGO, "lapel_l", rot=(0, 0, 27), origin=(0, 22.9, -2.7))
+    add(B, (-0.95, 20.8, -2.88), (0.95, 24.7, -2.58), INDIGO, "lapel_l", rot=(0, 0, 27), origin=(0, 22.9, -2.7))
     add(B, (-2.6, 15.2, 2.45), (0.4, 18.4, 2.75), FLAX_DARK, "back_patch", detail="stitch", hide=("north",))
     if tier >= 3:
         s.wrap(B, BODY, 23.0, 24.9, 0.75, INDIGO, "scarf", detail="stitch")
@@ -94,8 +100,9 @@ def build(tier):
     else:
         s.wrap(RA, ARM_R, 12.4, 15.4, 0.5, LEATHER, "bracer", detail="stitch", mirror_into=LA)
         add(RA, (3.4, 13.4, -2.65), (8.6, 13.9, 2.65), ROPE if tier < 4 else BRONZE, "bracer_lace", mirror_into=LA)
-    add(RA, (4.1, 22.0, -2.65), (8.65, 24.55, 2.65), FLAX_DARK, "shoulder_pad", rot=(0, 0, -9), origin=(6.4, 24.55, 0),
-        detail="stitch", mirror_into=LA)
+    if tier == 1:
+        add(RA, (4.1, 22.4, -2.6), (8.5, 24.45, 2.6), FLAX_DARK, "shoulder_pad", rot=(0, 0, -9), origin=(6.4, 24.45, 0),
+            detail="stitch", mirror_into=LA)
     if tier == 4:
         s.arc_plate(RA, (5.6, 21.4, 0), 3.05, -14, 3.6, 0.6, 5.6, LEATHER, "pauldron_leather", detail="stitch",
                     mirror_into=LA)
@@ -105,7 +112,13 @@ def build(tier):
                         mirror_into=LA, name=f"capelet_{k}")
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.15, 13.25, 0.55, ROPE, "rope_belt", detail="weave")
+    # the robe below the belt: front and back flaps, open at the sides so the legs move freely
+    add(W, (-3.6, 5.2 if tier < 3 else 4.4, -2.7), (3.6, 12.3, -2.4), FLAX, "robe_front", rot=(-5, 0, 0),
+        origin=(0, 12.3, -2.55), detail="hem", hide=("south",))
+    add(W, (-3.6, 5.0 if tier < 3 else 4.2, 2.4), (3.6, 12.3, 2.7), FLAX, "robe_back", rot=(6, 0, 0),
+        origin=(0, 12.3, 2.55), detail="hem", hide=("north",))
+    s.wrap(W, BODY, 12.0, 14.1, 0.45, INDIGO, "sash")
+    s.wrap(W, BODY, 12.15, 13.25, 0.6, ROPE, "rope_belt", detail="weave")
     if tier == 4:
         s.disc(W, (0, 12.7, -2.95), 0.8, 0.35, BRONZE, "buckle", steps=2)
     else:
