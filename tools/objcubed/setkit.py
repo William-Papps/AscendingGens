@@ -157,6 +157,59 @@ class SetBuilder:
         self.add(group, (c[0] - h, c[1] - h, c[2] - h), (c[0] + h, c[1] + h, c[2] + h), mat, key, rot=rot, origin=c,
                  detail="facet", emissive=emissive, mirror_into=mirror_into, name=name)
 
+    def lotus(self, group, center, n, petal_len, petal_w, open_deg, mat, key, alt=None, axis="y", radius=0.6,
+              mirror_into=None, name=None, yaw0=0.0):
+        """A lotus: n petals around a centre, each rising from its base and opening `open_deg` from the axis.
+        axis y: opens upwards (crowns, shoulder caps); axis x: opens outwards along +x (side ornaments)."""
+        cx, cy, cz = center
+        for k in range(n):
+            a = yaw0 + 360.0 * k / n
+            if axis == "y":
+                bx, bz = cx + radius * math.sin(math.radians(a)), cz + radius * math.cos(math.radians(a))
+                frm, to = (bx - petal_w / 2, cy, bz - 0.15), (bx + petal_w / 2, cy + petal_len, bz + 0.15)
+                rot, origin = (open_deg, a, 0), (bx, cy, bz)
+            else:
+                by, bz = cy + radius * math.sin(math.radians(a)), cz + radius * math.cos(math.radians(a))
+                frm, to = (cx, by - petal_w / 2, bz - 0.15), (cx + petal_len, by + petal_w / 2, bz + 0.15)
+                rot, origin = (a, 0, -open_deg), (cx, by, bz)
+            m = alt if (alt is not None and k % 2) else mat
+            self.add(group, frm, to, m, key + ("_b" if m is alt else ""), rot=rot, origin=origin,
+                     mirror_into=mirror_into, name=f"{name or key}_{k}")
+
+    def crescent(self, group, center, radius, thick, depth, mat, key, start=200, end=340, segs=5, facing="z",
+                 mirror_into=None, name=None, emissive=False):
+        """A crescent moon (or any arc) of plate segments in the x-y plane (facing z) or y-z plane (facing x)."""
+        cx, cy, cz = center
+        span = (end - start) / segs
+        seg_len = 2 * math.pi * radius * span / 360 + 0.25
+        for k in range(segs):
+            a = start + span * (k + 0.5)
+            taper = 1.0 - abs((k + 0.5) / segs - 0.5) * 1.1
+            th = max(0.35, thick * taper)
+            if facing == "z":
+                px, py = cx + radius * math.cos(math.radians(a)), cy + radius * math.sin(math.radians(a))
+                frm, to = (px - seg_len / 2, py - th / 2, cz - depth / 2), (px + seg_len / 2, py + th / 2, cz + depth / 2)
+                rot, origin = (0, 0, a + 90), (px, py, cz)
+            else:
+                pz, py = cz + radius * math.cos(math.radians(a)), cy + radius * math.sin(math.radians(a))
+                frm, to = (cx - depth / 2, py - th / 2, pz - seg_len / 2), (cx + depth / 2, py + th / 2, pz + seg_len / 2)
+                rot, origin = (-(a + 90), 0, 0), (cx, py, pz)
+            self.add(group, frm, to, mat, f"{key}{k}", rot=rot, origin=origin, mirror_into=mirror_into,
+                     name=f"{name or key}_{k}", emissive=emissive)
+
+    def flicker(self, materials, amount=0.55, frames=12):
+        """A lantern/flame animation: these materials brighten and dim irregularly."""
+        mats = list(materials)
+        levels = [0.55, 0.9, 0.7, 1.0, 0.6, 0.85, 0.5, 0.95, 0.75, 0.65, 1.0, 0.6]
+
+        def anim(f, frame):
+            k = levels[f % len(levels)]
+            for key, (rects, mat) in self.keys.items():
+                if any(mat is m for m in mats):
+                    for rect in rects.values():
+                        self.tint(frame, rect, (255, 250, 220), amount * k)
+        return anim, frames
+
     # ------------------------------------------------------------------ texture helpers
     def tint(self, image, rect, toward, amount):
         x, y, w, h = rect
