@@ -98,5 +98,10 @@ Qilin, Frost White Tiger, Vermilion Phoenix, Celestial Dragon ...); Huge pets ar
 `pet-looks.yml` (movement and size). `PetGen.java` now only makes eggs and the Dragon Egg, and the old full
 `build-pack.ps1` refuses to run because it would delete `resourcepack/pack`.
 
-Next on the creative roadmap: eggs, vouchers, currency icons, technique and menu icons,
+**Eggs (2026-12-14).** `art/assets/eggs.py`: a 3D egg for each of the 13 eggs in its place's colours with its
+ornament (lily pad and lotus, mist, bamboo, crescent and stars, blossoms, jade crystals, willow, reeds, a sealing
+talisman, clouds, lightning, ice, a gold halo), the locked look in grey stone with a gold padlock, and the Dragon Egg
+held by a golden claw on a lotus. `PetGen.java` is no longer needed for any pet art.
+
+Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

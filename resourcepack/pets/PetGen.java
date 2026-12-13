@@ -102,7 +102,11 @@ public class PetGen extends Designs {
         // 2026-12-14: the pets' models, icons and pet-looks.yml now come from art/assets/pets.py (original 3D models
         // that match the pets' names); this generator then only makes the egg icons and the Dragon Egg.
         boolean artPets = Files.exists(root.toAbsolutePath().getParent().resolve("art/assets/pets/order.txt"));
-        if (artPets) System.out.println("PetGen: pets come from art/assets/pets.py - only eggs and the Dragon Egg here");
+        if (artPets) {
+            // eggs and the Dragon Egg come from art/assets/eggs.py too: nothing left for this generator to make
+            System.out.println("PetGen: pets, eggs and the Dragon Egg come from art/assets/pets.py and eggs.py - skipped");
+            return;
+        }
         Path project = root.toAbsolutePath().getParent();
         Path preview = null;
         String only = null;
