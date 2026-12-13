@@ -197,6 +197,20 @@ class SetBuilder:
             self.add(group, frm, to, mat, f"{key}{k}", rot=rot, origin=origin, mirror_into=mirror_into,
                      name=f"{name or key}_{k}", emissive=emissive)
 
+    def cloud(self, group, c, size, mat, key, alt=None, mirror_into=None, name=None, flat=0.7, emissive=False, parts=5):
+        """A cloud puff: a cluster of `parts` (3-5) overlapping rounded blocks around c (`size` ~ its width)."""
+        x, y, z = c
+        h = size * 0.5
+        parts_list = [((0, 0.15, 0), 1.0), ((-0.55, -0.1, 0.1), 0.7), ((0.6, -0.15, -0.05), 0.72), ((0.1, 0.45, 0.05), 0.6),
+                 ((-0.25, -0.2, 0.45), 0.55)]
+        for k, ((dx, dy, dz), sc) in enumerate(parts_list[:parts]):
+            cx, cy, cz = x + dx * size, y + dy * size * flat, z + dz * size * 0.6
+            r = h * sc
+            m = alt if (alt is not None and k % 2) else mat
+            self.add(group, (cx - r, cy - r * flat, cz - r * 0.8), (cx + r, cy + r * flat, cz + r * 0.8), m,
+                     key + ("_b" if m is alt else ""), mirror_into=mirror_into, name=f"{name or key}_{k}",
+                     emissive=emissive)
+
     def flicker(self, materials, amount=0.55, frames=12):
         """A lantern/flame animation: these materials brighten and dim irregularly."""
         mats = list(materials)

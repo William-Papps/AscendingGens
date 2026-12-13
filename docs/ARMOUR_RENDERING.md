@@ -64,6 +64,8 @@ The obj³ cost grows linearly with the number of armour layers. Each layer carri
 | DA1 leggings + boots, obj³ (30 layers) | +0.9 ms |
 | **DA1 full set (current)** | **+4.7 ms (~0.23 ms per visible wearer)** |
 | **Jade Talisman I full set (67 obj³ layers)** | **+2.4 ms (~0.12 ms per visible wearer)** |
+| Wanderer IV (Mortal, 49 layers), at a ~500 fps baseline | +3.3 ms (~0.17 ms per wearer) |
+| Cloud Walker IV (Soul-forged, 77 layers), at a ~500 fps baseline | +4.6 ms (~0.23 ms per wearer) |
 
 Budget for new sets: ≤ ~280 faces on the busiest body box (body/torso), ≤ ~150 per limb. `bbmodel.cull_hidden()`
 removes buried faces automatically; `hide=(...)` in the build scripts removes faces that are covered in every pose.

@@ -20,7 +20,19 @@ def joins():
         return 0
 
 
+def pack_server_up():
+    import urllib.request
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{devenv.PACK_PORT}/AscendingGens-Pack.zip", timeout=3) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
 def main():
+    if not pack_server_up():
+        raise SystemExit("the local pack server is down: start `py dev/devenv.py packserve` (in the background) first, "
+                         "or the client gets no resource pack")
     for _ in range(300):
         if LOG.exists() and re.search(r"Done \(", LOG.read_text(encoding="utf-8", errors="replace")):
             break
