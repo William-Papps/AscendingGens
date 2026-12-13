@@ -119,7 +119,10 @@ class BBModel:
             if c.inflate:
                 el["inflate"] = c.inflate
             if c.emissive:
-                el["light_emission"] = 15
+                # obj^3 reads its own cube property (and also a name ending in _e)
+                el["objcubed_light_emission"] = 15
+                if not el["name"].endswith("_e"):
+                    el["name"] += "_e"
             elements.append(el)
         group_json = [{
             "name": g.name, "uuid": g.uuid, "export": True, "locked": False, "scope": 0, "selected": False,
@@ -157,6 +160,15 @@ class BBModel:
             "objcubed": {"version": 1, "settings": {},
                          "bodyPartTags": {g.uuid: BODY_PARTS[g.name] for g in groups if g.name in BODY_PARTS}},
         }
+
+    def save_subset(self, path: str, group_names) -> None:
+        """Saves a copy holding only these top-level groups (for per-piece export: smaller encoded textures)."""
+        keep = [g for g in self.roots if isinstance(g, Group) and g.name in group_names]
+        saved, self.roots = self.roots, keep
+        try:
+            self.save(path)
+        finally:
+            self.roots = saved
 
     def save(self, path: str) -> None:
         with open(path, "w", encoding="utf-8") as f:

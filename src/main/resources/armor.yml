@@ -11,7 +11,7 @@
 # v3 (30B): every armor bonus is a third of v2 (bonus-scale): +90% -> +30%, x409 -> x137.
 # v4 (economy overhaul): each level costs 0.62% more than the last (was 0.38%): the last level is ~2e14 Shards
 #     (was ~2B), so maxing armor is an end-of-season goal instead of day 2-4.
-version: 5
+version: 6
 
 levels-per-piece: 10
 
@@ -42,6 +42,8 @@ wear: true
 # armor trim, only used when a set has no model or the pack is off.
 # A namespaced model uses an equipment asset for all four pieces and item models at <model>/<piece>.
 # model-helmet: true renders the namespaced helmet item model on the head instead of the helmet atlas.
+# renderer: obj3 = real worn 3D armour (tools/objcubed): equipment assets <model>_<piece> for all four pieces, never
+# dyed; icon: <icon>/<piece> item models for the inventory (optional, defaults to <model>/<piece>).
 sets:
   - {name: "Wanderer I", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer"}
   - {name: "Wanderer II", material: LEATHER, color: "#C8A97E", model: atl_castaway_2}
@@ -159,7 +161,7 @@ sets:
   - {name: "Dao Sovereign II", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_2}
   - {name: "Dao Sovereign III", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_3}
   - {name: "Dao Sovereign IV", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_4}
-  - {name: "Divine Ascendant I", material: NETHERITE, color: "#5EE6B0", model: "ascending:divine_ascendant", model-helmet: true}
+  - {name: "Divine Ascendant I", material: NETHERITE, color: "#5EE6B0", model: "ascending:divine_ascendant_1", renderer: obj3, icon: "ascending:divine_ascendant"}
   - {name: "Divine Ascendant II", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_2}
   - {name: "Divine Ascendant III", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_3}
   - {name: "Divine Ascendant IV", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_4}

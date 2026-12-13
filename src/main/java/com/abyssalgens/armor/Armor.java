@@ -72,8 +72,14 @@ public final class Armor implements Listener {
     }
 
     /** model: the resource-pack set key (e.g. atl_castaway_1) for the 3D hat and custom armor, or null. */
+    /**
+     * renderer3d (armor.yml {@code renderer: obj3}): the set is real worn 3D armour from the obj3 pipeline
+     * (tools/objcubed). Each piece then uses its own equipment asset {@code <model>_<piece>} (the helmet too), is
+     * never dyed (the shader reads the dye as data), and {@code icon} (optional) names the inventory icons as
+     * {@code <icon>/<piece>}.
+     */
     public record ArmorSet(int index, String name, String material, String color, String trim, String trimMaterial,
-                           String model, boolean modelHelmet) {
+                           String model, boolean modelHelmet, boolean renderer3d, String icon) {
         public String styled() {
             return "<" + color + "><bold>" + name + "</bold>";
         }
@@ -127,9 +133,11 @@ public final class Armor implements Listener {
                     m.containsKey("trim") ? String.valueOf(m.get("trim")).toLowerCase(Locale.ROOT) : null,
                     m.containsKey("trim-material") ? String.valueOf(m.get("trim-material")).toLowerCase(Locale.ROOT) : null,
                     m.containsKey("model") ? String.valueOf(m.get("model")).toLowerCase(Locale.ROOT) : null,
-                    Boolean.TRUE.equals(m.get("model-helmet"))));
+                    Boolean.TRUE.equals(m.get("model-helmet")),
+                    "obj3".equalsIgnoreCase(String.valueOf(m.get("renderer"))),
+                    m.containsKey("icon") ? String.valueOf(m.get("icon")).toLowerCase(Locale.ROOT) : null));
         }
-        if (sets.isEmpty()) sets.add(new ArmorSet(0, "Basic", "LEATHER", "#FFFFFF", null, null, null, false));
+        if (sets.isEmpty()) sets.add(new ArmorSet(0, "Basic", "LEATHER", "#FFFFFF", null, null, null, false, false, null));
         for (Player p : Bukkit.getOnlinePlayers()) equip(p);
     }
 
@@ -259,7 +267,7 @@ public final class Armor implements Listener {
             meta.addEnchant(org.bukkit.enchantments.Enchantment.BINDING_CURSE, 1, true);
             meta.addEnchant(org.bukkit.enchantments.Enchantment.VANISHING_CURSE, 1, true);
             meta.setEnchantmentGlintOverride(false);
-            if (meta instanceof LeatherArmorMeta leather) {
+            if (meta instanceof LeatherArmorMeta leather && !(set.renderer3d() && custom(set))) {
                 try {
                     leather.setColor(Color.fromRGB(Integer.parseInt(set.color().replace("#", ""), 16)));
                 } catch (NumberFormatException ignored) { }
@@ -272,6 +280,15 @@ public final class Armor implements Listener {
                 if (pattern != null && material != null) armor.setTrim(new ArmorTrim(material, pattern));
             }
         });
+        if (custom(set) && set.renderer3d() && set.model().contains(":")) {
+            // worn 3D armour (obj3): one equipment asset per piece, helmet included; the icon is a separate item model
+            String suffix = piece.name().toLowerCase(Locale.ROOT);
+            String icon = set.icon() != null ? set.icon() + "/" + suffix : set.model() + "/" + suffix;
+            com.abyssalgens.util.CustomModels.setModel(item, icon);
+            item.setData(DataComponentTypes.EQUIPPABLE, io.papermc.paper.datacomponent.item.Equippable.equippable(piece.slot)
+                    .assetId(net.kyori.adventure.key.Key.key(set.model() + "_" + suffix)).build());
+            return item;
+        }
         if (custom(set)) {
             // Atlantic sets: the helmet is a 3D hat (an item model with no armor asset, so the game draws the
             // model on the head like a carved pumpkin); the other pieces use the set's own armor textures
