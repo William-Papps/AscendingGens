@@ -189,6 +189,34 @@ class Atlas:
                 for i in range(w):
                     if (i + j) % 5 in (0, 1) and (i * 3 + j) % 7 != 0:
                         self._px(x + i, y + j, m.accent)
+        elif detail == "hex" and w >= 4 and h >= 4:
+            # tortoise-shell scutes: a honeycomb of outlined cells with lighter centres
+            for j in range(1, h - 1):
+                for i in range(w):
+                    row = j // 3
+                    col = (i + (2 if row % 2 else 0)) // 4
+                    ii = (i + (2 if row % 2 else 0)) % 4
+                    jj = j % 3
+                    if jj == 0 or ii == 0:
+                        c = m.deep
+                    elif ii == 2 and jj == 1:
+                        c = m.light
+                    else:
+                        c = m.base if (col + row) % 2 else m.shade
+                    self._px(x + i, y + j, c)
+        elif detail == "patina" and m.accent:
+            # verdigris: scattered weathered spots
+            for j in range(h):
+                for i in range(w):
+                    if (i * 7 + j * 13 + (i * j) % 5) % 11 == 0:
+                        self._px(x + i, y + j, m.accent)
+        elif detail == "engrave" and h >= 5:
+            # two engraved bands with a dotted line between
+            for i in range(w):
+                self._px(x + i, y + 1, m.deep)
+                self._px(x + i, y + h - 2, m.deep)
+                if i % 2 == 0:
+                    self._px(x + i, y + h // 2, m.shade)
         elif detail == "talisman" and m.accent:
             # paper charm: a vertical ink stroke with breaks and a square seal near the foot
             ink = m.accent

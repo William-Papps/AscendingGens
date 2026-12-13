@@ -166,6 +166,26 @@ class SetBuilder:
                 c = px[i, j]
                 px[i, j] = tuple(round(c[k] + (toward[k] - c[k]) * amount) for k in range(3)) + (c[3],)
 
+    def pulse(self, materials, amount=0.5, frames=12, glint=None, glint_amount=0.55):
+        """A helmet animation: every face of these materials breathes toward white; optional `glint` keys catch a
+        travelling light at mid-cycle. Returns (animation, frames) for finish()."""
+        mats = list(materials)
+
+        def anim(f, frame):
+            k = 0.5 - 0.5 * math.cos(2 * math.pi * f / frames)
+            for key, (rects, mat) in self.keys.items():
+                if any(mat is m for m in mats):
+                    for rect in rects.values():
+                        self.tint(frame, rect, (255, 255, 255), amount * k)
+            if glint:
+                mid = frames // 2
+                for g, key in enumerate(glint):
+                    d = abs(f - (mid - len(glint) // 2 + g))
+                    if d <= 1 and key in self.keys:
+                        for rect in self.keys[key][0].values():
+                            self.tint(frame, rect, (255, 252, 230), glint_amount * (1.0 if d == 0 else 0.4))
+        return anim, frames
+
     # ------------------------------------------------------------------ output
     def finish(self, animation=None, frames: int = 0):
         """Culls, checks the budget, saves .bbmodel + atlas + per-piece sub-models. animation(f, image) paints
