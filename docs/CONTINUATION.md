@@ -36,8 +36,13 @@ limb segments, a tail fan).
 1. Spawn recomposition: done (processional way, moon gate, towers, paifang gates, peaks, waterfalls). Review views:
    `py dev/world_views.py <prefix> spawn|mine|lake`. Mine and Lake recomposed too; next zone: the Farm
    (`farmZone` in SpawnBuilder; keep the flat field and its regrowth), then domains, AFK, crates, leaderboards.
-2. Second-pass refinement of the two armour benchmarks (waist clutter, plain vambraces, side views).
-3. Premium rune interface (purpose-built layout).
+2. Armour design passes (all 120 sets are on painter v2; overview `visual-review/armour/all-families-tier4.jpg`).
+   Redesigned by hand so far: Jade Talisman, Divine Ascendant, Wanderer, Crimson Dragon, Moon Lotus. Weakest next
+   (flat pale box torsos): Cloud Walker, Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Apprentice, Starfall,
+   Golden Sutra, Herbalist. Recipe that works: a dark under-layer showing at the front, robe flaps, roundels
+   instead of discs, pauldron flanges, organised plates, one identity silhouette per family.
+3. Signature interfaces after runes (done): constellations, cultivation, companion evolution (art/ui/rune_gui.py
+   is the template: draw around layouts.yml, sockets only where items sit, vanilla inventory below).
 4. Armour families in progression order at the new standard (each with its own silhouette and palette).
 5. Remaining technique choreographies with v2 props; other companions animated.
 

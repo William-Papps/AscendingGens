@@ -21,6 +21,8 @@ LAVENDER = Material("lavender", _c("EEE3FF"), _c("D4C1F2"), _c("B9A0E0"), _c("97
 PETAL = Material("lotus_petal", _c("FFFFFF"), _c("FBF2FA"), _c("F0DDEF"), _c("D7BCD9"), _c("A988AE"), kind="cloth")
 SILVER = Material("silver", _c("FFFFFF"), _c("E3E7EF"), _c("C3CAD8"), _c("97A0B3"), _c("646C80"), accent=_c("B9A0E0"), kind="metal")
 MOONSTONE = Material("moonstone", _c("FFFFFF"), _c("EEF4FF"), _c("CFDCFF"), _c("A8B8F0"), _c("7684C8"), kind="jade")
+# the dark layer the white robe was missing: a midnight-violet under-robe (value structure: dark, white, silver)
+MIDNIGHT = Material("midnight_robe", _c("948ACA"), _c("625AA0"), _c("453C7E"), _c("2E285E"), _c("1A163C"), accent=_c("D8CCF0"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -36,19 +38,24 @@ def build(tier):
         s.crescent(H, (0, 32.0, 5.0), 4.4, 1.3, 0.5, SILVER, "head_crescent", start=200, end=340, segs=6)
     s.gem(H, (0, 32.6, 0), 1.0, MOONSTONE, "crown_stone", rot=(45, 45, 0))
     if tier == 4:
-        s.disc(H, (0, 31.4, 5.6), 2.7, 0.35, MOONSTONE, "moon_disc", steps=3, emissive=True)
+        s.roundel(H, (0, 31.4, 5.6), 2.7, 0.35, MOONSTONE, "moon_disc", emissive=True)
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, MOON, "robe")
-    add(B, (-0.7, 16.8, -2.75), (0.7, 24.7, -2.45), LAVENDER, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the white over-robe opens down the front onto the midnight under-robe, edged in silver
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), MIDNIGHT, "under_robe", hide=("south",), detail="stars")
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.7, 16.8, -2.85), (0.7, 24.7, -2.6), LAVENDER, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.7))
     s.wrap(B, BODY, 22.9, 24.6, 0.75, SILVER, "collar", detail="engrave")
-    s.disc(B, (0, 19.6, -2.95), 1.25, 0.35, SILVER, "heart_mount", steps=3)
+    s.roundel(B, (0, 19.6, -2.95), 1.4, 0.35, SILVER, "heart_mount")
     s.gem(B, (0, 19.6, -3.25), 1.0, MOONSTONE, "heart_stone")
     if tier >= 2:
         s.crescent(B, (0, 18.6, 3.3), 4.1, 2.2, 0.7, SILVER, "back_crescent", start=210, end=330 + 20 * (tier >= 3),
                    segs=6)
     if tier == 4:
-        s.disc(B, (0, 18.6, 3.05), 2.9, 0.3, MOON, "back_moon", steps=3, detail="cloud")
+        s.roundel(B, (0, 18.6, 3.05), 2.9, 0.3, MOON, "back_moon")
         for k in range(5):
             add(B, (-4.4 + 1.8 * k, 12.0 + (k % 2) * 0.8, 2.9), (-2.8 + 1.8 * k, 23.0, 3.25), PETAL,
                 "cape_petal" if k % 2 else "cape_petal_b", rot=(6, 0, 0), origin=(-3.6 + 1.8 * k, 23.0, 3.1),
@@ -70,7 +77,13 @@ def build(tier):
                 origin=(6.0, 15.4, z), detail="cloud", mirror_into=LA, name=f"sleeve_panel_{zs:+d}")
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, LAVENDER, "sash", detail="stitch")
+    # knee-length robe flaps (white over midnight) under the petal skirt
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), MOON, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), MIDNIGHT, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), MOON, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, LAVENDER, "sash", detail="stitch")
     for k in range(10):
         import math
         a = 36.0 * k
@@ -80,7 +93,7 @@ def build(tier):
             name=f"skirt_petal_{k}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, LAVENDER, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, MIDNIGHT, "trousers", mirror_into=LL, hide=("up",))
     if tier >= 3:
         s.lotus(RL, (1.9, 6.0, -2.4), 5, 1.6, 1.3, 50, PETAL, "knee_lotus", alt=LAVENDER, radius=0.5, axis="y",
                 mirror_into=LL)
