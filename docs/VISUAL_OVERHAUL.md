@@ -149,5 +149,11 @@ kelp became bamboo groves, palms became mountain pines (cherry trees ring the la
 bushes and the floating glass bubbles became red spirit lanterns on chains. Built and checked on the dev server
 (`/abyss buildspawn confirm`). The plaza, pads, zones and their gameplay are unchanged.
 
-Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
-the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.
+Next on the creative roadmap (in this order):
+1. World, part 2: the zone structures still in a western style (Farm barns and windmill -> a terraced farmstead with a
+   granary; Lake dock -> a moon bridge and pavilion), sect buildings around the spawn plaza (a hall and a bell tower).
+2. Technique choreographies: play all 44 in game (`/showroom technique all`) and refine each with the new props.
+3. Interfaces: an original layout for each of the 17 textured menu backgrounds (`resourcepack/icons/GuiGen.java`,
+   slot geometry fixed by the menus), the sidebar logo (`BoardGen.java`), then the interface chrome icons (slot
+   frames, roulette lights, pity meter, tier pips, placement numbers).
+4. Seasonal: the Christmas skins and case (`xmas3d.ps1`).
