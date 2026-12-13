@@ -53,7 +53,7 @@ public final class CrateMenu extends Menu {
             }
             lore.add(LINE);
             lore.add(owned > 0 ? "<yellow>➜ <gray>Left <white>open 1 <dark_gray>· <gray>Shift-left <white>10 <dark_gray>· <gray>Shift-right <white>all"
-                    : key.storePrice() > 0 ? "<red>No keys. <gray>Buy them in <white>/store <gray>(Credits tab)."
+                    : key.storePrice() > 0 ? "<red>No keys. <gray>Buy them in <white>/store <gray>(Celestial Jade tab)."
                     : "<red>No keys. <gray>Get Key Finder enchants (Omnitool → Keys)!");
             lore.add("<aqua>➜ Right-click to preview the prizes");
             set(KEY_SLOTS[i], Items.icon(key.icon(), key.styled() + (owned > 0 ? " <white>x" + Format.full(owned) : ""), lore, owned > 0),
@@ -85,7 +85,7 @@ public final class CrateMenu extends Menu {
         List<String> season = new ArrayList<>();
         season.add(LINE);
         season.add("<gray>Crates can give you a real rank");
-        season.add("<gray>(Tide ... Leviathan) for <white>1 week<gray>.");
+        season.add("<gray>(Disciple ... Emperor) for <white>1 week<gray>.");
         season.add("<gray>Winning the same one again adds a week.");
         season.add("");
         var store = plugin.store();

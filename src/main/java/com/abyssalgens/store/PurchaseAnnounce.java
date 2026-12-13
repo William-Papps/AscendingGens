@@ -49,7 +49,7 @@ public final class PurchaseAnnounce implements TabExecutor {
             return true;
         }
         if (args.length < 2) {
-            Text.send(plugin, sender, "<red>Usage: /" + label + " <player> <what they bought>  <gray>e.g. /" + label + " Steve 5,000x Credits");
+            Text.send(plugin, sender, "<red>Usage: /" + label + " <player> <what they bought>  <gray>e.g. /" + label + " Steve 5,000x Celestial Jade");
             return true;
         }
         String item = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));

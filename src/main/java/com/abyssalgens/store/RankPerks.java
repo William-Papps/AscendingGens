@@ -91,14 +91,14 @@ public final class RankPerks {
     static final Map<String, Object[]> DEFAULTS = new LinkedHashMap<>();
     static {
         // id -> {player-warps, pet-slots, pet-storage, ring-storage, gen-slots, commands}
-        DEFAULTS.put("tide", new Object[]{2, 2, 75, 25, 15, List.of("fly", "feed", "nick", "sell.hand", "fix.hand")});
-        DEFAULTS.put("coral", new Object[]{3, 2, 100, 50, 25, List.of("fly", "feed", "nick", "sell.hand", "fix.hand", "fix.all",
+        DEFAULTS.put("disciple", new Object[]{2, 2, 75, 25, 15, List.of("fly", "feed", "nick", "sell.hand", "fix.hand")});
+        DEFAULTS.put("adept", new Object[]{3, 2, 100, 50, 25, List.of("fly", "feed", "nick", "sell.hand", "fix.hand", "fix.all",
                 "enderchest", "craft")});
         List<String> all = COMMANDS;
-        DEFAULTS.put("riptide", new Object[]{4, 3, 150, 75, 30, all});
-        DEFAULTS.put("tsunami", new Object[]{5, 4, 200, 100, 35, all});
-        DEFAULTS.put("kraken", new Object[]{7, 5, 250, 150, 40, all});
-        DEFAULTS.put("leviathan", new Object[]{10, 6, 300, 200, 50, all});
+        DEFAULTS.put("elder", new Object[]{4, 3, 150, 75, 30, all});
+        DEFAULTS.put("sage", new Object[]{5, 4, 200, 100, 35, all});
+        DEFAULTS.put("saint", new Object[]{7, 5, 250, 150, 40, all});
+        DEFAULTS.put("emperor", new Object[]{10, 6, 300, 200, 50, all});
     }
     static final int BASE_PET_STORAGE = 50, BASE_RING_STORAGE = 15;
 

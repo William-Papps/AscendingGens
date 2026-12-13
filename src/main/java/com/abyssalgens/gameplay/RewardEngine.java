@@ -745,7 +745,7 @@ public final class RewardEngine implements Listener {
                         var g = plugin.gameplay();
                         int amount = random.nextInt(g.creditProcMin, g.creditProcMax + 1);
                         roll.flat.merge(Reward.CREDITS, (double) amount, Double::sum);
-                        roll.bigProcs.add("+" + amount + " Credit" + (amount == 1 ? "" : "s"));
+                        roll.bigProcs.add("+" + amount + " Celestial Jade");
                         roll.hits.add(new Hit(e, 0, null, 0, Reward.CREDITS, amount, 1, null));
                     } else if (e.flat()) {
                         roll.flat.merge(e.reward(), e.power() * tier.number(), Double::sum);

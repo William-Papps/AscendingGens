@@ -318,7 +318,7 @@ public final class Cosmetics implements Listener {
         if (data == null) return "Your data isn't loaded yet.";
         if (!released() && !plugin.store().isAdmin(player)) return "The Christmas Case is locked! It opens soon...";
         if (spinning(player)) return "Your case is still opening!";
-        if (data.get(Currency.CREDITS) < price()) return "You need ⛃ " + Format.full(price()) + " Credits to open one.";
+        if (data.get(Currency.CREDITS) < price()) return "You need ⛃ " + Format.full(price()) + " Celestial Jade to open one.";
         return null;
     }
 
@@ -549,7 +549,7 @@ public final class Cosmetics implements Listener {
         hologram.text(Text.parse(com.abyssalgens.store.Store.gradient(List.of("#FF1744", "#FFFFFF", "#00E676"), tick,
                 "<bold>❄ CHRISTMAS CASE ❄</bold>") + "\n"
                 + "<gray>10 Sets: Rank Style • Chat Color • Glow\n"
-                + "<#FFD54F>⛃ " + Format.full(price()) + " Credits\n"
+                + "<#FFD54F>⛃ " + Format.full(price()) + " Celestial Jade\n"
                 + (released() ? "<#3DDC84>Right-click to open!" : "<red><bold>🔒 LOCKED</bold> <gray>- coming soon")));
     }
 

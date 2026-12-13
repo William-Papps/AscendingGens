@@ -8,19 +8,19 @@ softdepend: [LuckPerms, Multiverse-Core]
 commands:
   balance:
     permission: abyssalgens.command.balance
-    description: View or manage Money.
-    aliases: [bal, money]
+    description: View or manage Spirit Stones.
+    aliases: [bal, money, stones, spiritstones]
   tokens:
     permission: abyssalgens.command.tokens
-    description: View or manage Tokens.
-    aliases: [token]
+    description: View or manage Qi.
+    aliases: [token, qi]
   pearls:
     permission: abyssalgens.command.pearls
-    description: View or manage Pearls.
-    aliases: [pearl, rubies, ruby]
+    description: View or manage Spirit Pearls.
+    aliases: [pearl, rubies, ruby, spiritpearls]
   istop:
     permission: abyssalgens.command.istop
-    description: Islands ranked by Money / Tokens / Pearls earned by their team.
+    description: Islands ranked by Spirit Stones / Qi / Spirit Pearls earned by their team.
     aliases: [islandtop, topislands, istopvalue]
   s:
     description: Staff chat and staff tools (/s to see what you can use).
@@ -131,19 +131,19 @@ commands:
     permission: abyssalgens.admin
   armor:
     permission: abyssalgens.command.armor
-    description: Level up your Shard armor.
+    description: Level up your Soul Shard armor.
     aliases: [armour, armorsets]
   shards:
     permission: abyssalgens.command.shards
-    description: View or manage Shards.
-    aliases: [shard]
+    description: View or manage Soul Shards.
+    aliases: [shard, soulshards]
   credits:
     permission: abyssalgens.command.credits
-    description: View or manage Credits.
-    aliases: [credit]
+    description: View or manage Celestial Jade.
+    aliases: [credit, jade, celestialjade]
   pay:
     permission: abyssalgens.command.pay
-    description: "Send any currency to a player - /pay <player> <amount> [money|tokens|pearls|shards|credits]"
+    description: "Send any currency to a player - /pay <player> <amount> [stones|qi|pearls|shards|jade]"
     aliases: [send, transfer]
   genslots:
     permission: abyssalgens.command.genslots
@@ -162,7 +162,7 @@ commands:
     description: Open the Ore / Crop / Fish selector.
   prestige:
     permission: abyssalgens.command.prestige
-    description: Spend XP to prestige (as many times as you can afford).
+    description: Spend Insight to prestige (as many times as you can afford).
     aliases: [rebirth]
   crates:
     permission: abyssalgens.command.crates
@@ -170,11 +170,11 @@ commands:
     aliases: [crate, keys, key]
   prestigeshop:
     permission: abyssalgens.command.prestigeshop
-    description: Spend Prestige Points on permanent Money / Token / Pearl multis.
+    description: Spend Prestige Points on permanent Spirit Stones / Qi / Spirit Pearl multis.
     aliases: [pshop, pstore, prestigestore]
   level:
     permission: abyssalgens.command.level
-    description: Show your XP and prestige progress.
+    description: Show your Insight and prestige progress.
     aliases: [lvl, xp]
   multi:
     permission: abyssalgens.command.multi
@@ -198,7 +198,7 @@ commands:
     aliases: [pet]
   store:
     permission: abyssalgens.command.store
-    description: Credits, ranks and gamepasses.
+    description: Celestial Jade, ranks and gamepasses.
   buy:
     permission: abyssalgens.command.buy
     description: The webstore link in chat (click it).
@@ -232,7 +232,7 @@ commands:
     aliases: [pond, fishing]
   milestones:
     permission: abyssalgens.command.milestones
-    description: Mining, Farming, Fishing and Prestige milestones (Credits rewards).
+    description: Mining, Farming, Fishing and Prestige milestones (Celestial Jade rewards).
     aliases: [milestone, ms, achievements]
   leaderboards:
     permission: abyssalgens.command.leaderboards
@@ -240,7 +240,7 @@ commands:
     aliases: [leaderboard, lb, lbs, tops]
   moneytop:
     permission: abyssalgens.command.moneytop
-    description: Money leaderboard in chat.
+    description: Spirit Stones leaderboard in chat.
     aliases: [baltop, balancetop]
   prestigetop:
     permission: abyssalgens.command.prestigetop
@@ -260,19 +260,19 @@ commands:
     aliases: [fishingtop]
   tokentop:
     permission: abyssalgens.command.tokentop
-    description: Tokens leaderboard in chat.
+    description: Qi leaderboard in chat.
     aliases: [tokenstop]
   pearltop:
     permission: abyssalgens.command.pearltop
-    description: Pearls leaderboard in chat.
+    description: Spirit Pearls leaderboard in chat.
     aliases: [pearlstop]
   credittop:
     permission: abyssalgens.command.credittop
-    description: Credits leaderboard in chat.
+    description: Celestial Jade leaderboard in chat.
     aliases: [creditstop]
   spenttop:
     permission: abyssalgens.command.spenttop
-    description: Money spent leaderboard in chat.
+    description: Spirit Stones spent leaderboard in chat.
     aliases: [moneyspenttop, spendtop]
   afk:
     permission: abyssalgens.command.afk
@@ -323,7 +323,7 @@ commands:
     aliases: [christmascase, cosmeticcase]
   ah:
     permission: abyssalgens.command.ah
-    description: The Cosmetic AH - buy and sell cosmetic sets for Credits.
+    description: The Cosmetic AH - buy and sell cosmetic sets for Celestial Jade.
     aliases: [auctionhouse, cosmeticah]
   report:
     permission: abyssalgens.command.report
@@ -354,7 +354,7 @@ commands:
     aliases: [bb, boosterbag, boosters, potionbag]
   sellwands:
     permission: abyssalgens.command.sellwands
-    description: Buy Sell Wands with Pearls.
+    description: Buy Sell Wands with Spirit Pearls.
     aliases: [sellwand, wands]
   menu:
     permission: abyssalgens.command.menu

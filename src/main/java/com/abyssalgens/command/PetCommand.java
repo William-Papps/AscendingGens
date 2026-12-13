@@ -37,7 +37,7 @@ public final class PetCommand implements TabExecutor {
             case "equipbest", "best" -> {
                 plugin.pets().equipBest(data);
                 plugin.followers().refresh(player);
-                Text.send(plugin, player, "<green>Equipped your best pets. <gray>Pet multi: <white>x<m> <#4FC3F7>Tokens <dark_gray>| <white>x<mm> <#3DDC84>Money",
+                Text.send(plugin, player, "<green>Equipped your best pets. <gray>Pet multi: <white>x<m> <#4FC3F7>Qi <dark_gray>| <white>x<mm> <#3DDC84>Spirit Stones",
                         Text.ph("m", Format.compact(plugin.pets().multi(data))),
                         Text.ph("mm", Format.compact(plugin.pets().moneyMulti(plugin.pets().multi(data)))));
             }

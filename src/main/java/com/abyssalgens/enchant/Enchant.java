@@ -151,12 +151,12 @@ public record Enchant(
         if (typeName != null && !typeName.isBlank()) return typeName;
         return switch (kind) {
             case BOOST, PROC_BONUS -> reward == null ? "Bonus" : switch (reward) {
-                case XP -> "XP";
-                case TOKENS -> "Token";
-                case PEARLS -> "Pearl";
-                case SHARDS -> "Shard";
-                case MONEY -> "Money";
-                case CREDITS -> "Credit";
+                case XP -> "Insight";
+                case TOKENS -> "Qi";
+                case PEARLS -> "Spirit Pearl";
+                case SHARDS -> "Soul Shard";
+                case MONEY -> "Spirit Stones";
+                case CREDITS -> "Celestial Jade";
             };
             case EXPLOSION, LAYER, CHAIN -> "Destruction";
             case MULTIPLIER, JACKPOT -> "Jackpot";

@@ -31,7 +31,7 @@ public final class MainMenu extends Menu {
     private static final Category ISLAND = new Category("island", "#3DDC84", "Your Domain", Material.LIME_STAINED_GLASS_PANE, "Generators, selling and your team.");
     private static final Category TOOL = new Category("tool", "#B388FF", "Your Tool", Material.PURPLE_STAINED_GLASS_PANE, "Omnitool, enchants, pets and armor.");
     private static final Category PROGRESS = new Category("progress", "#FFC83D", "Progress", Material.YELLOW_STAINED_GLASS_PANE, "Levels, prestige, multis and crates.");
-    private static final Category SHOP = new Category("shop", "#FF8A3D", "Shops & Money", Material.ORANGE_STAINED_GLASS_PANE, "Spend, pay and store your stuff.");
+    private static final Category SHOP = new Category("shop", "#FF8A3D", "Shops & Spirit Stones", Material.ORANGE_STAINED_GLASS_PANE, "Spend, pay and store your stuff.");
     private static final Category STYLE = new Category("style", "#FF6FB0", "Style & Tops", Material.PINK_STAINED_GLASS_PANE, "Cosmetics and leaderboards.");
     private static final Category HELP = new Category("help", "#90A4AE", "Help & Settings", Material.LIGHT_GRAY_STAINED_GLASS_PANE, "Learn the server, change your settings.");
     private static final Category RINGS = new Category("rings", "#E879F9", "Rings", Material.MAGENTA_STAINED_GLASS_PANE, "Rings found while mining boost your rewards.");
@@ -44,13 +44,13 @@ public final class MainMenu extends Menu {
                     // ---- getting around ----
                     new Button(10, "warps", Material.COMPASS, "Warps", TRAVEL, "warps", "Spawn, the Mine, Farm, Lake,", "AFK zones and your domain."),
                     new Button(11, "spawn", Material.LODESTONE, "Spawn", TRAVEL, "warp spawn", "Back to the main hub."),
-                    new Button(12, "mine", Material.DIAMOND_PICKAXE, "The Mine", TRAVEL, "mine", "Mine ores for <#4FC3F7>⛃ Tokens<gray>", "and <#FF5C8A>❖ Shards<gray>."),
-                    new Button(13, "farm", Material.WHEAT, "The Farm", TRAVEL, "farm", "Harvest crops for <#9CF250>XP<gray>", "and some <#4FC3F7>⛃ Tokens<gray>."),
-                    new Button(14, "lake", Material.TROPICAL_FISH, "The Lake", TRAVEL, "lake", "Fish for <#C77DFF>◉ Pearls<gray>."),
+                    new Button(12, "mine", Material.DIAMOND_PICKAXE, "The Mine", TRAVEL, "mine", "Mine ores for <#4FC3F7>⛃ Qi<gray>", "and <#FF5C8A>❖ Soul Shards<gray>."),
+                    new Button(13, "farm", Material.WHEAT, "The Farm", TRAVEL, "farm", "Harvest crops for <#9CF250>Insight<gray>", "and some <#4FC3F7>⛃ Qi<gray>."),
+                    new Button(14, "lake", Material.TROPICAL_FISH, "The Lake", TRAVEL, "lake", "Fish for <#C77DFF>◉ Spirit Pearls<gray>."),
                     new Button(15, "afk", Material.RED_CARPET, "AFK Zones", TRAVEL, "afk", "Stand on the red carpet and", "earn while you're away."),
                     new Button(16, "island", Material.GRASS_BLOCK, "Your Domain", TRAVEL, "is", "Where your generators live.", "<dark_gray>/is help for every domain command."),
                     // ---- your island ----
-                    new Button(19, "island_upgrades", Material.HEART_OF_THE_SEA, "Domain Upgrades", ISLAND, "is upgrades", "The Pearl skill tree: more Money,", "Tokens, Pearls and Gen Speed."),
+                    new Button(19, "island_upgrades", Material.HEART_OF_THE_SEA, "Domain Upgrades", ISLAND, "is upgrades", "The Spirit Pearl skill tree: more Spirit Stones,", "Qi, Spirit Pearls and Gen Speed."),
                     new Button(20, "gen_shop", Material.HOPPER, "Generator Shop", ISLAND, "gens", "Buy generators for your domain."),
                     new Button(21, "my_gens", Material.BEACON, "Your Generators", ISLAND, "genmenu", "Every generator on your island:", "catch up the lowest or pick them all up."),
                     new Button(22, "collector", Material.CHEST, "Collector", ISLAND, "collector", "Your generator drops, ready to sell."),
@@ -59,24 +59,24 @@ public final class MainMenu extends Menu {
                     new Button(25, "team", Material.PLAYER_HEAD, "Domain Team", ISLAND, "is team", "Your domain's team.", "<dark_gray>Invite with /is invite \\<player>."),
                     // ---- your tool ----
                     new Button(28, "omnitool", Material.NETHERITE_PICKAXE, "Omnitool", TOOL, "omnitool", "Your tool: skins, upgrades,", "perks and modes."),
-                    new Button(29, "enchants", Material.ENCHANTED_BOOK, "Enchants", TOOL, "enchants", "Upgrade your Omnitool's enchants", "for <#4FC3F7>⛃ Tokens<gray>."),
+                    new Button(29, "enchants", Material.ENCHANTED_BOOK, "Enchants", TOOL, "enchants", "Upgrade your Omnitool's enchants", "for <#4FC3F7>⛃ Qi<gray>."),
                     new Button(30, "selector", Material.SPYGLASS, "Selector", TOOL, "selector", "Pick your ore, crop and fish."),
                     new Button(31, "abilities", Material.BLAZE_ROD, "Abilities", TOOL, "abilities", "Your tool abilities: pick one", "and fire it."),
                     new Button(32, "pets", Material.BONE, "Pets", TOOL, "pets", "Hatch eggs, equip, forge", "and buy pet slots."),
-                    new Button(33, "armor", Material.DIAMOND_CHESTPLATE, "Armor", TOOL, "armor", "Level up your armor with", "<#FF5C8A>❖ Shards<gray>."),
-                    new Button(34, "sell_wands", Material.BLAZE_POWDER, "Sell Wands", TOOL, "sellwands", "Sell chests' drops with a tap.", "Bought with <#C77DFF>◉ Pearls<gray>."),
+                    new Button(33, "armor", Material.DIAMOND_CHESTPLATE, "Armor", TOOL, "armor", "Level up your armor with", "<#FF5C8A>❖ Soul Shards<gray>."),
+                    new Button(34, "sell_wands", Material.BLAZE_POWDER, "Sell Wands", TOOL, "sellwands", "Sell chests' drops with a tap.", "Bought with <#C77DFF>◉ Spirit Pearls<gray>."),
                     // ---- progress ----
-                    new Button(37, "level", Material.EXPERIENCE_BOTTLE, "Level", PROGRESS, "level", "Your XP and how close you", "are to your next prestige."),
-                    new Button(38, "prestige", Material.NETHER_STAR, "Prestige", PROGRESS, "prestige", "Spend XP to prestige for", "Prestige Points and bigger multis."),
+                    new Button(37, "level", Material.EXPERIENCE_BOTTLE, "Level", PROGRESS, "level", "Your Insight and how close you", "are to your next prestige."),
+                    new Button(38, "prestige", Material.NETHER_STAR, "Prestige", PROGRESS, "prestige", "Spend Insight to prestige for", "Prestige Points and bigger multis."),
                     new Button(39, "prestige_shop", Material.GOLDEN_HELMET, "Prestige Shop", PROGRESS, "prestigeshop", "Spend Prestige Points on", "permanent multis."),
                     new Button(40, "multi", Material.FIREWORK_STAR, "Multipliers", PROGRESS, "multi", "Every multiplier you have,", "and where it comes from."),
-                    new Button(41, "milestones", Material.WRITABLE_BOOK, "Milestones", PROGRESS, "milestones", "Mining, Farming, Fishing and", "Prestige goals: <#FFD54F>Credits<gray>, Ring Boxes and more."),
+                    new Button(41, "milestones", Material.WRITABLE_BOOK, "Milestones", PROGRESS, "milestones", "Mining, Farming, Fishing and", "Prestige goals: <#FFD54F>Celestial Jade<gray>, Ring Boxes and more."),
                     new Button(42, "crates", Material.TRIAL_KEY, "Crates", PROGRESS, "crates", "Open crates with the keys", "your enchants find."),
                     new Button(43, "boosters", Material.POTION, "Booster Backpack", PROGRESS, "boosterbackpack", "Store, drink, pause and merge", "your crate potions.")),
             List.of(
                     // ---- shops & money ----
                     new Button(10, "shop", Material.EMERALD, "Shop", SHOP, "shop", "Blocks, decoration, water,", "Netherite tools and Sell Wands."),
-                    new Button(11, "store", Material.DIAMOND, "Store", SHOP, "store", "<#FFD54F>✦ Credits<gray>, ranks and gamepasses.", "Supports the server!"),
+                    new Button(11, "store", Material.DIAMOND, "Store", SHOP, "store", "<#FFD54F>✦ Celestial Jade<gray>, ranks and gamepasses.", "Supports the server!"),
                     new Button(12, "ranks", Material.NAME_TAG, "Ranks", SHOP, "ranks", "See every rank and its perks."),
                     new Button(13, "gamepasses", Material.PAPER, "Gamepasses", SHOP, "gamepasses", "Permanent boosts for your account."),
                     new Button(14, "pay", Material.SUNFLOWER, "Pay a Player", SHOP, "pay", "Send any currency to a player:", "<white>/pay \\<player> \\<amount> [currency]"),
@@ -84,10 +84,10 @@ public final class MainMenu extends Menu {
                     new Button(16, "vaults", Material.ENDER_CHEST, "Player Vaults", SHOP, "pv", "Extra storage that's always", "with you (more with ranks)."),
                     // ---- style & tops ----
                     new Button(20, "cosmetics", Material.LEATHER_CHESTPLATE, "Cosmetics", STYLE, "cosmetics", "Wear or sell your cosmetic sets."),
-                    new Button(21, "cosmetic_ah", Material.ANVIL, "Cosmetic AH", STYLE, "ah", "Buy and sell cosmetic sets", "for <#FFD54F>✦ Credits<gray>."),
+                    new Button(21, "cosmetic_ah", Material.ANVIL, "Cosmetic AH", STYLE, "ah", "Buy and sell cosmetic sets", "for <#FFD54F>✦ Celestial Jade<gray>."),
                     new Button(22, "case", Material.RED_SHULKER_BOX, "Christmas Case", STYLE, "case", "Go to the Christmas Case", "and win a cosmetic set."),
                     new Button(23, "leaderboards", Material.TOTEM_OF_UNDYING, "Leaderboards", STYLE, "leaderboards", "The top 10 of every board,", "and your place."),
-                    new Button(24, "island_top", Material.GOLD_BLOCK, "Domain Top", STYLE, "istop", "Domains ranked by the Money,", "Tokens and Pearls their team earned."),
+                    new Button(24, "island_top", Material.GOLD_BLOCK, "Domain Top", STYLE, "istop", "Domains ranked by the Spirit Stones,", "Qi and Spirit Pearls their team earned."),
                     // ---- help & settings ----
                     new Button(29, "tutorial", Material.OAK_SIGN, "Tutorial", HELP, "tutorial", "A quick tour of the server.", "<dark_gray>/tutorial skip to stop it."),
                     new Button(30, "toggles", Material.LEVER, "Settings", HELP, "toggles", "Turn messages, sounds, pets, the", "summary and the sidebar on or off."),
@@ -261,7 +261,7 @@ public final class MainMenu extends Menu {
             case "afk" -> new AfkPickMenu(plugin, viewer).open();
             case "pay" -> {
                 viewer.closeInventory();
-                viewer.sendMessage(Text.parse("<gray>Send money, Tokens, Pearls, Shards or Credits: "
+                viewer.sendMessage(Text.parse("<gray>Send money, Qi, Spirit Pearls, Soul Shards or Celestial Jade: "
                         + "<click:suggest_command:'/pay '><hover:show_text:'<gray>Click to start typing'><#5EE6B0><u>/pay \\<player> \\<amount> [currency]</u></hover></click>"));
                 viewer.sendMessage(Text.parse("<dark_gray>e.g. /pay Steve 1.5m · /pay Steve 500 tokens"));
             }

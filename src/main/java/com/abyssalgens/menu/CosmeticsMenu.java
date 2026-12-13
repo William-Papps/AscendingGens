@@ -77,7 +77,7 @@ public final class CosmeticsMenu extends Menu {
 
         var ah = plugin.cosmeticAuction();
         set(38, Items.icon(Material.GOLD_BLOCK, "<#FFD54F><bold>Cosmetic AH", List.of(
-                "<gray>Buy Omnitool skins other", "<gray>players listed for Credits.",
+                "<gray>Buy Omnitool skins other", "<gray>players listed for Celestial Jade.",
                 "",
                 "<gray>Listings: <white>" + ah.browse().size(),
                 "",
@@ -86,7 +86,7 @@ public final class CosmeticsMenu extends Menu {
             new CosmeticAhMenu(plugin, viewer, 0).open();
         });
         set(40, Items.icon(Material.CHEST, "<gradient:#FF1744:#FFFFFF:#00E676><bold>❄ Christmas Case", List.of(
-                "<gray>Win Omnitool skins for <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Credits<gray>.",
+                "<gray>Win Omnitool skins for <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Celestial Jade<gray>.",
                 cosmetics.released() ? "<#3DDC84>Open now!" : "<red>🔒 Locked - coming soon",
                 "",
                 "<yellow>➜ Click to warp there")), e -> {

@@ -29,7 +29,7 @@ public final class CosmeticListingsMenu extends Menu {
             Cosmetic c = plugin.cosmetics().get(l.cosmetic());
             if (c == null) continue;
             set(SLOTS[i], plugin.cosmetics().icon(c, c.styled(0), List.of(
-                    "<gray>Price: <#FFD54F>⛃ " + Format.full(l.price()) + " Credits",
+                    "<gray>Price: <#FFD54F>⛃ " + Format.full(l.price()) + " Celestial Jade",
                     "",
                     "<red>➜ Click to take it down"), false), e -> {
                 String why = ah.cancel(viewer, l);

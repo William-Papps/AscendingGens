@@ -44,7 +44,7 @@ default-rank: "Member"
 #   - Staff ranks: being in the LuckPerms group helper/mod/srmod/admin/manager/dev/owner makes you that
 #     staff rank (to use other group names, add  group: <name>  under that rank in staff.yml).
 rank-display:
-  # Players with no LuckPerms prefix show the plugin's own tag (store rank like Tide, or staff rank) instead.
+  # Players with no LuckPerms prefix show the plugin's own tag (store rank like Disciple, or staff rank) instead.
   # false = they show no tag at all.
   plugin-tag-fallback: true
   # 35: a worn cosmetic set (Rank Style) repaints the LuckPerms prefix in the set's animated colours.
@@ -152,11 +152,11 @@ scoreboard:
     - "<dark_gray>▪ <gray>Multi: <#3DDC84>x<money_multi>"
     - "<dark_gray>▪ <gray>Domain Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>"
     - "[header]<gradient:#7DF0C4:#F2C14E><bold>Currencies</bold></gradient>"
-    - "<#3DDC84>$ <gray>Money: <#3DDC84><money>"
-    - "<#4FC3F7>⛃ <gray>Tokens: <#4FC3F7><tokens>"
-    - "<#C77DFF>◉ <gray>Pearls: <#C77DFF><pearls>"
-    - "<#FF5C8A>❖ <gray>Shards: <#FF5C8A><shards>"
-    - "<#FFD54F>✦ <gray>Credits: <#FFD54F><credits>"
+    - "<#3DDC84>◆ <gray>Spirit Stones: <#3DDC84><money>"
+    - "<#4FC3F7>⛃ <gray>Qi: <#4FC3F7><tokens>"
+    - "<#C77DFF>◉ <gray>Spirit Pearls: <#C77DFF><pearls>"
+    - "<#FF5C8A>❖ <gray>Soul Shards: <#FF5C8A><shards>"
+    - "<#FFD54F>✦ <gray>Celestial Jade: <#FFD54F><credits>"
     - "<dark_gray><st>                         </st><reset> "
     - "[center]<#F2C14E><italic>From Mortal to Divine"
   # 45: the textured sidebar (needs resource-pack.enabled): the title becomes a big animated "ASCENDING GENS" logo and the
@@ -171,7 +171,7 @@ scoreboard:
 vaults:
   default: 1
   admin: 10
-  ranks: {tide: 2, coral: 3, riptide: 4, tsunami: 5, kraken: 7, leviathan: 10}
+  ranks: {disciple: 2, adept: 3, elder: 4, sage: 5, saint: 7, emperor: 10}
 
 # ---------------------------------------------------------
 # Flying ocean life that circles above spawn
@@ -202,7 +202,7 @@ ambience:
 fishing-luck:
   hotspot: 50            # while fishing in the hotspot
   event-per-x: 10        # per x of a fishing event (a x4 event = +40%)
-  luck-of-the-sea: 100   # while the Luck of the Sea ability is on
+  luck-of-the-sea: 100   # while the Golden Carp Fortune ability is on
   per-rank: 5            # per store rank (1st rank +5%, 2nd +10%, ...)
   announce-secret: true  # tell the whole server about a Secret catch
   rarities:
@@ -212,8 +212,8 @@ fishing-luck:
     epic:      {chance: 2.8,  pearls: 3,    name: "Orchid Betta"}
     legendary: {chance: 0.9,  pearls: 5,    name: "Golden Koi"}
     mythic:    {chance: 0.25, pearls: 10,   name: "Ember Dragonfish"}
-    divine:    {chance: 0.04, pearls: 25,   name: "Seraph Angelfish"}
-    secret:    {chance: 0.01, pearls: 100,  name: "Voidscale Leviathan"}
+    divine:    {chance: 0.04, pearls: 25,   name: "Celestial Lotus Fish"}
+    secret:    {chance: 0.01, pearls: 100,  name: "Heavenly Dragon Carp"}
 
 # AscendingGens onboarding: plain /sell also sells the generator drops in your inventory, for everyone (the tutorial
 # tells new players to walk over their drops and /sell). false = the old rule: inventory drops only with a rank's

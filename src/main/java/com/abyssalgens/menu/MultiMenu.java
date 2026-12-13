@@ -57,7 +57,7 @@ public final class MultiMenu extends Menu {
             case "Potions" -> new String[]{"Active potions from crates.", "/crates"};
             case "Seasonal Rank" -> new String[]{"Your best seasonal rank.", "/crates"};
             case "Global Booster" -> new String[]{"Server-wide boosters anyone can buy.", "/store boosters"};
-            case "Armor" -> new String[]{"Your Shard armor levels.", "/armor"};
+            case "Armor" -> new String[]{"Your Soul Shard armor levels.", "/armor"};
             case "Rings" -> new String[]{"Your equipped rings, added together.", "/rings"};
             case "Admin" -> new String[]{"Given by an admin (/multi set).", ""};
             case "Permissions" -> new String[]{"From a LuckPerms permission", "(abyssalgens.multi.<type>.<multi>)."};

@@ -45,7 +45,7 @@ public final class StoreMenu extends Menu {
     private static String title(Tab tab) {
         return switch (tab) {
             case HOME -> "Server Store";
-            case CREDITS -> "Credits";
+            case CREDITS -> "Celestial Jade";
             case RANKS -> "Ranks";
             case GAMEPASSES -> "Gamepasses";
             case BOOSTERS -> "Global Boosters";
@@ -81,8 +81,8 @@ public final class StoreMenu extends Menu {
     }
 
     private ItemStack balance(PlayerData data) {
-        return Items.icon(Material.SUNFLOWER, "<#FFD54F><bold>Your Credits: ⛃ " + Format.full(data.get(Currency.CREDITS)), List.of(
-                "<gray>Get Credits from Credit packs,",
+        return Items.icon(Material.SUNFLOWER, "<#FFD54F><bold>Your Celestial Jade: ⛃ " + Format.full(data.get(Currency.CREDITS)), List.of(
+                "<gray>Get Celestial Jade from Celestial Jade packs,",
                 "<gray>milestones (/milestones) and events."));
     }
 
@@ -92,19 +92,19 @@ public final class StoreMenu extends Menu {
         for (int i = 9; i < 18; i++) set(i, Items.filler(Material.PINK_STAINED_GLASS_PANE));
         set(13, Items.icon(Material.BOOK, "<" + ACCENT + "><bold>Server Store", List.of(
                 "<gray>Ranks, gamepasses, global boosters",
-                "<gray>and crate keys, bought with <#FFD54F>⛃ Credits<gray>.",
+                "<gray>and crate keys, bought with <#FFD54F>⛃ Celestial Jade<gray>.",
                 "",
-                "<gray>Get Credits with a Credit pack on",
+                "<gray>Get Celestial Jade with a Celestial Jade pack on",
                 "<gray>the webstore, or from <white>/milestones<gray>."), true));
 
         Store store = plugin.store();
         long passes = store.gamepasses().stream().filter(g -> !g.petSlot()).count() + 1;
         long keys = plugin.crates().keys().stream().filter(k -> k.storePrice() > 0).count();
         long boosters = plugin.boosters() == null ? 0 : plugin.boosters().boosters().size();
-        category(19, Tab.CREDITS, Material.GOLD_INGOT, "<#FFD54F>", "Credits", store.packs().size(),
-                "Credit packs from the webstore.", "Credits buy everything in here.");
+        category(19, Tab.CREDITS, Material.GOLD_INGOT, "<#FFD54F>", "Celestial Jade", store.packs().size(),
+                "Celestial Jade packs from the webstore.", "Celestial Jade buy everything in here.");
         category(20, Tab.RANKS, Material.NAME_TAG, "<#5EE6B0>", "Ranks", store.ranks().size(),
-                "Ocean ranks with Money, Token,", "Pearl and XP multis and a chat tag.");
+                "Sect ranks with Spirit Stones, Qi,", "Spirit Pearl and Insight multis and a chat tag.");
         category(21, Tab.GAMEPASSES, Material.TOTEM_OF_UNDYING, "<gold>", "Gamepasses", passes,
                 "Permanent boosts, pet slots", "and an extra ring slot.");
         category(23, Tab.BOOSTERS, Material.BEACON, "<#E040FB>", "Global Boosters", boosters,
@@ -145,7 +145,7 @@ public final class StoreMenu extends Menu {
         lore.add("");
         lore.add("<" + ACCENT + ">| <white><bold>Information");
         if (price >= 0) {
-            lore.add("<" + ACCENT + ">| <gray>Price: <" + ACCENT + ">" + Format.full(price) + " Credits" + (priceNote == null ? "" : " <dark_gray>" + priceNote));
+            lore.add("<" + ACCENT + ">| <gray>Price: <" + ACCENT + ">" + Format.full(price) + " Celestial Jade" + (priceNote == null ? "" : " <dark_gray>" + priceNote));
         }
         lore.add("<" + ACCENT + ">| <gray>Type: <white>" + kind);
         lore.add("");
@@ -155,7 +155,7 @@ public final class StoreMenu extends Menu {
 
     /** The action lines for a package the player can still buy. */
     private List<String> buyState(PlayerData data, String id, long price) {
-        if (id.equals(pending)) return List.of("<gold><bold>CLICK AGAIN", "<gray>To confirm: <" + ACCENT + ">" + Format.full(price) + " Credits");
+        if (id.equals(pending)) return List.of("<gold><bold>CLICK AGAIN", "<gray>To confirm: <" + ACCENT + ">" + Format.full(price) + " Celestial Jade");
         if (!data.has(Currency.CREDITS, price)) return List.of("<red><bold>NOT ENOUGH CREDITS", "<gray>You need <#FFD54F>⛃ "
                 + Format.full(price - (long) Math.floor(data.get(Currency.CREDITS))) + " <gray>more.");
         return List.of("<" + ACCENT + "><bold>CLICK ME", "<gray>Click to purchase this package!");
@@ -165,7 +165,7 @@ public final class StoreMenu extends Menu {
     private void buyClick(PlayerData data, String id, long price, BooleanSupplier buy, Runnable done) {
         if (!data.has(Currency.CREDITS, price)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#FFD54F>⛃ <cost> Credits</#FFD54F>. Get more in the Credits category.",
+            Text.send(plugin, viewer, "<red>You need <#FFD54F>⛃ <cost> Celestial Jade</#FFD54F>. Get more in the Celestial Jade category.",
                     Text.ph("cost", Format.full(price)));
             return;
         }
@@ -196,11 +196,11 @@ public final class StoreMenu extends Menu {
         for (int i = 0; i < packs.size(); i++) {
             Store.Pack p = packs.get(i);
             List<String> desc = new ArrayList<>();
-            desc.add("<gray>Credits: <#FFD54F>⛃ " + Format.full(p.credits()));
+            desc.add("<gray>Celestial Jade: <#FFD54F>⛃ " + Format.full(p.credits()));
             if (p.bonus() > 0) desc.add("<gray>Bonus: <green>+" + Format.full(p.bonus()) + " free!");
             desc.add("<gray>Total: <#FFD54F><bold>⛃ " + Format.full(p.total()));
             List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>Credit Pack");
+            lore.add("<dark_gray>Celestial Jade Pack");
             lore.add("");
             lore.addAll(desc);
             lore.add("");
@@ -210,13 +210,13 @@ public final class StoreMenu extends Menu {
             lore.add("");
             lore.add("<" + ACCENT + "><bold>CLICK ME");
             lore.add("<gray>Click for the webstore link!");
-            ItemStack item = Items.icon(p.icon(), "<white>1x <dark_gray>| <#FFD54F><bold>" + Format.full(p.total()) + " Credits", lore, p.bonus() > 0);
+            ItemStack item = Items.icon(p.icon(), "<white>1x <dark_gray>| <#FFD54F><bold>" + Format.full(p.total()) + " Celestial Jade", lore, p.bonus() > 0);
             place(i + 1, item, e -> {
                 click();
                 viewer.closeInventory();
                 String url = plugin.store().storeUrl();
                 viewer.sendMessage(Text.parse(plugin.getConfig().getString("prefix", "")
-                                + "<gray>Buy <#FFD54F>⛃ <total> Credits</#FFD54F> for <green><price></green> at ", Text.ph("total", Format.full(p.total())),
+                                + "<gray>Buy <#FFD54F>⛃ <total> Celestial Jade</#FFD54F> for <green><price></green> at ", Text.ph("total", Format.full(p.total())),
                         Text.ph("price", p.price()))
                         .append(Text.parse("<#5EE6B0><u><url>", Text.ph("url", url)).clickEvent(ClickEvent.openUrl(url))));
             });
@@ -293,10 +293,10 @@ public final class StoreMenu extends Menu {
 
     private static String multiLine(double money, double tokens, double pearls, double xp) {
         StringBuilder sb = new StringBuilder();
-        if (money != 1) sb.append("<#3DDC84>x").append(Format.compact(money)).append(" Money  ");
-        if (tokens != 1) sb.append("<#4FC3F7>x").append(Format.compact(tokens)).append(" Tokens  ");
-        if (pearls != 1) sb.append("<#C77DFF>x").append(Format.compact(pearls)).append(" Pearls  ");
-        if (xp != 1) sb.append("<#B2FF59>x").append(Format.compact(xp)).append(" XP");
+        if (money != 1) sb.append("<#3DDC84>x").append(Format.compact(money)).append(" Spirit Stones  ");
+        if (tokens != 1) sb.append("<#4FC3F7>x").append(Format.compact(tokens)).append(" Qi  ");
+        if (pearls != 1) sb.append("<#C77DFF>x").append(Format.compact(pearls)).append(" Spirit Pearls  ");
+        if (xp != 1) sb.append("<#B2FF59>x").append(Format.compact(xp)).append(" Insight");
         return sb.isEmpty() ? "<dark_gray>No multis" : sb.toString().trim();
     }
 
@@ -377,8 +377,8 @@ public final class StoreMenu extends Menu {
         if (missing.isEmpty()) desc.add("<" + ACCENT + ">|  <green>You own every gamepass!");
         if (!missing.isEmpty()) {
             desc.add("");
-            desc.add("<gray>Normal price: <dark_gray><st>" + Format.full(full) + " Credits</st>");
-            desc.add("<gray>You save: <green>" + Format.full(full - price) + " Credits");
+            desc.add("<gray>Normal price: <dark_gray><st>" + Format.full(full) + " Celestial Jade</st>");
+            desc.add("<gray>You save: <green>" + Format.full(full - price) + " Celestial Jade");
             desc.add("<dark_gray>Only the gamepasses you don't own are counted.");
         }
         List<String> state = missing.isEmpty() ? List.of("<green><bold>✔ ALL OWNED")

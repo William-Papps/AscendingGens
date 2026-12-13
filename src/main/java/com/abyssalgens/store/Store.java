@@ -117,12 +117,12 @@ public final class Store {
     /** 2026-12-13: the rank multipliers existing store.yml files get once (money, tokens, pearls and xp). */
     static final Map<String, Double> RANK_MULTIS = new LinkedHashMap<>();
     static {
-        RANK_MULTIS.put("tide", 1.10);
-        RANK_MULTIS.put("coral", 1.25);
-        RANK_MULTIS.put("riptide", 1.40);
-        RANK_MULTIS.put("tsunami", 1.55);
-        RANK_MULTIS.put("kraken", 1.75);
-        RANK_MULTIS.put("leviathan", 2.00);
+        RANK_MULTIS.put("disciple", 1.10);
+        RANK_MULTIS.put("adept", 1.25);
+        RANK_MULTIS.put("elder", 1.40);
+        RANK_MULTIS.put("sage", 1.55);
+        RANK_MULTIS.put("saint", 1.75);
+        RANK_MULTIS.put("emperor", 2.00);
     }
     /** Gamepasses taken out of the store on 2026-12-13: a gamepass never boosts a currency. */
     static final List<String> RETIRED_PASSES = List.of("double_money", "double_tokens", "pearl_boost");
@@ -211,7 +211,7 @@ public final class Store {
             yaml.set("patches.prices-30c", true);
             file.save();
         }
-        // 2026-12-13: ranks top out at x2 (Tide x1.1 ... Leviathan x2) and no gamepass boosts a currency:
+        // 2026-12-13: ranks top out at x2 (Disciple x1.1 ... Emperor x2) and no gamepass boosts a currency:
         // the 2x Money, 2x Tokens and +50% Pearls passes leave the store. Set once in existing files; owners are refunded on join.
         if (!yaml.getBoolean("patches.rank-multis-2x", false)) {
             if (rs != null) {
@@ -229,7 +229,7 @@ public final class Store {
             yaml.set("patches.rank-multis-2x", true);
             file.save();
             plugin.getLogger().info("store.yml: rank multipliers set to x1.1..x2 and the 2x Money / 2x Tokens / +50% Pearls gamepasses "
-                    + "removed (owners are refunded in Credits on join).");
+                    + "removed (owners are refunded in Celestial Jade on join).");
         }
         retired.clear();
         ConfigurationSection rg = yaml.getConfigurationSection("retired-gamepasses");
@@ -625,7 +625,7 @@ public final class Store {
         return rank != null && rank.index() >= ranks.size() - 2;
     }
 
-    /** The name of the lowest rank that gets 9x hatching (e.g. Kraken). */
+    /** The name of the lowest rank that gets 9x hatching (e.g. Saint). */
     public String hatch9RankName() {
         List<Rank> list = ranks();
         return list.size() < 2 ? "?" : list.get(list.size() - 2).styled();
@@ -660,7 +660,7 @@ public final class Store {
 
     private final Map<String, String> plainTags = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** The tag's words without colours ("[OWNER ⚡]", "[KRAKEN]", "[MEMBER]"), or null with no rank and no set. */
+    /** The tag's words without colours ("[OWNER ⚡]", "[SAINT]", "[MEMBER]"), or null with no rank and no set. */
     public String tagText(PlayerData data) {
         if (colors(data) == null) return null;
         StaffRank s = staffRank(data);

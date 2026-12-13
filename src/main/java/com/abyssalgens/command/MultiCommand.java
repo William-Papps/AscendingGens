@@ -187,11 +187,11 @@ public final class MultiCommand implements TabExecutor {
 
     private static Reward currency(String arg) {
         Reward r = switch (arg.toLowerCase(java.util.Locale.ROOT)) {
-            case "money", "balance", "bal", "$" -> Reward.MONEY;
-            case "token", "tokens" -> Reward.TOKENS;
-            case "pearl", "pearls" -> Reward.PEARLS;
-            case "xp", "exp" -> Reward.XP;
-            case "shard", "shards" -> Reward.SHARDS;
+            case "money", "balance", "bal", "$", "stones", "spiritstones" -> Reward.MONEY;
+            case "token", "tokens", "qi" -> Reward.TOKENS;
+            case "pearl", "pearls", "spiritpearls" -> Reward.PEARLS;
+            case "xp", "exp", "insight" -> Reward.XP;
+            case "shard", "shards", "soulshards" -> Reward.SHARDS;
             default -> null;
         };
         return r;

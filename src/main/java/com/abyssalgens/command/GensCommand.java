@@ -48,7 +48,7 @@ public final class GensCommand implements TabExecutor {
             if (data != null && args.length > 1 && args[1].equalsIgnoreCase("max")) {
                 int bought = plugin.islands().settings().overclock().buy(data, Integer.MAX_VALUE);
                 Text.send(plugin, player, bought > 0 ? "<gray>Overclock <white>+" + bought + "<gray> (level <white>" + data.genOverclock() + "<gray>)."
-                        : "<red>You can't buy an Overclock level right now (Money or your prestige cap).");
+                        : "<red>You can't buy an Overclock level right now (Spirit Stones or your prestige cap).");
                 return true;
             }
             new com.abyssalgens.menu.OverclockMenu(plugin, player).open();

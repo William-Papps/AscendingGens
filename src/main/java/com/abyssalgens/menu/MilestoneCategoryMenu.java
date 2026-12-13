@@ -168,7 +168,7 @@ public final class MilestoneCategoryMenu extends Menu {
             click();
             new MilestonesMenu(plugin, viewer).open();
         });
-        set(49, ms(Items.icon(Material.PAPER, "<#FFD54F>Credits from milestones", List.of(
+        set(49, ms(Items.icon(Material.PAPER, "<#FFD54F>Celestial Jade from milestones", List.of(
                 "<#FFD54F>⛃ " + Format.full(ms.creditsEarned(data)) + " <dark_gray>/ ⛃ " + Format.full(ms.creditsTotal()) + " (every track)")), "ms_credits"));
         fill(Material.BLACK_STAINED_GLASS_PANE);
     }

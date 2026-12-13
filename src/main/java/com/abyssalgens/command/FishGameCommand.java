@@ -68,7 +68,7 @@ public final class FishGameCommand implements TabExecutor {
                     + "Sneak when one appears to play. A full game pays about <white>"
                     + Format.compact(plugin.getConfig().getDouble("fishing-minigames.reward-minutes", 2.0))
                     + " minutes<gray> of your fishing: right now " + c.tag() + Format.compact(games.worth(player, data)) + " " + c.symbol()
-                    + " <gray>Pearls (up to 125% for a great game).");
+                    + " <gray>Spirit Pearls (up to 125% for a great game).");
             return true;
         }
         games.play(player);

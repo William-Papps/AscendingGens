@@ -88,9 +88,9 @@ public final class EnchantMenu extends Menu {
             boolean held = data.mode() == m;
             List<String> lore = new ArrayList<>();
             lore.add(switch (m) {
-                case PICKAXE -> "<gray>Gives <#4FC3F7>Tokens";
-                case HOE -> "<gray>Gives <#B388FF>XP <gray>(no Tokens)";
-                case ROD -> "<gray>Gives <#C77DFF>Pearls";
+                case PICKAXE -> "<gray>Gives <#4FC3F7>Qi";
+                case HOE -> "<gray>Gives <#B388FF>Insight <gray>(no Qi)";
+                case ROD -> "<gray>Gives <#C77DFF>Spirit Pearls";
             });
             lore.add("<gray>Used at the <white>" + m.area());
             lore.add("");
@@ -206,7 +206,7 @@ public final class EnchantMenu extends Menu {
         for (Reward r : up.boosts(mode)) {
             toolLore.add("<gray>" + r.displayName() + " multi: " + r.tag() + "x" + Format.compact(up.multi(mode, toolLevel, r)));
         }
-        if (toolLevel < up.maxLevel(mode)) toolLore.add("<gray>Next tier: <#3DDC84>$" + Format.compact(up.price(data, mode, toolLevel + 1)));
+        if (toolLevel < up.maxLevel(mode)) toolLore.add("<gray>Next tier: <#3DDC84>◆" + Format.compact(up.price(data, mode, toolLevel + 1)));
         toolLore.add("");
         toolLore.add("<gray>New tools, new looks, bigger multis.");
         toolLore.add(LINE);
@@ -243,7 +243,7 @@ public final class EnchantMenu extends Menu {
         set(42, plugin.models().apply(Items.icon(Material.EMERALD, "<green><bold>◆ Perks", List.of(
                 LINE,
                 "<gray>Roll a random perk (works on every tool)",
-                "<gray>with <light_purple>Perk Tickets <gray>(bought with <#FFD54F>Credits<gray>).",
+                "<gray>with <light_purple>Perk Tickets <gray>(bought with <#FFD54F>Celestial Jade<gray>).",
                 "",
                 "<gray>Current: " + (perk == null ? "<dark_gray>None" : plugin.perks().display(perk)),
                 "<gray>Tickets: <white>" + data.perkRolls(),
@@ -265,7 +265,7 @@ public final class EnchantMenu extends Menu {
         lore.add(LINE);
         lore.add("<gray>A chat line when your enchants proc,");
         lore.add("<gray>showing how much each one gave you:");
-        lore.add("<dark_gray>  e.g. ✦ Procs » <#4FC3F7>Token Blast +1.2M ⛃");
+        lore.add("<dark_gray>  e.g. ✦ Procs » <#4FC3F7>Qi Blast +1.2M ⛃");
         lore.add("");
         lore.add("<gray>At most one line a second. Hover the");
         lore.add("<gray>line to see every enchant in full.");
@@ -436,7 +436,7 @@ public final class EnchantMenu extends Menu {
         int amount = Math.min(wanted, room);
         if (e.priceFor(level, amount, discount) > tokens) amount = e.maxAffordable(level, amount, tokens, discount);
         if (amount <= 0) {
-            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ <cost><red> Tokens for the next level.",
+            Text.send(plugin, viewer, "<red>You need <#4FC3F7>⛃ <cost><red> Qi for the next level.",
                     Text.ph("cost", Format.compact(e.priceFor(level, 1, discount))));
             return 0;
         }

@@ -244,11 +244,11 @@ public final class PerkMenu extends Menu {
             lore.add("<gray>Lock your perk, then roll without");
             lore.add("<gray>ever losing it (1 per roll).");
             lore.add("");
-            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Credits");
+            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Celestial Jade");
             lore.add("<dark_gray>• <gray>You have <dark_gray>» <white>" + Format.full(data.perkSaves()));
-            lore.add("<dark_gray>• <gray>Your Credits <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
+            lore.add("<dark_gray>• <gray>Your Celestial Jade <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
             lore.add("");
-            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<gold>▶ Click to <bold>BUY" : "<red>▶ Not enough Credits");
+            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<gold>▶ Click to <bold>BUY" : "<red>▶ Not enough Celestial Jade");
             ItemStack icon = Items.icon(Material.ENDER_EYE, "<gold><bold>" + pack.saves() + "X SAVE PERK" + (pack.saves() == 1 ? "" : "S"),
                     lore, i == packs.size() - 1);
             icon.setAmount(Math.max(1, Math.min(64, pack.saves())));
@@ -256,7 +256,7 @@ public final class PerkMenu extends Menu {
                 if (rolling) return;
                 if (!perks().buySaves(data, pack)) {
                     deny();
-                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Credits</#FFD54F>. Get Credits in <white>/store<red>.",
+                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Celestial Jade</#FFD54F>. Get Celestial Jade in <white>/store<red>.",
                             Text.ph("c", Format.full(pack.credits())));
                     return;
                 }
@@ -275,11 +275,11 @@ public final class PerkMenu extends Menu {
             List<String> lore = new ArrayList<>();
             lore.add("<dark_gray>TICKET SHOP");
             lore.add("");
-            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Credits");
+            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Celestial Jade");
             if (normal > pack.credits()) lore.add("<dark_gray>• <green>Save ✦" + Format.full(normal - pack.credits()) + " <dark_gray>(<st>" + Format.full(normal) + "</st>)");
-            lore.add("<dark_gray>• <gray>Your Credits <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
+            lore.add("<dark_gray>• <gray>Your Celestial Jade <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
             lore.add("");
-            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<light_purple>▶ Click to <bold>BUY" : "<red>▶ Not enough Credits");
+            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<light_purple>▶ Click to <bold>BUY" : "<red>▶ Not enough Celestial Jade");
             ItemStack icon = Items.icon(Material.PAPER, "<light_purple><bold>" + pack.rolls() + "X PERK TICKET" + (pack.rolls() == 1 ? "" : "S"),
                     lore, i == packs.size() - 1);
             plugin.models().apply(icon, plugin.models().perkUi(i == packs.size() - 1 ? "ticket_gold" : "ticket"));
@@ -288,7 +288,7 @@ public final class PerkMenu extends Menu {
                 if (rolling) return;
                 if (!perks().buyPack(data, pack)) {
                     deny();
-                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Credits</#FFD54F>. Get Credits in <white>/store<red>.",
+                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Celestial Jade</#FFD54F>. Get Celestial Jade in <white>/store<red>.",
                             Text.ph("c", Format.full(pack.credits())));
                     return;
                 }

@@ -51,7 +51,7 @@ public final class ShopCommand implements TabExecutor {
         var islands = plugin.islands();
         if (data == null || islands == null) return;
         var perks = plugin.store().perks();
-        String money$ = "<#3DDC84>$";
+        String money$ = "<#3DDC84>◆";
         switch (mode) {
             case "hand" -> {
                 if (!perks.has(player, "sell.hand")) {
@@ -81,8 +81,8 @@ public final class ShopCommand implements TabExecutor {
                 }
                 StringBuilder msg = new StringBuilder("<gray>Sold everything for " + money$ + com.abyssalgens.util.Format.compact(total) + "</#3DDC84>");
                 if (fromInv > 0 && fromCollector > 0) {
-                    msg.append(" <dark_gray>(inventory $").append(com.abyssalgens.util.Format.compact(fromInv))
-                            .append(", Collector $").append(com.abyssalgens.util.Format.compact(fromCollector)).append(")");
+                    msg.append(" <dark_gray>(inventory ◆").append(com.abyssalgens.util.Format.compact(fromInv))
+                            .append(", Collector ◆").append(com.abyssalgens.util.Format.compact(fromCollector)).append(")");
                 } else if (fromCollector > 0) {
                     msg.append(" <dark_gray>(from your Collector)");
                 } else {

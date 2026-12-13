@@ -132,7 +132,7 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
     `sell.inventory-for-everyone`).
 * **Handover:** dev profiles `new|early|mid|late|end|complete`; `py dev\devenv.py tour` screenshots every menu and
   animation.
-* **Store (owner decision):** ranks top out at ×2 (Tide ×1.1 … Leviathan ×2); the 2x Money, 2x Tokens and +50% Pearls
+* **Store (owner decision):** ranks top out at ×2 (Disciple ×1.1 … Emperor ×2); the 2x Money, 2x Tokens and +50% Pearls
   gamepasses are removed and their owners refunded in Credits on join (`store.yml retired-gamepasses`, patched once
   into existing files). Credit sinks (perk tickets, pet slots, AFK pads, boosters) stay.
 * **Credits (owner decision):** fixed rewards give at most 3,000 Credits a season (`config.yml season-credits`,
@@ -151,5 +151,6 @@ visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. 
    constellation/artefact thresholds, season carry-over), then act on them.
 2. Visual redesign of the 26 generated template animations (specification section 14).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
-3. Rename the remaining ocean-themed player text (ranks Tide…Leviathan, zones, Atlantis armour) together with the
-   visual session's new names.
+3. **Done (2026-12-13):** every name players see is cultivation-themed (ranks, currencies, tools, armour, pets,
+   zones, enchants, perks). Still ocean: the spawn build and its sea-life ambience (world art), and the inherited
+   models behind the new names (`ASSET_SPECIFICATION.md` §15).

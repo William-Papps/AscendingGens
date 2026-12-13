@@ -79,7 +79,7 @@ public final class PrestigeCommand implements TabExecutor {
             Text.send(plugin, player, "<gray>Next prestige needs <#B388FF>Level <need> <dark_gray>(<pct>%)",
                     Text.ph("need", Format.full(need)),
                     Text.ph("pct", Format.full(Math.floor(leveling.progress(data) * 1000) / 10)));
-            Text.send(plugin, player, "<gray>Next level: <white><xp><dark_gray>/<white><cost> XP",
+            Text.send(plugin, player, "<gray>Next level: <white><xp><dark_gray>/<white><cost> Insight",
                     Text.ph("xp", Format.compact(data.xp())), Text.ph("cost", Format.compact(leveling.xpForNext(data))));
             costLine(player, data, p);
             Text.send(plugin, player, "<gray>Auto prestige: " + (leveling.autoPrestige(data) ? "<green>ON" : "<red>OFF")
@@ -90,7 +90,7 @@ public final class PrestigeCommand implements TabExecutor {
                 Text.send(plugin, player, "<#5EE6B0>You can prestige <white><n></white> time<s> right now! <gray>Type <white>/prestige max",
                         Text.ph("n", Format.full(can)), Text.ph("s", can == 1 ? "" : "s"));
             } else {
-                Text.send(plugin, player, "<gray>Farming gives the most XP!");
+                Text.send(plugin, player, "<gray>Farming gives the most Insight!");
             }
             return true;
         }
@@ -124,10 +124,10 @@ public final class PrestigeCommand implements TabExecutor {
         double mc = leveling.moneyCost(p), tc = leveling.tokenCost(p);
         double m = data.get(com.abyssalgens.currency.Currency.MONEY), t = data.get(com.abyssalgens.currency.Currency.TOKENS);
         var tok = com.abyssalgens.currency.Currency.TOKENS;
-        Text.send(plugin, player, "<gray>Prestige cost: " + (m >= mc ? "<green>" : "<red>") + "$" + Format.compact(mc)
-                + " <dark_gray>(you have $" + Format.compact(m) + ") <gray>+ " + (t >= tc ? "<green>" : "<red>")
-                + tok.symbol() + Format.compact(tc) + " Tokens <dark_gray>(you have " + Format.compact(t) + ")");
-        Text.send(plugin, player, "<dark_gray>Money comes from your gens, Tokens from mining. <gray>/prestige costs <dark_gray>for more");
+        Text.send(plugin, player, "<gray>Prestige cost: " + (m >= mc ? "<green>" : "<red>") + "◆" + Format.compact(mc)
+                + " <dark_gray>(you have ◆" + Format.compact(m) + ") <gray>+ " + (t >= tc ? "<green>" : "<red>")
+                + tok.symbol() + Format.compact(tc) + " Qi <dark_gray>(you have " + Format.compact(t) + ")");
+        Text.send(plugin, player, "<dark_gray>Spirit Stones comes from your gens, Qi from mining. <gray>/prestige costs <dark_gray>for more");
     }
 
     /** /prestige costs: what the next prestiges cost in Money and Tokens. */
@@ -138,7 +138,7 @@ public final class PrestigeCommand implements TabExecutor {
         double m = data.get(com.abyssalgens.currency.Currency.MONEY), t = data.get(tok);
         Text.send(plugin, player, "<gradient:#7DF0C4:#B388FF><bold>Prestige Costs</bold></gradient> <gray>(you are Prestige <white>"
                 + Format.full(p) + "<gray>)");
-        Text.send(plugin, player, "<gray>You have <#3DDC84>$" + Format.compact(m) + " <gray>and " + tok.tag() + tok.symbol() + Format.compact(t));
+        Text.send(plugin, player, "<gray>You have <#3DDC84>◆" + Format.compact(m) + " <gray>and " + tok.tag() + tok.symbol() + Format.compact(t));
         if (p >= leveling.maxPrestige()) {
             Text.send(plugin, player, "<gold>You are at the max prestige!");
             return;
@@ -148,7 +148,7 @@ public final class PrestigeCommand implements TabExecutor {
             double[] c = leveling.costFor(p, n);
             boolean can = m >= c[0] && t >= c[1];
             Text.send(plugin, player, " <dark_gray>• <white>Next " + Format.full(n) + (n == 1 ? " prestige" : " prestiges") + ": "
-                    + (can ? "<green>" : "<red>") + "$" + Format.compact(c[0]) + " <dark_gray>+ " + (can ? "<green>" : "<red>")
+                    + (can ? "<green>" : "<red>") + "◆" + Format.compact(c[0]) + " <dark_gray>+ " + (can ? "<green>" : "<red>")
                     + tok.symbol() + Format.compact(c[1]));
         }
         Text.send(plugin, player, "<gray>One prestige at:");
@@ -157,7 +157,7 @@ public final class PrestigeCommand implements TabExecutor {
             if (at > leveling.maxPrestige()) break;
             int q = Math.max(0, at - 1);
             if (!sb.isEmpty()) sb.append(" <dark_gray>| ");
-            sb.append("<#B388FF>P").append(Format.compact(at)).append(" <#3DDC84>$").append(Format.compact(leveling.moneyCost(q)))
+            sb.append("<#B388FF>P").append(Format.compact(at)).append(" <#3DDC84>◆").append(Format.compact(leveling.moneyCost(q)))
                     .append(" ").append(tok.tag()).append(tok.symbol()).append(Format.compact(leveling.tokenCost(q)));
         }
         Text.send(plugin, player, " " + sb);

@@ -243,7 +243,7 @@ public final class AutoFishing implements Listener {
         if (rarity == FishRarity.SECRET && plugin.getConfig().getBoolean("fishing-luck.announce-secret", true)) {
             Bukkit.broadcast(Text.parse(plugin.getConfig().getString("prefix", "")
                     + "<gradient:#FF40FF:#40C4FF>🎣</gradient> <#5EE6B0><player> <gray>pulled a " + rarity.styled()
-                    + " <#FF40FF>" + rarity.name(plugin.getConfig()) + " <gray>out of the water! " + amount + " <gray>Pearls",
+                    + " <#FF40FF>" + rarity.name(plugin.getConfig()) + " <gray>out of the water! " + amount + " <gray>Spirit Pearls",
                     Text.ph("player", player.getName())));
             for (Player p : Bukkit.getOnlinePlayers()) p.playSound(p.getLocation(), Sound.BLOCK_END_PORTAL_SPAWN, 0.4f, 1.6f);
         }
@@ -302,7 +302,7 @@ public final class AutoFishing implements Listener {
         double pearls = gained == null ? 0 : gained.getOrDefault(Reward.PEARLS, 0.0);
         Currency c = Reward.PEARLS.currency();
         String line = rarity.styled() + "\n<" + rarity.color + ">" + rarity.name(plugin.getConfig()) + "\n"
-                + (pearls > 0 ? c.tag() + "<bold>+" + Format.compact(pearls) + " " + c.symbol() + "</bold> <gray>Pearls" : "<gray>Nice catch!");
+                + (pearls > 0 ? c.tag() + "<bold>+" + Format.compact(pearls) + " " + c.symbol() + "</bold> <gray>Spirit Pearls" : "<gray>Nice catch!");
         if (hot) line += "\n<#FF6E40>🔥 Hotspot x" + Format.compact(s().hotspotPearls);
         String text = line;
         TextDisplay label = world.spawn(start.clone().add(0, 0.6, 0), TextDisplay.class, d -> {
@@ -450,7 +450,7 @@ public final class AutoFishing implements Listener {
         moveHotspot();
         String where = hotspot == null ? "" : " <dark_gray>(<white>" + hotspot.getBlockX() + ", " + hotspot.getBlockZ() + "<dark_gray>)";
         com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.EVENT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
-                + "<gradient:#FF6E40:#FFD740><bold>🔥 PEARL HOTSPOT!</bold></gradient> <gray>Fish inside the glowing ring at the pond for <#C77DFF>x<m> Pearls<gray> for <white><min> min<gray>!" + where,
+                + "<gradient:#FF6E40:#FFD740><bold>🔥 PEARL HOTSPOT!</bold></gradient> <gray>Fish inside the glowing ring at the pond for <#C77DFF>x<m> Spirit Pearls<gray> for <white><min> min<gray>!" + where,
                 Text.ph("m", Format.compact(s().hotspotPearls)), Text.ph("min", Format.compact(hotspotLength / 1200.0))));
         for (Player p : Bukkit.getOnlinePlayers()) p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.3f);
     }
@@ -461,7 +461,7 @@ public final class AutoFishing implements Listener {
         hologram = null;
         if (hotspotOn && announce) {
             com.abyssalgens.util.Notify.broadcast(plugin, com.abyssalgens.data.Toggle.EVENT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
-                    + "<gray>The Pearl Hotspot has cooled down. It comes back in <white><min> min<gray>.",
+                    + "<gray>The Spirit Pearl Hotspot has cooled down. It comes back in <white><min> min<gray>.",
                     Text.ph("min", Format.compact(s().hotspotEveryMinutes))));
         }
         hotspotOn = false;
@@ -552,7 +552,7 @@ public final class AutoFishing implements Listener {
         }
         long secs = Math.max(0, (hotspotEnds - tick) / 20);
         hologram.text(Text.parse("<gradient:#FF6E40:#FFD740><bold>🔥 PEARL HOTSPOT 🔥</bold></gradient>\n"
-                + "<#C77DFF><bold>x" + Format.compact(s().hotspotPearls) + " Pearls</bold>\n"
+                + "<#C77DFF><bold>x" + Format.compact(s().hotspotPearls) + " Spirit Pearls</bold>\n"
                 + "<gray>Fish inside the ring!\n"
                 + "<white>" + (secs / 60) + ":" + String.format("%02d", secs % 60) + " <gray>left"));
     }

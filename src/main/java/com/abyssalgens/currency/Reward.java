@@ -20,7 +20,7 @@ public enum Reward {
     /** The currency this pays, or null for XP. */
     public Currency currency() { return currency; }
 
-    public String displayName() { return currency != null ? currency.displayName() : "XP"; }
+    public String displayName() { return currency != null ? currency.displayName() : "Insight"; }
     public String symbol() { return currency != null ? currency.symbol() : "✚"; }
     public String tag() { return currency != null ? currency.tag() : "<#B388FF>"; }
 

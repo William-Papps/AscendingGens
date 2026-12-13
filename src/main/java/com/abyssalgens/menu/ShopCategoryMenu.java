@@ -65,12 +65,12 @@ public final class ShopCategoryMenu extends Menu {
         PlayerData data = plugin.data().get(viewer.getUniqueId());
         if (data == null) return;
         set(4, Items.icon(Material.EMERALD, category.title, List.of(
-                "<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)),
-                "<gray>Every item: <#3DDC84>$" + Format.compact(category.price) + " <gray>each"), true));
+                "<gray>Spirit Stones: <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY)),
+                "<gray>Every item: <#3DDC84>◆" + Format.compact(category.price) + " <gray>each"), true));
         for (int i = 0; i < category.items.size() && i < SLOTS.length; i++) {
             Material mat = category.items.get(i);
             set(SLOTS[i], Items.icon(mat, "<white><lang:" + mat.translationKey() + ">", List.of(
-                    "<gray>Price: <#3DDC84>$" + Format.compact(category.price) + " <gray>each",
+                    "<gray>Price: <#3DDC84>◆" + Format.compact(category.price) + " <gray>each",
                     "",
                     "<#2FBF8A>Left-click <gray>buy 1",
                     "<#2FBF8A>Right-click <gray>buy 16",
@@ -88,7 +88,7 @@ public final class ShopCategoryMenu extends Menu {
         double cost = category.price * amount;
         if (!data.take(Currency.MONEY, cost)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for that.", Text.ph("cost", Format.compact(cost)));
+            Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> for that.", Text.ph("cost", Format.compact(cost)));
             return;
         }
         int left = amount;

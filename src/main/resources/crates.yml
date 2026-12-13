@@ -7,7 +7,7 @@
 #                  a timed booster that starts right away (same reward + multi = more time;
 #                  different ones of the same reward: only the strongest counts)
 #   GENERATOR      {amount: 4, bonus-tiers: 0}   the best generator you can afford + bonus-tiers
-#   SEASONAL_RANK  {rank: <id from store.yml ranks>, days: 7}  a REAL rank (Tide ... Leviathan) for "days";
+#   SEASONAL_RANK  {rank: <id from store.yml ranks>, days: 7}  a REAL rank (Disciple ... Emperor) for "days";
 #                  winning it again adds more time. If your permanent rank is already that good:
 #                  duplicate-perk-tickets instead
 #   PERK_TICKETS   {amount: 1}                   Perk Tickets for the Tool Perks roller
@@ -30,7 +30,7 @@
 # Admins: /keys give <player> <key> <amount>   (also /crates give)
 # Players: right-click a crate in /crates to preview it (admins and up can take any prize from the preview).
 # =========================================================
-version: 8
+version: 9
 
 # v7: the GENERATOR prizes (the best generator you can afford) are gone from every crate.
 
@@ -57,7 +57,7 @@ keys:
       - {type: POTION, reward: XP,     multi: 1.5, minutes: 10, weight: 15}
       - {type: POTION, reward: SHARDS, multi: 1.5, minutes: 10, weight: 15}
       - {type: KEY, key: rare, amount: 1, weight: 4}
-      - {type: SEASONAL_RANK, rank: tide, days: 7, weight: 1}
+      - {type: SEASONAL_RANK, rank: disciple, days: 7, weight: 1}
   rare:
     name: "Rare Key"
     color: "#40C4FF"
@@ -71,8 +71,8 @@ keys:
       - {type: GLOBAL_BOOSTER, booster: shards_2x, minutes: 10, weight: 1}
       - {type: PERK_TICKETS, amount: 1, weight: 10}
       - {type: KEY, key: epic, amount: 1, weight: 4}
-      - {type: SEASONAL_RANK, rank: tide, days: 7, weight: 1.5}
-      - {type: SEASONAL_RANK, rank: coral, days: 7, weight: 0.5}
+      - {type: SEASONAL_RANK, rank: disciple, days: 7, weight: 1.5}
+      - {type: SEASONAL_RANK, rank: adept, days: 7, weight: 0.5}
   epic:
     name: "Epic Key"
     color: "#E040FB"
@@ -88,8 +88,8 @@ keys:
       - {type: PERK_TICKETS, amount: 3, weight: 18}
       - {type: GEN_SLOTS, amount: 1, weight: 4}
       - {type: KEY, key: legendary, amount: 1, weight: 5}
-      - {type: SEASONAL_RANK, rank: coral, days: 7, weight: 2}
-      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 0.5}
+      - {type: SEASONAL_RANK, rank: adept, days: 7, weight: 2}
+      - {type: SEASONAL_RANK, rank: elder, days: 7, weight: 0.5}
   legendary:
     name: "Legendary Key"
     color: "#FFD740"
@@ -105,8 +105,8 @@ keys:
       - {type: PERK_TICKETS, amount: 8, weight: 22}
       - {type: GEN_SLOTS, amount: 2, weight: 5}
       - {type: KEY, key: abyssal, amount: 1, weight: 5}
-      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 2}
-      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 0.4}
+      - {type: SEASONAL_RANK, rank: elder, days: 7, weight: 2}
+      - {type: SEASONAL_RANK, rank: sage, days: 7, weight: 0.4}
   abyssal:
     name: "Abyssal Key"
     color: "#7C4DFF"
@@ -121,8 +121,8 @@ keys:
       - {type: GLOBAL_BOOSTER, booster: everything_3x, minutes: 15, weight: 3}
       - {type: PERK_TICKETS, amount: 20, weight: 30}
       - {type: GEN_SLOTS, amount: 3, weight: 6}
-      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 4}
-      - {type: SEASONAL_RANK, rank: kraken, days: 7, weight: 2}
+      - {type: SEASONAL_RANK, rank: sage, days: 7, weight: 4}
+      - {type: SEASONAL_RANK, rank: saint, days: 7, weight: 2}
   monthly:
     name: "Monthly Crate"
     color: "#FF1744"
@@ -130,7 +130,7 @@ keys:
     store-price: 1000
     about:
       - "<gray>The only place to win <#FF6D00>Abilities<gray>!"
-      - "<gray>Buy keys in <white>/store <gray>(Credits tab)."
+      - "<gray>Buy keys in <white>/store <gray>(Celestial Jade tab)."
     rewards:
       # v6: the weights add up to 100, so each weight is its % chance
       # OP potions
@@ -150,10 +150,10 @@ keys:
       - {type: GLOBAL_BOOSTER, booster: shards_3x,     minutes: 30, weight: 1.5}
       # abilities (one you don't have yet; a duplicate is a voucher copy you can trade)
       - {type: ABILITY, ability: random, weight: 12}
-      # v6: 1-week ranks: the 3rd and 4th highest at a low chance (Leviathan and Kraken were taken out)
-      - {type: SEASONAL_RANK, rank: tsunami, days: 7, weight: 1}
-      - {type: SEASONAL_RANK, rank: riptide, days: 7, weight: 2}
+      # v6: 1-week ranks: the 3rd and 4th highest at a low chance (Emperor and Saint were taken out)
+      - {type: SEASONAL_RANK, rank: sage, days: 7, weight: 1}
+      - {type: SEASONAL_RANK, rank: elder, days: 7, weight: 2}
       # the 2 lowest permanent ranks
-      - {type: STORE_RANK, rank: tide,  weight: 6}
-      - {type: STORE_RANK, rank: coral, weight: 3}
+      - {type: STORE_RANK, rank: disciple,  weight: 6}
+      - {type: STORE_RANK, rank: adept, weight: 3}
       - {type: PERK_TICKETS, amount: 25, weight: 3.4}

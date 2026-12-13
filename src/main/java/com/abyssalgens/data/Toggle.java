@@ -4,16 +4,16 @@ import org.bukkit.Material;
 
 /** Personal on/off settings (/toggles). Everything is on by default. */
 public enum Toggle {
-    SUMMARY(Material.CLOCK, "60s Earnings Summary", "A chat summary of the Money, Tokens and", "Pearls you earned every 60 seconds."),
+    SUMMARY(Material.CLOCK, "60s Earnings Summary", "A chat summary of the Spirit Stones, Qi and", "Spirit Pearls you earned every 60 seconds."),
     LEVEL_UP(Material.EXPERIENCE_BOTTLE, "Level Up Messages", "A message and sound when you level up."),
     PROC_MESSAGES(Material.ENCHANTED_BOOK, "Enchant Proc Messages", "A chat line when your enchants proc,", "showing how much each one gave you.", "Also in the enchant menu (the bell), where", "you can turn single enchants off too."),
     PROC_SOUNDS(Material.AMETHYST_SHARD, "Proc Sounds", "The chime when an enchant procs."),
-    ACTION_BAR(Material.NAME_TAG, "Reward Action Bar", "The +Money / +Tokens line above your", "hotbar while you mine, farm and fish."),
+    ACTION_BAR(Material.NAME_TAG, "Reward Action Bar", "The +Spirit Stones / +Qi line above your", "hotbar while you mine, farm and fish."),
     PETS(Material.SNIFFER_EGG, "Show My Pets", "Your equipped pets follow you around.", "Off = hide your pets."),
     OTHER_PETS(Material.ENDER_EYE, "Show Other Players' Pets", "See the pets that follow other players.", "Off = hide everyone else's pets (less clutter", "and smoother in busy places)."),
     PRESTIGE_BROADCASTS(Material.NETHER_STAR, "Prestige Announcements", "See when other players prestige."),
     HATCH_BROADCASTS(Material.TURTLE_EGG, "Hatch Announcements", "See when someone hatches a Huge or", "Void+ pet."),
-    EVENT_BROADCASTS(Material.FISHING_ROD, "Fishing Event Alerts", "Fishing frenzy and Pearl hotspot alerts."),
+    EVENT_BROADCASTS(Material.FISHING_ROD, "Fishing Event Alerts", "Fishing frenzy and Spirit Pearl hotspot alerts."),
     MILESTONE_REMINDERS(Material.SUNFLOWER, "Milestone Reminders", "Reminders when a milestone is ready", "to claim."),
     AUTO_SELECT(Material.COMPARATOR, "Auto Best Selector", "When a prestige unlocks a better ore,", "crop or fish, switch to it by itself."),
     HATCH_ANIMATION(Material.SNIFFER_EGG, "Egg Hatch Animation", "The spinning reveal when you hatch eggs.", "Off = hatch instantly with one click."),

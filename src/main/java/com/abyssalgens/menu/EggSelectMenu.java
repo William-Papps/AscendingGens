@@ -112,7 +112,7 @@ public final class EggSelectMenu extends Menu {
         List<String> lore = new ArrayList<>();
         lore.add("<dark_gray>Egg " + (egg.index() + 1) + " of " + pets.eggs().size());
         lore.add(LINE);
-        lore.add("<gray>Price: <#C77DFF>◉ " + Format.compact(egg.price()) + " Pearls <gray>per hatch");
+        lore.add("<gray>Price: <#C77DFF>◉ " + Format.compact(egg.price()) + " Spirit Pearls <gray>per hatch");
         lore.add(egg.prestige() <= 0 ? "<gray>Prestige: <green>✔ none needed"
                 : open ? "<gray>Prestige: <green>✔ " + Format.full(egg.prestige())
                 : "<gray>Prestige: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(" + Format.full(egg.prestige() - data.prestige()) + " to go)");

@@ -33,11 +33,11 @@ public final class PayCommand implements TabExecutor {
     static Currency parse(String text) {
         String t = text.toLowerCase(Locale.ROOT);
         return switch (t) {
-            case "money", "bal", "balance", "$", "cash" -> Currency.MONEY;
-            case "tokens", "token" -> Currency.TOKENS;
-            case "pearls", "pearl", "rubies", "ruby" -> Currency.PEARLS;
-            case "shards", "shard" -> Currency.SHARDS;
-            case "credits", "credit" -> Currency.CREDITS;
+            case "money", "bal", "balance", "$", "cash", "stones", "spiritstones", "◆" -> Currency.MONEY;
+            case "tokens", "token", "qi" -> Currency.TOKENS;
+            case "pearls", "pearl", "rubies", "ruby", "spiritpearls" -> Currency.PEARLS;
+            case "shards", "shard", "soulshards" -> Currency.SHARDS;
+            case "credits", "credit", "jade", "celestialjade" -> Currency.CREDITS;
             default -> null;
         };
     }

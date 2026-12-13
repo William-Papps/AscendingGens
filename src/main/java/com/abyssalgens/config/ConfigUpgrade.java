@@ -50,7 +50,7 @@ public final class ConfigUpgrade {
             if (!has) {
                 int at = -1;
                 for (int i = 0; i < lines.size(); i++) if (lines.get(i).contains("<pearls>")) at = i + 1;
-                String line = "<#FF5C8A>â– <gray>Shards: <#FF5C8A><shards>";
+                String line = "<#FF5C8A>â– <gray>Soul Shards: <#FF5C8A><shards>";
                 if (lines.size() < 15) { // the sidebar holds 15 lines at most
                     if (at < 0) lines.add(line); else lines.add(at, line);
                     config.set("scoreboard.lines", lines);

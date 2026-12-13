@@ -58,7 +58,7 @@ public final class SelectorMenu extends Menu {
             else lore.add("<red><bold>🔒 LOCKED</bold> <gray>(Prestige " + Format.full(tier.prestige()) + ", you're "
                     + Format.full(data.prestige()) + ")");
             lore.add("");
-            if (tier.zone() != null) lore.add("<dark_aqua>🌊 Zone: <aqua>" + tier.zone());
+            if (tier.zone() != null) lore.add("<dark_aqua>❀ Zone: <aqua>" + tier.zone());
             lore.add("<dark_gray>Tier " + tier.number() + "/" + tiers.size());
             lore.add("");
             // 14A: base stats only, so they read the same for everyone (your multis still apply when you use it)

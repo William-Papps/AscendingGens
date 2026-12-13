@@ -347,7 +347,7 @@ public final class PetEggs implements Listener {
 
         w.spawn(center.clone().add(0, EGG_Y + 1.9, 0), TextDisplay.class, t -> {
             t.text(Text.parse("<gradient:#D500F9:#7C4DFF:#5EE6B0><bold>✦ Dragon Egg ✦</bold></gradient><newline>"
-                    + "<gray>Hatch pets with <#C77DFF>◉ Pearls<newline>"
+                    + "<gray>Hatch pets with <#C77DFF>◉ Spirit Pearls<newline>"
                     + "<gray>" + plugin.pets().eggs().size() + " eggs to pick from in the <white>Egg Selector<newline>"
                     + "<yellow>➜ Right-click the egg"));
             t.setBillboard(Display.Billboard.CENTER);

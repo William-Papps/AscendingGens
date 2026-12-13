@@ -475,3 +475,21 @@ Attunement, Still Water) never proc, so they have no technique.
 | `technique.siren_song.core` | Siren's Charm: charm shell inside the ring (billboard) | item model | NAUTILUS_SHELL | placeholder |
 | `technique.leviathans_call.icon` | Leviathan's Call icon (/techniques) | item icon | END_CRYSTAL | placeholder |
 | `technique.leviathans_call.core` | Leviathan's Call: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
+
+## 15. Cultivation rename (2026-12-13): inherited art that now has new names
+
+The owner renamed everything players see from the ocean theme to the cultivation theme. Gameplay ids and model keys
+were kept where art already exists, so the current pack still loads, but its pictures show the old ocean subjects.
+For the visual session:
+
+| What | New names (in order) | How the art is found | Status |
+|---|---|---|---|
+| Store ranks | Disciple, Adept, Elder, Sage, Saint, Emperor (ids `disciple` … `emperor`) | rank tag colours in `store.yml`; vouchers by model key `voucher_rank_<id>` / `voucher_temprank_<id>` | **new ids: no voucher models yet** (falls back to the vanilla item) |
+| Currencies | Spirit Stones (◆), Qi (⛃), Spirit Pearls (◉), Soul Shards (❖), Insight (XP), Celestial Jade (✦) | symbols in `Currency.java`; icons in menus | inherited icons (coins, prisms, pearls) |
+| Tool tiers (28 per tool) | Bamboo … Eternal Dao (`tools.yml`) | model keys `abyssal:<old>_pickaxe` etc. kept | inherited ocean models |
+| Armour sets (30) | Wanderer … Divine Ascendant (`armor.yml`) | model keys `atl_<old>_<n>` kept | inherited ocean models |
+| Pets (91) and eggs (13) | `pets.yml` names | ids and models kept | inherited sea-creature models |
+| Zones, enchants, perks, generators | see their config files | ids and models kept | inherited art |
+
+Recommended: give the new rank vouchers models first (they show no custom art now), then redraw tools, armour and
+pets under their new names; rename model keys only together with the code that asks for them.

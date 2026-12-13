@@ -27,7 +27,7 @@ import java.util.function.ToDoubleFunction;
 public final class Leaderboards {
 
     public enum Board {
-        MONEY("money", "Money", "#3DDC84", Material.GOLD_INGOT, d -> d.get(Currency.MONEY), "$", true,
+        MONEY("money", "Spirit Stones", "#3DDC84", Material.GOLD_INGOT, d -> d.get(Currency.MONEY), "◆", true,
                 "moneytop", "baltop", "balancetop"),
         PRESTIGE("prestige", "Prestige", "#FFD54F", Material.NETHER_STAR, d -> d.prestige(), "P", false,
                 "prestigetop", "ptop"),
@@ -37,13 +37,13 @@ public final class Leaderboards {
                 "blocktop", "blockstop", "minetop"),
         FISH("fish", "Fish Caught", "#4FC3F7", Material.COD, PlayerData::fishCaught, "", true,
                 "fishtop", "fishingtop"),
-        TOKENS("tokens", "Tokens", "#4FC3F7", Material.SUNFLOWER, d -> d.get(Currency.TOKENS), "⛃", true,
+        TOKENS("tokens", "Qi", "#4FC3F7", Material.SUNFLOWER, d -> d.get(Currency.TOKENS), "⛃", true,
                 "tokentop", "tokenstop"),
-        PEARLS("pearls", "Pearls", "#C77DFF", Material.ENDER_PEARL, d -> d.get(Currency.PEARLS), "◉", true,
+        PEARLS("pearls", "Spirit Pearls", "#C77DFF", Material.ENDER_PEARL, d -> d.get(Currency.PEARLS), "◉", true,
                 "pearltop", "pearlstop"),
-        CREDITS("credits", "Credits", "#FFD54F", Material.EMERALD, d -> d.get(Currency.CREDITS), "✦", true,
+        CREDITS("credits", "Celestial Jade", "#FFD54F", Material.EMERALD, d -> d.get(Currency.CREDITS), "✦", true,
                 "credittop", "creditstop"),
-        SPENT("spent", "Money Spent", "#FF8A65", Material.GOLD_NUGGET, PlayerData::moneySpent, "$", true,
+        SPENT("spent", "Spirit Stones Spent", "#FF8A65", Material.GOLD_NUGGET, PlayerData::moneySpent, "◆", true,
                 "spenttop", "moneyspenttop", "spendtop");
 
         public final String id, title, color, symbol;

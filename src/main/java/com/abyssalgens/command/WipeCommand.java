@@ -47,7 +47,7 @@ public final class WipeCommand implements TabExecutor {
             return true;
         }
         if (args.length < 1) {
-            Text.send(plugin, sender, "<red>Usage: /" + label + " <player|all> <gray>(resets every stat, pets, gamepasses, armor, abilities and their domain; keeps ranks and Credits)");
+            Text.send(plugin, sender, "<red>Usage: /" + label + " <player|all> <gray>(resets every stat, pets, gamepasses, armor, abilities and their domain; keeps ranks and Celestial Jade)");
             return true;
         }
         if (args[0].equalsIgnoreCase("all")) return wipeAll(sender, label, args);
@@ -66,7 +66,7 @@ public final class WipeCommand implements TabExecutor {
             pending.put(key, System.currentTimeMillis());
             Text.send(plugin, sender, "<red><bold>This wipes ALL of <name>'s stats</bold><red>: money, tokens, pearls, shards, prestige, levels, "
                     + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, and deletes their domain.", Text.ph("name", name));
-            Text.send(plugin, sender, "<gray>Kept: store rank, staff rank, seasonal ranks, Credits. A backup goes to <white>wipes/<gray>.");
+            Text.send(plugin, sender, "<gray>Kept: store rank, staff rank, seasonal ranks, Celestial Jade. A backup goes to <white>wipes/<gray>.");
             Text.send(plugin, sender, "<yellow>Type <white>/" + label + " " + name + " confirm<yellow> within 30 seconds to do it.");
             return true;
         }
@@ -98,7 +98,7 @@ public final class WipeCommand implements TabExecutor {
             pending.put(key, System.currentTimeMillis());
             Text.send(plugin, sender, "<red><bold>This wipes EVERY player (" + ids.size() + ")</bold><red>: money, tokens, pearls, shards, prestige, levels, "
                     + "enchants, tools, perks, abilities, pets, pet slots, gamepasses, armor, prestige shop, keys, potions, rings, and deletes every domain.");
-            Text.send(plugin, sender, "<gray>Kept: store ranks, staff ranks, seasonal ranks, Credits. Every player and domain is backed up to <white>wipes/<gray> first.");
+            Text.send(plugin, sender, "<gray>Kept: store ranks, staff ranks, seasonal ranks, Celestial Jade. Every player and domain is backed up to <white>wipes/<gray> first.");
             Text.send(plugin, sender, "<yellow>Type <white>/" + label + " all confirm<yellow> within 30 seconds to do it.");
             return true;
         }
@@ -172,7 +172,7 @@ public final class WipeCommand implements TabExecutor {
                 plugin.followers().refresh(online);
                 plugin.armor().equip(online);
             }
-            Text.send(plugin, online, "<red>Your stats were wiped by staff. <gray>Your ranks and Credits were kept. You start again with <green>$" + com.abyssalgens.util.Format.compact(plugin.data().startingBalances().getOrDefault(com.abyssalgens.currency.Currency.MONEY, 0.0)) + "<gray>.");
+            Text.send(plugin, online, "<red>Your stats were wiped by staff. <gray>Your ranks and Celestial Jade were kept. You start again with <green>◆" + com.abyssalgens.util.Format.compact(plugin.data().startingBalances().getOrDefault(com.abyssalgens.currency.Currency.MONEY, 0.0)) + "<gray>.");
         }
     }
 

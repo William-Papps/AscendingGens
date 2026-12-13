@@ -16,7 +16,7 @@ import java.util.Locale;
 /**
  * /setrank <player> <rank>
  *   rank = a staff rank (staff.yml: helper, mod, srmod, admin, manager, dev, owner)
- *        | a store rank (store.yml: tide ... leviathan)
+ *        | a store rank (store.yml: disciple ... emperor)
  *        | nostaff (remove the staff rank) | member (remove the store rank) | none (remove both)
  */
 public final class SetRankCommand implements TabExecutor {

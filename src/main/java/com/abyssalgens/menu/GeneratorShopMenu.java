@@ -72,11 +72,11 @@ public final class GeneratorShopMenu extends Menu {
             List<String> lore = new ArrayList<>();
             lore.add("<gray>Tier <white>" + tier.level() + "<dark_gray>/" + tiers.size());
             lore.add("<gray>Drops: <white><drop>");
-            lore.add("<gray>Sells for: <#3DDC84>$" + Format.compact(tier.value()) + " <gray>each"
-                    + (mult > 1.0001 ? " <dark_gray>(<#3DDC84>$" + Format.compact(tier.value() * mult) + " <dark_gray>with your x" + Format.compact(mult) + ")" : ""));
-            lore.add("<gray>Earns: <#3DDC84>$" + Format.compact(perMin) + "<gray>/min per generator");
+            lore.add("<gray>Sells for: <#3DDC84>◆" + Format.compact(tier.value()) + " <gray>each"
+                    + (mult > 1.0001 ? " <dark_gray>(<#3DDC84>◆" + Format.compact(tier.value() * mult) + " <dark_gray>with your x" + Format.compact(mult) + ")" : ""));
+            lore.add("<gray>Earns: <#3DDC84>◆" + Format.compact(perMin) + "<gray>/min per generator");
             lore.add("");
-            lore.add("<gray>Price: <#3DDC84>$" + Format.compact(tier.price()));
+            lore.add("<gray>Price: <#3DDC84>◆" + Format.compact(tier.price()));
             lore.add("");
             if (unlocked) {
                 lore.add("<#2FBF8A>Left-click <gray>buy 1");
@@ -119,8 +119,8 @@ public final class GeneratorShopMenu extends Menu {
 
         Island island = plugin.islands().islandOf(viewer.getUniqueId());
         List<String> info = new ArrayList<>();
-        info.add("<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
-        info.add("<gray>Money Multi: <#3DDC84>x" + Format.compact(mult));
+        info.add("<gray>Spirit Stones: <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY)));
+        info.add("<gray>Spirit Stones Multi: <#3DDC84>x" + Format.compact(mult));
         info.add("<gray>Gen Slots: <#5EE6B0>" + data.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + data.genSlotsTotal());
         info.add("");
         info.add(island == null ? "<red>You need a domain first: <white>/is create <name>"
@@ -131,7 +131,7 @@ public final class GeneratorShopMenu extends Menu {
         var oc = plugin.islands().settings().overclock();
         if (oc.enabled()) {
             List<String> ocLore = new ArrayList<>();
-            ocLore.add("<gray>Every generator earns more Money.");
+            ocLore.add("<gray>Every generator earns more Spirit Stones.");
             ocLore.add("<gray>Level <white>" + data.genOverclock() + "<dark_gray>/" + oc.cap(data) + " <dark_gray>· <#3DDC84>x" + Format.compact(oc.multi(data)));
             ocLore.add(data.prestige() < oc.unlockPrestige() ? "<red>Unlocks at Prestige " + Format.full(oc.unlockPrestige()) : "<yellow>➜ Click to open");
             set(8, Items.icon(Material.BLAST_FURNACE, "<gradient:#FFD54F:#FF6D00><bold>Overclock", ocLore, data.genOverclock() > 0), e -> {
@@ -153,13 +153,13 @@ public final class GeneratorShopMenu extends Menu {
         double cost = tier.price() * amount;
         if (!data.take(Currency.MONEY, cost)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for <amount>x <tier>.",
+            Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> for <amount>x <tier>.",
                     Text.ph("cost", Format.compact(cost)), Text.ph("amount", amount), Text.ph("tier", tier.name()));
             return;
         }
         plugin.islands().give(viewer, tier, amount);
         viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
-        Text.send(plugin, viewer, "<gray>Bought <white><amount>x <tier></white> for <#3DDC84>$<cost><gray>.",
+        Text.send(plugin, viewer, "<gray>Bought <white><amount>x <tier></white> for <#3DDC84>◆<cost><gray>.",
                 Text.ph("amount", amount), Text.ph("tier", tier.name()), Text.ph("cost", Format.compact(cost)));
         redraw();
     }

@@ -4,11 +4,11 @@ import java.util.Locale;
 
 /** Server currencies. Money comes from generators, Tokens from mining/farming, Pearls from fishing, Shards from mining (25A). */
 public enum Currency {
-    MONEY("Money", "balance", "$", "#3DDC84", true),
-    TOKENS("Tokens", "tokens", "⛃", "#4FC3F7", true),
-    PEARLS("Pearls", "pearls", "◉", "#C77DFF", true),
-    SHARDS("Shards", "shards", "❖", "#FF5C8A", true),
-    CREDITS("Credits", "credits", "✦", "#FFD54F", false);
+    MONEY("Spirit Stones", "balance", "◆", "#3DDC84", true),
+    TOKENS("Qi", "tokens", "⛃", "#4FC3F7", true),
+    PEARLS("Spirit Pearls", "pearls", "◉", "#C77DFF", true),
+    SHARDS("Soul Shards", "shards", "❖", "#FF5C8A", true),
+    CREDITS("Celestial Jade", "credits", "✦", "#FFD54F", false);
 
     private final String displayName;
     private final String command;

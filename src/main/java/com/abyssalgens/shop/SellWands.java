@@ -83,7 +83,7 @@ public final class SellWands {
 
     public static List<String> lore(int multi, int uses) {
         List<String> lore = new ArrayList<>();
-        lore.add("<gray>Sells at <white>" + multi + "x <gray>your Money multi.");
+        lore.add("<gray>Sells at <white>" + multi + "x <gray>your Spirit Stones multi.");
         lore.add("");
         lore.add("<#2FBF8A>Right-click <gray>the air to sell");
         lore.add("<gray>  the drops in your <white>inventory <gray>and <white>Collector<gray>.");
@@ -130,7 +130,7 @@ public final class SellWands {
         }
 
         uses--;
-        Text.send(plugin, player, "<gray>Sold for <#3DDC84>$<money></#3DDC84> <dark_gray>(" + color(multi) + "<multi>x Sell Wand<dark_gray>)",
+        Text.send(plugin, player, "<gray>Sold for <#3DDC84>◆<money></#3DDC84> <dark_gray>(" + color(multi) + "<multi>x Sell Wand<dark_gray>)",
                 Text.ph("money", Format.compact(money)), Text.ph("multi", multi));
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.1f);
         org.bukkit.Location fx = block != null ? block.getLocation().add(0.5, 1.1, 0.5) : player.getEyeLocation();

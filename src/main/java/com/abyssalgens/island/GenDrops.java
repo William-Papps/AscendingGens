@@ -218,7 +218,7 @@ public final class GenDrops implements Listener {
             meta.displayName(Text.parse("<!italic><white>" + tier.dropName()));
             meta.lore(java.util.List.of(
                     Text.parse("<!italic><gray>Generator drop <dark_gray>(Tier " + tier.level() + ")"),
-                    Text.parse("<!italic><gray>Worth <#3DDC84>$" + Format.compact(tier.value()) + " <gray>each <dark_gray>(x your Money multi)"),
+                    Text.parse("<!italic><gray>Worth <#3DDC84>◆" + Format.compact(tier.value()) + " <gray>each <dark_gray>(x your Spirit Stones multi)"),
                     Text.parse("<!italic><dark_gray>Same price as in the Collector"),
                     Text.parse("<!italic><yellow>Sell with /sell <gray>or a <white>Sell Wand")));
             meta.setMaxStackSize(64);

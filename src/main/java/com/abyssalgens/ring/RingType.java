@@ -8,10 +8,10 @@ import java.util.Locale;
 /** 25B: the five kinds of ring, each boosting one reward. */
 public enum RingType {
     XP("xp", "EXP", Reward.XP, "#9CF250", "✚", Material.EXPERIENCE_BOTTLE),
-    MONEY("money", "Money", Reward.MONEY, "#3DDC84", "$", Material.EMERALD),
-    TOKENS("tokens", "Token", Reward.TOKENS, "#4FC3F7", "⛃", Material.PRISMARINE_CRYSTALS),
-    PEARLS("pearls", "Pearl", Reward.PEARLS, "#C77DFF", "◉", Material.ENDER_PEARL),
-    SHARDS("shards", "Shard", Reward.SHARDS, "#FF5C8A", "❖", Material.ECHO_SHARD);
+    MONEY("money", "Spirit Stones", Reward.MONEY, "#3DDC84", "◆", Material.EMERALD),
+    TOKENS("tokens", "Qi", Reward.TOKENS, "#4FC3F7", "⛃", Material.PRISMARINE_CRYSTALS),
+    PEARLS("pearls", "Spirit Pearl", Reward.PEARLS, "#C77DFF", "◉", Material.ENDER_PEARL),
+    SHARDS("shards", "Soul Shard", Reward.SHARDS, "#FF5C8A", "❖", Material.ECHO_SHARD);
 
     public final String id;
     /** "EXP", "Money", "Token" ... as in "Token Ring". */

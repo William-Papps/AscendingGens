@@ -40,7 +40,7 @@ public final class PetUpgradeMenu extends Menu {
 
         set(4, Items.icon(Material.NETHER_STAR, "<gradient:#7DF0C4:#B388FF><bold>Pet Multi x" + Format.compact(pets.multi(data)), List.of(
                 LINE,
-                "<gray>Your Pearls: <#C77DFF>◉ " + Format.compact(data.get(Currency.PEARLS)),
+                "<gray>Your Spirit Pearls: <#C77DFF>◉ " + Format.compact(data.get(Currency.PEARLS)),
                 "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",
                 LINE,
                 "<dark_gray>Click: buy 1 level  •  Shift-click: buy max"), true));
@@ -95,8 +95,8 @@ public final class PetUpgradeMenu extends Menu {
         if (cost < 0) {
             lore.add("<light_purple><bold>MAXED");
         } else {
-            lore.add("<gray>Cost: <#C77DFF>◉ " + Format.compact(cost) + " Pearls");
-            lore.add(data.has(Currency.PEARLS, cost) ? "<yellow>➜ Click to upgrade" : "<red>Not enough Pearls");
+            lore.add("<gray>Cost: <#C77DFF>◉ " + Format.compact(cost) + " Spirit Pearls");
+            lore.add(data.has(Currency.PEARLS, cost) ? "<yellow>➜ Click to upgrade" : "<red>Not enough Spirit Pearls");
         }
         return lore;
     }
@@ -118,7 +118,7 @@ public final class PetUpgradeMenu extends Menu {
             deny();
             double cost = pets.nextUpgradeCost(data, u);
             if (cost < 0) Text.send(plugin, viewer, "<light_purple>" + u.name() + " is already maxed!");
-            else Text.send(plugin, viewer, "<red>You need <#C77DFF>◉ <cost> Pearls</#C77DFF>.", Text.ph("cost", Format.compact(cost)));
+            else Text.send(plugin, viewer, "<red>You need <#C77DFF>◉ <cost> Spirit Pearls</#C77DFF>.", Text.ph("cost", Format.compact(cost)));
             return;
         }
         viewer.playSound(viewer.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.5f);

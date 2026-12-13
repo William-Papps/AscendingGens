@@ -279,9 +279,9 @@ public final class E2E {
         }, 320, () -> gt("tokens", v.get("tokens0"), cur(Currency.TOKENS)));
         step("techniques: activate naturally while mining", null, 1,
                 () -> masterySum() > v.get("mastery0") ? null : "no technique activation in 60 breaks (mastery unchanged)");
-        step("generators: auto-sell into Money while the owner is away", null, 1, () -> {
+        step("generators: auto-sell into Spirit Stones while the owner is away", null, 1, () -> {
             double gain = cur(Currency.MONEY) - v.get("money_before_gens");
-            return gain > 0 ? null : "Money did not grow while away (" + gain + ")";
+            return gain > 0 ? null : "Spirit Stones did not grow while away (" + gain + ")";
         });
 
         // ---- farming
@@ -295,7 +295,7 @@ public final class E2E {
             breakAround("farm", 40, ag.gameplay().farmBase);
         }, 220, () -> {
             if (v.getOrDefault("targets_farm", 0.0) == 0) return "no crop blocks found around " + p.getLocation().toVector();
-            return gt("farming XP", v.get("xp0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15);
+            return gt("farming Insight", v.get("xp0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15);
         });
 
         // ---- fishing (a real hook, auto-fishing does the catching)
@@ -417,7 +417,7 @@ public final class E2E {
             go(crop.getLocation().add(0.5, 1, 0.5));
             v.put("xp_i0", d().xp() + d().level() * 1e12 + d().prestige() * 1e15);
             Bukkit.getScheduler().runTaskLater(host, () -> breakAround("farm", 60, ag.gameplay().farmBase), 30L);
-        }, 360, () -> gt("farming XP", v.get("xp_i0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15));
+        }, 360, () -> gt("farming Insight", v.get("xp_i0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15));
         step("interaction enchants: fish with Rune Attunement, Still Water, Siren's Charm", () -> {
             Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir());
             p.setAllowFlight(true);
@@ -510,8 +510,8 @@ public final class E2E {
             int luck = ag.runes().state(id).level("luck");
             double tokens = cur(Currency.TOKENS);
             if (luck == y.getInt("luck") && tokens <= y.getDouble("tokens") * 1.0001) return null;
-            if (luck == y.getInt("luck")) return "level kept but Tokens refunded (" + y.getDouble("tokens") + " -> " + tokens + ")";
-            return "level lost (" + y.getInt("luck") + " -> " + luck + "), Tokens " + y.getDouble("tokens") + " -> " + tokens;
+            if (luck == y.getInt("luck")) return "level kept but Qi refunded (" + y.getDouble("tokens") + " -> " + tokens + ")";
+            return "level lost (" + y.getInt("luck") + " -> " + luck + "), Qi " + y.getDouble("tokens") + " -> " + tokens;
         });
     }
 
@@ -643,7 +643,7 @@ public final class E2E {
         }, 180, () -> {
             List<String> none = new ArrayList<>();
             for (Player who : Bukkit.getOnlinePlayers()) if (data(who).get(Currency.TOKENS) <= v.getOrDefault("sim_t_" + who.getName(), 0.0)) none.add(who.getName());
-            return none.isEmpty() ? null : "no Tokens for " + none;
+            return none.isEmpty() ? null : "no Qi for " + none;
         });
 
         step("teams: an invited player joins this player's Domain and can enter it", () -> {
@@ -694,7 +694,7 @@ public final class E2E {
             int lv = a.getInt("runes.upgrades.luck", -1);
             double tokens = b.getDouble("balances.tokens", -1);
             if (lv != dcLevel) return dcName + " upgrade on disk " + lv + " (want " + dcLevel + ")";
-            if (Math.abs(tokens - dcTokens) > Math.max(1, dcTokens * 1e-9)) return dcName + " Tokens on disk " + tokens + " (want " + dcTokens + ")";
+            if (Math.abs(tokens - dcTokens) > Math.max(1, dcTokens * 1e-9)) return dcName + " Qi on disk " + tokens + " (want " + dcTokens + ")";
             return null;
         });
     }

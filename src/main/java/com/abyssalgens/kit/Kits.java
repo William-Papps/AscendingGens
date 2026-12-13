@@ -56,12 +56,12 @@ public final class Kits {
     static final Map<String, List<Map<String, Object>>> OWNER_KITS = new LinkedHashMap<>();
     static {
         // {common, rare, epic, legendary, monthly, perk tickets, credits}
-        ownerKit("tide", 2, 2, 0, 0, 0, 2, 0);
-        ownerKit("coral", 5, 5, 5, 0, 0, 5, 0);
-        ownerKit("riptide", 15, 10, 10, 5, 0, 10, 0);
-        ownerKit("tsunami", 25, 15, 15, 10, 0, 20, 0);
-        ownerKit("kraken", 40, 30, 25, 20, 1, 35, 0);
-        ownerKit("leviathan", 50, 40, 35, 30, 2, 50, 0);   // 2026-12-13: ranks never give Credits
+        ownerKit("disciple", 2, 2, 0, 0, 0, 2, 0);
+        ownerKit("adept", 5, 5, 5, 0, 0, 5, 0);
+        ownerKit("elder", 15, 10, 10, 5, 0, 10, 0);
+        ownerKit("sage", 25, 15, 15, 10, 0, 20, 0);
+        ownerKit("saint", 40, 30, 25, 20, 1, 35, 0);
+        ownerKit("emperor", 50, 40, 35, 30, 2, 50, 0);   // 2026-12-13: ranks never give Credits
     }
 
     private static void ownerKit(String id, int common, int rare, int epic, int legendary, int monthly, int perkTickets, int credits) {

@@ -56,7 +56,7 @@ public final class ShopToolsMenu extends Menu {
                 "<dark_gray>For building. Only the Omnitool earns",
                 "<dark_gray>in the Mine, Farm and Lake.",
                 "",
-                "<gray>Money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY))), true));
+                "<gray>Spirit Stones: <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY))), true));
         for (int i = 0; i < TOOLS.length; i++) {
             Material m = TOOLS[i];
             ItemStack icon = tool(m);
@@ -65,7 +65,7 @@ public final class ShopToolsMenu extends Menu {
                 meta.lore(List.of(
                         Text.item("<gray>Efficiency <white>XXV <dark_gray>· <gray>Unbreakable"),
                         Text.item(""),
-                        Text.item("<gray>Price: <#3DDC84>$" + Format.compact(price)),
+                        Text.item("<gray>Price: <#3DDC84>◆" + Format.compact(price)),
                         Text.item(""),
                         Text.item("<#2FBF8A>Click <gray>buy 1")));
             });
@@ -81,12 +81,12 @@ public final class ShopToolsMenu extends Menu {
     private void buy(PlayerData data, Material m, double price) {
         if (!data.take(Currency.MONEY, price)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for that.", Text.ph("cost", Format.compact(price)));
+            Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> for that.", Text.ph("cost", Format.compact(price)));
             return;
         }
         ShopMenu.give(viewer, tool(m));
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.7f, 1.2f);
-        Text.send(plugin, viewer, "<gray>Bought a <#B388FF><lang:" + m.translationKey() + "></#B388FF> <gray>with Efficiency XXV for <#3DDC84>$<cost><gray>.",
+        Text.send(plugin, viewer, "<gray>Bought a <#B388FF><lang:" + m.translationKey() + "></#B388FF> <gray>with Efficiency XXV for <#3DDC84>◆<cost><gray>.",
                 Text.ph("cost", Format.compact(price)));
         redraw();
     }

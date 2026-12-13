@@ -55,7 +55,7 @@ public final class PetMenu extends Menu {
         if (owned.isEmpty()) {
             set(22, ui(Items.icon(Material.SNIFFER_EGG, "<gray><bold>No pets yet", List.of(
                     "<gray>Hatch eggs at the <#5EE6B0>Pet Egg <gray>at the <white>/lake",
-                    "<gray>with <#C77DFF>◉ Pearls <gray>from fishing.")), "pets"));
+                    "<gray>with <#C77DFF>◉ Spirit Pearls <gray>from fishing.")), "pets"));
         }
 
         // ---- the pet slots: 8 cells, a second page (slots 9-14) once a rank gives more than 8 ----
@@ -71,7 +71,7 @@ public final class PetMenu extends Menu {
         if (rankSlots > 0) slotLore.add("<gray>Your rank adds <white>+" + rankSlots + " <gray>slots.");
         slotLore.add("");
         slotLore.add("<gray>" + free + " slots are free. Buy more");
-        slotLore.add("<gray>(up to " + PetManager.BUY_SLOTS + ") in the <gold>/store <gray>with <#FFD54F>Credits<gray>.");
+        slotLore.add("<gray>(up to " + PetManager.BUY_SLOTS + ") in the <gold>/store <gray>with <#FFD54F>Celestial Jade<gray>.");
         slotLore.add("<gray>Ranks add up to <white>+" + (PetManager.MAX_SLOTS - PetManager.BUY_SLOTS) + " <gray>more.");
         if (twoPages) {
             slotLore.add("");
@@ -104,7 +104,7 @@ public final class PetMenu extends Menu {
                 // past the 8 you can buy: only a rank opens these
                 set(slot, ui(Items.icon(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>🔒 Rank Slot " + (s + 1), List.of(
                         "<gray>Store ranks give extra pet slots",
-                        "<gray>(Tide +2 ... Leviathan +6).",
+                        "<gray>(Disciple +2 ... Emperor +6).",
                         "",
                         "<yellow>Click to see the ranks")), "slot_locked"), e -> {
                     click();
@@ -114,7 +114,7 @@ public final class PetMenu extends Menu {
                 int price = pets.nextSlotPrice(data);
                 set(slot, ui(Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<gold><bold>🔒 Slot " + (s + 1), List.of(
                         "<gray>Buy it in the <gold>/store <gray>(Gamepasses tab)",
-                        "<gray>for <#FFD54F>⛃ " + Format.full(price) + " Credits<gray>.",
+                        "<gray>for <#FFD54F>⛃ " + Format.full(price) + " Celestial Jade<gray>.",
                         "",
                         "<yellow>Click to open the store")), "slot_buy"), e -> {
                     click();
@@ -158,14 +158,14 @@ public final class PetMenu extends Menu {
         });
         set(48, ui(Items.icon(Material.BLAZE_POWDER, "<gold><bold>Pet Upgrades", List.of(
                 "<gray>Pet Power and Golden / Rainbow /",
-                "<gray>Void hatch chances, for <#C77DFF>◉ Pearls<gray>.",
+                "<gray>Void hatch chances, for <#C77DFF>◉ Spirit Pearls<gray>.",
                 "", "<yellow>➜ Click to open"), true), "upgrades"), e -> {
             click();
             new PetUpgradeMenu(plugin, viewer, true).open();
         });
         double multi = pets.multi(data);
         set(49, ui(Items.icon(Material.NETHER_STAR, "<gradient:#7DF0C4:#B388FF><bold>Pet Multi x" + Format.compact(multi), List.of(
-                "<gray>Boosts <#4FC3F7>Tokens <gray>and <#3DDC84>Money<gray>.",
+                "<gray>Boosts <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>.",
                 "<gray>Equipped pets add together, then",
                 "<gray>multiply with all your other multis.",
                 "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",

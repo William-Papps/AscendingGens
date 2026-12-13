@@ -78,7 +78,7 @@ public final class CaseSpinMenu extends Menu {
                 new CaseMenu(plugin, viewer).open();
             });
             set(26, Items.icon(Material.LIME_CANDLE, "<gradient:#FF1744:#00E676><bold>Open another", List.of(
-                    "<gray>Cost: <#FFD54F>⛃ " + com.abyssalgens.util.Format.full(cosmetics.price()) + " Credits",
+                    "<gray>Cost: <#FFD54F>⛃ " + com.abyssalgens.util.Format.full(cosmetics.price()) + " Celestial Jade",
                     "", "<yellow>➜ Click")), e -> {
                 String why = cosmetics.cantOpen(viewer, data);
                 if (why != null) {

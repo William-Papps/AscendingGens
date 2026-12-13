@@ -201,8 +201,8 @@ public final class BoosterBackpackMenu extends Menu {
                 "<gray>Joins stored potions with the same",
                 "<gray>reward and multi into one, adding",
                 "<gray>up their time. For example:",
-                "<white> x3 Shards 20m <gray>+ <white>x3 Shards 20m",
-                "<dark_gray>  ➜ <white>x3 Shards 40m",
+                "<white> x3 Soul Shards 20m <gray>+ <white>x3 Soul Shards 20m",
+                "<dark_gray>  ➜ <white>x3 Soul Shards 40m",
                 "<dark_gray>Different multis are never mixed.",
                 LINE, "<yellow>➜ Click to merge everything"), false), ev -> {
             int merged = data.mergeBoosters();

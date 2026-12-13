@@ -407,8 +407,8 @@ rewarded strongly while the run-away of the first redesign iteration is gone.
 
 ## 10. Free-to-play vs paid
 
-Owner decision (2026-12-13): ranks top out at x2 (Tide x1.1, Coral x1.25, Riptide x1.4, Tsunami x1.55, Kraken
-x1.75, Leviathan x2; they were up to x3) and no gamepass boosts a currency (the 2x Money, 2x Tokens and +50% Pearls
+Owner decision (2026-12-13): ranks top out at x2 (Disciple x1.1, Adept x1.25, Elder x1.4, Sage x1.55, Saint
+x1.75, Emperor x2; they were up to x3) and no gamepass boosts a currency (the 2x Money, 2x Tokens and +50% Pearls
 passes were removed; owners get their Credits back on join). Everything else bought with Credits stays as a Credit
 sink: Credits are also earned in play and carry over between seasons, so long-term free players reach these items too.
 

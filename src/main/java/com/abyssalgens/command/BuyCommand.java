@@ -37,7 +37,7 @@ public final class BuyCommand implements TabExecutor {
         String url = plugin.store().storeUrl();
         List<String> text = yaml.getStringList("buy-command.lines");
         if (text.isEmpty()) text = List.of("", "<gradient:#FFD54F:#FF9100><bold>✦ ASCENDINGGENS STORE ✦</bold></gradient>",
-                "<gray>Ranks, Credits, gamepasses and more!", "<gray>Click: <#5EE6B0><u><url></u></#5EE6B0>", "");
+                "<gray>Ranks, Celestial Jade, gamepasses and more!", "<gray>Click: <#5EE6B0><u><url></u></#5EE6B0>", "");
         HoverEvent<Component> hover = HoverEvent.showText(Text.parse("<#5EE6B0>Click to open the store"));
         ClickEvent click = ClickEvent.openUrl(url);
         return text.stream().map(line -> {

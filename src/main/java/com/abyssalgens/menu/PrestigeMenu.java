@@ -67,8 +67,8 @@ public final class PrestigeMenu extends Menu {
             level.add(bar(lv.progress(data)));
             level.add("");
             level.add("<gray>Next level: <white>" + Format.compact(data.xp()) + "<dark_gray>/<white>"
-                    + Format.compact(lv.xpForNext(data)) + " XP");
-            level.add("<dark_gray>Farming gives the most XP!");
+                    + Format.compact(lv.xpForNext(data)) + " Insight");
+            level.add("<dark_gray>Farming gives the most Insight!");
         }
         level.add(LINE);
         set(20, Items.icon(Material.EXPERIENCE_BOTTLE, "<#B388FF><bold>Level Progress", level, false));
@@ -81,13 +81,13 @@ public final class PrestigeMenu extends Menu {
         } else {
             double mc = lv.moneyCost(p), tc = lv.tokenCost(p);
             pr.add("<gray>Cost of the next prestige:");
-            pr.add(" " + (money >= mc ? "<green>✔ " : "<red>✘ ") + "<#3DDC84>$" + Format.compact(mc)
-                    + " <dark_gray>(you have $" + Format.compact(money) + ")");
+            pr.add(" " + (money >= mc ? "<green>✔ " : "<red>✘ ") + "<#3DDC84>◆" + Format.compact(mc)
+                    + " <dark_gray>(you have ◆" + Format.compact(money) + ")");
             pr.add(" " + (tokens >= tc ? "<green>✔ " : "<red>✘ ") + tok.tag() + tok.symbol() + Format.compact(tc)
-                    + " Tokens <dark_gray>(you have " + Format.compact(tokens) + ")");
+                    + " Qi <dark_gray>(you have " + Format.compact(tokens) + ")");
             pr.add(" " + (lv.levelReady(data) ? "<green>✔ " : "<red>✘ ") + "<#B388FF>Level " + Format.full(need));
             pr.add("");
-            pr.add("<dark_gray>Money comes from your gens, Tokens from mining.");
+            pr.add("<dark_gray>Spirit Stones comes from your gens, Qi from mining.");
             pr.add(LINE);
             if (can > 0) {
                 pr.add("<#5EE6B0>You can prestige <white>" + Format.full(can) + "<#5EE6B0> time" + (can == 1 ? "" : "s") + " now!");
@@ -109,7 +109,7 @@ public final class PrestigeMenu extends Menu {
                 if (p + n > lv.maxPrestige()) break;
                 double[] c = lv.costFor(p, n);
                 boolean ok = money >= c[0] && tokens >= c[1];
-                costs.add("<gray>Next <white>" + Format.full(n) + "<gray>: " + (ok ? "<green>" : "<red>") + "$" + Format.compact(c[0])
+                costs.add("<gray>Next <white>" + Format.full(n) + "<gray>: " + (ok ? "<green>" : "<red>") + "◆" + Format.compact(c[0])
                         + " <dark_gray>+ " + (ok ? "<green>" : "<red>") + tok.symbol() + Format.compact(c[1]));
             }
             costs.add("");
@@ -144,7 +144,7 @@ public final class PrestigeMenu extends Menu {
         set(33, Items.icon(Material.ENCHANTED_BOOK, "<gradient:#FFB74D:#B388FF><bold>Prestige Shop", List.of(
                 LINE,
                 "<gray>Spend Prestige Points on permanent",
-                "<gray>Money, Token, Pearl and Shard multis.",
+                "<gray>Spirit Stones, Qi, Spirit Pearl and Soul Shard multis.",
                 "",
                 "<gray>You have: <#FFB74D>✪ " + Format.full(data.prestigePoints()),
                 LINE,

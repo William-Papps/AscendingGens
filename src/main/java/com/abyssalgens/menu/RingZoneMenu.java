@@ -47,8 +47,8 @@ public final class RingZoneMenu extends Menu {
         head.add("<gray>from the zone picked here.");
         head.add("");
         head.add("<gray>Zone 1 has the <white>weakest <gray>rings; every zone");
-        head.add("<gray>after it makes <white>stronger " + RingType.XP.tag() + "EXP<gray>, " + RingType.MONEY.tag() + "Money<gray>,");
-        head.add(RingType.TOKENS.tag() + "Token<gray>, " + RingType.PEARLS.tag() + "Pearl <gray>and " + RingType.SHARDS.tag() + "Shard <gray>rings.");
+        head.add("<gray>after it makes <white>stronger " + RingType.XP.tag() + "EXP<gray>, " + RingType.MONEY.tag() + "Spirit Stones<gray>,");
+        head.add(RingType.TOKENS.tag() + "Qi<gray>, " + RingType.PEARLS.tag() + "Spirit Pearl <gray>and " + RingType.SHARDS.tag() + "Soul Shard <gray>rings.");
         head.add("<gray>Every ring type is <white>equally likely <gray>(1 in " + RingType.values().length + ").");
         head.add("");
         head.add("<gray>Each ring <white>rolls <gray>a boost in its zone's range:");

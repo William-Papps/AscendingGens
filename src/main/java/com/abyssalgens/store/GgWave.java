@@ -76,7 +76,7 @@ public final class GgWave implements Listener {
         long reward = reward();
         String line = cfg().getString("start-message",
                 "<bold><rainbow>GG WAVE!</rainbow></bold> <gray>Type <bold><rainbow>gg</rainbow></bold> <gray>in chat"
-                        + " for <#FFD54F>✦<reward> Credit<s></#FFD54F><gray>! <dark_gray>(<seconds>s)");
+                        + " for <#FFD54F>✦<reward> Celestial Jade</#FFD54F><gray>! <dark_gray>(<seconds>s)");
         Bukkit.getServer().sendMessage(Text.parse(line, Text.ph("reward", String.valueOf(reward)),
                 Text.ph("s", reward == 1 ? "" : "s"), Text.ph("seconds", String.valueOf(seconds())),
                 Text.ph("player", buyerName)));
@@ -167,7 +167,7 @@ public final class GgWave implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (reward > 0) {
                 plugin.data().edit(p.getUniqueId(), p.getName(), d -> d.set(Currency.CREDITS, d.get(Currency.CREDITS) + reward));
-                String msg = cfg().getString("reward-message", "<gray>+<#FFD54F>✦<reward> Credit<s></#FFD54F> <gray>for the GG!");
+                String msg = cfg().getString("reward-message", "<gray>+<#FFD54F>✦<reward> Celestial Jade</#FFD54F> <gray>for the GG!");
                 if (!msg.isEmpty()) Text.send(plugin, p, msg, Text.ph("reward", String.valueOf(reward)), Text.ph("s", reward == 1 ? "" : "s"));
             }
             if (p.isOnline()) {

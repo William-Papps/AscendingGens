@@ -55,7 +55,7 @@ public final class CosmeticItemMenu extends Menu {
 
         CosmeticAuction.Listing cheapest = ah.cheapest(cosmetic.id());
         List<String> sell = new ArrayList<>();
-        sell.add("<gray>List one copy for Credits.");
+        sell.add("<gray>List one copy for Celestial Jade.");
         sell.add("<gray>It leaves your cosmetics until it sells");
         sell.add("<gray>(or you take it down in My Listings).");
         if (copies > 1) sell.add("<gray>You keep the other <white>" + (copies - 1) + "<gray>.");

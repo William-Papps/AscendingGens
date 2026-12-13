@@ -28,7 +28,7 @@ Where things are:
 | Onboarding | First-join chat captured from a fresh bot and fixed. The tutorial's `/sell` step now works for free players. | §8 |
 | Creative handover | 7 developer profiles (including `complete`) and a one-command `tour` that screenshots 25 menus and 19 animations. | `TECHNICAL_HANDOVER.md` |
 | Unit tests | **120 JUnit tests pass** (`gradlew build`), including new regression tests for the exploit fixes, the statistical rune test and a guard on paid multipliers. | build |
-| Monetisation | **Changed by the owner (2026-12-13):** ranks top out at ×2 (Tide ×1.1 … Leviathan ×2, was ×3), and the 2x Money, 2x Tokens and +50% Pearls gamepasses are gone (owners refunded in Credits). Credit sinks stay. | §2, `store.yml` |
+| Monetisation | **Changed by the owner (2026-12-13):** ranks top out at ×2 (Disciple ×1.1 … Emperor ×2, was ×3), and the 2x Money, 2x Tokens and +50% Pearls gamepasses are gone (owners refunded in Credits). Credit sinks stay. | §2, `store.yml` |
 
 ## 2. Economy
 
@@ -148,7 +148,7 @@ currency, the 2x Money / 2x Tokens / +50% Pearls passes were removed and their o
 | Player at regular hours | Day 14 | vs F2P regular |
 |---|---:|---:|
 | F2P | 96K | 1× |
-| Top rank (Leviathan) only | 288K | 3.0× |
+| Top rank (Emperor) only | 288K | 3.0× |
 | Every paid purchase (top rank, Credit pet slots, AFK pads maxed, best perk tier, more boosters) | 2.48M | 26× |
 
 The rank alone is ×2 on Money, Tokens, Pearls and XP plus its perks (+6 pet slots, +50 Gen Slots, +30% fishing luck);

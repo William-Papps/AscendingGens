@@ -129,7 +129,7 @@ public final class CosmeticAuction {
     public String list(Player player, PlayerData data, Cosmetic c, long price) {
         if (!data.hasCosmetic(c.id())) return "You can only sell sets you won.";
         if (price < minPrice() || price > maxPrice()) {
-            return "The price has to be ⛃ " + Format.full(minPrice()) + " - " + Format.full(maxPrice()) + " Credits.";
+            return "The price has to be ⛃ " + Format.full(minPrice()) + " - " + Format.full(maxPrice()) + " Celestial Jade.";
         }
         if (of(player.getUniqueId()).size() >= maxListings()) return "You can only have " + maxListings() + " listings at once.";
         data.removeCosmetic(c.id());
@@ -155,7 +155,7 @@ public final class CosmeticAuction {
     public String buy(Player buyer, PlayerData data, Listing l) {
         if (listings.get(l.id()) == null) return "Someone else bought it first.";
         if (l.seller().equals(buyer.getUniqueId())) return "That's your own listing.";
-        if (data.get(Currency.CREDITS) < l.price()) return "You need ⛃ " + Format.full(l.price()) + " Credits.";
+        if (data.get(Currency.CREDITS) < l.price()) return "You need ⛃ " + Format.full(l.price()) + " Celestial Jade.";
         if (!data.take(Currency.CREDITS, l.price())) return "You can't afford that.";
         listings.remove(l.id());
         save();
@@ -167,7 +167,7 @@ public final class CosmeticAuction {
         Player seller = Bukkit.getPlayer(l.seller());
         if (seller != null) {
             Text.send(plugin, seller, "<#3DDC84>Sold! <white>" + buyer.getName() + " <gray>bought your " + name
-                    + " <gray>for <#FFD54F>⛃ " + Format.full(paid) + " Credits<gray>.");
+                    + " <gray>for <#FFD54F>⛃ " + Format.full(paid) + " Celestial Jade<gray>.");
             seller.playSound(seller.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.2f);
         }
         return null;

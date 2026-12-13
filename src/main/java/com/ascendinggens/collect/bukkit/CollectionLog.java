@@ -167,7 +167,7 @@ public final class CollectionLog {
                 List<String> lore = new ArrayList<>();
                 if (m.essence() > 0) lore.add("<gray>+" + Format.compact(m.essence()) + " Spirit Essence");
                 if (m.runeRolls() > 0) lore.add("<gray>+" + Format.full(m.runeRolls()) + " rune rolls");
-                if (m.credits() > 0) lore.add("<gray>+<#FFD54F>✦" + Format.full(m.credits()) + " Credits");
+                if (m.credits() > 0) lore.add("<gray>+<#FFD54F>✦" + Format.full(m.credits()) + " Celestial Jade");
                 if (m.stat() != null) lore.add("<gray>Permanent: <green>+" + Format.compact(m.bonus() * 100) + "% " + m.stat());
                 lore.add("");
                 lore.add(got ? "<green>✔ Claimed" : reached ? "<yellow>Click to claim" : "<red>Score " + m.score() + " needed");

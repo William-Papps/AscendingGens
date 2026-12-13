@@ -147,7 +147,7 @@ public final class CrateItems implements Listener {
                 lore.add(temp ? "<gray>Gives you the " + rank.styled() + " <gray>rank for <white>" + Crates.durationText(s.length > 2 ? dbl(s[2]) : 10080) + "<gray>."
                         : "<gray>Gives you the " + rank.styled() + " <gray>rank <white>for good<gray>.");
                 lore.add(temp ? "<gray>Claiming another adds more time." : "<gray>Only if it's better than the rank you have.");
-                lore.add(temp ? "<gray>If you own it or better: <light_purple>Perk Tickets<gray>." : "<gray>Otherwise: <#FFD54F>⛃ Credits<gray>.");
+                lore.add(temp ? "<gray>If you own it or better: <light_purple>Perk Tickets<gray>." : "<gray>Otherwise: <#FFD54F>⛃ Celestial Jade<gray>.");
             }
             case "abox" -> {
                 name = "<gradient:#FF6D00:#C77DFF><bold>Ability Crate</gradient>";
@@ -180,7 +180,7 @@ public final class CrateItems implements Listener {
                 base = com.abyssalgens.ring.Rings.boxIcon(tier);
                 lore.add("<gray>Right-click to open: you get");
                 lore.add("<gray>" + rings.boxText(tier) + "<gray>.");
-                lore.add("<dark_gray>Its type is random (Money, Tokens, Pearls ...).");
+                lore.add("<dark_gray>Its type is random (Spirit Stones, Qi, Spirit Pearls ...).");
                 lore.add("<dark_gray>It goes into /rings, and is equipped if a slot is free.");
             }
             default -> {
@@ -218,8 +218,8 @@ public final class CrateItems implements Listener {
                 yield models.crateItem("crate_potion_" + (r == null ? "all" : r.name().toLowerCase(Locale.ROOT)));
             }
             case "tickets" -> models.crateItem("voucher_perk_tickets");
-            case "trank" -> models.crateItem("voucher_temprank_" + (s.length > 1 ? s[1] : "tide"));
-            case "rank" -> models.crateItem("voucher_rank_" + (s.length > 1 ? s[1] : "tide"));
+            case "trank" -> models.crateItem("voucher_temprank_" + (s.length > 1 ? s[1] : "disciple"));
+            case "rank" -> models.crateItem("voucher_rank_" + (s.length > 1 ? s[1] : "disciple"));
             case "abox" -> models.crateItem("voucher_ability_box");
             case "ability" -> models.ability(s.length > 1 ? s[1] : null);
             case "slots" -> models.crateItem("voucher_gen_slots");

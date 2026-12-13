@@ -151,8 +151,8 @@ relog or restart, `bots <n>` with `e2e multi` / `e2e load` (see `dev/README.md`)
 5. Companion follower models, artefact and bloodline icons, constellation star-map.
 6. Logo, sidebar, fonts, chat/boss-bar presentation (inherited interim recolours are to go).
 7. World: spawn, mine, farm, lake environments and the Domain starting plot (the functional builders stay usable).
-8. Rename the remaining inherited ocean content shown to players (rank names Tide…Leviathan, zone names, Atlantis
-   armour, sea-life ambience) together with their art.
+8. The names were changed to the cultivation theme on 2026-12-13 (`ASSET_SPECIFICATION.md` §15); redraw the
+   inherited ocean models behind them, the spawn build and its sea-life ambience.
 
 ## 10. Known limitations
 

@@ -29,11 +29,11 @@ public final class IslandUpgrades {
         }
     }
 
-    public static final Branch MONEY = new Branch("money", "Money", "#3DDC84", Material.GOLD_INGOT,
+    public static final Branch MONEY = new Branch("money", "Spirit Stones", "#3DDC84", Material.GOLD_INGOT,
             Material.LIME_STAINED_GLASS_PANE, Reward.MONEY, 0.15, false);
-    public static final Branch TOKENS = new Branch("tokens", "Tokens", "#4FC3F7", Material.SUNFLOWER,
+    public static final Branch TOKENS = new Branch("tokens", "Qi", "#4FC3F7", Material.SUNFLOWER,
             Material.LIGHT_BLUE_STAINED_GLASS_PANE, Reward.TOKENS, 0.15, false);
-    public static final Branch PEARLS = new Branch("pearls", "Pearls", "#C77DFF", Material.ENDER_PEARL,
+    public static final Branch PEARLS = new Branch("pearls", "Spirit Pearls", "#C77DFF", Material.ENDER_PEARL,
             Material.PURPLE_STAINED_GLASS_PANE, Reward.PEARLS, 0.15, false);
     public static final Branch SPEED = new Branch("speed", "Gen Speed", "#FFD54F", Material.CLOCK,
             Material.YELLOW_STAINED_GLASS_PANE, null, 0.075, true);

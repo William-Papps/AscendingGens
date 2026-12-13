@@ -98,7 +98,7 @@ public final class CaseMenu extends Menu {
         animate();
 
         List<String> openLore = new ArrayList<>();
-        openLore.add("<gray>Cost: <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Credits");
+        openLore.add("<gray>Cost: <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Celestial Jade");
         openLore.add("");
         String why = cosmetics.cantOpen(viewer, data);
         if (!released && admin) openLore.add("<#FF5252>Locked for players. <gray>(you're admin)");
@@ -155,8 +155,8 @@ public final class CaseMenu extends Menu {
                 "<white>Omnitool skins<gray>.",
                 "",
                 "<gray>Every prize: <white>" + pct(100.0 / Math.max(1, sets.size())) + " <gray>chance",
-                "<gray>Price: <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Credits",
-                "<gray>Your Credits: <#FFD54F>⛃ " + Format.full(data.get(Currency.CREDITS)),
+                "<gray>Price: <#FFD54F>⛃ " + Format.full(cosmetics.price()) + " Celestial Jade",
+                "<gray>Your Celestial Jade: <#FFD54F>⛃ " + Format.full(data.get(Currency.CREDITS)),
                 "<gray>Already have it? You get <white>another copy",
                 "<gray>to sell on the <#FFD54F>/ah<gray>.",
                 "",

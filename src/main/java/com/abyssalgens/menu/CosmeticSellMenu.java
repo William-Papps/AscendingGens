@@ -38,7 +38,7 @@ public final class CosmeticSellMenu extends Menu {
         double tax = ah.taxPercent();
         long get = Math.round(price * (1 - tax / 100.0));
         set(13, plugin.cosmetics().icon(cosmetic, cosmetic.styled(0), List.of(
-                "<gray>Price: <#FFD54F><bold>⛃ " + Format.full(price) + "</bold> Credits",
+                "<gray>Price: <#FFD54F><bold>⛃ " + Format.full(price) + "</bold> Celestial Jade",
                 tax > 0 ? "<gray>You get: <#FFD54F>⛃ " + Format.full(get) + " <dark_gray>(" + Format.full(tax) + "% tax)" : "<gray>You get all of it.",
                 "",
                 "<dark_gray>⛃ " + Format.full(ah.minPrice()) + " - " + Format.full(ah.maxPrice())), true));
@@ -72,7 +72,7 @@ public final class CosmeticSellMenu extends Menu {
             }
             viewer.playSound(viewer.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.7f, 1.2f);
             Text.send(plugin, viewer, "<gray>Listed " + cosmetic.styled(0) + " <gray>on the AH for <#FFD54F>⛃ "
-                    + Format.full(price) + " Credits<gray>.");
+                    + Format.full(price) + " Celestial Jade<gray>.");
             new CosmeticListingsMenu(plugin, viewer).open();
         });
         set(27, Items.icon(Material.ARROW, "<white>Back", List.of()), e -> {

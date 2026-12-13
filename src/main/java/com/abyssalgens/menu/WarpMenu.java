@@ -18,13 +18,13 @@ public final class WarpMenu extends Menu {
     @Override
     protected void draw() {
         warp(10, "spawn", Material.HEART_OF_THE_SEA, "<gradient:#7DF0C4:#1E9A68><bold>Spawn", List.of(
-                "<gray>The reef canyon: warp pads", "<gray>and the domain portal.", "", "<dark_gray>/warp spawn"));
+                "<gray>The spawn plaza: warp pads", "<gray>and the domain portal.", "", "<dark_gray>/warp spawn"));
         warp(12, "mine", Material.DIAMOND_PICKAXE, "<gradient:#7DF0C4:#F2C14E><bold>⛏ The Mine", List.of(
-                "<gray>Mine ores for <#4FC3F7>Tokens<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
+                "<gray>Mine ores for <#4FC3F7>Qi<gray>.", "<gray>Pick your ore at the <white>Ore Selector<gray>.", "", "<dark_gray>/mine"));
         warp(14, "farm", Material.GOLDEN_HOE, "<gradient:#3DDC84:#2FBF8A><bold>🌾 The Farm", List.of(
-                "<gray>Harvest crops for <#B388FF>XP<gray>.", "<gray>Pick your crop at the <white>Crop Selector<gray>.", "", "<dark_gray>/farm"));
+                "<gray>Harvest crops for <#B388FF>Insight<gray>.", "<gray>Pick your crop at the <white>Crop Selector<gray>.", "", "<dark_gray>/farm"));
         warp(16, "lake", Material.FISHING_ROD, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 The Lake", List.of(
-                "<gray>Fish for <#C77DFF>Pearls<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
+                "<gray>Fish for <#C77DFF>Spirit Pearls<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
 
         warp(20, "afkmine", Material.RED_CARPET, "<gradient:#FF5252:#2FBF8A><bold>💤 AFK Mining", List.of(
                 "<gray>The red carpet in the Mine.", "<gray>Earn blocks while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk mine"));

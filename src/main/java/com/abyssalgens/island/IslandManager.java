@@ -526,7 +526,7 @@ public final class IslandManager {
         ItemStack item = Items.icon(tier.block(), "<#5EE6B0><bold><name>", List.of(
                 "<gray>Tier <white><tier>",
                 "<gray>Makes <white>1 <drop> <gray>every <white><secs>s",
-                "<gray>Each drop sells for <#3DDC84>$<value>",
+                "<gray>Each drop sells for <#3DDC84>◆<value>",
                 "",
                 "<#2FBF8A>Place it on your domain <dark_gray>(/is)",
                 "<#2FBF8A>Right-click a matching stack to add to it"
@@ -586,7 +586,7 @@ public final class IslandManager {
                 "<gray>Tier <white><tier>",
                 "<gray>Holds <white><count> generators",
                 "<gray>Each makes <white>1 <drop> <gray>every <white><secs>s",
-                "<gray>Each drop sells for <#3DDC84>$<value>",
+                "<gray>Each drop sells for <#3DDC84>◆<value>",
                 "",
                 "<#2FBF8A>Place it to place all <count> at once",
                 "<#2FBF8A>Right-click a matching stack to add them"

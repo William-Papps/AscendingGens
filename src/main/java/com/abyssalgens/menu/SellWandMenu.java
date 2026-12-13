@@ -27,11 +27,11 @@ public final class SellWandMenu extends Menu {
         if (data == null) return;
         double money = plugin.islands().multiplier(data);
         set(4, Items.icon(Material.BLAZE_ROD, "<#FF8A65><bold>Sell Wands", List.of(
-                "<gray>Pearls: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS)),
-                "<gray>Your Money multi: <#3DDC84>x" + Format.compact(money),
+                "<gray>Spirit Pearls: <#C77DFF>◉" + Format.compact(data.get(Currency.PEARLS)),
+                "<gray>Your Spirit Stones multi: <#3DDC84>x" + Format.compact(money),
                 "",
                 "<gray>A wand sells at its multi on top",
-                "<gray>of your Money multi. Each sale",
+                "<gray>of your Spirit Stones multi. Each sale",
                 "<gray>uses 1 of its <white>" + SellWands.USES + " <gray>uses."), true));
 
         for (int i = 0; i < SellWands.tiers(); i++) {
@@ -41,12 +41,12 @@ public final class SellWandMenu extends Menu {
             List<String> lore = new ArrayList<>(SellWands.lore(multi, SellWands.USES));
             lore.add("<gray>Sells at: <#3DDC84>x" + Format.compact(money * multi));
             lore.add("");
-            lore.add("<gray>Price: <#C77DFF>◉" + Format.compact(cost) + " Pearls");
-            lore.add(afford ? "<yellow>➜ Click to buy" : "<red>Not enough Pearls");
+            lore.add("<gray>Price: <#C77DFF>◉" + Format.compact(cost) + " Spirit Pearls");
+            lore.add(afford ? "<yellow>➜ Click to buy" : "<red>Not enough Spirit Pearls");
             set(11 + i, Items.icon(Material.BLAZE_ROD, SellWands.color(multi) + "<bold>" + multi + "x Sell Wand", lore, true), e -> {
                 if (!data.take(Currency.PEARLS, cost)) {
                     deny();
-                    Text.send(plugin, viewer, "<red>You need <#C77DFF>◉<cost></#C77DFF> Pearls for a <multi>x Sell Wand.",
+                    Text.send(plugin, viewer, "<red>You need <#C77DFF>◉<cost></#C77DFF> Spirit Pearls for a <multi>x Sell Wand.",
                             Text.ph("cost", Format.compact(cost)), Text.ph("multi", multi));
                     return;
                 }

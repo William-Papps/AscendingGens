@@ -42,8 +42,8 @@ public final class SeasonCredits {
 
     /** "+150 Credits", or why fewer (or none) were given. */
     public static String line(long asked, long given) {
-        if (given >= asked) return "<#FFD54F>+✦" + given + " Credits";
-        if (given > 0) return "<#FFD54F>+✦" + given + " Credits <gray>(season Credit cap reached)";
-        return "<gray>No Credits: you reached this season's Credit cap";
+        if (given >= asked) return "<#FFD54F>+✦" + given + " Celestial Jade";
+        if (given > 0) return "<#FFD54F>+✦" + given + " Celestial Jade <gray>(season Celestial Jade cap reached)";
+        return "<gray>No Celestial Jade: you reached this season's Celestial Jade cap";
     }
 }

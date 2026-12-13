@@ -18,7 +18,7 @@ public enum FishRarity {
     LEGENDARY("Legendary", "Golden Koi", "#FFD740", 0.9, 5),
     MYTHIC("Mythic", "Ember Dragonfish", "#FF5252", 0.25, 10),
     DIVINE("Divine", "Seraph Angelfish", "#B2FFFF", 0.04, 25),
-    SECRET("Secret", "Voidscale Leviathan", "#FF40FF", 0.01, 100);
+    SECRET("Secret", "Heavenly Dragon Carp", "#FF40FF", 0.01, 100);
 
     public final String display;
     public final String fishName;

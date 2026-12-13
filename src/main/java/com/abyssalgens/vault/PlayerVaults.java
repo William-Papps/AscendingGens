@@ -28,7 +28,7 @@ import java.util.UUID;
 
 /**
  * 23A Player Vaults (/pv): 54-slot private storage. How many vaults you get depends on your rank
- * (config.yml vaults.*: default 1, Tide 2 ... Leviathan 10; admins get the most). Vaults above your current
+ * (config.yml vaults.*: default 1, Disciple 2 ... Emperor 10; admins get the most). Vaults above your current
  * number (a 1-week rank ran out) keep their items, locked until you have the rank again.
  * Saved in plugins/AscendingGens/vaults/<uuid>.yml (each slot as Base64 item bytes).
  */
@@ -37,7 +37,7 @@ public final class PlayerVaults implements Listener {
     public static final int MAX_VAULTS = 10;
     public static final int SIZE = 54;
     private static final Map<String, Integer> DEFAULT_RANKS = Map.of(
-            "tide", 2, "coral", 3, "riptide", 4, "tsunami", 5, "kraken", 7, "leviathan", 10);
+            "disciple", 2, "adept", 3, "elder", 4, "sage", 5, "saint", 7, "emperor", 10);
 
     /** One open vault (shared if an admin and the owner look at it together). */
     public static final class Vault implements InventoryHolder {

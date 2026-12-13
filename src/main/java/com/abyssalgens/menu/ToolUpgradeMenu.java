@@ -95,12 +95,12 @@ public final class ToolUpgradeMenu extends Menu {
         set(53, Items.icon(Material.BOOK, "<aqua><bold>How it works", List.of(
                 LINE,
                 "<gray>Every tool here is an upgrade.",
-                "<gray>Buy them in order with <#3DDC84>Money<gray>.",
+                "<gray>Buy them in order with <#3DDC84>Spirit Stones<gray>.",
                 "<gray>Each one raises your multi:",
                 "",
-                "<white>Pickaxe <gray>➜ <#4FC3F7>Token multi",
-                "<white>Hoe <gray>➜ <#3DDC84>Money <gray>+ <#B388FF>XP multi",
-                "<white>Rod <gray>➜ <#C77DFF>Pearl multi",
+                "<white>Pickaxe <gray>➜ <#4FC3F7>Qi multi",
+                "<white>Hoe <gray>➜ <#3DDC84>Spirit Stones <gray>+ <#B388FF>Insight multi",
+                "<white>Rod <gray>➜ <#C77DFF>Spirit Pearl multi",
                 "",
                 "<gray>Every upgrade has its own look.",
                 "<gray>Click one you own to wear it",
@@ -130,7 +130,7 @@ public final class ToolUpgradeMenu extends Menu {
         lore.add("");
         lore.add("<aqua><bold>Information");
         lore.add("<dark_gray>| <gray>Buff <dark_gray>» " + multiText(mode, lvl) + " <gray>Multiplier");
-        lore.add("<dark_gray>| <gray>Price <dark_gray>» <#3DDC84>$" + Format.compact(up.price(data, mode, lvl)) + " Money");
+        lore.add("<dark_gray>| <gray>Price <dark_gray>» <#3DDC84>◆" + Format.compact(up.price(data, mode, lvl)) + " Spirit Stones");
         lore.add("");
         String name;
         if (owned) {
@@ -141,7 +141,7 @@ public final class ToolUpgradeMenu extends Menu {
             boolean afford = data.has(Currency.MONEY, up.price(data, mode, lvl));
             name = skin.styled().replace(skin.name(), fullName);
             lore.add("<yellow><bold>NEXT UPGRADE");
-            lore.add(afford ? "<yellow>➜ Click to BUY" : "<red>Need more Money");
+            lore.add(afford ? "<yellow>➜ Click to BUY" : "<red>Need more Spirit Stones");
         } else {
             name = "<gray><bold>" + fullName;
             lore.add("<red><bold>LOCKED");
@@ -187,12 +187,12 @@ public final class ToolUpgradeMenu extends Menu {
         lore.add("<dark_gray>" + mode.display().toUpperCase() + " UPGRADES");
         lore.add("");
         lore.add("<gray>Buys the next " + mode.display().toLowerCase() + "s one by one");
-        lore.add("<gray>with your Money, and stops when you");
+        lore.add("<gray>with your Spirit Stones, and stops when you");
         lore.add("<gray>can't afford the next one.");
         lore.add("");
-        lore.add("<dark_gray>• <gray>Balance <dark_gray>» <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)) + " Money");
+        lore.add("<dark_gray>• <gray>Balance <dark_gray>» <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY)) + " Spirit Stones");
         lore.add("<dark_gray>• <gray>Can buy <dark_gray>» <white>" + can + " " + mode.display().toLowerCase() + (can == 1 ? "" : "s"));
-        lore.add("<dark_gray>• <gray>Next costs <dark_gray>» <#3DDC84>$" + Format.compact(up.price(data, mode, level + 1)));
+        lore.add("<dark_gray>• <gray>Next costs <dark_gray>» <#3DDC84>◆" + Format.compact(up.price(data, mode, level + 1)));
         lore.add("");
         lore.add(can > 0 ? "<yellow>▶ Click to <bold>BUY BEST" : "<red>▶ <bold>NEED MORE MONEY");
         set(49, Items.icon(can > 0 ? Material.NETHER_STAR : Material.FIREWORK_STAR, "<yellow><bold>BUY BEST", lore, can > 0),
@@ -207,7 +207,7 @@ public final class ToolUpgradeMenu extends Menu {
         int bought = up.buy(data, mode, count);
         if (bought == 0) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for the next " + mode.display().toLowerCase() + ".",
+            Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> for the next " + mode.display().toLowerCase() + ".",
                     Text.ph("cost", Format.compact(up.price(data, mode, before + 1))));
             return;
         }
@@ -226,9 +226,9 @@ public final class ToolUpgradeMenu extends Menu {
 
     private String gainText() {
         return switch (mode) {
-            case PICKAXE -> "<#4FC3F7>Tokens <gray>from mining";
-            case HOE -> "<#3DDC84>Money <gray>and <#B388FF>XP <gray>from farming";
-            case ROD -> "<#C77DFF>Pearls <gray>from fishing";
+            case PICKAXE -> "<#4FC3F7>Qi <gray>from mining";
+            case HOE -> "<#3DDC84>Spirit Stones <gray>and <#B388FF>Insight <gray>from farming";
+            case ROD -> "<#C77DFF>Spirit Pearls <gray>from fishing";
         };
     }
 
@@ -274,9 +274,9 @@ public final class ToolUpgradeMenu extends Menu {
         lore.add("<aqua><bold>Information");
         lore.add("<dark_gray>| <gray>Ascends <dark_gray>» <white>" + asc);
         lore.add("<dark_gray>| <gray>Tool buff <dark_gray>» <green>+" + bonusNow + "% <dark_gray>➜ <green>+" + bonusNext + "%");
-        lore.add("<dark_gray>| <gray>Max all tools now <dark_gray>» <#3DDC84>$" + Format.compact(up.maxAllCost(asc)));
-        lore.add("<dark_gray>| <gray>After Ascend <dark_gray>» <#3DDC84>$" + Format.compact(up.maxAllCost(asc + 1)));
-        if (!ready) lore.add("<dark_gray>| <gray>Left to max <dark_gray>» <#3DDC84>$" + Format.compact(up.remainingCost(data)));
+        lore.add("<dark_gray>| <gray>Max all tools now <dark_gray>» <#3DDC84>◆" + Format.compact(up.maxAllCost(asc)));
+        lore.add("<dark_gray>| <gray>After Ascend <dark_gray>» <#3DDC84>◆" + Format.compact(up.maxAllCost(asc + 1)));
+        if (!ready) lore.add("<dark_gray>| <gray>Left to max <dark_gray>» <#3DDC84>◆" + Format.compact(up.remainingCost(data)));
         lore.add("");
         lore.add("<gray>Your tools:");
         for (ToolMode m : ToolMode.values()) {
@@ -311,7 +311,7 @@ public final class ToolUpgradeMenu extends Menu {
         int asc = data.toolAscends();
         viewer.playSound(viewer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 0.8f);
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_END_PORTAL_SPAWN, 0.4f, 1.4f);
-        Text.send(plugin, viewer, "<gradient:#FF4FD8:#7C4DFF><bold>ASCENDED!</bold></gradient> <gray>Ascend <white><n></white>: tool buffs are now <green>+<b>%</green><gray>. Maxing again costs <#3DDC84>$<cost></#3DDC84>.",
+        Text.send(plugin, viewer, "<gradient:#FF4FD8:#7C4DFF><bold>ASCENDED!</bold></gradient> <gray>Ascend <white><n></white>: tool buffs are now <green>+<b>%</green><gray>. Maxing again costs <#3DDC84>◆<cost></#3DDC84>.",
                 Text.ph("n", asc), Text.ph("b", Math.round(up.ascendBonus() * 100 * asc)),
                 Text.ph("cost", Format.compact(up.maxAllCost(asc))));
         plugin.tools().refresh(viewer);

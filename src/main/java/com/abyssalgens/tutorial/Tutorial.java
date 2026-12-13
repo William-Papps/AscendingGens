@@ -43,37 +43,37 @@ public final class Tutorial implements Listener {
     private interface Target extends BiFunction<Tutorial, Player, Location> { }
 
     private enum Step {
-        ISLAND("Create your domain", "<gray>Your domain is where your generators make Money.",
+        ISLAND("Create your domain", "<gray>Your domain is where your generators make Spirit Stones.",
                 "<gray>Click <click:run_command:'/is'><#5EE6B0><u>/is</u></#5EE6B0></click><gray> and create one, then go there.", "/is", null),
         SHOP("Look at the Shop", "<gray>The Shop sells generators, blocks and Sell Wands.",
                 "<gray>Click <click:run_command:'/shop'><#5EE6B0><u>/shop</u></#5EE6B0></click><gray> to open it.", "/shop", null),
-        BUY_GEN("Buy a generator", "<gray>Generators make drops worth Money, all the time.",
+        BUY_GEN("Buy a generator", "<gray>Generators make drops worth Spirit Stones, all the time.",
                 "<gray>In <click:run_command:'/gens'><#5EE6B0><u>/gens</u></#5EE6B0></click><gray> buy the first generator.", "/gens", null),
         PLACE_GEN("Place your generator", "<gray>Place the generator anywhere on your domain.",
                 "<gray>It drops items on top: walk over them, then <white>/sell<gray>.", "/is", (t, p) -> t.islandHome(p)),
         STACK_GEN("Stack your generators", "<gray>Generators of the same tier stack into one block.",
                 "<gray>Buy another one and right-click your generator with it.", "/gens", (t, p) -> t.firstGen(p)),
-        UPGRADE_GEN("Upgrade a generator", "<gray>Better generators make more Money.",
+        UPGRADE_GEN("Upgrade a generator", "<gray>Better generators make more Spirit Stones.",
                 "<gray>Right-click your generator and click <white>Upgrade<gray>.", null, (t, p) -> t.firstGen(p)),
         COLLECTOR("Open your Collector", "<gray>While you're away, drops go into the Infinite Collector.",
                 "<gray>Right-click it to sell them or turn on auto-sell.", "/collector", null),
-        GO_MINE("Go to the Mine", "<gray>Mining with your Omnitool gives <#4FC3F7>Tokens<gray> for enchants.",
+        GO_MINE("Go to the Mine", "<gray>Mining with your Omnitool gives <#4FC3F7>Qi<gray> for enchants.",
                 "<gray>Follow the arrow, or click <click:run_command:'/mine'><#5EE6B0><u>/mine</u></#5EE6B0></click><gray>.", "/mine", (t, p) -> t.center(p, "mine")),
-        MINE("Mine 25 blocks", "<gray>Every block pays <#4FC3F7>Tokens<gray>. Spend them on enchants:",
+        MINE("Mine 25 blocks", "<gray>Every block pays <#4FC3F7>Qi<gray>. Spend them on enchants:",
                 "<gray>right-click your Omnitool and pick Enchants.", null, (t, p) -> t.center(p, "mine")),
-        GO_FARM("Go to the Farm", "<gray>Farming gives <#3DDC84>XP<gray>. XP gives Levels, and Levels let you prestige.",
+        GO_FARM("Go to the Farm", "<gray>Farming gives <#3DDC84>Insight<gray>. Insight gives Levels, and Levels let you prestige.",
                 "<gray>Follow the arrow, or click <click:run_command:'/farm'><#5EE6B0><u>/farm</u></#5EE6B0></click><gray>.", "/farm", (t, p) -> t.center(p, "farm")),
         FARM("Harvest 25 crops", "<gray>Hit crops with your Omnitool (it turns into a hoe by itself).",
                 "<gray>Watch your Level go up on the XP bar.", null, (t, p) -> t.center(p, "farm")),
         PRESTIGE("Learn about Prestige", "<gray>At a high enough Level you can <white>Prestige<gray>: rewards x1.01 each time,",
                 "<gray>better ores, crops and fish, and Gen Slots. Click <click:run_command:'/prestige'><#5EE6B0><u>/prestige</u></#5EE6B0></click><gray>.", "/prestige", null),
-        GO_LAKE("Go to the Lake", "<gray>Fishing gives <#C77DFF>Pearls<gray>, which hatch pets.",
+        GO_LAKE("Go to the Lake", "<gray>Fishing gives <#C77DFF>Spirit Pearls<gray>, which hatch pets.",
                 "<gray>Follow the arrow, or click <click:run_command:'/lake'><#5EE6B0><u>/lake</u></#5EE6B0></click><gray>.", "/lake", (t, p) -> t.center(p, "pond")),
         FISH("Catch 5 fish", "<gray>Right-click the water with your Omnitool once:",
                 "<gray>it keeps catching by itself.", null, (t, p) -> t.center(p, "pond")),
-        PET_EGG("Visit the Pet Egg", "<gray>Spend Pearls on the big egg by the lake to hatch pets.",
+        PET_EGG("Visit the Pet Egg", "<gray>Spend Spirit Pearls on the big egg by the lake to hatch pets.",
                 "<gray>Click the egg to open it.", null, (t, p) -> t.egg(p)),
-        PETS("Look at your pets", "<gray>Pets boost your Tokens and Money. Equip your best ones,",
+        PETS("Look at your pets", "<gray>Pets boost your Qi and Spirit Stones. Equip your best ones,",
                 "<gray>and forge duplicates into stronger pets. Click <click:run_command:'/pets'><#5EE6B0><u>/pets</u></#5EE6B0></click><gray>.", "/pets", null);
 
         final String title, line1, line2, command;
@@ -207,10 +207,10 @@ public final class Tutorial implements Listener {
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
         player.showTitle(net.kyori.adventure.title.Title.title(
                 Text.parse("<gradient:#7DF0C4:#B388FF><bold>TUTORIAL DONE!"),
-                Text.parse("<gray>Have fun in the Abyss")));
+                Text.parse("<gray>May your Dao flourish!")));
         player.sendMessage(Text.parse(""));
         player.sendMessage(Text.parse("<gradient:#7DF0C4:#B388FF><bold>✦ You finished the tutorial! ✦"));
-        player.sendMessage(Text.parse(" <gray>Generators → <#3DDC84>Money<gray>  ·  Mining → <#4FC3F7>Tokens<gray>  ·  Farming → <#3DDC84>XP<gray>  ·  Fishing → <#C77DFF>Pearls"));
+        player.sendMessage(Text.parse(" <gray>Generators → <#3DDC84>Spirit Stones<gray>  ·  Mining → <#4FC3F7>Qi<gray>  ·  Farming → <#3DDC84>Insight<gray>  ·  Fishing → <#C77DFF>Spirit Pearls"));
         player.sendMessage(Text.parse(" <gray>Everything is in the <white>Menu compass<gray> (hotbar slot 9). Replay with <#5EE6B0>/tutorial<gray>."));
     }
 

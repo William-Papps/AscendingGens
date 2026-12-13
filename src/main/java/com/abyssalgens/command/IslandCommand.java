@@ -111,8 +111,8 @@ public final class IslandCommand implements TabExecutor {
                 {"invite <player>", "Invite someone to your team"},
                 {"accept / deny", "Answer an invite"},
                 {"kick <player> / leave", "Remove a member / leave a team"},
-                {"upgrades", "Pearl skill tree: Money, Tokens, Pearls, Gen Speed"},
-                {"top", "Domains ranked by Money / Tokens / Pearls earned"},
+                {"upgrades", "Spirit Pearl skill tree: Spirit Stones, Qi, Spirit Pearls, Gen Speed"},
+                {"top", "Domains ranked by Spirit Stones / Qi / Spirit Pearls earned"},
                 {"info [player]", "Domain stats"},
                 {"rename <name>", "Rename your domain"},
                 {"delete", "Delete your domain"},
@@ -402,10 +402,10 @@ public final class IslandCommand implements TabExecutor {
         sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Generators: <white><gens> <dark_gray>(<stacks> stacks)",
                 Text.ph("gens", Format.full(island.totalGenerators())), Text.ph("stacks", island.stackCount())));
         if (data != null) {
-            sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Earning: <#3DDC84>$<rate><gray>/min",
+            sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Earning: <#3DDC84>◆<rate><gray>/min",
                     Text.ph("rate", Format.compact(islands().perMinute(island, data)))));
         }
-        sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Earned: <#3DDC84>$<money> <#4FC3F7>⛃<tokens> <#C77DFF>◉<pearls>",
+        sender.sendMessage(Text.parse("<dark_gray> ▪ <gray>Earned: <#3DDC84>◆<money> <#4FC3F7>⛃<tokens> <#C77DFF>◉<pearls>",
                 Text.ph("money", Format.compact(island.total(Currency.MONEY))),
                 Text.ph("tokens", Format.compact(island.total(Currency.TOKENS))),
                 Text.ph("pearls", Format.compact(island.total(Currency.PEARLS)))));

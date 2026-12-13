@@ -271,7 +271,7 @@ public final class Leveling implements Listener {
                     Text.ph("player", player.getName()), Text.ph("p", Format.full(p))));
         }
         if (!auto) {
-            Text.send(plugin, player, "<gray>Prestige cost: <#3DDC84>$<m> <dark_gray>+ " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + "<t>",
+            Text.send(plugin, player, "<gray>Prestige cost: <#3DDC84>◆<m> <dark_gray>+ " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + "<t>",
                     Text.ph("m", Format.compact(spentMoney)), Text.ph("t", Format.compact(spentTokens)));
         }
         if (points > 0 && !auto) {
@@ -351,7 +351,7 @@ public final class Leveling implements Listener {
             double needM = Math.max(0, moneyCost(p) - data.get(Currency.MONEY));
             double needT = Math.max(0, tokenCost(p) - data.get(Currency.TOKENS));
             text = "<#B388FF>Prestige <white>" + Format.full(p + 1) + " <dark_gray>· <green>Level ready <dark_gray>· <gray>Need"
-                    + (needM > 0 ? " <#3DDC84>$" + Format.compact(needM) : "")
+                    + (needM > 0 ? " <#3DDC84>◆" + Format.compact(needM) : "")
                     + (needT > 0 ? " " + Currency.TOKENS.tag() + Currency.TOKENS.symbol() + Format.compact(needT) : "")
                     + " <dark_gray>· <aqua>" + Format.compact(Math.floor(progress * 1000) / 10) + "%";
         } else {

@@ -214,7 +214,7 @@ public final class AdminCommand implements TabExecutor {
         }
         Text.send(plugin, s, "<gold>Economy (" + on.size() + " online): <gray>prestige min <white>" + Format.full(pr[0]) + "<gray> · median <white>"
                 + Format.full(pr[pr.length / 2]) + "<gray> · max <white>" + Format.full(pr[pr.length - 1]));
-        Text.send(plugin, s, "<gray>  realms " + realms + " · Money held " + Format.compact(money) + " · Tokens held " + Format.compact(tokens));
+        Text.send(plugin, s, "<gray>  realms " + realms + " · Spirit Stones held " + Format.compact(money) + " · Qi held " + Format.compact(tokens));
         Text.send(plugin, s, "<dark_gray>  Season pace targets and the simulator: docs/ECONOMY_SIMULATION.md");
     }
 
@@ -327,7 +327,7 @@ public final class AdminCommand implements TabExecutor {
         Text.send(plugin, s, "<gray>  would reset " + players + " player data files (prestige, currencies, enchants, tools ...), "
                 + profiles + " AscendingGens profiles (runes, Dao, essence, collections, stars, mutations, technique mastery, claims) and "
                 + plugin.islands().islands().size() + " Domains (generators, Domain worlds).");
-        Text.send(plugin, s, "<gray>  would keep: ranks and Credits (store purchases), cosmetics. Undecided (owner): carry-over of collections or titles.");
+        Text.send(plugin, s, "<gray>  would keep: ranks and Celestial Jade (store purchases), cosmetics. Undecided (owner): carry-over of collections or titles.");
         Text.send(plugin, s, "<gray>  before a real reset: /agadmin backup, stop the server, copy the Domain world folders.");
     }
 

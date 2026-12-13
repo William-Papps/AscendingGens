@@ -255,7 +255,7 @@ public final class Crates {
             }
             case SHARDS -> {
                 data.add(Currency.SHARDS, p.value());
-                return "<#FF80AB>+" + Format.compact(p.value()) + " Shards";
+                return "<#FF80AB>+" + Format.compact(p.value()) + " Soul Shards";
             }
             case CREDITS -> {
                 // milestones (and any Credits prize an owner adds): within the season cap (SeasonCredits)
@@ -318,7 +318,7 @@ public final class Crates {
                 return "<gradient:#FFD54F:#E040FB>🌍 Global</gradient> " + b.name();
             }
             case SEASONAL_RANK -> {
-                // a real store rank (Tide ... Leviathan) for a week; a second one adds another week
+                // a real store rank (Disciple ... Emperor) for a week; a second one adds another week
                 var store = plugin.store();
                 var target = store.rank(p.rank());
                 if (target == null) return "<red>missing rank '" + p.rank() + "'";
@@ -381,8 +381,8 @@ public final class Crates {
     /** Lore line describing a prize (for the crate preview). */
     public String describe(Prize p) {
         return switch (p.type()) {
-            case SHARDS -> "<#FF80AB>" + Format.compact(p.value()) + " Shards";
-            case CREDITS -> "<#FFD54F>⛃ " + Format.compact(p.value()) + " Credits";
+            case SHARDS -> "<#FF80AB>" + Format.compact(p.value()) + " Soul Shards";
+            case CREDITS -> "<#FFD54F>⛃ " + Format.compact(p.value()) + " Celestial Jade";
             case STORE_RANK -> {
                 var r = plugin.store().rank(p.rank());
                 yield r == null ? "<red>?" : "Permanent Rank " + r.styled();

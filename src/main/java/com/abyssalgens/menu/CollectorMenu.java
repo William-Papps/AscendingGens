@@ -64,7 +64,7 @@ public final class CollectorMenu extends Menu {
             int tierLevel = e.getKey();
             set(SLOTS[i], Items.icon(tier.drop(), "<white><bold><drop>", List.of(
                     "<gray>Stored: <white>" + Format.compact(e.getValue()) + " <dark_gray>(" + Format.full(e.getValue()) + ")",
-                    "<gray>Worth: <#3DDC84>$" + Format.compact(worth),
+                    "<gray>Worth: <#3DDC84>◆" + Format.compact(worth),
                     "<dark_gray>from <from> (tier " + tierLevel + ")",
                     "",
                     "<#2FBF8A>Click to sell"
@@ -101,7 +101,7 @@ public final class CollectorMenu extends Menu {
         set(47, Items.icon(on ? Material.LIME_DYE : Material.GRAY_DYE,
                 on ? "<green><bold>Auto-Sell: ON" : "<red><bold>Auto-Sell: OFF", List.of(
                         "<gray>When on, every drop your gens make",
-                        "<gray>is sold for Money right away.",
+                        "<gray>is sold for Spirit Stones right away.",
                         "<gray>When off, drops pile up here (no limit)",
                         "<gray>until you sell them.",
                         "",
@@ -122,7 +122,7 @@ public final class CollectorMenu extends Menu {
 
         double total = islands().storedValue(island, data);
         set(49, Items.icon(Material.EMERALD, "<#3DDC84><bold>Sell Everything", List.of(
-                "<gray>Worth: <#3DDC84>$" + Format.compact(total),
+                "<gray>Worth: <#3DDC84>◆" + Format.compact(total),
                 mult > 1.0001 ? "<dark_gray>includes your x" + Format.compact(mult) + " money multi" : "",
                 "<gray>Page <white>" + (page + 1) + "<dark_gray>/" + pages,
                 "",
@@ -142,8 +142,8 @@ public final class CollectorMenu extends Menu {
 
         set(51, Items.icon(Material.BOOK, "<#5EE6B0><bold>Stats", List.of(
                 "<gray>Generators: <white>" + Format.full(island.totalGenerators()) + " <dark_gray>(" + island.stackCount() + " stacks)",
-                "<gray>Making: <#3DDC84>$" + Format.compact(islands().perMinute(island, data)) + "<gray>/min",
-                "<gray>Sold in total: <#3DDC84>$" + Format.compact(island.earned()),
+                "<gray>Making: <#3DDC84>◆" + Format.compact(islands().perMinute(island, data)) + "<gray>/min",
+                "<gray>Sold in total: <#3DDC84>◆" + Format.compact(island.earned()),
                 "",
                 islands().settings().offlineGeneration ? "<gray>Generators keep working while you're offline."
                         : "<gray>Generators only work while you're online."
@@ -156,7 +156,7 @@ public final class CollectorMenu extends Menu {
     private void sold(double earned) {
         if (earned <= 0) { deny(); return; }
         viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.4f);
-        Text.send(plugin, viewer, "<gray>Sold for <#3DDC84>$<money><gray>.", Text.ph("money", Format.compact(earned)));
+        Text.send(plugin, viewer, "<gray>Sold for <#3DDC84>◆<money><gray>.", Text.ph("money", Format.compact(earned)));
         redraw();
     }
 }

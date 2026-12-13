@@ -23,7 +23,7 @@ public final class ArmorMenu extends Menu {
     private static final String SHARD = "<#FF5C8A>â– ";
 
     public ArmorMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#FF5C8A:#B388FF><bold>Shard Armor"));
+        super(plugin, viewer, 6, Text.parse("<gradient:#FF5C8A:#B388FF><bold>Soul Shard Armor"));
     }
 
     @Override
@@ -41,13 +41,13 @@ public final class ArmorMenu extends Menu {
         head.add(LINE);
         head.add("<gray>Set: " + set.styled() + " <dark_gray>(" + (set.index() + 1) + "/" + armor.sets().size() + ")");
         head.add("<gray>Levels: <white>" + Format.full(levels) + "<dark_gray>/" + Format.full(armor.totalLevels()));
-        head.add("<gray>Shards: " + SHARD + Format.compact(data.get(Currency.SHARDS)));
+        head.add("<gray>Soul Shards: " + SHARD + Format.compact(data.get(Currency.SHARDS)));
         head.add("");
         head.add("<gray>Level every piece to <white>" + max + "<gray> to");
-        head.add("<gray>unlock the next set. Shards come");
+        head.add("<gray>unlock the next set. Soul Shards come");
         head.add("<gray>from <white>farming<gray> only.");
         head.add(LINE);
-        set(4, Items.icon(Material.NETHERITE_CHESTPLATE, "<gradient:#FF5C8A:#B388FF><bold>Shard Armor", head, true));
+        set(4, Items.icon(Material.NETHERITE_CHESTPLATE, "<gradient:#FF5C8A:#B388FF><bold>Soul Shard Armor", head, true));
 
         // ---- the 4 pieces ----
         for (Armor.Piece piece : Armor.Piece.values()) {
@@ -87,7 +87,7 @@ public final class ArmorMenu extends Menu {
                 int bought = armor.buy(viewer, data, piece, want);
                 if (bought <= 0) {
                     deny();
-                    Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Shards<red>. <gray>Mine to get more!",
+                    Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Soul Shards<red>. <gray>Mine to get more!",
                             Text.ph("cost", Format.compact(armor.cost(armor.levels(data)))));
                     return;
                 }
@@ -119,7 +119,7 @@ public final class ArmorMenu extends Menu {
         double finish = armor.costToFinishSet(data);
         List<String> maxLore = new ArrayList<>();
         maxLore.add(LINE);
-        maxLore.add("<gray>Buys as many levels as your Shards");
+        maxLore.add("<gray>Buys as many levels as your Soul Shards");
         maxLore.add("<gray>allow, lowest piece first, and moves");
         maxLore.add("<gray>on to the next sets by itself.");
         maxLore.add("");
@@ -136,7 +136,7 @@ public final class ArmorMenu extends Menu {
             int bought = armor.buyMax(viewer, data);
             if (bought <= 0) {
                 deny();
-                if (!armor.maxed(data)) Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Shards<red> for the next level.",
+                if (!armor.maxed(data)) Text.send(plugin, viewer, "<red>You need " + SHARD + "<cost> Soul Shards<red> for the next level.",
                         Text.ph("cost", Format.compact(armor.cost(armor.levels(data)))));
                 return;
             }
@@ -163,8 +163,8 @@ public final class ArmorMenu extends Menu {
             });
             set(42, preview);
         }
-        set(49, Items.icon(Material.ECHO_SHARD, SHARD + "<bold>Shards: " + Format.compact(data.get(Currency.SHARDS)), List.of(
-                "<gray>Shards come from the Shard", "<gray>enchants on your pickaxe.")));
+        set(49, Items.icon(Material.ECHO_SHARD, SHARD + "<bold>Soul Shards: " + Format.compact(data.get(Currency.SHARDS)), List.of(
+                "<gray>Soul Shards come from the Soul Shard", "<gray>enchants on your pickaxe.")));
         fill(Material.PINK_STAINED_GLASS_PANE);
     }
 

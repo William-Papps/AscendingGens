@@ -233,7 +233,7 @@ public final class IslandTopMenu extends Menu {
 
     /** "$9.6M Money", "1.2K Tokens", "500 Pearls" */
     private static String amount(Currency c, double v) {
-        return (c == Currency.MONEY ? "$" : "") + Format.compact(v) + " " + c.displayName();
+        return (c == Currency.MONEY ? "◆" : "") + Format.compact(v) + " " + c.displayName();
     }
 
     /** 1st, 2nd, 3rd, 4th ... 11th, 12th, 13th ... 21st */

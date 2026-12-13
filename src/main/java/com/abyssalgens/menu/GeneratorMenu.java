@@ -54,9 +54,9 @@ public final class GeneratorMenu extends Menu {
                 "<gray>Tier: <white>" + tier.level() + "<dark_gray>/" + s.maxTier(),
                 "<gray>Generators: <white>" + Format.full(stack.amount()),
                 "<gray>Makes: <white>" + Format.compact(stack.amount()) + " <drop> <gray>every " + s.intervalSeconds + "s",
-                "<gray>Each drop: <#3DDC84>$" + Format.compact(tier.value())
-                        + (mult > 1.0001 ? " <dark_gray>(<#3DDC84>$" + Format.compact(tier.value() * mult) + " <dark_gray>with your x" + Format.compact(mult) + ")" : ""),
-                "<gray>Earns: <#3DDC84>$" + Format.compact(perMin) + "<gray>/min",
+                "<gray>Each drop: <#3DDC84>◆" + Format.compact(tier.value())
+                        + (mult > 1.0001 ? " <dark_gray>(<#3DDC84>◆" + Format.compact(tier.value() * mult) + " <dark_gray>with your x" + Format.compact(mult) + ")" : ""),
+                "<gray>Earns: <#3DDC84>◆" + Format.compact(perMin) + "<gray>/min",
                 "",
                 "<gray>Gen Slots: <#5EE6B0>" + slots.genSlotsUsed() + "<dark_gray>/<#2FBF8A>" + slots.genSlotsTotal()
         ), true, Text.ph("name", tier.name()), Text.ph("drop", tier.dropName())));
@@ -73,8 +73,8 @@ public final class GeneratorMenu extends Menu {
             nextName = next.name();
             double cost = islands().upgradeCost(stack, 1);
             up.add("<gray>Next: <white><next>");
-            up.add("<gray>Each drop sells for <#3DDC84>$" + Format.compact(tier.value()) + " <gray>→ <#3DDC84>$" + Format.compact(next.value()));
-            up.add("<gray>Cost: <#3DDC84>$" + Format.compact(cost) + " <dark_gray>(" + Format.compact(tier.upgrade()) + " × " + stack.amount() + ")");
+            up.add("<gray>Each drop sells for <#3DDC84>◆" + Format.compact(tier.value()) + " <gray>→ <#3DDC84>◆" + Format.compact(next.value()));
+            up.add("<gray>Cost: <#3DDC84>◆" + Format.compact(cost) + " <dark_gray>(" + Format.compact(tier.upgrade()) + " × " + stack.amount() + ")");
             up.add("");
             if (data.prestige() < next.prestige()) {
                 up.add("<red>🔒 Requires Prestige " + next.prestige());
@@ -89,7 +89,7 @@ public final class GeneratorMenu extends Menu {
         // ---- add ----
         int room = islands().room(slots, island, stack);
         List<String> add = new ArrayList<>();
-        add.add("<gray>Price: <#3DDC84>$" + Format.compact(tier.price()) + " <gray>each");
+        add.add("<gray>Price: <#3DDC84>◆" + Format.compact(tier.price()) + " <gray>each");
         add.add("<gray>Room for: <white>" + (room == Integer.MAX_VALUE ? "∞" : Format.full(room)) + " <gray>more");
         add.add("");
         if (data.prestige() < tier.prestige()) {
@@ -149,7 +149,7 @@ public final class GeneratorMenu extends Menu {
             } else if (data.prestige() < s.tier(stack.tier() + 1).prestige()) {
                 Text.send(plugin, viewer, "<red>The next tier unlocks at Prestige <p>.", Text.ph("p", s.tier(stack.tier() + 1).prestige()));
             } else {
-                Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> to upgrade this stack.",
+                Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> to upgrade this stack.",
                         Text.ph("cost", Format.compact(islands().upgradeCost(stack, 1))));
             }
             return;
@@ -157,7 +157,7 @@ public final class GeneratorMenu extends Menu {
         data.take(Currency.MONEY, total);
         islands().upgrade(island, stack, levels);
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.6f);
-        Text.send(plugin, viewer, "<gray>Upgraded <white><amount></white> generators to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>$<cost><gray>.",
+        Text.send(plugin, viewer, "<gray>Upgraded <white><amount></white> generators to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>◆<cost><gray>.",
                 Text.ph("amount", Format.full(stack.amount())), Text.ph("tier", s.tier(stack.tier()).name()),
                 Text.ph("cost", Format.compact(total)));
         redraw();
@@ -190,7 +190,7 @@ public final class GeneratorMenu extends Menu {
         }
         if (amount <= 0) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#3DDC84>$<cost></#3DDC84> for another generator.",
+            Text.send(plugin, viewer, "<red>You need <#3DDC84>◆<cost></#3DDC84> for another generator.",
                     Text.ph("cost", Format.compact(tier.price())));
             return;
         }
@@ -198,7 +198,7 @@ public final class GeneratorMenu extends Menu {
         if (!data.take(Currency.MONEY, cost)) { deny(); return; }
         islands().addGenerators(island, stack, amount);
         viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
-        Text.send(plugin, viewer, "<gray>Added <white><amount>x <tier></white> for <#3DDC84>$<cost><gray>.",
+        Text.send(plugin, viewer, "<gray>Added <white><amount>x <tier></white> for <#3DDC84>◆<cost><gray>.",
                 Text.ph("amount", amount), Text.ph("tier", tier.name()), Text.ph("cost", Format.compact(cost)));
         redraw();
     }

@@ -51,7 +51,7 @@ public final class CosmeticAhMenu extends Menu {
             lore.add(c.isSkin() ? "<gray>Omnitool Skin" : "<gray>Cosmetic Set");
             lore.addAll(c.preview(viewer.getName(), com.abyssalgens.util.Format.compact(data.prestige())));
             lore.add("<gray>Seller: <white>" + l.sellerName());
-            lore.add("<gray>Price: <#FFD54F><bold>⛃ " + Format.full(l.price()) + "</bold> Credits");
+            lore.add("<gray>Price: <#FFD54F><bold>⛃ " + Format.full(l.price()) + "</bold> Celestial Jade");
             lore.add("");
             if (own) {
                 lore.add("<gray>Your listing <dark_gray>(take it down in My Listings)");
@@ -86,7 +86,7 @@ public final class CosmeticAhMenu extends Menu {
                 } else {
                     viewer.playSound(viewer.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
                     Text.send(plugin, viewer, "<gray>You bought " + c.styled(0) + " <gray>for <#FFD54F>⛃ "
-                            + Format.full(l.price()) + " Credits<gray>! <dark_gray>(/cosmetics to wear it)");
+                            + Format.full(l.price()) + " Celestial Jade<gray>! <dark_gray>(/cosmetics to wear it)");
                 }
                 redraw();
             });
@@ -108,7 +108,7 @@ public final class CosmeticAhMenu extends Menu {
                 redraw();
             });
         }
-        set(49, Items.icon(Material.SUNFLOWER, "<#FFD54F><bold>Your Credits", List.of(
+        set(49, Items.icon(Material.SUNFLOWER, "<#FFD54F><bold>Your Celestial Jade", List.of(
                 "<#FFD54F>⛃ " + Format.full(data.get(Currency.CREDITS)),
                 "",
                 "<gray>Listings: <white>" + list.size() + " <dark_gray>• <gray>page " + (page + 1) + "/" + pages), false));

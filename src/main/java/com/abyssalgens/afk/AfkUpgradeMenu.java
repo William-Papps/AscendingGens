@@ -49,13 +49,13 @@ public final class AfkUpgradeMenu extends Menu {
                         + Format.compact(afk.procPerLevel()) + "% proc chance",
                 "<gray>Max <white>" + afk.maxLevel() + " <gray>upgrades: <white>" + Format.compact(afk.rate(afk.maxLevel()))
                         + "/s <gray>and <#FFD54F>+" + Format.compact(afk.procBonus(afk.maxLevel())) + "% procs",
-                "<gray>Cost: <#FFD54F>✦" + Format.compact(afk.cost()) + " Credits <gray>each",
+                "<gray>Cost: <#FFD54F>✦" + Format.compact(afk.cost()) + " Celestial Jade <gray>each",
                 "",
                 "<gray>AFK Mining (in the Mine) and AFK Farming",
                 "<gray>(in the Farm) are upgraded separately.",
                 "<gray>Only counts on the red carpet.",
                 "",
-                "<gray>Your Credits: <#FFD54F>✦" + Format.full(data.get(Currency.CREDITS))), true));
+                "<gray>Your Celestial Jade: <#FFD54F>✦" + Format.full(data.get(Currency.CREDITS))), true));
         set(31, Items.icon(Material.BARRIER, "<red><bold>Close", List.of()), e -> viewer.closeInventory());
         fill(Material.BLACK_STAINED_GLASS_PANE);
     }
@@ -75,9 +75,9 @@ public final class AfkUpgradeMenu extends Menu {
         } else {
             lore.add("<gray>Next: <white>" + Format.compact(afk.rate(level + 1)) + " " + pad.unit + "/s <gray>· <#FFD54F>+"
                     + Format.compact(afk.procBonus(level + 1)) + "% procs");
-            lore.add("<gray>Cost: <#FFD54F>✦" + Format.compact(afk.cost()) + " Credits");
+            lore.add("<gray>Cost: <#FFD54F>✦" + Format.compact(afk.cost()) + " Celestial Jade");
             lore.add("");
-            lore.add(data.has(Currency.CREDITS, afk.cost()) ? "<yellow>➜ Click to upgrade" : "<red>Not enough Credits");
+            lore.add(data.has(Currency.CREDITS, afk.cost()) ? "<yellow>➜ Click to upgrade" : "<red>Not enough Celestial Jade");
         }
         var item = Items.icon(icon, pad.title, lore, maxed);
         item.setAmount(Math.max(1, Math.min(64, level))); // the stack size shows the level
@@ -103,7 +103,7 @@ public final class AfkUpgradeMenu extends Menu {
         }
         if (!data.take(Currency.CREDITS, afk.cost())) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<cost></#FFD54F> Credits for this upgrade. <gray>(/store)",
+            Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<cost></#FFD54F> Celestial Jade for this upgrade. <gray>(/store)",
                     Text.ph("cost", Format.compact(afk.cost())));
             return;
         }

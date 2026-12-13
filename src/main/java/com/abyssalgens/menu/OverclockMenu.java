@@ -31,12 +31,12 @@ public final class OverclockMenu extends Menu {
         GenOverclock oc = plugin.islands().settings().overclock();
         int level = data.genOverclock(), cap = oc.cap(data);
         List<String> info = new ArrayList<>();
-        info.add("<gray>Makes <white>every</white> generator earn more Money,");
+        info.add("<gray>Makes <white>every</white> generator earn more Spirit Stones,");
         info.add("<gray>without placing more blocks.");
         info.add("");
         info.add("<gray>Level: <white>" + Format.full(level) + "<dark_gray>/" + Format.full(cap)
                 + " <dark_gray>(max " + Format.full(oc.maxLevel()) + ")");
-        info.add("<gray>Generator Money: <#3DDC84>x" + Format.compact(oc.multi(data)));
+        info.add("<gray>Generator Spirit Stones: <#3DDC84>x" + Format.compact(oc.multi(data)));
         info.add("<gray>Each level: <#3DDC84>x" + Format.compact(oc.perLevel()));
         long next = oc.nextCapPrestige(data);
         if (data.prestige() < oc.unlockPrestige()) {
@@ -59,10 +59,10 @@ public final class OverclockMenu extends Menu {
                 lore.add(data.prestige() < oc.unlockPrestige() ? "<red>Locked" : "<red>At the cap for your prestige");
             } else {
                 lore.add("<gray>Levels: <white>+" + Format.full(Math.max(1, n)));
-                lore.add("<gray>Cost: <#3DDC84>$" + Format.compact(price));
-                lore.add("<gray>After: <#3DDC84>x" + Format.compact(Math.pow(oc.perLevel(), level + Math.max(1, n))) + " <gray>generator Money");
+                lore.add("<gray>Cost: <#3DDC84>◆" + Format.compact(price));
+                lore.add("<gray>After: <#3DDC84>x" + Format.compact(Math.pow(oc.perLevel(), level + Math.max(1, n))) + " <gray>generator Spirit Stones");
                 lore.add("");
-                lore.add(can ? "<yellow>➜ Click to buy" : "<red>Not enough Money");
+                lore.add(can ? "<yellow>➜ Click to buy" : "<red>Not enough Spirit Stones");
             }
             String name = wanted == Integer.MAX_VALUE ? "<bold>Buy Max" : "<bold>Buy " + wanted;
             set(slots[i], Items.icon(can ? Material.LIME_DYE : Material.GRAY_DYE, (can ? "<#3DDC84>" : "<red>") + name, lore, false), e -> {

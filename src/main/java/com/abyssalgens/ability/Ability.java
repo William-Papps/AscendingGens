@@ -13,21 +13,21 @@ import java.util.Locale;
  * Default numbers below; config.yml abilities.<id>.duration / cooldown / power override them.
  */
 public enum Ability {
-    XP_BOOSTER(ToolMode.HOE, "XP Booster", "#B2FF59", Material.EXPERIENCE_BOTTLE, 30, 180, 2.0,
-            "Doubles every bit of XP you earn."),
+    XP_BOOSTER(ToolMode.HOE, "Insight Booster", "#B2FF59", Material.EXPERIENCE_BOTTLE, 30, 180, 2.0,
+            "Doubles every bit of Insight you earn."),
     PSYCHO_CLONE(ToolMode.HOE, "Psycho Clone", "#FF5252", Material.ARMOR_STAND, 15, 180, 5,
             "Spawns 5 clones of you that farm",
             "with you, proccing all your hoe",
-            "enchants and earning you XP."),
-    TOKEN_BOOSTER(ToolMode.PICKAXE, "Token Booster", "#4FC3F7", Material.SUNFLOWER, 30, 180, 2.0,
-            "Doubles every Token you earn."),
+            "enchants and earning you Insight."),
+    TOKEN_BOOSTER(ToolMode.PICKAXE, "Qi Booster", "#4FC3F7", Material.SUNFLOWER, 30, 180, 2.0,
+            "Doubles every Qi you earn."),
     DRAGON_FURY(ToolMode.PICKAXE, "Dragon Fury", "#FF6D00", Material.DRAGON_BREATH, 15, 180, 3.0,
             "Your pickaxe enchants proc",
             "3x more often."),
-    TIDAL_WAVE(ToolMode.ROD, "Tidal Wave", "#00B0FF", Material.HEART_OF_THE_SEA, 30, 300, 3.0,
+    TIDAL_WAVE(ToolMode.ROD, "Rushing River", "#00B0FF", Material.HEART_OF_THE_SEA, 30, 300, 3.0,
             "You catch fish 3x faster."),
-    LUCK_OF_THE_SEA(ToolMode.ROD, "Luck of the Sea", "#C77DFF", Material.NAUTILUS_SHELL, 15, 180, 7.5,
-            "Every catch is worth 7.5x Pearls.");
+    LUCK_OF_THE_SEA(ToolMode.ROD, "Golden Carp Fortune", "#C77DFF", Material.NAUTILUS_SHELL, 15, 180, 7.5,
+            "Every catch is worth 7.5x Spirit Pearls.");
 
     public final ToolMode mode;
     public final String display;

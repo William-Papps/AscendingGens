@@ -1245,10 +1245,10 @@ public final class SpawnBuilder {
         label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>DOMAIN PORTAL</bold></gradient><newline><gray>Step on the pad to go to your domain");
         label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
         label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
-        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Tokens<newline><dark_gray>/warps to leave");
-        label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>XP<newline><dark_gray>/warps to leave");
+        label(key, MX + 0.5, FLOOR + 9, PIT_Z2 + 3.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Mine for <#4FC3F7>Qi<newline><dark_gray>/warps to leave");
+        label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>Insight<newline><dark_gray>/warps to leave");
         label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
-        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
+        label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Spirit Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
         label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#7DF0C4:#2FBF8A:#F2C14E><bold>ASCENDING GENS</bold></gradient>");
         skyLogo(key);
     }

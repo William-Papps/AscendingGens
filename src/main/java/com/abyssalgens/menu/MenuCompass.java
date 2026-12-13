@@ -54,7 +54,7 @@ public final class MenuCompass implements Listener {
                 "",
                 "<#5EE6B0>▍ <gray>Getting Around  <#3DDC84>▍ <gray>Your Domain",
                 "<#B388FF>▍ <gray>Your Tool  <#FFC83D>▍ <gray>Progress",
-                "<#FF8A3D>▍ <gray>Shops & Money  <#FF6FB0>▍ <gray>Style & Tops",
+                "<#FF8A3D>▍ <gray>Shops & Spirit Stones  <#FF6FB0>▍ <gray>Style & Tops",
                 "<#90A4AE>▍ <gray>Help & Settings",
                 "",
                 "<dark_gray>Also: /menu"), true);

@@ -89,7 +89,7 @@ public final class GenListMenu extends Menu {
             lore.add("<gray>Tier: <white>" + tier.level() + "<dark_gray>/" + s.maxTier());
             lore.add("<gray>Generators: <white>" + Format.full(g.amount()));
             lore.add("<dark_gray>At " + g.x() + ", " + g.y() + ", " + g.z());
-            if (!tier.isMax()) lore.add("<gray>Upgrade: <#3DDC84>$" + Format.compact(tier.upgrade() * g.amount()));
+            if (!tier.isMax()) lore.add("<gray>Upgrade: <#3DDC84>◆" + Format.compact(tier.upgrade() * g.amount()));
             else lore.add("<green>✔ Highest tier");
             lore.add("");
             lore.add("<#2FBF8A>Click <gray>open this stack");
@@ -130,9 +130,9 @@ public final class GenListMenu extends Menu {
         up.add("<gray>to your best tier" + (top > 0 ? " <dark_gray>(<#5EE6B0>" + s.tier(top).name() + "<dark_gray>)" : "") + "<gray>.");
         up.add("<gray>Your best generators are never upgraded.");
         up.add("");
-        up.add(behind > 0 ? "<gray>Behind: <white>" + Format.full(behind) + " <gray>gens · all caught up: <#3DDC84>$" + Format.compact(toEven)
+        up.add(behind > 0 ? "<gray>Behind: <white>" + Format.full(behind) + " <gray>gens · all caught up: <#3DDC84>◆" + Format.compact(toEven)
                 : "<green>All your generators are the same tier");
-        up.add("<gray>Your money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
+        up.add("<gray>Your money: <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY)));
         up.add(LINE);
         up.add("<#2FBF8A>Click <gray>upgrade the lowest as far as your money goes");
         set(48, Items.icon(Material.EXPERIENCE_BOTTLE, "<#B388FF><bold>Catch Up Lowest", up, behind > 0), this::upgradeAll);
@@ -194,7 +194,7 @@ public final class GenListMenu extends Menu {
         }
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.6f);
         Text.send(plugin, viewer, "<gray>Upgraded your generators <white><n></white> tier" + (upgrades == 1 ? "" : "s")
-                + " in all for <#3DDC84>$<cost><gray>.", Text.ph("n", Format.full(upgrades)), Text.ph("cost", Format.compact(spent)));
+                + " in all for <#3DDC84>◆<cost><gray>.", Text.ph("n", Format.full(upgrades)), Text.ph("cost", Format.compact(spent)));
         redraw();
     }
 
@@ -241,8 +241,8 @@ public final class GenListMenu extends Menu {
         lore.add(" <#5EE6B0>" + cur.name() + " <dark_gray>→ <#5EE6B0>" + next.name());
         lore.add("<gray>Generators: <white>" + Format.full(gens));
         lore.add("");
-        lore.add("<gray>Cost: <#3DDC84>$" + Format.compact(cost));
-        lore.add("<gray>Your money: <#3DDC84>$" + Format.compact(data.get(Currency.MONEY)));
+        lore.add("<gray>Cost: <#3DDC84>◆" + Format.compact(cost));
+        lore.add("<gray>Your money: <#3DDC84>◆" + Format.compact(data.get(Currency.MONEY)));
         boolean locked = data.prestige() < next.prestige();
         int can = affordableTiers(data, s, top, gens, 1000);
         if (locked) lore.add("<red>🔒 " + next.name() + " needs Prestige " + Format.full(next.prestige()));
@@ -286,7 +286,7 @@ public final class GenListMenu extends Menu {
             }
             double cost = s.tier(tier).upgrade() * gens;
             if (!data.take(Currency.MONEY, cost)) {
-                why = "<red>You need <#3DDC84>$" + Format.compact(cost) + "<red> to upgrade all " + Format.full(gens) + " generators.";
+                why = "<red>You need <#3DDC84>◆" + Format.compact(cost) + "<red> to upgrade all " + Format.full(gens) + " generators.";
                 break;
             }
             for (GenStack g : new ArrayList<>(island.gens())) islands().upgrade(island, g, 1);
@@ -301,7 +301,7 @@ public final class GenListMenu extends Menu {
         }
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.6f, 1.8f);
         Text.send(plugin, viewer, "<gray>Upgraded all <white><gens></white> generators <white><n></white> tier" + (done == 1 ? "" : "s")
-                        + " to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>$<cost><gray>.",
+                        + " to <#5EE6B0><tier></#5EE6B0> for <#3DDC84>◆<cost><gray>.",
                 Text.ph("gens", Format.full(gens)), Text.ph("n", Format.full(done)),
                 Text.ph("tier", s.tier(tier).name()), Text.ph("cost", Format.compact(spent)));
         redraw();

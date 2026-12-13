@@ -60,10 +60,10 @@ public final class MilestonesMenu extends Menu {
         long earned = ms.creditsEarned(data), total = Math.max(1, ms.creditsTotal());
         int ready = ms.claimable(data);
         List<String> info = new ArrayList<>();
-        info.add("<gray>Credits from milestones:");
+        info.add("<gray>Celestial Jade from milestones:");
         info.add("<#FFD54F>⛃ " + Format.full(earned) + " <dark_gray>/ ⛃ " + Format.full(total));
         info.add(Milestones.bar(earned / (double) total));
-        info.add("<dark_gray>Plus boosters, Perk Tickets, Shards,");
+        info.add("<dark_gray>Plus boosters, Perk Tickets, Soul Shards,");
         info.add("<dark_gray>Gen Slots, Ring Boxes and crate keys.");
         info.add("");
         info.addAll(ms.summary(data));

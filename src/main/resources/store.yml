@@ -3,10 +3,10 @@
 # Real money never goes through this plugin. Sell Credit packs (and ranks if you want) on your
 # Minehut store / Tebex and make the store run a console command when someone pays:
 #   credits give {player} 1100          (a credit pack)
-#   abyss setrank {player} leviathan    (gives a rank directly)
+#   abyss setrank {player} emperor      (gives a rank directly)
 #   abyss gamepass {player} ring_slot
 # Players then spend Credits in /store on ranks and gamepasses.
-version: 1
+version: 2
 
 # Economy overhaul: ADD (rank and gamepass bonuses add up: x3 + 2x = x4) or MULTIPLY (x3 x 2x = x6, the old way).
 multi-stacking: ADD
@@ -19,27 +19,27 @@ buy-command:
   lines:
     - ""
     - "<gradient:#FFD54F:#FF9100><bold>✦ ASCENDINGGENS STORE ✦</bold></gradient>"
-    - "<gray>Ranks, Credits, gamepasses and more!"
+    - "<gray>Ranks, Celestial Jade, gamepasses and more!"
     - "<gray>Click: <#5EE6B0><u><url></u></#5EE6B0>"
     - ""
 
 credit-packs:
-  - {price: "$5",   credits: 500,   bonus: 0,    icon: GOLD_NUGGET}
-  - {price: "$10",  credits: 1000,  bonus: 100,  icon: GOLD_INGOT}
-  - {price: "$25",  credits: 2500,  bonus: 600,  icon: GOLD_BLOCK}
-  - {price: "$50",  credits: 5000,  bonus: 1500, icon: DIAMOND}
-  - {price: "$100", credits: 10000, bonus: 3750, icon: NETHER_STAR}
+  - {price: "◆5",   credits: 500,   bonus: 0,    icon: GOLD_NUGGET}
+  - {price: "◆10",  credits: 1000,  bonus: 100,  icon: GOLD_INGOT}
+  - {price: "◆25",  credits: 2500,  bonus: 600,  icon: GOLD_BLOCK}
+  - {price: "◆50",  credits: 5000,  bonus: 1500, icon: DIAMOND}
+  - {price: "◆100", credits: 10000, bonus: 3750, icon: NETHER_STAR}
 
-# Ranks, lowest first. price = Credits. Buying a higher rank only costs the difference (rank upgrade).
+# Ranks, lowest first (2026-12-13: cultivation titles Disciple, Adept, Elder, Sage, Saint, Emperor). price = Credits. Buying a higher rank only costs the difference (rank upgrade).
 # colors: the animated gradient for the tag; chat messages use the first colour.
-# money / tokens / pearls / xp: multipliers, x2 at most (2026-12-13: Tide x1.1 ... Leviathan x2; they were up to x3 and
+# money / tokens / pearls / xp: multipliers, x2 at most (2026-12-13: Disciple x1.1 ... Emperor x2; they were up to x3 and
 # gamepasses added x2 more). They multiply with every other source (prestige, pets ...).
 # Inside the store family the rank and gamepass bonuses ADD (multi-stacking: ADD).
 ranks:
-  tide:
-    name: "Tide"
-    colors: ["#81D4FA", "#E1F5FE"]
-    icon: LIGHT_BLUE_DYE
+  disciple:
+    name: "Disciple"
+    colors: ["#E8F5E9", "#A5D6A7"]
+    icon: BAMBOO
     price: 500
     money: 1.1
     tokens: 1.1
@@ -52,10 +52,10 @@ ranks:
       ring-storage: 25
       gen-slots: 15
       commands: [fly, feed, nick, sell.hand, fix.hand]
-  coral:
-    name: "Coral"
-    colors: ["#FF6FB5", "#FFAB91"]
-    icon: BRAIN_CORAL
+  adept:
+    name: "Adept"
+    colors: ["#5EE6B0", "#00BFA5"]
+    icon: EMERALD
     price: 1250
     money: 1.25
     tokens: 1.25
@@ -68,10 +68,10 @@ ranks:
       ring-storage: 50
       gen-slots: 25
       commands: [fly, feed, nick, sell.hand, fix.hand, fix.all, enderchest, craft]
-  riptide:
-    name: "Riptide"
-    colors: ["#5EE6B0", "#1DE9B6"]
-    icon: PRISMARINE_CRYSTALS
+  elder:
+    name: "Elder"
+    colors: ["#FFD54F", "#FFB300"]
+    icon: GOLD_INGOT
     price: 2500
     money: 1.4
     tokens: 1.4
@@ -84,10 +84,10 @@ ranks:
       ring-storage: 75
       gen-slots: 30
       commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
-  tsunami:
-    name: "Tsunami"
-    colors: ["#2979FF", "#00B0FF"]
-    icon: HEART_OF_THE_SEA
+  sage:
+    name: "Sage"
+    colors: ["#B388FF", "#7C4DFF"]
+    icon: AMETHYST_SHARD
     price: 4000
     money: 1.55
     tokens: 1.55
@@ -100,10 +100,10 @@ ranks:
       ring-storage: 100
       gen-slots: 35
       commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
-  kraken:
-    name: "Kraken"
-    colors: ["#7C4DFF", "#E040FB"]
-    icon: INK_SAC
+  saint:
+    name: "Saint"
+    colors: ["#FFFDE7", "#E1BEE7", "#B388FF"]
+    icon: TOTEM_OF_UNDYING
     price: 6500
     money: 1.75
     tokens: 1.75
@@ -116,8 +116,8 @@ ranks:
       ring-storage: 150
       gen-slots: 40
       commands: [fly, feed, nick, sell.hand, sell.all, fix.hand, fix.all, enderchest, craft]
-  leviathan:
-    name: "Leviathan"
+  emperor:
+    name: "Emperor"
     colors: ["#FFD54F", "#FF6D00", "#D500F9"]
     icon: NETHER_STAR
     price: 10000
@@ -193,7 +193,7 @@ tab:
   enabled: true
   name: "%luckperms_prefix% <white><name> <dark_gray>[<#B388FF>P<prestige></#B388FF>]"
   header: "<newline><title><newline><gray>Online: <white><online><newline>"
-  footer: "<newline><gray>TPS: <tps> <dark_gray>• <gray>MSPT: <mspt><newline><gray>Ranks, gamepasses & Credits: <#FFD54F>/store<newline>"
+  footer: "<newline><gray>TPS: <tps> <dark_gray>• <gray>MSPT: <mspt><newline><gray>Ranks, gamepasses & Celestial Jade: <#FFD54F>/store<newline>"
 
 # Text above every player's head (others see it, you don't).
 nametag:
@@ -201,7 +201,7 @@ nametag:
   # also show your own tag (you see it in F5)
   show-self: true
   # placeholders: <rank> <name> <prestige> <level> <money>
-  lines: "<rank><newline><#B388FF>✦ Prestige <prestige> <dark_gray>• <#3DDC84>$<money>"
+  lines: "<rank><newline><#B388FF>✦ Prestige <prestige> <dark_gray>• <#3DDC84>◆<money>"
   # how far above the head the tag floats (it rides the player, so it never lags behind)
   offset: 0.55
   # true = the tag sits on the head (no lag); the game then hides the normal name, so the tag shows the name
@@ -241,8 +241,8 @@ gg-wave:
   enabled: true
   seconds: 30
   reward: 1
-  start-message: "<bold><rainbow>GG WAVE!</rainbow></bold> <gray>Type <bold><rainbow>gg</rainbow></bold> <gray>in chat for <#FFD54F>✦<reward> Credit<s></#FFD54F><gray>! <dark_gray>(<seconds>s)"
-  reward-message: "<gray>+<#FFD54F>✦<reward> Credit<s></#FFD54F> <gray>for the GG!"
+  start-message: "<bold><rainbow>GG WAVE!</rainbow></bold> <gray>Type <bold><rainbow>gg</rainbow></bold> <gray>in chat for <#FFD54F>✦<reward> Celestial Jade</#FFD54F><gray>! <dark_gray>(<seconds>s)"
+  reward-message: "<gray>+<#FFD54F>✦<reward> Celestial Jade</#FFD54F> <gray>for the GG!"
   end-message: "<gray>The GG wave is over! <white><count></white> players said GG."
 
 # one-time upgrades already applied to this file (don't remove)

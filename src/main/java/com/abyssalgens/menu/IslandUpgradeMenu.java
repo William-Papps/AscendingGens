@@ -73,11 +73,11 @@ public final class IslandUpgradeMenu extends Menu {
         // middle column: info
         List<String> info = new ArrayList<>();
         info.add("<gray>Island: <#5EE6B0>" + island.name());
-        info.add("<gray>Your Pearls: <#C77DFF>◉" + Format.compact(pearls));
+        info.add("<gray>Your Spirit Pearls: <#C77DFF>◉" + Format.compact(pearls));
         info.add("");
         for (Branch b : IslandUpgrades.BRANCHES) info.add("<" + b.color() + ">" + b.describe(island.upgrade(b.id())));
         info.add("");
-        info.add("<gray>Each node costs Pearls and needs");
+        info.add("<gray>Each node costs Spirit Pearls and needs");
         info.add("<gray>the node below it. Costs go from");
         info.add("<#C77DFF>◉" + Format.compact(IslandUpgrades.FIRST_COST) + " <gray>to <#C77DFF>◉" + Format.compact(IslandUpgrades.LAST_COST) + "<gray>.");
         info.add("<gray>Anyone on the team can buy.");
@@ -129,7 +129,7 @@ public final class IslandUpgradeMenu extends Menu {
         double cost = IslandUpgrades.cost(n);
         if (!data.take(Currency.PEARLS, cost)) {
             deny();
-            Text.send(plugin, viewer, "<red>You need <#C77DFF>◉<cost></#C77DFF> Pearls for <name>.",
+            Text.send(plugin, viewer, "<red>You need <#C77DFF>◉<cost></#C77DFF> Spirit Pearls for <name>.",
                     Text.ph("cost", Format.compact(cost)), Text.ph("name", branch.name() + " " + ROMAN[n]));
             return;
         }
