@@ -37,12 +37,15 @@ limb segments, a tail fan).
    `py dev/world_views.py <prefix> spawn|mine|lake`. Mine and Lake recomposed too; next zone: the Farm
    (`farmZone` in SpawnBuilder; keep the flat field and its regrowth), then domains, AFK, crates, leaderboards.
 2. Armour design passes (all 120 sets are on painter v2; overview `visual-review/armour/all-families-tier4.jpg`).
-   Redesigned by hand so far: Jade Talisman, Divine Ascendant, Wanderer, Crimson Dragon, Moon Lotus. Weakest next
-   (flat pale box torsos): Cloud Walker, Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Apprentice, Starfall,
-   Golden Sutra, Herbalist. Recipe that works: a dark under-layer showing at the front, robe flaps, roundels
-   instead of discs, pauldron flanges, organised plates, one identity silhouette per family.
-3. Signature interfaces after runes (done): constellations, cultivation, companion evolution (art/ui/rune_gui.py
-   is the template: draw around layouts.yml, sockets only where items sit, vanilla inventory below).
+   Redesigned by hand so far: Jade Talisman, Divine Ascendant, Wanderer, Crimson Dragon, Moon Lotus, Cloud Walker,
+   Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Starfall (robe layer). `tools/objcubed/layer_robe.py` applies
+   the robe recipe (contrasting under-robe with metal edges, robe flaps, roundels, under-robe trousers); always look
+   at the result: a family with its own skirt needs the flaps removed (Sunfire Crane). Next: Apprentice, Herbalist,
+   Golden Sutra, then helms (Sunfire Crane's box helm, Outer Sect's cap) and the rest. Other rules: pauldron
+   flanges, organised plates, one identity silhouette per family, robes painted as cloth (not lacquer).
+3. Signature interfaces: runes and constellations done (art/ui/rune_gui.py, art/ui/constellation_gui.py; one font
+   ascending:ui, add a row to GLYPHS in rune_gui.py per screen, plugin rebuild needed since assets.yml is in the jar).
+   Next: cultivation, companion evolution. Draw around layouts.yml, sockets only where items sit, vanilla inventory.
 4. Armour families in progression order at the new standard (each with its own silhouette and palette).
 5. Remaining technique choreographies with v2 props; other companions animated.
 
