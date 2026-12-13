@@ -2,7 +2,7 @@
 
     py art/armour/outer_sect/build.py
 
-I: silver guan with sky ribbons, white robe, four-petal sky cloud collar, silver sect emblem, small shoulder guard,
+I: sky headband with trailing ribbons and a small silver guan with a hairpin, white robe, four-petal sky cloud collar, silver sect emblem, small shoulder guard,
    sword belt with a scabbard at the left hip.
 II: + silver bracers, second shoulder plate, scabbard tassel.
 III: + silver breastplate with a sky inlay, tassets, knee guards, winged guan.
@@ -34,17 +34,24 @@ def build(tier):
     add, H, B, RA, LA, W, RL, LL, RF, LF = (s.add, s.head, s.body, s.r_arm, s.l_arm, s.waist, s.r_leg, s.l_leg,
                                             s.r_foot, s.l_foot)
     # ------------------------------------------------------------------ head: silver guan, ribbons
-    add(H, (-1.5, 31.9, -1.7), (1.5, 34.2, 1.7), SILVER, "guan", detail="engrave", hide=("down",))
-    add(H, (-1.7, 34.0, -1.9), (1.7, 34.5, 1.9), SKY, "guan_top")
-    add(H, (-3.2, 33.0, -0.18), (3.2, 33.38, 0.18), SILVER, "hairpin")
-    for k, rx in enumerate((20, 32)):
-        add(H, (-1.1 + k * 1.2, 26.0 + k * 0.6, 4.35), (-0.2 + k * 1.2, 32.4, 4.6), SKY, f"ribbon{k}",
-            rot=(rx * 0.4, 0, 0), origin=(0, 32.4, 4.45), name=f"ribbon_{k}")
+    # a sky headband knotted at the back with two trailing ribbons; a small two-step silver guan over the topknot,
+    # pierced by a silver hairpin with sky beads
+    s.wrap(H, HEAD, 28.6, 29.5, 0.3, SKY, "headband", detail="hem")
+    add(H, (-0.7, 28.4, 4.5), (0.7, 29.7, 4.95), SKY, "band_knot")
+    for k, (x, rz) in enumerate(((-0.95, 6), (0.15, -4))):
+        add(H, (x, 23.4 + k * 0.8, 4.55), (x + 0.8, 28.7, 4.75), SKY, f"ribbon{k}", rot=(14, 0, rz),
+            origin=(x + 0.4, 28.7, 4.65), name=f"ribbon_{k}")
+    add(H, (-1.2, 31.9, -1.5), (1.2, 32.9, 1.5), SILVER, "guan", detail="engrave", hide=("down",))
+    add(H, (-0.7, 32.8, -1.65), (0.7, 33.7, 1.65), SILVER, "guan_top", trim=SKY)
+    add(H, (-2.6, 32.25, -0.15), (2.6, 32.55, 0.15), SILVER, "hairpin")
+    for sx in (-1, 1):
+        add(H, (sx * 2.6 - 0.25, 32.15, -0.25), (sx * 2.6 + 0.25, 32.65, 0.25), SKY, "pin_bead",
+            name=f"pin_bead_{sx:+d}")
     if tier >= 3:
-        add(H, (1.6, 32.6, -0.3), (4.4, 33.6, 0.3), SILVER, "guan_wing", rot=(0, 0, 28), origin=(1.6, 33.0, 0),
+        add(H, (1.2, 32.9, -0.3), (3.6, 33.7, 0.3), SILVER, "guan_wing", rot=(0, 0, 24), origin=(1.2, 33.2, 0),
             trim=SKY, mirror_into=H)
     if tier == 4:
-        s.gem(H, (0, 33.2, -1.95), 0.9, SPIRIT, "crown_stone")
+        s.gem(H, (0, 33.25, -1.85), 0.75, SPIRIT, "crown_stone")
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, WHITE, "robe")
