@@ -134,5 +134,13 @@ roulette lights, pity meter, tier pips, placement numbers) waits for the interfa
 they have models (the seal tipped flat, the pillar standing on the ground) and keeps the block-display look
 otherwise. Checked in game (`/showroom realm breakthrough <realm>`).
 
+**Sound design (2026-12-14).** 14 original sounds synthesised from scratch by `art/sounds/synth.py` (Karplus-Strong
+zither plucks on an A minor pentatonic, struck temple bells, a blooming gong, noise thunder, rising qi swells, a
+wooden-fish tap), encoded to OGG with ffmpeg into `assets/ascending/sounds/` with subtitles. The registry gained
+`sounds:` (ID -> pack sound + vanilla fallback; `Assets.play`, `WorldFx.sound(String, ...)`), and the moments that
+matter use them: breakthrough rise and bell, tribulation thunder, mutation spark and gong, companion evolution, egg
+hatching and big hatches, realm stages, technique procs (one pluck, a phrase, or a phrase with a bell by weight) and
+technique evolution, and every menu click. Levels checked (peaks about -1.5 dB); the client loads them without errors.
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

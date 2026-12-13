@@ -39,6 +39,7 @@ class AssetContractTest {
     void registryAndSpecificationListTheSameIds() throws Exception {
         Set<String> yml = new TreeSet<>(catalog().itemIds());
         yml.addAll(catalog().glyphIds());
+        yml.addAll(catalog().soundIds());
         Set<String> spec = specIds();
         Set<String> undocumented = new TreeSet<>(yml);
         undocumented.removeAll(spec);

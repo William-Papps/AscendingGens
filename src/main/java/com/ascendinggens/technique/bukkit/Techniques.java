@@ -180,13 +180,21 @@ public final class Techniques implements Listener {
                 yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
             }
         };
-        if (c != null) plugin.fx().play(c, cast.caster(), cast.target());
+        if (c != null) {
+            plugin.fx().play(c, cast.caster(), cast.target());
+            // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
+            int prio = cast.technique().priority();
+            var assets = com.ascendinggens.assets.Assets.get();
+            if (assets != null && cast.target() != null)
+                assets.play(cast.target(), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
+                        : "technique.proc.small", 0.55f, 1f);
+        }
     }
 
     private void evolved(Player p, Technique t, int stage) {
         p.showTitle(net.kyori.adventure.title.Title.title(com.abyssalgens.util.Text.parse("<gold><bold>" + t.name()),
                 com.abyssalgens.util.Text.parse("<gray>evolved to stage <white>" + com.ascendinggens.realm.RealmLadder.roman(stage + 1))));
-        p.playSound(p.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.3f);
+        com.ascendinggens.assets.Assets.get().play(p, "technique.proc.large", 0.9f, 1f);
     }
 
     public org.bukkit.command.TabExecutor command() { return com.ascendinggens.core.Commands.forPlayer(p -> new MasteryMenu(p).open()); }

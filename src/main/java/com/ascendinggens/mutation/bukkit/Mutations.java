@@ -126,7 +126,7 @@ public final class Mutations {
         if (p == null) return;
         p.sendMessage(Text.parse(plugin.getConfig().getString("prefix", "") + "<gray>A generator mutated: <" + m.color() + "><bold>"
                 + m.name() + "</bold> <gray>(x" + Format.compact(m.multiplier()) + " drops)"));
-        p.playSound(p.getLocation(), m.index() >= 4 ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
+        com.ascendinggens.assets.Assets.get().play(p, m.index() >= 4 ? "fx.gong" : "mutation.spark", 0.8f, 1f);
         if (m.index() >= 5) {
             Notify.broadcast(plugin, Toggle.JACKPOT_BROADCASTS, Text.parse(plugin.getConfig().getString("prefix", "")
                     + "<white>" + p.getName() + "<gray>'s generator became <" + m.color() + "><bold>" + m.name() + "</bold><gray>!"));

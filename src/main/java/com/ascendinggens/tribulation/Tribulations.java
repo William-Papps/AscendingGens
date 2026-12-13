@@ -122,7 +122,7 @@ public final class Tribulations {
                 // the storm gathers: a dark vortex above, wind, thunder rolls
                 .at(Stage.ANTICIPATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    fx.sound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, fx.origin(), 1f, 0.5f);
+                    fx.sound("fx.tribulation.thunder", fx.origin(), 1f, 1f);
                     fx.sound(Sound.ITEM_ELYTRA_FLYING, fx.origin(), 0.4f, 0.5f);
                 })
                 .during(Stage.ANTICIPATION, 0, 49, 2, Quality.MINIMAL, (ctx, t) -> {

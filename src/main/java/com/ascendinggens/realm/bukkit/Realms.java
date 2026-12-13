@@ -115,7 +115,7 @@ public final class Realms {
 
     private void stageUp(Player player, RealmLadder.Position p, boolean auto) {
         player.sendActionBar(Text.parse("<gray>Your cultivation deepens: <" + p.realm().color() + "><bold>" + p.label()));
-        if (!auto) player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.2f);
+        if (!auto) com.ascendinggens.assets.Assets.get().play(player, "realm.stage", 0.9f, 1.0f);
     }
 
     /**
@@ -142,7 +142,7 @@ public final class Realms {
         } else if (animation && plugin.fx() != null) {
             plugin.fx().play(BreakthroughFx.create(realm), player, where);
         } else {
-            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.8f);
+            com.ascendinggens.assets.Assets.get().play(player, "fx.breakthrough.bell", 1f, 1f);
         }
         Text.send(plugin, player, "<gray>You broke through to <" + c + "><bold>" + realm.name() + "</bold><gray>."
                 + (realm.unlocks().isBlank() ? "" : " <gray>Unlocked: <white>" + realm.unlocks() + "<gray>.") + " <dark_gray>/realm");

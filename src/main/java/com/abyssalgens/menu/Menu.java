@@ -78,7 +78,9 @@ public abstract class Menu implements InventoryHolder {
     }
 
     protected void click() {
-        viewer.playSound(viewer.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 1.4f);
+        var assets = com.ascendinggens.assets.Assets.get();
+        if (assets != null) assets.play(viewer, "ui.click", 0.6f, 1f);
+        else viewer.playSound(viewer.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 1.4f);
     }
 
     protected void deny() {

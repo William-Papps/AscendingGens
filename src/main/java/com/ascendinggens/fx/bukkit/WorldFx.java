@@ -86,6 +86,15 @@ public final class WorldFx extends FxInstance {
     }
 
     /** A sound for every viewer (not the whole server). */
+    /** A sound asset (assets.yml sounds:) to everyone watching: the pack's sound, or its vanilla fallback. */
+    public void sound(String assetId, Location at, float volume, float pitch) {
+        var assets = com.ascendinggens.assets.Assets.get();
+        String key = assets == null ? "minecraft:block.note_block.chime" : assets.sound(assetId);
+        for (Player p : viewers) {
+            if (p.isOnline() && p.getWorld() == at.getWorld()) p.playSound(at, key, SoundCategory.PLAYERS, volume, pitch);
+        }
+    }
+
     public void sound(Sound sound, Location at, float volume, float pitch) {
         for (Player p : viewers) {
             if (p.isOnline() && p.getWorld() == at.getWorld()) p.playSound(at, sound, SoundCategory.PLAYERS, volume, pitch);

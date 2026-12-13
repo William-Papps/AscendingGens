@@ -427,3 +427,21 @@ glyphs:
   gui.constellations.background: {font: "", char: "", width: 176, top: 0}
   gui.techniques.background: {font: "", char: "", width: 176, top: 0}
   gui.collection.background: {font: "", char: "", width: 176, top: 0}
+
+# Sounds: ID -> the pack's own sound (art/sounds/synth.py, original and synthesised) and the vanilla sound used
+# without the pack. Code plays them with Assets.play / WorldFx.sound(String, ...).
+sounds:
+  fx.breakthrough.rise: {vanilla: block.beacon.power_select, sound: "ascending:fx_breakthrough_rise"}
+  fx.breakthrough.bell: {vanilla: block.bell.resonate, sound: "ascending:fx_breakthrough_bell"}
+  fx.tribulation.thunder: {vanilla: entity.lightning_bolt.thunder, sound: "ascending:fx_tribulation_thunder"}
+  fx.gong: {vanilla: block.bell.use, sound: "ascending:fx_gong"}
+  technique.proc.small: {vanilla: block.amethyst_block.chime, sound: "ascending:technique_proc_small"}
+  technique.proc.medium: {vanilla: block.note_block.chime, sound: "ascending:technique_proc_medium"}
+  technique.proc.large: {vanilla: ui.toast.challenge_complete, sound: "ascending:technique_proc_large"}
+  mutation.spark: {vanilla: block.amethyst_block.resonate, sound: "ascending:mutation_spark"}
+  pet.hatch: {vanilla: entity.turtle.egg_crack, sound: "ascending:pet_hatch"}
+  companion.evolve: {vanilla: entity.allay.item_given, sound: "ascending:companion_evolve"}
+  realm.stage: {vanilla: block.note_block.bell, sound: "ascending:realm_stage"}
+  ui.click: {vanilla: block.bamboo_wood_button.click_on, sound: "ascending:ui_click"}
+  ui.open: {vanilla: block.note_block.harp, sound: "ascending:ui_open"}
+  reward.jackpot: {vanilla: entity.player.levelup, sound: "ascending:reward_jackpot"}

@@ -47,7 +47,7 @@ public final class BreakthroughFx {
                 // ---------------------------------------------------------------- anticipation
                 .at(Stage.ANTICIPATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    fx.sound(Sound.BLOCK_BEACON_POWER_SELECT, fx.origin(), 1f, 0.6f);
+                    fx.sound("fx.breakthrough.rise", fx.origin(), 1f, 1f);
                     Display seal = modelled("fx.breakthrough.seal")
                             ? fx.spawn(fx.origin().add(0, 0.04, 0), ItemDisplay.class, e -> {
                                 e.setItemStack(Assets.get().item("fx.breakthrough.seal"));
@@ -116,7 +116,7 @@ public final class BreakthroughFx {
                     WorldFx fx = w(ctx);
                     Location mid = fx.origin().add(0, 1.6, 0);
                     fx.sound(Sound.UI_TOAST_CHALLENGE_COMPLETE, mid, 1f, 0.9f);
-                    fx.sound(Sound.BLOCK_BELL_RESONATE, mid, 1f, 1.1f);
+                    fx.sound("fx.breakthrough.bell", mid, 1f, 1f);
                     fx.sound(Sound.ENTITY_PLAYER_LEVELUP, mid, 0.8f, 0.7f);
                     fx.particle(Particle.FLASH, mid, 1, 0, 0, Color.WHITE);
                     for (int i = 0; i < 36; i++) {

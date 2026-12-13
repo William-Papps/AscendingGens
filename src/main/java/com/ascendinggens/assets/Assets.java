@@ -100,7 +100,14 @@ public final class Assets {
             glyphs.put(id, new AssetCatalog.GlyphAsset(id, e.getString("font", ""), e.getString("char", ""),
                     e.getInt("width", 0), e.getInt("top", 0)));
         }
-        return new AssetCatalog(items, glyphs);
+        Map<String, AssetCatalog.SoundAsset> sounds = new LinkedHashMap<>();
+        ConfigurationSection ss = y.getConfigurationSection("sounds");
+        if (ss != null) for (String id : ss.getKeys(false)) {
+            ConfigurationSection e = ss.getConfigurationSection(id);
+            if (e == null) continue;
+            sounds.put(id, new AssetCatalog.SoundAsset(id, e.getString("vanilla", "block.note_block.chime"), e.getString("sound", "")));
+        }
+        return new AssetCatalog(items, glyphs, sounds);
     }
 
     public AssetCatalog catalog() { return catalog; }
@@ -126,6 +133,30 @@ public final class Assets {
     public ItemStack staged(String id, int stage) {
         if (stage > 0 && catalog.item(id + ".s" + stage) != null) return item(id + ".s" + stage);
         return item(id);
+    }
+
+    /**
+     * The sound key for a sound asset: the pack's own sound when it is delivered and the pack is on, else its vanilla
+     * fallback (a namespaced key Bukkit's playSound(Location, String, ...) accepts).
+     */
+    public String sound(String id) {
+        AssetCatalog.SoundAsset s = catalog.sound(id);
+        if (s == null) {
+            if (warned.add(id)) log.warning("Unknown sound asset id '" + id + "' (add it to assets.yml sounds:)");
+            return "minecraft:block.note_block.chime";
+        }
+        if (s.delivered() && packOn.getAsBoolean()) return s.sound();
+        return s.vanilla().contains(":") ? s.vanilla() : "minecraft:" + s.vanilla();
+    }
+
+    /** Plays a sound asset at a location for everyone near it. */
+    public void play(org.bukkit.Location at, String id, float volume, float pitch) {
+        if (at.getWorld() != null) at.getWorld().playSound(at, sound(id), org.bukkit.SoundCategory.PLAYERS, volume, pitch);
+    }
+
+    /** Plays a sound asset to one player. */
+    public void play(org.bukkit.entity.Player p, String id, float volume, float pitch) {
+        p.playSound(p.getLocation(), sound(id), org.bukkit.SoundCategory.PLAYERS, volume, pitch);
     }
 
     /** The placeholder material alone (e.g. for blocks in the world). */

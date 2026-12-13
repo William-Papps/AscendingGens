@@ -189,6 +189,7 @@ public final class Companions extends CollectionSystem implements Listener {
     protected void onEvolve(Player p, String key, int stage) {
         despawn(p.getUniqueId());
         p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.05);
+        com.ascendinggens.assets.Assets.get().play(p.getLocation(), "companion.evolve", 1f, 1f);
     }
 
     private ItemStack model(String key, int stage) {

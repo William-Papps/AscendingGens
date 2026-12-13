@@ -22,13 +22,28 @@ public final class AssetCatalog {
         public boolean delivered() { return character != null && !character.isBlank() && font != null && !font.isBlank(); }
     }
 
+    /** A sound: the pack's event (ascending:...) and the vanilla sound used without the pack. */
+    public record SoundAsset(String id, String vanilla, String sound) {
+        public boolean delivered() { return sound != null && !sound.isBlank(); }
+    }
+
     private final Map<String, ItemAsset> items;
     private final Map<String, GlyphAsset> glyphs;
+    private final Map<String, SoundAsset> sounds;
 
     public AssetCatalog(Map<String, ItemAsset> items, Map<String, GlyphAsset> glyphs) {
+        this(items, glyphs, Map.of());
+    }
+
+    public AssetCatalog(Map<String, ItemAsset> items, Map<String, GlyphAsset> glyphs, Map<String, SoundAsset> sounds) {
         this.items = Collections.unmodifiableMap(new LinkedHashMap<>(items));
         this.glyphs = Collections.unmodifiableMap(new LinkedHashMap<>(glyphs));
+        this.sounds = Collections.unmodifiableMap(new LinkedHashMap<>(sounds));
     }
+
+    public SoundAsset sound(String id) { return sounds.get(id); }
+
+    public Set<String> soundIds() { return sounds.keySet(); }
 
     public ItemAsset item(String id) { return items.get(id); }
 
@@ -38,5 +53,5 @@ public final class AssetCatalog {
 
     public Set<String> glyphIds() { return glyphs.keySet(); }
 
-    public boolean has(String id) { return items.containsKey(id) || glyphs.containsKey(id); }
+    public boolean has(String id) { return items.containsKey(id) || glyphs.containsKey(id) || sounds.containsKey(id); }
 }

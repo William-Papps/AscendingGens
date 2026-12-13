@@ -52,7 +52,7 @@ public final class HatchRevealMenu extends Menu {
     @Override
     public void open() {
         super.open();
-        viewer.playSound(viewer.getLocation(), Sound.BLOCK_SNIFFER_EGG_CRACK, 1f, 1f);
+        com.ascendinggens.assets.Assets.get().play(viewer, "pet.hatch", 1f, 1f);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 4L, 1L);
     }
 
@@ -129,8 +129,8 @@ public final class HatchRevealMenu extends Menu {
         });
         int level = PetManager.levelOf(best);
         boolean big = (bestPet != null && bestPet.huge()) || level >= 2;
-        viewer.playSound(viewer.getLocation(), big ? Sound.UI_TOAST_CHALLENGE_COMPLETE
-                : level == 1 ? Sound.ENTITY_PLAYER_LEVELUP : Sound.BLOCK_SNIFFER_EGG_HATCH, 1f, 1.2f);
+        if (big) com.ascendinggens.assets.Assets.get().play(viewer, "reward.jackpot", 1f, 1f);
+        else viewer.playSound(viewer.getLocation(), level == 1 ? Sound.ENTITY_PLAYER_LEVELUP : Sound.BLOCK_SNIFFER_EGG_HATCH, 1f, 1.2f);
     }
 
     private void stopTask() {

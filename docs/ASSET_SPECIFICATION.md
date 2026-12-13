@@ -636,3 +636,24 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 | `companion.void_spirit.s2` | Void Spirit, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
 | `companion.void_spirit.s3` | Void Spirit, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
 | `companion.void_spirit.s4` | Void Spirit, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+
+## 19. Sounds (2026-12-14)
+
+`assets.yml sounds:` maps a sound ID to the pack's event (`ascending:<id with _>`) and a vanilla fallback; code calls `Assets.play(...)` or `WorldFx.sound("<id>", ...)`. All are original, synthesised by `art/sounds/synth.py` (zither plucks, bells, gongs, thunder, qi swells, wooden taps; A minor pentatonic).
+
+| ID | Purpose | Kind | Status |
+|---|---|---|---|
+| `fx.breakthrough.rise` | fx breakthrough rise | sound (ogg) | delivered |
+| `fx.breakthrough.bell` | fx breakthrough bell | sound (ogg) | delivered |
+| `fx.tribulation.thunder` | fx tribulation thunder | sound (ogg) | delivered |
+| `fx.gong` | fx gong | sound (ogg) | delivered |
+| `technique.proc.small` | technique proc small | sound (ogg) | delivered |
+| `technique.proc.medium` | technique proc medium | sound (ogg) | delivered |
+| `technique.proc.large` | technique proc large | sound (ogg) | delivered |
+| `mutation.spark` | mutation spark | sound (ogg) | delivered |
+| `pet.hatch` | pet hatch | sound (ogg) | delivered |
+| `companion.evolve` | companion evolve | sound (ogg) | delivered |
+| `realm.stage` | realm stage | sound (ogg) | delivered |
+| `ui.click` | ui click | sound (ogg) | delivered |
+| `ui.open` | ui open | sound (ogg) | delivered |
+| `reward.jackpot` | reward jackpot | sound (ogg) | delivered |
