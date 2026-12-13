@@ -117,5 +117,11 @@ navigation, runes, Dao, mutations, bloodlines, companions, artefacts, constellat
 rune, the Celestial Fox, a mutation, a bloodline banner, the Eye of Heaven, a constellation). `ui.common.filler` keeps
 its glass pane.
 
+**Technique art (2026-12-14).** `art/assets/techniques.py`: all 84 `technique.*` assets. Animation props shown by the
+choreographies (Dragon's Descent head, body and tail; the Thunder Palm; the Wind Slash blade; Golden Lotus petal and
+core; a spirit wolf; plum blossom; jade bi; a Celestial-stage phoenix; the flying sword; Heaven's seal; the void core;
+the taiji; and an emblem prop for each tool technique) and menu icons: medallions in the school's colour (spiritual
+gold, pickaxe azure, hoe jade, rod teal) with the technique's emblem in front.
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

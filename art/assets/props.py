@@ -40,6 +40,8 @@ class Sub:
     """The builder's primitives, moved by `offset` and scaled by `scale` (rotations unchanged)."""
 
     def __init__(self, t, offset=(0, 0, 0), scale=1.0):
+        if isinstance(t, Sub):      # nested: compose with the parent's placement
+            offset, scale, t = t.p(offset), t.s * scale, t.t
         self.t, self.o, self.s = t, offset, scale
         self.tool = t.tool
 

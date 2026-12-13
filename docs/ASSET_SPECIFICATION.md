@@ -128,18 +128,18 @@ Preview any of them: `/showroom technique play <id>` (7 blocks ahead) or `/showr
 
 | ID | Purpose | Format / size | Placeholder | Status |
 |---|---|---|---|---|
-| `technique.qi_gathering.icon` | Qi Gathering icon (frequent small proc: jade qi drawn into the cultivator) | item icon | LIME_DYE | placeholder |
-| `technique.thunder_palm.icon` | Thunder Palm icon (blast) | item icon | LIGHTNING_ROD | placeholder |
-| `technique.thunder_palm.palm` | The spirit palm that charges above the block and slams down | item model, flat (shown lying face-down), origin at the palm centre, scaled 0 → 1.4 → 1.8 blocks; glowing gold/white with electric detail; emissive | GLOWSTONE_DUST | placeholder |
-| `technique.wind_slash.icon` | Wind Slash icon (layer) | item icon | FEATHER | placeholder |
-| `technique.wind_slash.blade` | The crescent wind blade that sweeps across the layer | item model, a crescent ~3 blocks wide at scale 3.2; cutting edge towards +Z, flat side up; translucent pale jade/white | IRON_SWORD | placeholder |
-| `technique.golden_lotus.icon` | Golden Lotus icon (jackpot) | item icon | SUNFLOWER | placeholder |
-| `technique.golden_lotus.petal` | One of eight lotus petals (block display: a plate 0.55 × 1.3 × 0.06 blocks, hinged at its base) | block model or block texture used on all faces; gold, petal-shaped alpha if possible | GOLD_BLOCK | placeholder |
-| `technique.golden_lotus.core` | The radiant seed/core at the lotus centre (billboard, scale up to 1.5) | item icon/model, bright gold-white, emissive | GLOWSTONE | placeholder |
-| `technique.dragons_descent.icon` | Dragon's Descent icon (ultimate) | item icon | DRAGON_HEAD | placeholder |
-| `technique.dragons_descent.head` | The spirit dragon's head | item model, about 1.6 blocks at scale 1; origin at the skull centre, snout towards +Z; jade with gold horns; emissive eyes. Animated textures welcome | DRAGON_HEAD | placeholder |
-| `technique.dragons_descent.body` | A body segment (5–14 of them, scaled 1.25 → 0.5 head to tail) | item model about 1 block; front towards +Z, overlapping neighbours by ~30%; serpentine scales | EMERALD_BLOCK | placeholder |
-| `technique.dragons_descent.tail` | The tail tip | item model, front towards +Z, a fin or flame tip | EMERALD | placeholder |
+| `technique.qi_gathering.icon` | Qi Gathering icon (frequent small proc: jade qi drawn into the cultivator) | item icon | LIME_DYE | delivered |
+| `technique.thunder_palm.icon` | Thunder Palm icon (blast) | item icon | LIGHTNING_ROD | delivered |
+| `technique.thunder_palm.palm` | The spirit palm that charges above the block and slams down | item model, flat (shown lying face-down), origin at the palm centre, scaled 0 → 1.4 → 1.8 blocks; glowing gold/white with electric detail; emissive | GLOWSTONE_DUST | delivered |
+| `technique.wind_slash.icon` | Wind Slash icon (layer) | item icon | FEATHER | delivered |
+| `technique.wind_slash.blade` | The crescent wind blade that sweeps across the layer | item model, a crescent ~3 blocks wide at scale 3.2; cutting edge towards +Z, flat side up; translucent pale jade/white | IRON_SWORD | delivered |
+| `technique.golden_lotus.icon` | Golden Lotus icon (jackpot) | item icon | SUNFLOWER | delivered |
+| `technique.golden_lotus.petal` | One of eight lotus petals (block display: a plate 0.55 × 1.3 × 0.06 blocks, hinged at its base) | block model or block texture used on all faces; gold, petal-shaped alpha if possible | GOLD_BLOCK | delivered |
+| `technique.golden_lotus.core` | The radiant seed/core at the lotus centre (billboard, scale up to 1.5) | item icon/model, bright gold-white, emissive | GLOWSTONE | delivered |
+| `technique.dragons_descent.icon` | Dragon's Descent icon (ultimate) | item icon | DRAGON_HEAD | delivered |
+| `technique.dragons_descent.head` | The spirit dragon's head | item model, about 1.6 blocks at scale 1; origin at the skull centre, snout towards +Z; jade with gold horns; emissive eyes. Animated textures welcome | DRAGON_HEAD | delivered |
+| `technique.dragons_descent.body` | A body segment (5–14 of them, scaled 1.25 → 0.5 head to tail) | item model about 1 block; front towards +Z, overlapping neighbours by ~30%; serpentine scales | EMERALD_BLOCK | delivered |
+| `technique.dragons_descent.tail` | The tail tip | item model, front towards +Z, a fin or flame tip | EMERALD | delivered |
 
 Choreography summaries (ticks, 20 = 1 s):
 
@@ -252,26 +252,26 @@ re-sound or re-model any of them there without code (`/showroom technique play <
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `technique.phantom_step.icon` | Phantom Step icon | item icon | FEATHER | placeholder |
-| `technique.spirit_touch.icon` | Spirit Touch icon | item icon | LILY_OF_THE_VALLEY | placeholder |
-| `technique.moon_tide.icon` | Moon Tide icon | item icon | HEART_OF_THE_SEA | placeholder |
-| `technique.spirit_wolves.icon` | Spirit Wolves icon | item icon | BONE | placeholder |
-| `technique.spirit_wolves.wolf` | spirit wolf (item display, ~1.4 blocks at scale 1.4, facing +Z), runs from behind-left to the target | item model | WOLF_ARMOR | placeholder |
-| `technique.heavenly_storm.icon` | Heavenly Storm icon | item icon | TRIDENT | placeholder |
-| `technique.eternal_blossom.icon` | Eternal Blossom icon | item icon | PINK_PETALS | placeholder |
-| `technique.eternal_blossom.flower` | blossom that grows to 1.8 blocks over 16 ticks, then shrinks; may be animated | item model | PINK_TULIP | placeholder |
-| `technique.jade_fortune.icon` | Jade Fortune icon | item icon | EMERALD | placeholder |
-| `technique.jade_fortune.jade` | jade gem that rises and spins (billboard) | item model | EMERALD | placeholder |
-| `technique.phoenix_rebirth.icon` | Phoenix Rebirth icon | item icon | BLAZE_ROD | placeholder |
-| `technique.phoenix_rebirth.phoenix` | phoenix (billboard), rises 3 blocks scaling to 2.4, flames | item model | BLAZE_POWDER | placeholder |
-| `technique.sword_formation.icon` | Sword Formation icon | item icon | IRON_SWORD | placeholder |
-| `technique.sword_formation.sword` | one sword of the formation, spins 540° at 4 blocks up then plunges; a ring of many swords is welcome in one model | item model | IRON_SWORD | placeholder |
-| `technique.heavens_judgment.icon` | Heavens Judgment icon | item icon | LIGHTNING_ROD | placeholder |
-| `technique.heavens_judgment.seal` | heaven seal 9 blocks above (billboard, scale 3) from which judgment strikes | item model | SUNFLOWER | placeholder |
-| `technique.void_devourer.icon` | Void Devourer icon | item icon | ENDER_EYE | placeholder |
-| `technique.void_devourer.core` | the void core (billboard, scale 1.8), dark with a purple rim | item model | ENDER_EYE | placeholder |
-| `technique.creation_destruction.icon` | Creation Destruction icon | item icon | END_CRYSTAL | placeholder |
-| `technique.creation_destruction.taiji` | yin-yang disc (scale 2, spins 720°) | item model | QUARTZ_BLOCK | placeholder |
+| `technique.phantom_step.icon` | Phantom Step icon | item icon | FEATHER | delivered |
+| `technique.spirit_touch.icon` | Spirit Touch icon | item icon | LILY_OF_THE_VALLEY | delivered |
+| `technique.moon_tide.icon` | Moon Tide icon | item icon | HEART_OF_THE_SEA | delivered |
+| `technique.spirit_wolves.icon` | Spirit Wolves icon | item icon | BONE | delivered |
+| `technique.spirit_wolves.wolf` | spirit wolf (item display, ~1.4 blocks at scale 1.4, facing +Z), runs from behind-left to the target | item model | WOLF_ARMOR | delivered |
+| `technique.heavenly_storm.icon` | Heavenly Storm icon | item icon | TRIDENT | delivered |
+| `technique.eternal_blossom.icon` | Eternal Blossom icon | item icon | PINK_PETALS | delivered |
+| `technique.eternal_blossom.flower` | blossom that grows to 1.8 blocks over 16 ticks, then shrinks; may be animated | item model | PINK_TULIP | delivered |
+| `technique.jade_fortune.icon` | Jade Fortune icon | item icon | EMERALD | delivered |
+| `technique.jade_fortune.jade` | jade gem that rises and spins (billboard) | item model | EMERALD | delivered |
+| `technique.phoenix_rebirth.icon` | Phoenix Rebirth icon | item icon | BLAZE_ROD | delivered |
+| `technique.phoenix_rebirth.phoenix` | phoenix (billboard), rises 3 blocks scaling to 2.4, flames | item model | BLAZE_POWDER | delivered |
+| `technique.sword_formation.icon` | Sword Formation icon | item icon | IRON_SWORD | delivered |
+| `technique.sword_formation.sword` | one sword of the formation, spins 540° at 4 blocks up then plunges; a ring of many swords is welcome in one model | item model | IRON_SWORD | delivered |
+| `technique.heavens_judgment.icon` | Heavens Judgment icon | item icon | LIGHTNING_ROD | delivered |
+| `technique.heavens_judgment.seal` | heaven seal 9 blocks above (billboard, scale 3) from which judgment strikes | item model | SUNFLOWER | delivered |
+| `technique.void_devourer.icon` | Void Devourer icon | item icon | ENDER_EYE | delivered |
+| `technique.void_devourer.core` | the void core (billboard, scale 1.8), dark with a purple rim | item model | ENDER_EYE | delivered |
+| `technique.creation_destruction.icon` | Creation Destruction icon | item icon | END_CRYSTAL | delivered |
+| `technique.creation_destruction.taiji` | yin-yang disc (scale 2, spins 720°) | item model | QUARTZ_BLOCK | delivered |
 
 ## 9. Generator Mutations
 
@@ -423,58 +423,58 @@ Attunement, Still Water) never proc, so they have no technique.
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `technique.wisdom_sprout.icon` | Prospector icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
-| `technique.wisdom_sprout.core` | Prospector: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
-| `technique.pickaxe_common_keys.icon` | Key Finder icon (/techniques) | item icon | TRIPWIRE_HOOK | placeholder |
-| `technique.pickaxe_common_keys.core` | Key Finder: rises and spins above the strike (billboard) | item model | TRIPWIRE_HOOK | placeholder |
-| `technique.credit_finder.icon` | Credit Finder icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
-| `technique.credit_finder.core` | Credit Finder: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
-| `technique.overcharge.icon` | Overcharge icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
-| `technique.overcharge.core` | Overcharge: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
-| `technique.chain_reaction.icon` | Chain Reaction icon (/techniques) | item icon | TNT_MINECART | placeholder |
-| `technique.chain_reaction.core` | Chain Reaction: shown at the last blast of the chain | item model | TNT | placeholder |
-| `technique.echo.icon` | Echo icon (/techniques) | item icon | ECHO_SHARD | placeholder |
-| `technique.echo.core` | Echo: echo shard shown with the second ring | item model | ECHO_SHARD | placeholder |
-| `technique.treasure_hunter.icon` | Treasure Hunter icon (/techniques) | item icon | CHEST | placeholder |
-| `technique.treasure_hunter.core` | Treasure Hunter: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
-| `technique.token_seedling.icon` | Token Seedling icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
-| `technique.token_seedling.core` | Token Seedling: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
-| `technique.sweep.icon` | Sweep icon (/techniques) | item icon | STICKY_PISTON | placeholder |
-| `technique.sweep.core` | Sweep: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | placeholder |
-| `technique.hoe_common_keys.icon` | Spirit Bond icon (/techniques) | item icon | LEAD | placeholder |
-| `technique.hoe_common_keys.core` | Spirit Bond: bond charm that rises and spins (billboard) | item model | LEAD | placeholder |
-| `technique.fertilizer.icon` | Fertilizer icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
-| `technique.fertilizer.core` | Fertilizer: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
-| `technique.credit_seed.icon` | Verdant Pulse icon (/techniques) | item icon | MOSS_BLOCK | placeholder |
-| `technique.credit_seed.core` | Verdant Pulse: small block at the strike while the pulse rings spread | item model | MOSS_BLOCK | placeholder |
-| `technique.harvest_moon.icon` | Blood Moon icon (/techniques) | item icon | END_CRYSTAL | placeholder |
-| `technique.harvest_moon.core` | Blood Moon: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
-| `technique.golden_harvest.icon` | Golden Harvest icon (/techniques) | item icon | GOLD_BLOCK | placeholder |
-| `technique.golden_harvest.core` | Golden Harvest: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | placeholder |
-| `technique.seed_pouch.icon` | Seed Pouch icon (/techniques) | item icon | CHEST | placeholder |
-| `technique.seed_pouch.core` | Seed Pouch: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
-| `technique.combine_harvester.icon` | Combine Harvester icon (/techniques) | item icon | STICKY_PISTON | placeholder |
-| `technique.combine_harvester.core` | Combine Harvester: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | placeholder |
-| `technique.demeters_gift.icon` | Harvest Festival icon (/techniques) | item icon | END_CRYSTAL | placeholder |
-| `technique.demeters_gift.core` | Harvest Festival: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
-| `technique.ruby_greed.icon` | Pearl Greed icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
-| `technique.ruby_greed.core` | Pearl Greed: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
-| `technique.double_hook.icon` | Double Hook icon (/techniques) | item icon | COD_BUCKET | placeholder |
-| `technique.double_hook.core` | Double Hook: fish that leaps out of the water (billboard) | item model | COD | placeholder |
-| `technique.credit_pearl.icon` | Spirit Catalyst icon (/techniques) | item icon | BREWING_STAND | placeholder |
-| `technique.credit_pearl.core` | Spirit Catalyst: catalyst core inside the spiral (billboard) | item model | DRAGON_BREATH | placeholder |
-| `technique.feeding_frenzy.icon` | Feeding Frenzy icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
-| `technique.feeding_frenzy.core` | Feeding Frenzy: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
-| `technique.net_cast.icon` | Net Cast icon (/techniques) | item icon | TNT_MINECART | placeholder |
-| `technique.net_cast.core` | Net Cast: shown at the last blast of the chain | item model | TNT | placeholder |
-| `technique.sunken_chest.icon` | Sunken Chest icon (/techniques) | item icon | CHEST | placeholder |
-| `technique.sunken_chest.core` | Sunken Chest: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
-| `technique.pirates_booty.icon` | Pirate's Booty icon (/techniques) | item icon | GOLD_BLOCK | placeholder |
-| `technique.pirates_booty.core` | Pirate's Booty: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | placeholder |
-| `technique.siren_song.icon` | Siren's Charm icon (/techniques) | item icon | NAUTILUS_SHELL | placeholder |
-| `technique.siren_song.core` | Siren's Charm: charm shell inside the ring (billboard) | item model | NAUTILUS_SHELL | placeholder |
-| `technique.leviathans_call.icon` | Leviathan's Call icon (/techniques) | item icon | END_CRYSTAL | placeholder |
-| `technique.leviathans_call.core` | Leviathan's Call: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
+| `technique.wisdom_sprout.icon` | Prospector icon (/techniques) | item icon | AMETHYST_SHARD | delivered |
+| `technique.wisdom_sprout.core` | Prospector: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | delivered |
+| `technique.pickaxe_common_keys.icon` | Key Finder icon (/techniques) | item icon | TRIPWIRE_HOOK | delivered |
+| `technique.pickaxe_common_keys.core` | Key Finder: rises and spins above the strike (billboard) | item model | TRIPWIRE_HOOK | delivered |
+| `technique.credit_finder.icon` | Credit Finder icon (/techniques) | item icon | AMETHYST_SHARD | delivered |
+| `technique.credit_finder.core` | Credit Finder: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | delivered |
+| `technique.overcharge.icon` | Overcharge icon (/techniques) | item icon | GLOWSTONE_DUST | delivered |
+| `technique.overcharge.core` | Overcharge: aura model (not used: particles only) | item model | GLOWSTONE | delivered |
+| `technique.chain_reaction.icon` | Chain Reaction icon (/techniques) | item icon | TNT_MINECART | delivered |
+| `technique.chain_reaction.core` | Chain Reaction: shown at the last blast of the chain | item model | TNT | delivered |
+| `technique.echo.icon` | Echo icon (/techniques) | item icon | ECHO_SHARD | delivered |
+| `technique.echo.core` | Echo: echo shard shown with the second ring | item model | ECHO_SHARD | delivered |
+| `technique.treasure_hunter.icon` | Treasure Hunter icon (/techniques) | item icon | CHEST | delivered |
+| `technique.treasure_hunter.core` | Treasure Hunter: rises and spins above the strike (billboard) | item model | CHEST | delivered |
+| `technique.token_seedling.icon` | Token Seedling icon (/techniques) | item icon | AMETHYST_SHARD | delivered |
+| `technique.token_seedling.core` | Token Seedling: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | delivered |
+| `technique.sweep.icon` | Sweep icon (/techniques) | item icon | STICKY_PISTON | delivered |
+| `technique.sweep.core` | Sweep: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | delivered |
+| `technique.hoe_common_keys.icon` | Spirit Bond icon (/techniques) | item icon | LEAD | delivered |
+| `technique.hoe_common_keys.core` | Spirit Bond: bond charm that rises and spins (billboard) | item model | LEAD | delivered |
+| `technique.fertilizer.icon` | Fertilizer icon (/techniques) | item icon | GLOWSTONE_DUST | delivered |
+| `technique.fertilizer.core` | Fertilizer: aura model (not used: particles only) | item model | GLOWSTONE | delivered |
+| `technique.credit_seed.icon` | Verdant Pulse icon (/techniques) | item icon | MOSS_BLOCK | delivered |
+| `technique.credit_seed.core` | Verdant Pulse: small block at the strike while the pulse rings spread | item model | MOSS_BLOCK | delivered |
+| `technique.harvest_moon.icon` | Blood Moon icon (/techniques) | item icon | END_CRYSTAL | delivered |
+| `technique.harvest_moon.core` | Blood Moon: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | delivered |
+| `technique.golden_harvest.icon` | Golden Harvest icon (/techniques) | item icon | GOLD_BLOCK | delivered |
+| `technique.golden_harvest.core` | Golden Harvest: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | delivered |
+| `technique.seed_pouch.icon` | Seed Pouch icon (/techniques) | item icon | CHEST | delivered |
+| `technique.seed_pouch.core` | Seed Pouch: rises and spins above the strike (billboard) | item model | CHEST | delivered |
+| `technique.combine_harvester.icon` | Combine Harvester icon (/techniques) | item icon | STICKY_PISTON | delivered |
+| `technique.combine_harvester.core` | Combine Harvester: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | delivered |
+| `technique.demeters_gift.icon` | Harvest Festival icon (/techniques) | item icon | END_CRYSTAL | delivered |
+| `technique.demeters_gift.core` | Harvest Festival: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | delivered |
+| `technique.ruby_greed.icon` | Pearl Greed icon (/techniques) | item icon | AMETHYST_SHARD | delivered |
+| `technique.ruby_greed.core` | Pearl Greed: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | delivered |
+| `technique.double_hook.icon` | Double Hook icon (/techniques) | item icon | COD_BUCKET | delivered |
+| `technique.double_hook.core` | Double Hook: fish that leaps out of the water (billboard) | item model | COD | delivered |
+| `technique.credit_pearl.icon` | Spirit Catalyst icon (/techniques) | item icon | BREWING_STAND | delivered |
+| `technique.credit_pearl.core` | Spirit Catalyst: catalyst core inside the spiral (billboard) | item model | DRAGON_BREATH | delivered |
+| `technique.feeding_frenzy.icon` | Feeding Frenzy icon (/techniques) | item icon | GLOWSTONE_DUST | delivered |
+| `technique.feeding_frenzy.core` | Feeding Frenzy: aura model (not used: particles only) | item model | GLOWSTONE | delivered |
+| `technique.net_cast.icon` | Net Cast icon (/techniques) | item icon | TNT_MINECART | delivered |
+| `technique.net_cast.core` | Net Cast: shown at the last blast of the chain | item model | TNT | delivered |
+| `technique.sunken_chest.icon` | Sunken Chest icon (/techniques) | item icon | CHEST | delivered |
+| `technique.sunken_chest.core` | Sunken Chest: rises and spins above the strike (billboard) | item model | CHEST | delivered |
+| `technique.pirates_booty.icon` | Pirate's Booty icon (/techniques) | item icon | GOLD_BLOCK | delivered |
+| `technique.pirates_booty.core` | Pirate's Booty: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | delivered |
+| `technique.siren_song.icon` | Siren's Charm icon (/techniques) | item icon | NAUTILUS_SHELL | delivered |
+| `technique.siren_song.core` | Siren's Charm: charm shell inside the ring (billboard) | item model | NAUTILUS_SHELL | delivered |
+| `technique.leviathans_call.icon` | Leviathan's Call icon (/techniques) | item icon | END_CRYSTAL | delivered |
+| `technique.leviathans_call.core` | Leviathan's Call: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | delivered |
 
 ## 15. Cultivation rename (2026-12-13): inherited art that now has new names
 
