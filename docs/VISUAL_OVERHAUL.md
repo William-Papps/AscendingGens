@@ -123,5 +123,11 @@ core; a spirit wolf; plum blossom; jade bi; a Celestial-stage phoenix; the flyin
 the taiji; and an emblem prop for each tool technique) and menu icons: medallions in the school's colour (spiritual
 gold, pickaxe azure, hoe jade, rod teal) with the technique's emblem in front.
 
+**Buttons, perks, selector tiles (2026-12-14).** `icons.py buttons perks`: 95 pet, ring, perk-roll, settings,
+milestone and Domain-top buttons, 6 ability badges and 46 perk cards. `art/assets/zones.py`: the 363 mine, farm and
+pond selector tiles (stone with crystal veins, crops with their produce, catches on a lotus pad; selected adds a gold
+ring, locked turns grey with a padlock). Interface chrome drawn for the textured menu backgrounds (slot frames,
+roulette lights, pity meter, tier pips, placement numbers) waits for the interface redesign.
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.
