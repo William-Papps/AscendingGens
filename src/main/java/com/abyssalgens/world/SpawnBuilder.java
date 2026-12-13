@@ -43,6 +43,8 @@ public final class SpawnBuilder {
     private static final int EDGE = 200;                 // everything in -200..200 is rebuilt/cleared
     private static final int CEILING = 200, CEILING_HALF = 170;
     private static final int PORTAL_X = 0, PORTAL_Z = 30;
+    /** AscendingGens: the sect hall (north-east) and the bell tower (north-west), clear of the paths and pads. */
+    private static final int HALL_X = 56, HALL_Z = -52, TOWER_X = -52, TOWER_Z = -48;
     /** 14B: warp pads at spawn that send you to the Mine, Farm and Lake zones. */
     public static final int MINE_PAD_X = 0, MINE_PAD_Z = -60, FARM_PAD_X = 40, FARM_PAD_Z = 0, LAKE_PAD_X = -40, LAKE_PAD_Z = 0;
 
@@ -585,6 +587,79 @@ public final class SpawnBuilder {
         if (z == DOCK_Z1 && x == LX) set(x, FLOOR + 1, z, Material.LANTERN);
     }
 
+    /** The sect hall: a raised stone terrace with steps, red-pillared white walls and a double-eaved tiled roof. */
+    private void sectHall(int cx, int cz) {
+        int hx = 7, hz = 5, wall = 6;
+        for (int dx = -hx - 4; dx <= hx + 4; dx++) for (int dz = -hz - 4; dz <= hz + 4; dz++) {
+            for (int y = FLOOR + 1; y <= FLOOR + 22; y++) set(cx + dx, y, cz + dz, Material.AIR);
+            boolean terrace = Math.abs(dx) <= hx + 2 && Math.abs(dz) <= hz + 2;
+            set(cx + dx, FLOOR, cz + dz, terrace ? Material.STONE_BRICKS : Material.GRASS_BLOCK);
+            if (terrace) {
+                set(cx + dx, FLOOR + 1, cz + dz, Material.STONE_BRICKS);
+                set(cx + dx, FLOOR + 2, cz + dz, Math.abs(dx) == hx + 2 || Math.abs(dz) == hz + 2
+                        ? Material.POLISHED_ANDESITE : Material.SMOOTH_STONE);
+            }
+        }
+        for (int dx = -2; dx <= 2; dx++) {                       // steps down to the plaza side (south, +z)
+            set(cx + dx, FLOOR + 2, cz + hz + 3, Material.STONE_BRICK_SLAB);
+            set(cx + dx, FLOOR + 1, cz + hz + 3, Material.STONE_BRICKS);
+            set(cx + dx, FLOOR + 1, cz + hz + 4, Material.STONE_BRICK_SLAB);
+        }
+        int fl = FLOOR + 2;
+        for (int dx = -hx; dx <= hx; dx++) for (int dz = -hz; dz <= hz; dz++) {
+            boolean ex = Math.abs(dx) == hx, ez = Math.abs(dz) == hz;
+            if (!ex && !ez) { set(cx + dx, fl, cz + dz, Material.DARK_OAK_PLANKS); continue; }
+            for (int y = 1; y <= wall; y++) {
+                boolean door = dz == hz && Math.abs(dx) <= 1 && y <= 4;
+                if (door) continue;
+                boolean pillar = (ex && ez) || (ez && Math.abs(dx) % 3 == 1) || (ex && Math.abs(dz) % 3 == 1);
+                Material m = y == wall ? Material.STRIPPED_DARK_OAK_LOG : pillar ? Material.STRIPPED_MANGROVE_LOG
+                        : (y >= 3 && y <= 4) ? Material.SPRUCE_TRAPDOOR : Material.WHITE_TERRACOTTA;
+                set(cx + dx, fl + y, cz + dz, m);
+            }
+        }
+        // the name board over the door and lanterns either side
+        for (int dx = -2; dx <= 2; dx++) set(cx + dx, fl + 5, cz + hz + 1, Material.GOLD_BLOCK);
+        set(cx - 3, fl + 3, cz + hz + 1, Material.LANTERN);
+        set(cx + 3, fl + 3, cz + hz + 1, Material.LANTERN);
+        // inside: an altar with incense
+        set(cx, fl + 1, cz - hz + 2, Material.POLISHED_BLACKSTONE_BRICKS);
+        set(cx, fl + 2, cz - hz + 2, Material.CANDLE);
+        hipRoof(cx, cz, fl + wall + 1, hx + 2, hz + 2, Material.DEEPSLATE_TILES);   // lower eaves
+        for (int dx = -hx + 2; dx <= hx - 2; dx++) for (int dz = -hz + 2; dz <= hz - 2; dz++)
+            for (int y = fl + wall + 2; y <= fl + wall + 4; y++)
+                if (Math.abs(dx) == hx - 2 || Math.abs(dz) == hz - 2) set(cx + dx, y, cz + dz, Material.STRIPPED_MANGROVE_LOG);
+        hipRoof(cx, cz, fl + wall + 5, hx, hz - 1, Material.DEEPSLATE_TILES);       // upper eaves
+    }
+
+    /** A bell tower: a stone base, an open red-pillared belfry with a bronze bell, and a tiled roof. */
+    private void bellTower(int cx, int cz) {
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            for (int y = FLOOR + 1; y <= FLOOR + 22; y++) set(cx + dx, y, cz + dz, Material.AIR);
+            set(cx + dx, FLOOR, cz + dz, Math.abs(dx) <= 3 && Math.abs(dz) <= 3 ? Material.STONE_BRICKS : Material.GRASS_BLOCK);
+        }
+        for (int y = 1; y <= 8; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (Math.abs(dx) != 2 && Math.abs(dz) != 2) continue;
+            boolean door = dz == 2 && dx == 0 && y <= 2;
+            set(cx + dx, FLOOR + y, cz + dz, door ? Material.AIR
+                    : pick(cx + dx, FLOOR + y, cz + dz, Material.STONE_BRICKS, 70, Material.MOSSY_STONE_BRICKS, 20, Material.CRACKED_STONE_BRICKS, 10));
+        }
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) set(cx + dx, FLOOR + 9, cz + dz, Material.SPRUCE_PLANKS);
+        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2)
+            for (int y = 10; y <= 13; y++) set(cx + sx * 2, FLOOR + y, cz + sz * 2, Material.STRIPPED_MANGROVE_LOG);
+        for (int d = -1; d <= 1; d++) {
+            set(cx + d, FLOOR + 10, cz - 2, Material.SPRUCE_FENCE);
+            set(cx + d, FLOOR + 10, cz + 2, Material.SPRUCE_FENCE);
+            set(cx - 2, FLOOR + 10, cz + d, Material.SPRUCE_FENCE);
+            set(cx + 2, FLOOR + 10, cz + d, Material.SPRUCE_FENCE);
+        }
+        set(cx, FLOOR + 13, cz, Material.DARK_OAK_PLANKS);
+        org.bukkit.block.data.type.Bell bell = (org.bukkit.block.data.type.Bell) Material.BELL.createBlockData();
+        bell.setAttachment(org.bukkit.block.data.type.Bell.Attachment.CEILING);
+        data(cx, FLOOR + 12, cz, bell);
+        hipRoof(cx, cz, FLOOR + 14, 4, 4, Material.DEEPSLATE_TILES);
+    }
+
     /** A roofed pavilion on the water at the end of the dock: four red posts, railings, a tiled roof, a lantern. */
     private void pavilion(int cx, int cz) {
         for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
@@ -685,6 +760,8 @@ public final class SpawnBuilder {
         if (inLakeZone(x, z)) return Math.hypot(x - LX, z - LZ) < lakeEdge(x, z) + 8
                 || Math.hypot(x - LPX, z - LPZ) < 12 || (Math.abs(x - LPX) <= 3 && z > LPZ);
         if (x * x + z * z < 14 * 14) return true;
+        if (Math.abs(x - HALL_X) <= 12 && Math.abs(z - HALL_Z) <= 10) return true;      // the sect hall
+        if (Math.abs(x - TOWER_X) <= 6 && Math.abs(z - TOWER_Z) <= 6) return true;     // the bell tower
         if (Math.abs(x - PORTAL_X) <= 6 && z >= PORTAL_Z - 6 && z <= PORTAL_Z + 7) return true;
         if (Math.abs(x - MINE_PAD_X) <= 6 && Math.abs(z - MINE_PAD_Z) <= 6) return true;
         if (Math.abs(x - FARM_PAD_X) <= 6 && Math.abs(z - FARM_PAD_Z) <= 6) return true;
@@ -701,6 +778,10 @@ public final class SpawnBuilder {
         task.cancel();
         Random rng = new Random(424242L);
         List<int[]> used = new ArrayList<>();
+
+        // the sect hall and the bell tower
+        jobs.add(() -> sectHall(HALL_X, HALL_Z));
+        jobs.add(() -> bellTower(TOWER_X, TOWER_Z));
 
         // the pavilion at the end of the lake dock
         jobs.add(() -> pavilion(LX, DOCK_Z1));
