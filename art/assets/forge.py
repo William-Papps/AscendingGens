@@ -254,7 +254,207 @@ def mutation(key):
     return fn
 
 
+# ====================================================================== constellations (star maps)
+STAR = G("star", "FFFFFF", "FFFDE8", "FFF3B8", "F5D97A", "C9A646")
+CONSTELLATIONS = {
+    "fortune": [(-3, 2), (-1, 3.4), (1.4, 2.6), (3, 0.6), (1.2, -1.6), (-1.6, -1.2)],
+    "creation": [(-3.2, -2), (-1.6, 0), (0, 2.8), (1.6, 0), (3.2, -2), (0, -0.8)],
+    "destruction": [(-3, 3), (-1, 1), (1, -1), (3, -3), (1.4, 2.4), (-1.4, -2.4)],
+    "fate": [(0, 3.4), (2.6, 1.4), (2.0, -2.0), (-2.0, -2.0), (-2.6, 1.4), (0, 0)],
+    "spirit": [(-2.8, -2.8), (-2.2, 0.4), (-0.4, 2.6), (1.8, 1.8), (2.8, -0.6), (0.8, -2.6)],
+    "eternity": [(-3.4, 0), (-1.6, 1.8), (0, 0), (1.6, -1.8), (3.4, 0), (1.6, 1.8), (-1.6, -1.8)],
+    "divinity": [(0, 3.6), (0, 1.2), (-2.6, 0.4), (2.6, 0.4), (0, -1.4), (-1.6, -3.2), (1.6, -3.2)],
+}
+
+
+def constellation(key):
+    def fn(t):
+        pts = CONSTELLATIONS[key]
+        t.disc(t.tool, (0, 0, 0.3), 5.8, 0.6, NIGHT, "sky_disc", steps=3)
+        t.crescent(t.tool, (0, 0, 0), 6.1, 0.55, 0.8, SILVER, "sky_rim", start=0, end=360, segs=12)
+        for k, (x, y) in enumerate(pts):
+            for r in (0, 90):
+                t.add(t.tool, (x - 0.7, y - 0.16, -0.25), (x + 0.7, y + 0.16, -0.05), STAR, "star", rot=(0, 0, r + 45 * (k % 2)),
+                      origin=(x, y, -0.15), emissive=True, name=f"star_{k}_{r}")
+            if k:
+                x0, y0 = pts[k - 1]
+                ln, a = math.hypot(x - x0, y - y0), math.degrees(math.atan2(y - y0, x - x0))
+                t.add(t.tool, ((x + x0) / 2 - ln / 2, (y + y0) / 2 - 0.08, -0.08), ((x + x0) / 2 + ln / 2, (y + y0) / 2 + 0.08, 0.0),
+                      SILVER, "line", rot=(0, 0, a), origin=((x + x0) / 2, (y + y0) / 2, -0.04), name=f"line_{k}")
+        return t.twinkle([STAR], 0.6)
+    return fn
+
+
+# ====================================================================== Dao (elemental discs)
+DAO = {"earth": ("earth", STONE, (230, 170, 80, 255)), "life": ("life", JADE, (140, 235, 120, 255)),
+       "fortune": ("fortune", GOLD, (255, 230, 120, 255)), "fate": ("celestial", NIGHT, (160, 200, 255, 255)),
+       "creation": ("qi", WHITE_JADE, (110, 230, 210, 255)), "destruction": ("spirit", M("ember", "FFB08A", "F27A4E",
+                                                                                          "D2502E", "A0361E", "641E10"),
+                                                                       (255, 150, 90, 255))}
+
+
+def dao(key):
+    def fn(t):
+        glyph, mat, ink = DAO[key]
+        t.disc(t.tool, (0, 0, 0), 5.6, 1.2, mat, "dao_disc", steps=3, detail="engrave")
+        t.crescent(t.tool, (0, 0, 0), 5.9, 0.6, 1.5, GOLD, "dao_rim", start=0, end=360, segs=12)
+        inlay = G(f"dao_inlay_{key}", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF")
+        t.add(t.tool, (-3.2, -3.2, -0.75), (3.2, 3.2, -0.6), inlay, "inlay", emissive=True,
+              hide=("east", "west", "up", "down", "south"), uv_scale=3.0)
+        paint_glyph(t, "inlay", GLYPHS[glyph], ink)
+        for k in range(4):
+            a = 45 + 90 * k
+            t.gem(t.tool, (5.0 * math.cos(math.radians(a)), 5.0 * math.sin(math.radians(a)), -0.7), 0.8, GOLD,
+                  "dao_stud", emissive=False, name=f"dao_stud_{k}")
+        return t.pulse([inlay], 0.3)
+    return fn
+
+
+# ====================================================================== bloodlines (banners)
+BLOODLINES = {"azure_dragon": ("4A90D9", "celestial"), "golden_phoenix": ("F2B533", "spirit"),
+              "heavenly_tiger": ("E8782E", "earth"), "ancient_tortoise": ("3FA36A", "life"),
+              "void_serpent": ("7A4FC4", "qi"), "celestial_emperor": ("F4F1E8", "fortune")}
+
+
+def shade(hexs, f):
+    r, g, b = int(hexs[0:2], 16), int(hexs[2:4], 16), int(hexs[4:6], 16)
+    return "%02X%02X%02X" % tuple(max(0, min(255, int(c * f))) for c in (r, g, b))
+
+
+def bloodline(key):
+    def fn(t):
+        col, glyph = BLOODLINES[key]
+        cloth = M(f"banner_{key}", shade(col, 1.35), shade(col, 1.15), col, shade(col, 0.75), shade(col, 0.5))
+        t.add(t.tool, (-0.4, -8.0, -0.4), (0.4, 8.0, 0.4), GOLD, "pole")
+        t.add(t.tool, (-4.6, 6.2, -0.35), (4.6, 7.0, 0.35), GOLD, "crossbar")
+        for x in (-4.9, 4.9):
+            t.gem(t.tool, (x, 6.6, 0), 0.8, GOLD, "bar_end", emissive=False, name=f"bar_end_{x:+.0f}")
+        t.add(t.tool, (-4.2, -4.4, -0.25), (4.2, 6.2, 0.05), cloth, "banner", detail="fringe")
+        for k, x in enumerate((-2.8, 0, 2.8)):
+            t.add(t.tool, (x - 1.0, -6.0, -0.2), (x + 1.0, -4.2, 0.0), cloth, "banner_tail", rot=(0, 0, 45),
+                  origin=(x, -4.4, -0.1), name=f"banner_tail_{k}")
+        inlay = G(f"bl_inlay_{key}", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF")
+        t.add(t.tool, (-2.6, -1.6, -0.4), (2.6, 3.6, -0.25), inlay, "emblem", emissive=True,
+              hide=("east", "west", "up", "down", "south"), uv_scale=3.0)
+        paint_glyph(t, "emblem", GLYPHS[glyph], (40, 34, 30, 255))
+        t.gem(t.tool, (0, 8.6, 0), 1.2, GOLD, "pole_finial", rot=(45, 45, 0), emissive=False)
+    return fn
+
+
+# ====================================================================== divine artefacts
+ARTE_GLOW = G("artefact_glow", "FFFFFF", "FFF6DC", "FFE6A6", "F2C668", "C08F34")
+SOUL = G("soul_glow", "F0FFFF", "C8F4FF", "94DCF5", "5EB4E0", "2F80B8")
+VOIDG = G("void_glow", "E6FFFB", "A8F7EC", "5FE3D2", "2FB9AA", "16857A")
+SAND = G("sand_glow", "FFFBE6", "FFEFAE", "FCD86B", "E5B23E", "B07F1C")
+
+
+def hourglass(t):
+    for y, sc in ((6.4, 1.0), (-6.4, 1.0)):
+        t.disc(t.tool, (0, y, 0), 4.0, 1.0, GOLD, "hg_cap", steps=3, facing="y", detail="engrave", name=f"hg_cap_{y:+.0f}")
+    for k in range(4):
+        a = 45 + 90 * k
+        t.add(t.tool, (3.0 * math.cos(math.radians(a)) - 0.35, -6.0, 3.0 * math.sin(math.radians(a)) - 0.35),
+              (3.0 * math.cos(math.radians(a)) + 0.35, 6.0, 3.0 * math.sin(math.radians(a)) + 0.35), GOLD, "hg_post",
+              name=f"hg_post_{k}")
+    glass = M("glass", "FFFFFF", "EEF6FF", "D8E8F8", "B8CCE4", "8AA0BC")
+    t.cylinder(t.tool, (0, 3.0, 0), 2.4, 5.0, glass, "hg_glass_top", axis="y", steps=3)
+    t.cylinder(t.tool, (0, -3.0, 0), 2.4, 5.0, glass, "hg_glass_bottom", axis="y", steps=3)
+    t.cylinder(t.tool, (0, -4.4, 0), 2.0, 2.2, SAND, "hg_sand", axis="y", steps=3, emissive=True)
+    t.add(t.tool, (-0.2, -3.4, -0.2), (0.2, 1.4, 0.2), SAND, "hg_stream", emissive=True)
+    return t.pulse([SAND], 0.4)
+
+
+def emperors_seal(t):
+    jade = M("seal_jade", "C4F5DE", "86DDB8", "52BE92", "36926E", "1E5F47")
+    t.add(t.tool, (-4.6, -6.0, -4.6), (4.6, 0.6, 4.6), jade, "seal_block", detail="engrave", trim=GOLD)
+    t.add(t.tool, (-5.0, -6.6, -5.0), (5.0, -5.6, 5.0), GOLD, "seal_base")
+    # a crouching beast knob: body, head, mane, tail
+    t.add(t.tool, (-2.6, 0.6, -1.6), (2.6, 3.4, 2.4), GOLD, "knob_body", detail="scales")
+    t.add(t.tool, (-1.6, 2.2, -3.6), (1.6, 5.2, -0.8), GOLD, "knob_head", detail="scales")
+    t.add(t.tool, (-1.0, 2.6, -4.6), (1.0, 4.0, -3.4), GOLD, "knob_snout")
+    for x in (-1.2, 1.2):
+        t.add(t.tool, (x - 0.35, 5.0, -2.6), (x + 0.35, 6.6, -1.6), GOLD, "knob_horn", rot=(-20, 0, 0),
+              origin=(x, 5.0, -2.1), name=f"knob_horn_{x:+.0f}")
+        t.gem(t.tool, (x * 0.8, 4.4, -3.65), 0.5, ARTE_GLOW, "knob_eye", name=f"knob_eye_{x:+.0f}")
+    t.add(t.tool, (-0.5, 1.4, 2.2), (0.5, 4.6, 3.2), GOLD, "knob_tail", rot=(-30, 0, 0), origin=(0, 1.4, 2.7))
+    return t.pulse([ARTE_GLOW], 0.4)
+
+
+def mirror_of_souls(t):
+    t.disc(t.tool, (0, 1.0, 0), 5.4, 1.0, SILVER, "mirror_frame", steps=3, detail="engrave")
+    t.disc(t.tool, (0, 1.0, -0.6), 4.4, 0.3, SOUL, "mirror_face", steps=3, emissive=True)
+    t.add(t.tool, (-0.9, -7.6, -0.6), (0.9, -3.6, 0.6), SILVER, "mirror_handle", detail="engrave")
+    t.add(t.tool, (-1.4, -4.4, -0.8), (1.4, -3.6, 0.8), GOLD, "mirror_collar")
+    for k in range(6):
+        a = 60 * k
+        t.gem(t.tool, (5.4 * math.cos(math.radians(a)), 1.0 + 5.4 * math.sin(math.radians(a)), -0.6), 0.8, SOUL,
+              "mirror_gem", name=f"mirror_gem_{k}")
+    return t.pulse([SOUL], 0.45)
+
+
+def lotus_of_eternity(t):
+    petal = G("lotus_glow", "FFFFFF", "FFF2FA", "F7C9E6", "E09CC8", "A86A90")
+    t.disc(t.tool, (0, -5.6, 0), 4.2, 0.8, GOLD, "lotus_base", steps=3, facing="y", detail="engrave")
+    t.lotus(t.tool, (0, -5.0, 0), 8, 5.0, 2.6, 58, petal, "lotus_outer", radius=1.4)
+    t.lotus(t.tool, (0, -4.6, 0), 6, 4.2, 2.2, 34, petal, "lotus_inner", radius=0.6, yaw0=30)
+    t.gem(t.tool, (0, -1.6, 0), 1.6, ARTE_GLOW, "lotus_heart", rot=(45, 45, 0))
+    return t.pulse([petal, ARTE_GLOW], 0.35)
+
+
+def eye_of_heaven(t):
+    t.crescent(t.tool, (0, 0, 0), 5.6, 1.0, 1.2, GOLD, "eye_ring", start=0, end=360, segs=12)
+    white = M("eye_white", "FFFFFF", "F6F5F2", "E7E5DF", "C9C6BC", "97948A")
+    t.add(t.tool, (-4.6, -1.8, -0.6), (4.6, 1.8, 0.6), white, "eye_almond")
+    t.add(t.tool, (-2.4, -2.4, -0.6), (2.4, 2.4, 0.6), white, "eye_almond_mid", rot=(0, 0, 45), origin=(0, 0, 0))
+    t.disc(t.tool, (0, 0, -0.75), 1.9, 0.3, SOUL, "iris", steps=3, emissive=True)
+    t.disc(t.tool, (0, 0, -0.95), 0.9, 0.3, NIGHT, "pupil", steps=2)
+    for k in range(8):
+        a = 22.5 + 45 * k
+        px, py = 7.0 * math.cos(math.radians(a)), 7.0 * math.sin(math.radians(a))
+        t.add(t.tool, (px - 0.9, py - 0.25, -0.2), (px + 0.9, py + 0.25, 0.2), GOLD, "eye_ray", rot=(0, 0, a),
+              origin=(px, py, 0), name=f"eye_ray_{k}")
+    return t.pulse([SOUL], 0.5)
+
+
+def primordial_core(t):
+    core = G("core_glow", "FFFFFF", "F0F4FF", "D8E4FF", "AEB8F5", "8088D0")
+    t.gem(t.tool, (0, 0, 0), 4.4, core, "core", rot=(35, 45, 0))
+    t.gem(t.tool, (0, 0, 0), 3.6, core, "core_inner", rot=(0, 0, 45))
+    t.crescent(t.tool, (0, 0, 0), 6.2, 0.5, 0.5, ELECTRUM, "ring_a", start=0, end=360, segs=12)
+    t.crescent(t.tool, (0, 0, 0), 6.6, 0.45, 0.45, GOLD, "ring_b", start=0, end=360, segs=12, facing="x")
+    for k in range(4):
+        a = 90 * k + 45
+        t.gem(t.tool, (6.2 * math.cos(math.radians(a)), 6.2 * math.sin(math.radians(a)), 0), 0.8, VOIDG, "ring_gem",
+              name=f"ring_gem_{k}")
+    return t.pulse([core, VOIDG], 0.45)
+
+
+def book_of_fate(t):
+    cover = M("fate_cover", "6E5CC4", "4E3E9E", "38297A", "271C58", "150E34")
+    pages = M("fate_pages", "FFFBEF", "F3EBD5", "E4D8B8", "C6B791", "958866")
+    t.add(t.tool, (-5.0, -6.4, -1.6), (5.0, 6.4, -1.0), cover, "cover_front", trim=GOLD, detail="engrave")
+    t.add(t.tool, (-5.0, -6.4, 1.0), (5.0, 6.4, 1.6), cover, "cover_back", trim=GOLD)
+    t.add(t.tool, (-4.7, -6.0, -1.0), (4.7, 6.0, 1.0), pages, "pages", detail="script")
+    t.add(t.tool, (-5.6, -6.4, -1.6), (-4.6, 6.4, 1.6), cover, "spine", detail="engrave")
+    inlay = G("fate_eye", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF", "FFFFFF")
+    t.add(t.tool, (-2.4, -2.4, -1.75), (2.4, 2.4, -1.6), inlay, "cover_sigil", emissive=True,
+          hide=("east", "west", "up", "down", "south"), uv_scale=3.0)
+    paint_glyph(t, "cover_sigil", GLYPHS["celestial"], (200, 180, 255, 255))
+    for k, (x, y) in enumerate(((-5.0, 6.4), (5.0, 6.4), (-5.0, -6.4), (5.0, -6.4))):
+        t.gem(t.tool, (x, y, -1.3), 0.9, GOLD, "corner", emissive=False, name=f"corner_{k}")
+    return t.pulse([inlay], 0.4)
+
+
+ARTEFACTS = {"celestial_hourglass": hourglass, "emperors_seal": emperors_seal, "mirror_of_souls": mirror_of_souls,
+             "lotus_of_eternity": lotus_of_eternity, "eye_of_heaven": eye_of_heaven,
+             "primordial_core": primordial_core, "book_of_fate": book_of_fate}
+
+
 CATEGORIES = {
+    "constellations": lambda: [build(f"constellation.{k}", "constellations", constellation(k)) for k in CONSTELLATIONS],
+    "dao": lambda: [build(f"dao.{k}", "dao", dao(k)) for k in DAO],
+    "bloodlines": lambda: [build(f"bloodline.{k}", "bloodlines", bloodline(k)) for k in BLOODLINES],
+    "artefacts": lambda: [build(f"artefact.{k}", "artefacts", fn) for k, fn in ARTEFACTS.items()],
     "runes": lambda: [build(f"rune.{e}.{r}", "runes", rune(e, r)) for e in RUNE_INK for r in RARITY],
     "realms": lambda: ([build(f"realm.emblem.{k}", "realms", emblem(i, k, m, g)) for i, (k, m, g) in enumerate(REALM)]
                        + [build("realm.emblem.locked", "realms", locked_emblem)]),
