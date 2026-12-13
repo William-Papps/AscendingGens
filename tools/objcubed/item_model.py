@@ -33,7 +33,8 @@ def _collect(node, by_uuid, out):
 
 
 def export_item_model(bbmodel: str, group, pack: pathlib.Path, ns: str, path: str, centre=HEAD_CENTRE,
-                      animation: str | None = None, frametime: int = 2) -> dict:
+                      animation: str | None = None, frametime: int = 2, display: dict | None = None,
+                      items_json: dict | None = None) -> dict:
     """animation: optional vertical strip of square frames (same UV layout as the model texture) to animate the
     texture with a .mcmeta (glints, pulsing gems); the model keeps its geometry."""
     d = json.loads(pathlib.Path(bbmodel).read_text(encoding="utf-8"))
@@ -95,6 +96,8 @@ def export_item_model(bbmodel: str, group, pack: pathlib.Path, ns: str, path: st
         },
         "elements": elements,
     }
+    if display is not None:
+        model["display"] = display
     base = pack / "assets" / ns
     (base / "models" / "item" / path).parent.mkdir(parents=True, exist_ok=True)
     (base / "models" / "item" / f"{path}.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
@@ -112,6 +115,8 @@ def export_item_model(bbmodel: str, group, pack: pathlib.Path, ns: str, path: st
         if meta_file.exists():
             meta_file.unlink()
     (base / "items" / path).parent.mkdir(parents=True, exist_ok=True)
-    (base / "items" / f"{path}.json").write_text(
-        json.dumps({"model": {"type": "minecraft:model", "model": f"{ns}:item/{path}"}}), encoding="utf-8")
+    if items_json is not False:
+        (base / "items" / f"{path}.json").write_text(
+            json.dumps(items_json or {"model": {"type": "minecraft:model", "model": f"{ns}:item/{path}"}}),
+            encoding="utf-8")
     return {"elements": len(elements), "faces": sum(len(e["faces"]) for e in elements), "span": [lo, hi]}

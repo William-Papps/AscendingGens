@@ -254,7 +254,12 @@ public final class ToolUpgrades {
     public Skin staged(Skin skin, int stage) {
         String model = skin.model();
         if (model != null && staged.contains(model) && plugin.getConfig().getBoolean("resource-pack.tool-level-models", true)) {
-            model = "abyssal:tool3d/" + model.substring(model.indexOf(':') + 1) + "_" + Math.max(1, Math.min(TIERS_PER_TOOL, stage));
+            int s = Math.max(1, Math.min(TIERS_PER_TOOL, stage));
+            String ns = model.substring(0, model.indexOf(':'));
+            String path = model.substring(model.indexOf(':') + 1);
+            // inherited looks live under abyssal:tool3d/; AscendingGens' own 3D tools (art/tools) stage in place:
+            // ascending:tools/<theme>_<tool> -> ascending:tools/<theme>_<tool>_<tier>
+            model = "abyssal".equals(ns) ? "abyssal:tool3d/" + path + "_" + s : ns + ":" + path + "_" + s;
         }
         return new Skin(skin.index(), skin.name(), skin.color(), skin.material(), model, stage);
     }

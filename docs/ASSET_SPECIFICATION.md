@@ -486,10 +486,22 @@ For the visual session:
 |---|---|---|---|
 | Store ranks | Disciple, Adept, Elder, Sage, Saint, Emperor (ids `disciple` … `emperor`) | rank tag colours in `store.yml`; vouchers by model key `voucher_rank_<id>` / `voucher_temprank_<id>` | **new ids: no voucher models yet** (falls back to the vanilla item) |
 | Currencies | Spirit Stones (◆), Qi (⛃), Spirit Pearls (◉), Soul Shards (❖), Insight (XP), Celestial Jade (✦) | symbols in `Currency.java`; icons in menus | inherited icons (coins, prisms, pearls) |
-| Tool tiers (28 per tool) | Bamboo … Eternal Dao (`tools.yml`) | model keys `abyssal:<old>_pickaxe` etc. kept | inherited ocean models |
-| Armour sets (30) | Wanderer … Divine Ascendant (`armor.yml`) | model keys `atl_<old>_<n>` kept | inherited ocean models |
+| Tool tiers (28 per tool) | Bamboo … Eternal Dao (`tools.yml`) | `ascending:tools/<theme>_<tool>`, staged per tier | **delivered: original 3D (2026-12-14)**, [TOOL_CATALOGUE.md](TOOL_CATALOGUE.md) |
+| Armour sets (30) | Wanderer … Divine Ascendant (`armor.yml`) | `ascending:<family>_<tier>`, `renderer: obj3` | **delivered: original worn 3D (2026-12-14)**, [ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md) |
 | Pets (91) and eggs (13) | `pets.yml` names | ids and models kept | inherited sea-creature models |
 | Zones, enchants, perks, generators | see their config files | ids and models kept | inherited art |
 
 Recommended: give the new rank vouchers models first (they show no custom art now), then redraw tools, armour and
 pets under their new names; rename model keys only together with the code that asks for them.
+
+## 16. Equipment in 3D (2026-12-14)
+
+Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](ARMOUR_RENDERING.md), checklists:
+[ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md), [TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)). New asset IDs:
+
+| ID | Purpose | Kind | Placeholder | Status |
+|---|---|---|---|---|
+| `tool.builder.pickaxe` | /shop building pickaxe (Netherite, Efficiency XXV): look only | item model | NETHERITE_PICKAXE | delivered (`ascending:tools/builder_pickaxe`) |
+| `tool.builder.axe` | /shop building axe | item model | NETHERITE_AXE | delivered (`ascending:tools/builder_axe`) |
+| `tool.builder.shovel` | /shop building shovel | item model | NETHERITE_SHOVEL | delivered (`ascending:tools/builder_shovel`) |
+| `tool.builder.hoe` | /shop building hoe | item model | NETHERITE_HOE | delivered (`ascending:tools/builder_hoe`) |

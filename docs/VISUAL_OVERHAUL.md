@@ -63,4 +63,11 @@ the same pipeline. The Jade pickaxe has a separate sculpted prototype; the hoe a
 **Armour catalogue complete (2026-12-14).** All 120 armour sets (30 families x 4 tiers) are original worn 3D armour
 through the same pipeline, in the eight progression stages of [ARMOUR_DESIGN_BIBLE.md](ARMOUR_DESIGN_BIBLE.md), with
 editable Blockbench sources (`art/armour/<family>/`), animated helmets, 3D inventory icons, Blockbench contact sheets
-and in-game lineups ([ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md)). Next: the tool catalogue.
+and in-game lineups ([ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md)).
+
+**Tool catalogue complete (2026-12-14).** All 420 tool looks (28 themes x pickaxe, hoe, rod x 5 tiers) and the four
+/shop building tools are original 3D item models with editable Blockbench sources (`art/tools/`), staged per tier,
+animated from the spiritual themes on, checked in the inventory, first and third person and on the ground
+([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)). Next on the creative roadmap: generators and mutations, spirit companions,
+pets and eggs, runes, artefacts, vouchers, currency icons, the remaining inherited art, enchant and breakthrough
+animations, sound, interfaces and the world.

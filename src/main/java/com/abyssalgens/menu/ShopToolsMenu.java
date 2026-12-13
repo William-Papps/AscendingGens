@@ -36,6 +36,16 @@ public final class ShopToolsMenu extends Menu {
     /** The tool you get: Netherite, Efficiency XXV, Unbreakable. */
     public static ItemStack tool(Material material) {
         ItemStack item = new ItemStack(material);
+        // the look comes from the asset registry (tool.builder.<kind>); the item stays the real Netherite tool
+        var assets = com.ascendinggens.assets.Assets.get();
+        if (assets != null) {
+            String kind = material.name().substring(material.name().lastIndexOf('_') + 1).toLowerCase(java.util.Locale.ROOT);
+            ItemStack look = assets.item("tool.builder." + kind);
+            if (look.hasData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL)) {
+                item.setData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL,
+                        look.getData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL));
+            }
+        }
         item.addUnsafeEnchantment(Enchantment.EFFICIENCY, 25);
         item.editMeta(meta -> {
             meta.setUnbreakable(true);
