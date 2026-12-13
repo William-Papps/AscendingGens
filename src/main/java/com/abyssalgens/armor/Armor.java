@@ -72,7 +72,8 @@ public final class Armor implements Listener {
     }
 
     /** model: the resource-pack set key (e.g. atl_castaway_1) for the 3D hat and custom armor, or null. */
-    public record ArmorSet(int index, String name, String material, String color, String trim, String trimMaterial, String model) {
+    public record ArmorSet(int index, String name, String material, String color, String trim, String trimMaterial,
+                           String model, boolean modelHelmet) {
         public String styled() {
             return "<" + color + "><bold>" + name + "</bold>";
         }
@@ -125,9 +126,10 @@ public final class Armor implements Listener {
                     String.valueOf(m.containsKey("color") ? m.get("color") : "#FFFFFF"),
                     m.containsKey("trim") ? String.valueOf(m.get("trim")).toLowerCase(Locale.ROOT) : null,
                     m.containsKey("trim-material") ? String.valueOf(m.get("trim-material")).toLowerCase(Locale.ROOT) : null,
-                    m.containsKey("model") ? String.valueOf(m.get("model")).toLowerCase(Locale.ROOT) : null));
+                    m.containsKey("model") ? String.valueOf(m.get("model")).toLowerCase(Locale.ROOT) : null,
+                    Boolean.TRUE.equals(m.get("model-helmet"))));
         }
-        if (sets.isEmpty()) sets.add(new ArmorSet(0, "Basic", "LEATHER", "#FFFFFF", null, null, null));
+        if (sets.isEmpty()) sets.add(new ArmorSet(0, "Basic", "LEATHER", "#FFFFFF", null, null, null, false));
         for (Player p : Bukkit.getOnlinePlayers()) equip(p);
     }
 
@@ -281,7 +283,9 @@ public final class Armor implements Listener {
             if (com.abyssalgens.util.CustomModels.setModel(item, itemModel)) {
                 io.papermc.paper.datacomponent.item.Equippable.Builder eq =
                         io.papermc.paper.datacomponent.item.Equippable.equippable(piece.slot);
-                if (equipmentAsset) eq.assetId(net.kyori.adventure.key.Key.key(key));
+                if (equipmentAsset && (piece != Piece.HELMET || !set.modelHelmet())) {
+                    eq.assetId(net.kyori.adventure.key.Key.key(key));
+                }
                 else if (piece != Piece.HELMET) eq.assetId(net.kyori.adventure.key.Key.key("abyssal", key));
                 item.setData(DataComponentTypes.EQUIPPABLE, eq.build());
             }

@@ -44,3 +44,9 @@ See [ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md) for coverage and limitations and
 Wanderer I adds original flax and indigo travel clothes. Reviewed worn front and
 back views and all four inventory models in the client. The bundled progression
 configuration points to the new set. A normal player wear check is pending.
+
+Divine Ascendant I adds an opal and electrum set with a modelled crown and four-frame
+crystal pulse. Revised lateral plate angles, sleeve framing and boot crops after the
+first client review. The installed client displayed the changed light intensity
+and all four inventory models. See [the art source](../art/divine-ascendant/README.md)
+and [Minecraft evidence](visual-review/divine-ascendant/).

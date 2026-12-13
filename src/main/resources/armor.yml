@@ -41,6 +41,7 @@ wear: true
 # model: the resource pack's set (3D hat + armor textures). trim / trim-material: optional vanilla
 # armor trim, only used when a set has no model or the pack is off.
 # A namespaced model uses an equipment asset for all four pieces and item models at <model>/<piece>.
+# model-helmet: true renders the namespaced helmet item model on the head instead of the helmet atlas.
 sets:
   - {name: "Wanderer I", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer"}
   - {name: "Wanderer II", material: LEATHER, color: "#C8A97E", model: atl_castaway_2}
@@ -158,7 +159,7 @@ sets:
   - {name: "Dao Sovereign II", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_2}
   - {name: "Dao Sovereign III", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_3}
   - {name: "Dao Sovereign IV", material: NETHERITE, color: "#5EE6B0", model: atl_poseidon_4}
-  - {name: "Divine Ascendant I", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_1}
+  - {name: "Divine Ascendant I", material: NETHERITE, color: "#5EE6B0", model: "ascending:divine_ascendant", model-helmet: true}
   - {name: "Divine Ascendant II", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_2}
   - {name: "Divine Ascendant III", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_3}
   - {name: "Divine Ascendant IV", material: NETHERITE, color: "#5EE6B0", model: atl_atlantis_4}
