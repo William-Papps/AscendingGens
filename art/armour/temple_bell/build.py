@@ -17,13 +17,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 BRONZE = Material("temple_bronze", _c("F2C98A"), _c("D8A55E"), _c("BA8540"), _c("8E6029"), _c("5A3B16"),
-                  accent=_c("6FB59E"))
-VERDI = Material("verdigris", _c("B8E5D4"), _c("86CDB5"), _c("5EAE96"), _c("438A74"), _c("2A5D4D"), accent=_c("D8A55E"))
+                  accent=_c("6FB59E"), kind="metal")
+VERDI = Material("verdigris", _c("B8E5D4"), _c("86CDB5"), _c("5EAE96"), _c("438A74"), _c("2A5D4D"), accent=_c("D8A55E"), kind="metal")
 CLOTH = Material("temple_cloth", _c("6E645C"), _c("564D46"), _c("433B35"), _c("312A25"), _c("1E1916"),
-                 accent=_c("7E7268"))
-CORD = Material("red_cord", _c("F08A7A"), _c("D9594A"), _c("B23A2E"), _c("822922"), _c("501611"))
-GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"))
-SPIRIT = Material("spirit_stone", _c("FFF8E8"), _c("FFE7B0"), _c("FFCF73"), _c("E6A63F"), _c("A9731C"))
+                 accent=_c("7E7268"), kind="cloth")
+CORD = Material("red_cord", _c("F08A7A"), _c("D9594A"), _c("B23A2E"), _c("822922"), _c("501611"), kind="cloth")
+GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), kind="metal")
+SPIRIT = Material("spirit_stone", _c("FFF8E8"), _c("FFE7B0"), _c("FFCF73"), _c("E6A63F"), _c("A9731C"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

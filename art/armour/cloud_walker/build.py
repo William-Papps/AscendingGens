@@ -16,11 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-CLOUD = Material("cloud", _c("FFFFFF"), _c("F7FAFF"), _c("E9F1FB"), _c("CDDBEE"), _c("9DB0CC"))
-CLOUD_BLUE = Material("cloud_blue", _c("F4FAFF"), _c("DCEBFA"), _c("C2DAF2"), _c("9EBFE3"), _c("6F92BE"))
-PALE = Material("pale_blue", _c("DCEEFF"), _c("B9DBF7"), _c("98C5EE"), _c("75A6D6"), _c("4C77A6"), accent=_c("F0F8FF"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF3"), _c("C4D1DC"), _c("97A8B6"), _c("637483"), accent=_c("98C5EE"))
-SKY = Material("sky_gem", _c("FFFFFF"), _c("DDF5FF"), _c("A8E2FF"), _c("6FC2F2"), _c("3E8FCB"))
+CLOUD = Material("cloud", _c("FFFFFF"), _c("F7FAFF"), _c("E9F1FB"), _c("CDDBEE"), _c("9DB0CC"), kind="cloth")
+CLOUD_BLUE = Material("cloud_blue", _c("F4FAFF"), _c("DCEBFA"), _c("C2DAF2"), _c("9EBFE3"), _c("6F92BE"), kind="cloth")
+PALE = Material("pale_blue", _c("DCEEFF"), _c("B9DBF7"), _c("98C5EE"), _c("75A6D6"), _c("4C77A6"), accent=_c("F0F8FF"), kind="lacquer")
+SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF3"), _c("C4D1DC"), _c("97A8B6"), _c("637483"), accent=_c("98C5EE"), kind="metal")
+SKY = Material("sky_gem", _c("FFFFFF"), _c("DDF5FF"), _c("A8E2FF"), _c("6FC2F2"), _c("3E8FCB"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

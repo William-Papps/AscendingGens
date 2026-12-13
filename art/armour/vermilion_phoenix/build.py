@@ -17,11 +17,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-VERM = Material("vermilion", _c("FF8E73"), _c("F05A3F"), _c("D63A28"), _c("A6281D"), _c("6A1611"), accent=_c("FFD36A"))
-ORANGE = Material("phoenix_orange", _c("FFC587"), _c("FF9A4A"), _c("F27A2C"), _c("C25A1C"), _c("80380F"))
-GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("D63A28"))
-FLAME = Material("phoenix_flame", _c("FFFFE0"), _c("FFF0A0"), _c("FFD054"), _c("FF9C2E"), _c("E0601A"))
-DARK = Material("ember_black", _c("6A4A44"), _c("4E3430"), _c("3A2522"), _c("281816"), _c("170D0C"))
+VERM = Material("vermilion", _c("FF8E73"), _c("F05A3F"), _c("D63A28"), _c("A6281D"), _c("6A1611"), accent=_c("FFD36A"), kind="lacquer")
+ORANGE = Material("phoenix_orange", _c("FFC587"), _c("FF9A4A"), _c("F27A2C"), _c("C25A1C"), _c("80380F"), kind="lacquer")
+GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("D63A28"), kind="metal")
+FLAME = Material("phoenix_flame", _c("FFFFE0"), _c("FFF0A0"), _c("FFD054"), _c("FF9C2E"), _c("E0601A"), kind="glow")
+DARK = Material("ember_black", _c("6A4A44"), _c("4E3430"), _c("3A2522"), _c("281816"), _c("170D0C"), kind="lacquer")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

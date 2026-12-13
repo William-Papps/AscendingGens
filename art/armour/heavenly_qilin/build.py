@@ -17,12 +17,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-JADE = Material("qilin_jade", _c("C4F5DE"), _c("86DDB8"), _c("52BE92"), _c("36926E"), _c("1E5F47"))
-GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"))
-WHITE = Material("qilin_white", _c("FFFFFF"), _c("F7F9F6"), _c("E7ECE6"), _c("C8D2C8"), _c("94A094"))
-HOLY = Material("holy_fire", _c("FFFFFF"), _c("FFFCE0"), _c("FFF1A8"), _c("F7D66A"), _c("D9A834"))
-CLOUD = Material("cloud", _c("FFFFFF"), _c("F2F8FF"), _c("E0ECF8"), _c("C4D6EA"), _c("94AACA"))
-EYE = Material("jade_eye", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"))
+JADE = Material("qilin_jade", _c("C4F5DE"), _c("86DDB8"), _c("52BE92"), _c("36926E"), _c("1E5F47"), kind="jade")
+GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"), kind="metal")
+WHITE = Material("qilin_white", _c("FFFFFF"), _c("F7F9F6"), _c("E7ECE6"), _c("C8D2C8"), _c("94A094"), kind="lacquer")
+HOLY = Material("holy_fire", _c("FFFFFF"), _c("FFFCE0"), _c("FFF1A8"), _c("F7D66A"), _c("D9A834"), kind="glow")
+CLOUD = Material("cloud", _c("FFFFFF"), _c("F2F8FF"), _c("E0ECF8"), _c("C4D6EA"), _c("94AACA"), kind="cloth")
+EYE = Material("jade_eye", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

@@ -16,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-STEEL = Material("dark_steel", _c("A9B0BD"), _c("7E8594"), _c("5E6473"), _c("444957"), _c("2A2E38"), accent=_c("8A6CC8"))
+STEEL = Material("dark_steel", _c("A9B0BD"), _c("7E8594"), _c("5E6473"), _c("444957"), _c("2A2E38"), accent=_c("8A6CC8"), kind="metal")
 PURPLE = Material("warden_purple", _c("B48DE6"), _c("8A62C4"), _c("6C46A3"), _c("50317E"), _c("321C52"),
-                  accent=_c("C9A8F2"))
-CHAIN = Material("chain", _c("C9CED6"), _c("A0A7B2"), _c("7D8591"), _c("59606B"), _c("383D45"))
-SOUL = Material("soul_fire", _c("F0FFFF"), _c("B8FBFF"), _c("6FF0FA"), _c("3CCBE0"), _c("1E8FAE"))
-IRON = Material("black_iron", _c("6E6B72"), _c("524F56"), _c("3D3B41"), _c("2B292E"), _c("18171A"))
+                  accent=_c("C9A8F2"), kind="cloth")
+CHAIN = Material("chain", _c("C9CED6"), _c("A0A7B2"), _c("7D8591"), _c("59606B"), _c("383D45"), kind="metal")
+SOUL = Material("soul_fire", _c("F0FFFF"), _c("B8FBFF"), _c("6FF0FA"), _c("3CCBE0"), _c("1E8FAE"), kind="glow")
+IRON = Material("black_iron", _c("6E6B72"), _c("524F56"), _c("3D3B41"), _c("2B292E"), _c("18171A"), kind="metal")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

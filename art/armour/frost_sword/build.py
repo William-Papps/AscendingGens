@@ -17,12 +17,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-WHITE = Material("frost_white", _c("FFFFFF"), _c("F2F8FC"), _c("E0ECF4"), _c("C1D3E2"), _c("8CA4B8"), accent=_c("9FD8F5"))
-ICE = Material("ice", _c("FFFFFF"), _c("DDF6FF"), _c("A9E4FB"), _c("72C4EC"), _c("3E93C4"))
-ICE_DEEP = Material("ice_deep", _c("C9F0FF"), _c("8FD6F7"), _c("5FB5E6"), _c("3E8BC4"), _c("235E92"), accent=_c("DDF6FF"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF2"), _c("C4D0DA"), _c("96A6B4"), _c("617282"), accent=_c("72C4EC"))
-GRIP = Material("grip", _c("6E7A8C"), _c("525C6C"), _c("3C4452"), _c("2A303B"), _c("181C24"))
-FROST = Material("frost_glow", _c("FFFFFF"), _c("E6FBFF"), _c("B4EEFF"), _c("7DD4F5"), _c("44A2D6"))
+WHITE = Material("frost_white", _c("FFFFFF"), _c("F2F8FC"), _c("E0ECF4"), _c("C1D3E2"), _c("8CA4B8"), accent=_c("9FD8F5"), kind="jade")
+ICE = Material("ice", _c("FFFFFF"), _c("DDF6FF"), _c("A9E4FB"), _c("72C4EC"), _c("3E93C4"), kind="jade")
+ICE_DEEP = Material("ice_deep", _c("C9F0FF"), _c("8FD6F7"), _c("5FB5E6"), _c("3E8BC4"), _c("235E92"), accent=_c("DDF6FF"), kind="jade")
+SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF2"), _c("C4D0DA"), _c("96A6B4"), _c("617282"), accent=_c("72C4EC"), kind="metal")
+GRIP = Material("grip", _c("6E7A8C"), _c("525C6C"), _c("3C4452"), _c("2A303B"), _c("181C24"), kind="cloth")
+FROST = Material("frost_glow", _c("FFFFFF"), _c("E6FBFF"), _c("B4EEFF"), _c("7DD4F5"), _c("44A2D6"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

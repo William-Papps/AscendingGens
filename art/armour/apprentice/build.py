@@ -15,13 +15,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-SLATE = Material("slate", _c("A9B8CC"), _c("8597B0"), _c("6C7F99"), _c("55657D"), _c("39465A"), accent=_c("C6D2E2"))
-WHITE = Material("white", _c("FFFFFF"), _c("F1F3F5"), _c("E0E4E9"), _c("C3C9D1"), _c("979FAB"), accent=_c("A9B8CC"))
-WOOD = Material("wood", _c("E9C895"), _c("D4AC72"), _c("B98F56"), _c("94703F"), _c("634A27"), accent=_c("8A6538"))
-LACQUER = Material("lacquer", _c("C2614D"), _c("A24A3A"), _c("83382C"), _c("622820"), _c("3E1813"), accent=_c("D9A85E"))
-CLOTH = Material("cloth", _c("6E7077"), _c("54565C"), _c("3F4146"), _c("2E2F33"), _c("1B1C1F"), accent=_c("8A8C93"))
-BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("7A5420"))
-PAPER = Material("paper", _c("FFFBEF"), _c("F3EBD5"), _c("E4D8B8"), _c("C6B791"), _c("958866"), accent=_c("3A3530"))
+SLATE = Material("slate", _c("A9B8CC"), _c("8597B0"), _c("6C7F99"), _c("55657D"), _c("39465A"), accent=_c("C6D2E2"), kind="stone")
+WHITE = Material("white", _c("FFFFFF"), _c("F1F3F5"), _c("E0E4E9"), _c("C3C9D1"), _c("979FAB"), accent=_c("A9B8CC"), kind="lacquer")
+WOOD = Material("wood", _c("E9C895"), _c("D4AC72"), _c("B98F56"), _c("94703F"), _c("634A27"), accent=_c("8A6538"), kind="wood")
+LACQUER = Material("lacquer", _c("C2614D"), _c("A24A3A"), _c("83382C"), _c("622820"), _c("3E1813"), accent=_c("D9A85E"), kind="lacquer")
+CLOTH = Material("cloth", _c("6E7077"), _c("54565C"), _c("3F4146"), _c("2E2F33"), _c("1B1C1F"), accent=_c("8A8C93"), kind="cloth")
+BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("7A5420"), kind="metal")
+PAPER = Material("paper", _c("FFFBEF"), _c("F3EBD5"), _c("E4D8B8"), _c("C6B791"), _c("958866"), accent=_c("3A3530"), kind="paper")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

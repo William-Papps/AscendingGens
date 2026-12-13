@@ -16,12 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-BLUE = Material("deep_blue", _c("6F8FD6"), _c("4A68B5"), _c("354F96"), _c("263A75"), _c("172450"), accent=_c("8AA6E6"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E3E9F2"), _c("C2CCDB"), _c("94A1B6"), _c("606C82"), accent=_c("4A68B5"))
-CRYSTAL = Material("crystal", _c("FFFFFF"), _c("E2F1FF"), _c("A9D4FF"), _c("71ACEE"), _c("4479C2"))
+BLUE = Material("deep_blue", _c("6F8FD6"), _c("4A68B5"), _c("354F96"), _c("263A75"), _c("172450"), accent=_c("8AA6E6"), kind="cloth")
+SILVER = Material("silver", _c("FFFFFF"), _c("E3E9F2"), _c("C2CCDB"), _c("94A1B6"), _c("606C82"), accent=_c("4A68B5"), kind="metal")
+CRYSTAL = Material("crystal", _c("FFFFFF"), _c("E2F1FF"), _c("A9D4FF"), _c("71ACEE"), _c("4479C2"), kind="jade")
 LEATHER = Material("dark_leather", _c("5C5560"), _c("454049"), _c("343038"), _c("252228"), _c("161418"),
-                   accent=_c("6C6670"))
-TASSEL = Material("tassel", _c("CFE4FF"), _c("9CC2F0"), _c("6E9CDB"), _c("4C77B5"), _c("2F4F86"))
+                   accent=_c("6C6670"), kind="lacquer")
+TASSEL = Material("tassel", _c("CFE4FF"), _c("9CC2F0"), _c("6E9CDB"), _c("4C77B5"), _c("2F4F86"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -76,12 +76,12 @@ def build(tier):
     n = 2 if tier < 3 else 3
     for k in range(n):
         s.arc_plate(RA, (5.4, 21.1, 0), 3.4 + 0.3 * k, 6 - 28 * k, 3.6, 0.6, 5.8 - 0.2 * k, SILVER, f"guard{k}",
-                    detail="lamellar" if k else "engrave", edge=BLUE, mirror_into=LA, name=f"guard_{k}")
+                    detail="plates" if k else "engrave", edge=BLUE, mirror_into=LA, name=f"guard_{k}")
     if tier >= 3:
         for zs in (-1, 1):
             z0, z1 = (-3.5, -2.95) if zs < 0 else (2.95, 3.5)
             add(RA, (4.5, 18.8, z0), (8.8, 23.9, z1), SILVER, "guard_flange", rot=(-11 * zs, 0, -12),
-                origin=(6.6, 23.9, (z0 + z1) / 2), detail="lamellar", trim=BLUE, mirror_into=LA,
+                origin=(6.6, 23.9, (z0 + z1) / 2), detail="plates", trim=BLUE, mirror_into=LA,
                 name="guard_flange_" + ("front" if zs < 0 else "back"))
     if tier == 4:
         s.gem(RA, (9.6, 20.2, 0), 0.9, CRYSTAL, "guard_crystal", rot=(45, 0, 0), mirror_into=LA)
@@ -98,7 +98,7 @@ def build(tier):
         hide=("north",))
     if tier >= 2:
         add(W, (3.7, 6.6, -2.5), (4.55, 12.2, 2.5), SILVER, "tasset", rot=(0, 0, 9), origin=(4.1, 12.2, 0),
-            detail="lamellar", trim=BLUE, mirror_into=W)
+            detail="plates", trim=BLUE, mirror_into=W)
 
     # ------------------------------------------------------------------ legs and feet
     s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, BLUE, "trousers", mirror_into=LL, hide=("up",))

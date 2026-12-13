@@ -17,13 +17,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-NAVY = Material("storm_navy", _c("6F7FB8"), _c("4D5C95"), _c("374477"), _c("27305A"), _c("161B38"), accent=_c("FFE066"))
-VIOLET = Material("storm_violet", _c("C7A6FF"), _c("9C78E8"), _c("7A55C6"), _c("5A3C9C"), _c("382266"))
-STORM = Material("storm_cloud", _c("8C93A8"), _c("6C7389"), _c("545A6E"), _c("3E4355"), _c("272A37"))
-GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"))
-BOLT = Material("lightning", _c("FFFFFF"), _c("FFFBD0"), _c("FFEE7A"), _c("F7CF3A"), _c("C79A12"))
-CORE = Material("storm_core", _c("FFFFFF"), _c("EEE0FF"), _c("CDB0FF"), _c("A47CF2"), _c("7048C8"))
-DRUM = Material("drum_skin", _c("FFF3DA"), _c("F2DFB6"), _c("DCC28E"), _c("B69A64"), _c("7E6A42"))
+NAVY = Material("storm_navy", _c("6F7FB8"), _c("4D5C95"), _c("374477"), _c("27305A"), _c("161B38"), accent=_c("FFE066"), kind="cloth")
+VIOLET = Material("storm_violet", _c("C7A6FF"), _c("9C78E8"), _c("7A55C6"), _c("5A3C9C"), _c("382266"), kind="cloth")
+STORM = Material("storm_cloud", _c("8C93A8"), _c("6C7389"), _c("545A6E"), _c("3E4355"), _c("272A37"), kind="cloth")
+GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"), kind="metal")
+BOLT = Material("lightning", _c("FFFFFF"), _c("FFFBD0"), _c("FFEE7A"), _c("F7CF3A"), _c("C79A12"), kind="glow")
+CORE = Material("storm_core", _c("FFFFFF"), _c("EEE0FF"), _c("CDB0FF"), _c("A47CF2"), _c("7048C8"), kind="glow")
+DRUM = Material("drum_skin", _c("FFF3DA"), _c("F2DFB6"), _c("DCC28E"), _c("B69A64"), _c("7E6A42"), kind="lacquer")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

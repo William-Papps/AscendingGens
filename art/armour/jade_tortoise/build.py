@@ -16,11 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-SHELL = Material("shell", _c("C3E09B"), _c("94C06B"), _c("6F9F4C"), _c("527C37"), _c("314E20"), accent=_c("A9CF82"))
-UMBER = Material("umber", _c("A98563"), _c("87654A"), _c("6B4D37"), _c("4F3727"), _c("2F2017"), accent=_c("957358"))
-PLASTRON = Material("plastron", _c("F4E3A8"), _c("E3CB82"), _c("CDB062"), _c("A68C45"), _c("6E5C2C"))
-BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("5A3D17"))
-JADE = Material("jade_glow", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"))
+SHELL = Material("shell", _c("C3E09B"), _c("94C06B"), _c("6F9F4C"), _c("527C37"), _c("314E20"), accent=_c("A9CF82"), kind="lacquer")
+UMBER = Material("umber", _c("A98563"), _c("87654A"), _c("6B4D37"), _c("4F3727"), _c("2F2017"), accent=_c("957358"), kind="cloth")
+PLASTRON = Material("plastron", _c("F4E3A8"), _c("E3CB82"), _c("CDB062"), _c("A68C45"), _c("6E5C2C"), kind="lacquer")
+BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("5A3D17"), kind="metal")
+JADE = Material("jade_glow", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

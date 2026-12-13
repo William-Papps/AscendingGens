@@ -16,11 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-NIGHT = Material("midnight", _c("4C5A9C"), _c("323F7A"), _c("232D5E"), _c("181F44"), _c("0C102A"), accent=_c("8FA0E8"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E4E9F4"), _c("C4CCE0"), _c("96A0BC"), _c("616A88"), accent=_c("323F7A"))
-STAR = Material("star", _c("FFFFFF"), _c("FFFDE8"), _c("FFF3B8"), _c("F5D97A"), _c("C9A646"))
-STAR_B = Material("star_blue", _c("FFFFFF"), _c("EAF4FF"), _c("C4DEFF"), _c("8DB8F5"), _c("5A84C9"))
-COMET = Material("comet", _c("F2FBFF"), _c("C8EBFF"), _c("94D2FA"), _c("5EAEE6"), _c("2F7CBF"))
+NIGHT = Material("midnight", _c("4C5A9C"), _c("323F7A"), _c("232D5E"), _c("181F44"), _c("0C102A"), accent=_c("8FA0E8"), kind="cloth")
+SILVER = Material("silver", _c("FFFFFF"), _c("E4E9F4"), _c("C4CCE0"), _c("96A0BC"), _c("616A88"), accent=_c("323F7A"), kind="metal")
+STAR = Material("star", _c("FFFFFF"), _c("FFFDE8"), _c("FFF3B8"), _c("F5D97A"), _c("C9A646"), kind="glow")
+STAR_B = Material("star_blue", _c("FFFFFF"), _c("EAF4FF"), _c("C4DEFF"), _c("8DB8F5"), _c("5A84C9"), kind="glow")
+COMET = Material("comet", _c("F2FBFF"), _c("C8EBFF"), _c("94D2FA"), _c("5EAEE6"), _c("2F7CBF"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

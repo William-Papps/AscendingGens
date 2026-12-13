@@ -17,12 +17,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-WHITE = Material("crane_white", _c("FFFFFF"), _c("F6F6F3"), _c("E6E5DF"), _c("C9C7BD"), _c("98958A"), accent=_c("D94A3F"))
-RED = Material("crane_red", _c("FF8A7A"), _c("EE5646"), _c("D23B30"), _c("A22A23"), _c("681814"))
-BLACK = Material("feather_black", _c("6C6E7A"), _c("4E505C"), _c("383A44"), _c("26272F"), _c("15161B"))
-GOLD = Material("gold", _c("FFF2B8"), _c("F5D872"), _c("DDB54B"), _c("AF8A2F"), _c("715A1A"), accent=_c("D23B30"))
-SUN = Material("sun_glow", _c("FFF8D6"), _c("FFE38A"), _c("FFBF4A"), _c("F0912E"), _c("BD5E1A"))
-FLAME = Material("sun_flame", _c("FFE7B0"), _c("FFB864"), _c("FF8A3D"), _c("E35A27"), _c("A33616"))
+WHITE = Material("crane_white", _c("FFFFFF"), _c("F6F6F3"), _c("E6E5DF"), _c("C9C7BD"), _c("98958A"), accent=_c("D94A3F"), kind="lacquer")
+RED = Material("crane_red", _c("FF8A7A"), _c("EE5646"), _c("D23B30"), _c("A22A23"), _c("681814"), kind="lacquer")
+BLACK = Material("feather_black", _c("6C6E7A"), _c("4E505C"), _c("383A44"), _c("26272F"), _c("15161B"), kind="cloth")
+GOLD = Material("gold", _c("FFF2B8"), _c("F5D872"), _c("DDB54B"), _c("AF8A2F"), _c("715A1A"), accent=_c("D23B30"), kind="metal")
+SUN = Material("sun_glow", _c("FFF8D6"), _c("FFE38A"), _c("FFBF4A"), _c("F0912E"), _c("BD5E1A"), kind="glow")
+FLAME = Material("sun_flame", _c("FFE7B0"), _c("FFB864"), _c("FF8A3D"), _c("E35A27"), _c("A33616"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

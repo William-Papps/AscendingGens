@@ -16,14 +16,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-STEEL = Material("steel", _c("E6EAEE"), _c("B9C0C8"), _c("959DA8"), _c("6C7480"), _c("434952"), accent=_c("5A616B"))
-FUR = Material("dark_fur", _c("8A8178"), _c("6C645C"), _c("554E48"), _c("403A35"), _c("27231F"))
-FUR_LIGHT = Material("grey_fur", _c("D8D4CE"), _c("B8B2AA"), _c("9A938A"), _c("787169"), _c("524C46"))
+STEEL = Material("steel", _c("E6EAEE"), _c("B9C0C8"), _c("959DA8"), _c("6C7480"), _c("434952"), accent=_c("5A616B"), kind="metal")
+FUR = Material("dark_fur", _c("8A8178"), _c("6C645C"), _c("554E48"), _c("403A35"), _c("27231F"), kind="cloth")
+FUR_LIGHT = Material("grey_fur", _c("D8D4CE"), _c("B8B2AA"), _c("9A938A"), _c("787169"), _c("524C46"), kind="cloth")
 LEATHER = Material("black_leather", _c("5A4F49"), _c("443B36"), _c("332C28"), _c("241F1C"), _c("141110"),
-                   accent=_c("6A5C52"))
-CHAIN = Material("chain", _c("D2D7DD"), _c("A9B0B9"), _c("858D98"), _c("5E6570"), _c("3A3F47"))
-BONE = Material("bone", _c("FFFBEA"), _c("F1EACB"), _c("E0D5AE"), _c("BFB187"), _c("8A7E5C"))
-AMBER = Material("amber", _c("FFF6C4"), _c("FFDC70"), _c("F5B02E"), _c("C98216"), _c("8A520B"))
+                   accent=_c("6A5C52"), kind="lacquer")
+CHAIN = Material("chain", _c("D2D7DD"), _c("A9B0B9"), _c("858D98"), _c("5E6570"), _c("3A3F47"), kind="metal")
+BONE = Material("bone", _c("FFFBEA"), _c("F1EACB"), _c("E0D5AE"), _c("BFB187"), _c("8A7E5C"), kind="lacquer")
+AMBER = Material("amber", _c("FFF6C4"), _c("FFDC70"), _c("F5B02E"), _c("C98216"), _c("8A520B"), kind="jade")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

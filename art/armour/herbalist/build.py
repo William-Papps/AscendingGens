@@ -16,17 +16,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-LINEN = Material("linen", _c("FBF7EC"), _c("EEE6D2"), _c("DDD2B8"), _c("BBAE90"), _c("8E8266"), accent=_c("C9BC9C"))
-MOSS = Material("moss", _c("B6CC8A"), _c("93AD69"), _c("778F51"), _c("5C7040"), _c("3B4828"), accent=_c("A6BD7C"))
-BARK = Material("bark", _c("B08A64"), _c("8E6A48"), _c("704F33"), _c("543925"), _c("352315"), accent=_c("9C7A55"))
-LEAF = Material("herb_leaf", _c("B4E58F"), _c("86C95E"), _c("62A83E"), _c("47842B"), _c("2B5419"))
-ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"))
-CANE = Material("cane", _c("F1DDA2"), _c("DDC27C"), _c("C4A55C"), _c("9C8040"), _c("66532A"))
-CLAY = Material("clay", _c("F0C4A0"), _c("D9A27A"), _c("BD845C"), _c("956445"), _c("62402B"))
-GOURD = Material("gourd", _c("F2DE9A"), _c("DCC06A"), _c("BFA04A"), _c("957A33"), _c("62501F"))
-BLOSSOM = Material("blossom", _c("FFE3EE"), _c("F7C0D6"), _c("EB9CBC"), _c("CC7598"), _c("8E4B66"))
-SUNFLOWER = Material("sun_petal", _c("FFF6BF"), _c("F8E384"), _c("EBC94D"), _c("C9A132"), _c("8A6C1D"))
-BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"))
+LINEN = Material("linen", _c("FBF7EC"), _c("EEE6D2"), _c("DDD2B8"), _c("BBAE90"), _c("8E8266"), accent=_c("C9BC9C"), kind="cloth")
+MOSS = Material("moss", _c("B6CC8A"), _c("93AD69"), _c("778F51"), _c("5C7040"), _c("3B4828"), accent=_c("A6BD7C"), kind="stone")
+BARK = Material("bark", _c("B08A64"), _c("8E6A48"), _c("704F33"), _c("543925"), _c("352315"), accent=_c("9C7A55"), kind="wood")
+LEAF = Material("herb_leaf", _c("B4E58F"), _c("86C95E"), _c("62A83E"), _c("47842B"), _c("2B5419"), kind="cloth")
+ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"), kind="cloth")
+CANE = Material("cane", _c("F1DDA2"), _c("DDC27C"), _c("C4A55C"), _c("9C8040"), _c("66532A"), kind="wood")
+CLAY = Material("clay", _c("F0C4A0"), _c("D9A27A"), _c("BD845C"), _c("956445"), _c("62402B"), kind="stone")
+GOURD = Material("gourd", _c("F2DE9A"), _c("DCC06A"), _c("BFA04A"), _c("957A33"), _c("62501F"), kind="lacquer")
+BLOSSOM = Material("blossom", _c("FFE3EE"), _c("F7C0D6"), _c("EB9CBC"), _c("CC7598"), _c("8E4B66"), kind="cloth")
+SUNFLOWER = Material("sun_petal", _c("FFF6BF"), _c("F8E384"), _c("EBC94D"), _c("C9A132"), _c("8A6C1D"), kind="cloth")
+BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), kind="metal")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

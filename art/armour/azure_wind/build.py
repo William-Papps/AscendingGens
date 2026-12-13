@@ -16,10 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-SKY = Material("azure", _c("C8EBFF"), _c("8FD0FA"), _c("5DB3EE"), _c("3E8FCB"), _c("24639A"), accent=_c("E6F6FF"))
-WHITE = Material("wind_white", _c("FFFFFF"), _c("F3F9FD"), _c("E2EEF6"), _c("C3D5E2"), _c("8FA6B8"), accent=_c("9FD3F5"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E3ECF2"), _c("C2D0DA"), _c("94A6B4"), _c("5F7282"), accent=_c("5DB3EE"))
-WIND = Material("wind_gem", _c("F4FFFF"), _c("C8FBFF"), _c("8CEEF7"), _c("56CBE0"), _c("2E98B5"))
+SKY = Material("azure", _c("C8EBFF"), _c("8FD0FA"), _c("5DB3EE"), _c("3E8FCB"), _c("24639A"), accent=_c("E6F6FF"), kind="cloth")
+WHITE = Material("wind_white", _c("FFFFFF"), _c("F3F9FD"), _c("E2EEF6"), _c("C3D5E2"), _c("8FA6B8"), accent=_c("9FD3F5"), kind="cloth")
+SILVER = Material("silver", _c("FFFFFF"), _c("E3ECF2"), _c("C2D0DA"), _c("94A6B4"), _c("5F7282"), accent=_c("5DB3EE"), kind="metal")
+WIND = Material("wind_gem", _c("F4FFFF"), _c("C8FBFF"), _c("8CEEF7"), _c("56CBE0"), _c("2E98B5"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

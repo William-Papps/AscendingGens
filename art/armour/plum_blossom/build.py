@@ -16,13 +16,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-PLUM = Material("plum", _c("FFE2EE"), _c("F7B9D3"), _c("EB94BA"), _c("CC6F98"), _c("8E4466"))
+PLUM = Material("plum", _c("FFE2EE"), _c("F7B9D3"), _c("EB94BA"), _c("CC6F98"), _c("8E4466"), kind="cloth")
 PLUM_DEEP = Material("plum_deep", _c("F59CC0"), _c("DF6E9C"), _c("C24E80"), _c("963962"), _c("5E2340"),
-                     accent=_c("F7C9DC"))
-IVORY = Material("ivory", _c("FFFDF7"), _c("F6F0E3"), _c("E8DFCB"), _c("CCC0A3"), _c("9C8F72"), accent=_c("E7A8C4"))
-WOOD = Material("darkwood", _c("8C6A58"), _c("6E5040"), _c("553A2E"), _c("3E2920"), _c("261812"))
-GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"))
-BUD = Material("spirit_bud", _c("FFF5F9"), _c("FFD1E3"), _c("F9A3C6"), _c("E2779F"), _c("AE4B73"))
+                     accent=_c("F7C9DC"), kind="cloth")
+IVORY = Material("ivory", _c("FFFDF7"), _c("F6F0E3"), _c("E8DFCB"), _c("CCC0A3"), _c("9C8F72"), accent=_c("E7A8C4"), kind="lacquer")
+WOOD = Material("darkwood", _c("8C6A58"), _c("6E5040"), _c("553A2E"), _c("3E2920"), _c("261812"), kind="wood")
+GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), kind="metal")
+BUD = Material("spirit_bud", _c("FFF5F9"), _c("FFD1E3"), _c("F9A3C6"), _c("E2779F"), _c("AE4B73"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

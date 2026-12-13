@@ -17,12 +17,12 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 LACQUER = Material("black_lacquer", _c("5C5256"), _c("3F373B"), _c("2C2629"), _c("1E191C"), _c("100D0F"),
-                   accent=_c("C9A24A"))
-CRIMSON = Material("crimson", _c("F27A6A"), _c("D9493C"), _c("B8302A"), _c("8A211E"), _c("561312"), accent=_c("E8B44A"))
-PAPER = Material("lantern_paper", _c("FFD9A8"), _c("FF9C6E"), _c("EC6447"), _c("C2412F"), _c("82261C"))
-GLOW = Material("lantern_glow", _c("FFF6D6"), _c("FFD99A"), _c("FFAA5E"), _c("F07A3E"), _c("B84C24"))
-GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), accent=_c("8A6A1E"))
-WOOD = Material("dark_wood", _c("8C6A58"), _c("6E5040"), _c("553A2E"), _c("3E2920"), _c("261812"))
+                   accent=_c("C9A24A"), kind="lacquer")
+CRIMSON = Material("crimson", _c("F27A6A"), _c("D9493C"), _c("B8302A"), _c("8A211E"), _c("561312"), accent=_c("E8B44A"), kind="cloth")
+PAPER = Material("lantern_paper", _c("FFD9A8"), _c("FF9C6E"), _c("EC6447"), _c("C2412F"), _c("82261C"), kind="paper")
+GLOW = Material("lantern_glow", _c("FFF6D6"), _c("FFD99A"), _c("FFAA5E"), _c("F07A3E"), _c("B84C24"), kind="glow")
+GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), accent=_c("8A6A1E"), kind="metal")
+WOOD = Material("dark_wood", _c("8C6A58"), _c("6E5040"), _c("553A2E"), _c("3E2920"), _c("261812"), kind="wood")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

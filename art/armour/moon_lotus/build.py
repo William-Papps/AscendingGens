@@ -16,11 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-MOON = Material("moon_white", _c("FFFFFF"), _c("F6F5FB"), _c("E7E5F2"), _c("CBC7DE"), _c("9A94B6"), accent=_c("D8CCF0"))
-LAVENDER = Material("lavender", _c("EEE3FF"), _c("D4C1F2"), _c("B9A0E0"), _c("977DC0"), _c("66528C"), accent=_c("F3EAFF"))
-PETAL = Material("lotus_petal", _c("FFFFFF"), _c("FBF2FA"), _c("F0DDEF"), _c("D7BCD9"), _c("A988AE"))
-SILVER = Material("silver", _c("FFFFFF"), _c("E3E7EF"), _c("C3CAD8"), _c("97A0B3"), _c("646C80"), accent=_c("B9A0E0"))
-MOONSTONE = Material("moonstone", _c("FFFFFF"), _c("EEF4FF"), _c("CFDCFF"), _c("A8B8F0"), _c("7684C8"))
+MOON = Material("moon_white", _c("FFFFFF"), _c("F6F5FB"), _c("E7E5F2"), _c("CBC7DE"), _c("9A94B6"), accent=_c("D8CCF0"), kind="cloth")
+LAVENDER = Material("lavender", _c("EEE3FF"), _c("D4C1F2"), _c("B9A0E0"), _c("977DC0"), _c("66528C"), accent=_c("F3EAFF"), kind="cloth")
+PETAL = Material("lotus_petal", _c("FFFFFF"), _c("FBF2FA"), _c("F0DDEF"), _c("D7BCD9"), _c("A988AE"), kind="cloth")
+SILVER = Material("silver", _c("FFFFFF"), _c("E3E7EF"), _c("C3CAD8"), _c("97A0B3"), _c("646C80"), accent=_c("B9A0E0"), kind="metal")
+MOONSTONE = Material("moonstone", _c("FFFFFF"), _c("EEF4FF"), _c("CFDCFF"), _c("A8B8F0"), _c("7684C8"), kind="jade")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

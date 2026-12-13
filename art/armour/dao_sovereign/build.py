@@ -19,14 +19,14 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 BLACK = Material("imperial_black", _c("5C5A66"), _c("403E4A"), _c("2C2A34"), _c("1E1C24"), _c("100F14"),
-                 accent=_c("E2B84C"))
+                 accent=_c("E2B84C"), kind="lacquer")
 WHITE = Material("imperial_white", _c("FFFFFF"), _c("F6F5F2"), _c("E7E5DF"), _c("C9C6BC"), _c("97948A"),
-                 accent=_c("E2B84C"))
-GOLD = Material("imperial_gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"))
-JADE = Material("jade", _c("C4F5DE"), _c("86DDB8"), _c("52BE92"), _c("36926E"), _c("1E5F47"))
-BEAD = Material("bead", _c("FFFFFF"), _c("F2F0EA"), _c("DAD6CA"), _c("B4AE9E"), _c("7E796A"))
-TAIJI = Material("taiji", _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"))
-TAIJI_GLOW = Material("taiji_glow", _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"))
+                 accent=_c("E2B84C"), kind="cloth")
+GOLD = Material("imperial_gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"), kind="metal")
+JADE = Material("jade", _c("C4F5DE"), _c("86DDB8"), _c("52BE92"), _c("36926E"), _c("1E5F47"), kind="jade")
+BEAD = Material("bead", _c("FFFFFF"), _c("F2F0EA"), _c("DAD6CA"), _c("B4AE9E"), _c("7E796A"), kind="lacquer")
+TAIJI = Material("taiji", _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), kind="lacquer")
+TAIJI_GLOW = Material("taiji_glow", _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), _c("FFFFFF"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 TRIGRAMS = ["111", "110", "101", "100", "011", "010", "001", "000"]     # 1 solid, 0 broken (top to bottom)
 

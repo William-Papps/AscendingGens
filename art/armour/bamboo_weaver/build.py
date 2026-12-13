@@ -16,13 +16,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-BAMBOO = Material("bamboo", _c("D7EFA0"), _c("A9D670"), _c("86BC52"), _c("5F9238"), _c("3C6222"))
-BAMBOO_OLD = Material("bamboo_old", _c("E6E7A6"), _c("C9CC7C"), _c("ABAF5C"), _c("848741"), _c("575A28"))
-CANE = Material("cane", _c("F1DDA2"), _c("DDC27C"), _c("C4A55C"), _c("9C8040"), _c("66532A"))
-TWINE = Material("twine", _c("7A6450"), _c("5F4C3C"), _c("4A3A2E"), _c("362A21"), _c("211913"))
-LEAF = Material("leaf", _c("B8E68A"), _c("8CCB5E"), _c("6AAE43"), _c("4C8A2F"), _c("2E5A1B"), accent=_c("A3D978"))
+BAMBOO = Material("bamboo", _c("D7EFA0"), _c("A9D670"), _c("86BC52"), _c("5F9238"), _c("3C6222"), kind="wood")
+BAMBOO_OLD = Material("bamboo_old", _c("E6E7A6"), _c("C9CC7C"), _c("ABAF5C"), _c("848741"), _c("575A28"), kind="wood")
+CANE = Material("cane", _c("F1DDA2"), _c("DDC27C"), _c("C4A55C"), _c("9C8040"), _c("66532A"), kind="wood")
+TWINE = Material("twine", _c("7A6450"), _c("5F4C3C"), _c("4A3A2E"), _c("362A21"), _c("211913"), kind="cloth")
+LEAF = Material("leaf", _c("B8E68A"), _c("8CCB5E"), _c("6AAE43"), _c("4C8A2F"), _c("2E5A1B"), accent=_c("A3D978"), kind="cloth")
 CLOTH = Material("green_cloth", _c("A9C095"), _c("8AA376"), _c("71895E"), _c("586D48"), _c("394830"),
-                 accent=_c("8FA67C"))
+                 accent=_c("8FA67C"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

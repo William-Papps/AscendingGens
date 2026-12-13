@@ -18,13 +18,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 CRIMSON = Material("dragon_crimson", _c("FF7A6A"), _c("E2483A"), _c("C0302A"), _c("8E211F"), _c("561212"),
-                   accent=_c("FFD36A"))
-GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"))
-BLACK = Material("dragon_black", _c("6A5A60"), _c("4C3F44"), _c("362C30"), _c("251D20"), _c("140F11"))
-BONE = Material("fang", _c("FFFBEA"), _c("F1EACB"), _c("E0D5AE"), _c("BFB187"), _c("8A7E5C"))
-PEARL = Material("dragon_pearl", _c("FFFFFF"), _c("FFF0E8"), _c("FFD0B8"), _c("F79A7A"), _c("C2594A"))
-EYE = Material("dragon_eye", _c("FFFFE0"), _c("FFF08A"), _c("FFD23C"), _c("F09A1E"), _c("B05C0E"))
-FLAME = Material("dragon_flame", _c("FFFFE0"), _c("FFE08A"), _c("FFB04A"), _c("F0702A"), _c("B83A16"))
+                   accent=_c("FFD36A"), kind="cloth")
+GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"), kind="metal")
+BLACK = Material("dragon_black", _c("6A5A60"), _c("4C3F44"), _c("362C30"), _c("251D20"), _c("140F11"), kind="lacquer")
+BONE = Material("fang", _c("FFFBEA"), _c("F1EACB"), _c("E0D5AE"), _c("BFB187"), _c("8A7E5C"), kind="lacquer")
+PEARL = Material("dragon_pearl", _c("FFFFFF"), _c("FFF0E8"), _c("FFD0B8"), _c("F79A7A"), _c("C2594A"), kind="glow")
+EYE = Material("dragon_eye", _c("FFFFE0"), _c("FFF08A"), _c("FFD23C"), _c("F09A1E"), _c("B05C0E"), kind="glow")
+FLAME = Material("dragon_flame", _c("FFFFE0"), _c("FFE08A"), _c("FFB04A"), _c("F0702A"), _c("B83A16"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

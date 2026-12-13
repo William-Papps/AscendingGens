@@ -18,15 +18,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-SAFFRON = Material("saffron", _c("FFD58A"), _c("F7B653"), _c("E59A30"), _c("BD7720"), _c("804E12"), accent=_c("C9842A"))
-MAROON = Material("maroon", _c("B0525A"), _c("8E3A43"), _c("722B34"), _c("561F27"), _c("361117"), accent=_c("8E3A43"))
-BEAD = Material("bead_wood", _c("D7A272"), _c("B98352"), _c("9A683C"), _c("764D2A"), _c("4A2F18"))
-WRAP = Material("wrap", _c("FFFBF0"), _c("F0E9D8"), _c("DDD3BC"), _c("BDB094"), _c("8E8266"), accent=_c("C8BCA0"))
-ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"))
-STRAW = Material("straw", _c("F6E7A6"), _c("E5CF7E"), _c("CDB25E"), _c("A68C42"), _c("6E5B2A"))
-BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("5A3D17"))
-GOLD = Material("gold_trim", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"))
-GLOW = Material("spirit_bead", _c("FFFBE6"), _c("FFEFAE"), _c("FCD86B"), _c("E5B23E"), _c("B07F1C"))
+SAFFRON = Material("saffron", _c("FFD58A"), _c("F7B653"), _c("E59A30"), _c("BD7720"), _c("804E12"), accent=_c("C9842A"), kind="cloth")
+MAROON = Material("maroon", _c("B0525A"), _c("8E3A43"), _c("722B34"), _c("561F27"), _c("361117"), accent=_c("8E3A43"), kind="cloth")
+BEAD = Material("bead_wood", _c("D7A272"), _c("B98352"), _c("9A683C"), _c("764D2A"), _c("4A2F18"), kind="wood")
+WRAP = Material("wrap", _c("FFFBF0"), _c("F0E9D8"), _c("DDD3BC"), _c("BDB094"), _c("8E8266"), accent=_c("C8BCA0"), kind="cloth")
+ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"), kind="cloth")
+STRAW = Material("straw", _c("F6E7A6"), _c("E5CF7E"), _c("CDB25E"), _c("A68C42"), _c("6E5B2A"), kind="cloth")
+BRONZE = Material("bronze", _c("F0CC8A"), _c("D9A85E"), _c("B9873F"), _c("8C6229"), _c("5A3D17"), accent=_c("5A3D17"), kind="metal")
+GOLD = Material("gold_trim", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), kind="metal")
+GLOW = Material("spirit_bead", _c("FFFBE6"), _c("FFEFAE"), _c("FCD86B"), _c("E5B23E"), _c("B07F1C"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

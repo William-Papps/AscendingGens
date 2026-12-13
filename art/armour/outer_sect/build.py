@@ -18,13 +18,13 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 WHITE = Material("sect_white", _c("FFFFFF"), _c("F4F7FB"), _c("E4EAF2"), _c("C8D2DF"), _c("97A3B4"),
-                 accent=_c("B7D9F2"))
-SKY = Material("sky", _c("C9E8FF"), _c("98CDF2"), _c("6FB2E3"), _c("508FC2"), _c("326592"), accent=_c("E4F4FF"))
-SILVER = Material("silver", _c("F4F8FC"), _c("CBD6E2"), _c("A9B6C6"), _c("7E8B9D"), _c("525D6D"), accent=_c("6E9CC4"))
-SPIRIT = Material("spirit_stone", _c("F0FDFF"), _c("BFF0FF"), _c("84DAF5"), _c("52B7DD"), _c("2D8AB3"))
+                 accent=_c("B7D9F2"), kind="cloth")
+SKY = Material("sky", _c("C9E8FF"), _c("98CDF2"), _c("6FB2E3"), _c("508FC2"), _c("326592"), accent=_c("E4F4FF"), kind="cloth")
+SILVER = Material("silver", _c("F4F8FC"), _c("CBD6E2"), _c("A9B6C6"), _c("7E8B9D"), _c("525D6D"), accent=_c("6E9CC4"), kind="metal")
+SPIRIT = Material("spirit_stone", _c("F0FDFF"), _c("BFF0FF"), _c("84DAF5"), _c("52B7DD"), _c("2D8AB3"), kind="glow")
 LEATHER = Material("dark_leather", _c("7D6A5C"), _c("5F4F44"), _c("4A3C33"), _c("352A24"), _c("201915"),
-                   accent=_c("8C7868"))
-TASSEL = Material("sky_tassel", _c("D2ECFF"), _c("A5D3F5"), _c("7DB9E6"), _c("5A96C6"), _c("3A6B96"))
+                   accent=_c("8C7868"), kind="lacquer")
+TASSEL = Material("sky_tassel", _c("D2ECFF"), _c("A5D3F5"), _c("7DB9E6"), _c("5A96C6"), _c("3A6B96"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

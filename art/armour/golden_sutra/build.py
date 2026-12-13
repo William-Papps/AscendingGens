@@ -17,11 +17,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"))
-SAFFRON = Material("saffron", _c("FFD58A"), _c("F7B653"), _c("E59A30"), _c("BD7720"), _c("804E12"), accent=_c("FFE6B0"))
-SCROLL = Material("scroll", _c("FFFDF2"), _c("F6EED8"), _c("E9DCBC"), _c("CDBB92"), _c("9C8A64"), accent=_c("A58D62"))
-INK = Material("ink", _c("6A6070"), _c("4D4552"), _c("37313B"), _c("26222A"), _c("151217"))
-SEAL = Material("gold_glow", _c("FFFFF0"), _c("FFF1B8"), _c("FFDC6E"), _c("F0B53A"), _c("B8801C"))
+GOLD = Material("gold", _c("FFF4C0"), _c("F8DC78"), _c("E2B84C"), _c("B28C2E"), _c("735A1A"), accent=_c("8A6A1E"), kind="metal")
+SAFFRON = Material("saffron", _c("FFD58A"), _c("F7B653"), _c("E59A30"), _c("BD7720"), _c("804E12"), accent=_c("FFE6B0"), kind="cloth")
+SCROLL = Material("scroll", _c("FFFDF2"), _c("F6EED8"), _c("E9DCBC"), _c("CDBB92"), _c("9C8A64"), accent=_c("A58D62"), kind="paper")
+INK = Material("ink", _c("6A6070"), _c("4D4552"), _c("37313B"), _c("26222A"), _c("151217"), kind="cloth")
+SEAL = Material("gold_glow", _c("FFFFF0"), _c("FFF1B8"), _c("FFDC6E"), _c("F0B53A"), _c("B8801C"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 

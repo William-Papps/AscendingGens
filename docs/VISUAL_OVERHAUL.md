@@ -168,12 +168,16 @@ improvement, Ready for owner review, Blocked. Nothing is "approved" until the ow
 | 5 | Animated companion: the phoenix follower flaps its wings (body + two wing parts pivoting at the shoulder, interpolated item displays) | Technically implemented | `visual-review/assets/companion_phoenix_flap.jpg` | phoenix geometry and texture predate painter v2; other six companions are still static |
 | 6 | Dragon's Descent: v2 eastern dragon (antlered head, flame mane, open gold jaw with the pearl, round scaled segments, clawed limb segments, tail fan); jade/gold strike replaces vanilla explosion puffs | Ready for owner review | `visual-review/assets/dragons_descent_*.jpg` | the body has no undulation yet (segments follow the path rigidly) |
 | 7 | Clean Minecraft-native menus | Visually reviewed | `visual-review/ui/native-menus-*.jpg` | the selector menu wasn't reviewed in game (the dev command didn't open it) |
-| 8 | Premium rune interface | Placeholder | — | needs a purpose-built layout |
+| 8 | Premium rune interface: a purpose-built background (families on a jade orbit around a glowing heart, sockets only where items sit, gold roll buttons, vanilla inventory) | Ready for owner review | `visual-review/ui/rune-menu.jpg` | the other signature screens (constellations, cultivation, companion evolution) still to design |
 | 9 | Architectural landmark: Hall of Ascension complex and the recomposed spawn valley (processional way, jade moon gate, drum and bell towers, paifang gateways, karst peaks, waterfalls, sect hall and pagoda belfry rebuilt) | Ready for owner review | `visual-review/world/spawn-*.jpg` | the Mine, Farm and Lake zones are not yet recomposed; the moon gate ring is blocky at its size |
 
 World zones recomposed (2026-12-14, Ready for owner review): the spawn valley (above), the Mine sanctuary (ledge,
 peaks, Mine Temple, towers, paifang; `visual-review/world/mine-*.jpg`) and the Lake (island pagoda, water pavilion,
 zig-zag bridge, natural shore, far cliffs with a waterfall; `visual-review/world/lake-*.jpg`). Next zone: the Farm.
+
+All 120 armour sets now use painter v2 (`tools/objcubed/to_painter_v2.py` assigned material kinds by name and
+replaced the stripe "lamellar" detail with "plates"): Prototype → Technically implemented. The two benchmarks and the
+Wanderer were redesigned by hand; every other family still needs its own design pass.
 
 ### Continuation order
 

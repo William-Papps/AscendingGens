@@ -31,7 +31,7 @@ public abstract class AscendMenu extends Menu {
         if (bg == null) return null;
         Key font = Key.key("ascending", "ui");
         return Component.textOfChildren(Component.text(GuiSkins.space(-8)).font(font), bg,
-                Component.text(GuiSkins.space(-169)).font(font), Text.parse("<dark_gray>" + title));
+                Component.text(GuiSkins.space(-169)).font(font), Text.parse("<#F4EBD9>" + title));   // palette ivory, light on the dark art
     }
 
     protected int slot(String element, int def) { return Layouts.slot(id, element, def); }

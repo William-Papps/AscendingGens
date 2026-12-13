@@ -16,19 +16,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-GOLD = Material("gold", _c("FFF2B8"), _c("F5D872"), _c("DDB54B"), _c("AF8A2F"), _c("715A1A"), accent=_c("8A6A1E"))
-RED = Material("temple_red", _c("F27A64"), _c("D44A39"), _c("B2332A"), _c("85241F"), _c("531512"), accent=_c("F5D872"))
-TILE = Material("jade_tile", _c("B6F0D2"), _c("7FD6AF"), _c("4FB48A"), _c("33896A"), _c("1D5C47"))
-PEARL = Material("pearl_glow", _c("FFFFFF"), _c("FFF6DC"), _c("FFE6A6"), _c("F2C668"), _c("C08F34"))
-JADE = Material("jade_glow", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"))
+GOLD = Material("gold", _c("FFF2B8"), _c("F5D872"), _c("DDB54B"), _c("AF8A2F"), _c("715A1A"), accent=_c("8A6A1E"), kind="metal")
+RED = Material("temple_red", _c("F27A64"), _c("D44A39"), _c("B2332A"), _c("85241F"), _c("531512"), accent=_c("F5D872"), kind="lacquer")
+TILE = Material("jade_tile", _c("B6F0D2"), _c("7FD6AF"), _c("4FB48A"), _c("33896A"), _c("1D5C47"), kind="jade")
+PEARL = Material("pearl_glow", _c("FFFFFF"), _c("FFF6DC"), _c("FFE6A6"), _c("F2C668"), _c("C08F34"), kind="glow")
+JADE = Material("jade_glow", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
 def roof(s, group, apex, half, pitch, key, bells=False, mirror_into=None):
     """A square pagoda roof: four tiled planes from the apex, gold upturned eave tips at the corners."""
-    s.cone_plates(group, apex, half, pitch, 4, 0.45, TILE, key, detail="lamellar", yaw0=0, hide=("north",))
+    s.cone_plates(group, apex, half, pitch, 4, 0.45, TILE, key, detail="plates", yaw0=0, hide=("north",))
     if mirror_into is not None:
-        s.cone_plates(mirror_into, (-apex[0], apex[1], apex[2]), half, pitch, 4, 0.45, TILE, key, detail="lamellar",
+        s.cone_plates(mirror_into, (-apex[0], apex[1], apex[2]), half, pitch, 4, 0.45, TILE, key, detail="plates",
                       yaw0=0, hide=("north",), name=key + "_l")
     import math
     ax, ay, az = apex
@@ -81,7 +81,7 @@ def build(tier):
             s.gem(B, (x, 18.0, -3.1), 0.7, JADE, "pillar_jade", name=f"pillar_jade_{x:+.0f}")
     add(B, (-4.65, 22.6, -3.0), (4.65, 23.8, 3.0), GOLD, "lintel", detail="engrave")
     if tier >= 2:
-        add(B, (-2.6, 14.0, -2.85), (2.6, 21.8, -2.45), TILE, "tile_panel", detail="lamellar", hide=("south",))
+        add(B, (-2.6, 14.0, -2.85), (2.6, 21.8, -2.45), TILE, "tile_panel", detail="plates", hide=("south",))
     if tier >= 3:
         add(B, (-2.0, 23.6, -3.0), (2.0, 25.0, -2.5), GOLD, "lintel_crest", detail="cloud")
         s.gem(B, (0, 24.3, -3.15), 0.75, JADE if tier == 4 else GOLD, "lintel_gem", emissive=tier == 4)
