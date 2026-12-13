@@ -32,8 +32,8 @@ A Paper 1.21.11 "gens" server plugin. It is an independent fork of the original 
 
 * JDK 21+. `gradlew build` compiles and runs the JUnit tests; the jar is `build/libs/AscendingGens-1.0.0.jar`.
 * Resource pack: regenerate a part (e.g. `java resourcepack/icons/BoardGen.java resourcepack/pack .`), then
-  `py resourcepack/zip-pack.py` re-zips `resourcepack/pack` into `AscendingGens-Pack.zip` + SHA-1. The full
-  `build-pack.ps1` needs JDK 22+.
+  `py resourcepack/zip-pack.py` re-zips `resourcepack/pack` into `AscendingGens-Pack.zip` + SHA-1. The old full
+  `build-pack.ps1` would delete the 3D art made by the `art/` scripts, so it refuses to run (see its header).
 * `gradlew simulate` runs the 14-day economy simulation.
 * In-game checks: `py dev\devenv.py deploy`, run the server, launch the client, then script camera poses and
   screenshots (`look`, `sudo`, `shot`). Look at the screenshots before calling visual work done.

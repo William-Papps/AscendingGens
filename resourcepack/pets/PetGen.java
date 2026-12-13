@@ -99,6 +99,10 @@ public class PetGen extends Designs {
 
     public static void main(String[] args) throws Exception {
         Path work = Path.of(args[0]), root = Path.of(args[1]);
+        // 2026-12-14: the pets' models, icons and pet-looks.yml now come from art/assets/pets.py (original 3D models
+        // that match the pets' names); this generator then only makes the egg icons and the Dragon Egg.
+        boolean artPets = Files.exists(root.toAbsolutePath().getParent().resolve("art/assets/pets/order.txt"));
+        if (artPets) System.out.println("PetGen: pets come from art/assets/pets.py - only eggs and the Dragon Egg here");
         Path project = root.toAbsolutePath().getParent();
         Path preview = null;
         String only = null;
@@ -127,6 +131,7 @@ public class PetGen extends Designs {
                 boolean huge = p.rarity().equals("HUGE");
                 String base = huge && mythic != null ? mythic : p.id();
                 if (only != null && !only.equals(p.id()) && !only.equals(egg.id())) continue;
+                if (artPets) continue;
                 Design d = D.get(base);
                 clear(p.id());
                 double[] top;
@@ -196,7 +201,7 @@ public class PetGen extends Designs {
         looks.append("eggs: [");
         for (int i = 0; i < eggs.size(); i++) looks.append(i == 0 ? "" : ", ").append(eggs.get(i).id());
         looks.append("]\n");
-        if (only == null) Files.writeString(project.resolve("src/main/resources/pet-looks.yml"), looks.toString());
+        if (only == null && !artPets) Files.writeString(project.resolve("src/main/resources/pet-looks.yml"), looks.toString());
         System.out.println("Pets: " + count + " models (" + total + " boxes, most " + maxId + " " + maxBoxes + ")"
                 + (missing.isEmpty() ? "" : ", no design yet: " + String.join(", ", missing)));
         if (preview != null) {

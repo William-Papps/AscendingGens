@@ -8,6 +8,15 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $ErrorActionPreference = 'Stop'
 
+# 2026-12-14: SUPERSEDED as a full build. resourcepack\pack now also holds the original 3D art made by the art\
+# pipeline (armour, tools, assets, generators, companions, pets: art\**\*.py, see docs\VISUAL_OVERHAUL.md), and this
+# script starts by deleting resourcepack\pack. Regenerate one part instead (e.g. java resourcepack\icons\BoardGen.java
+# resourcepack\pack .) and re-zip with py resourcepack\zip-pack.py. To run the old full build anyway (it will delete
+# that art; restore it with git), set $env:AG_LEGACY_FULL_BUILD = '1'.
+if ($env:AG_LEGACY_FULL_BUILD -ne '1') {
+    throw 'build-pack.ps1 would delete the 3D art in resourcepack\pack; regenerate single parts instead (see the note at the top).'
+}
+
 # ---------------------------------------------------------------- shapes
 # . = clear  O = outline  A/B/C = head light/mid/dark  H/D = handle light/dark  G = accent  L = fishing line
 $pickaxe = @(

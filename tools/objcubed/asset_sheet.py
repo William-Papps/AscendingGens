@@ -15,6 +15,10 @@ def main():
     cat = sys.argv[1]
     cols = int(sys.argv[2]) if len(sys.argv) > 2 else 8
     models = sorted(str(p) for p in (ROOT / "art" / "assets" / cat).glob("*.bbmodel"))
+    order = ROOT / "art" / "assets" / cat / "order.txt"        # optional: one model name per line
+    if order.exists():
+        rank = {n.strip(): i for i, n in enumerate(order.read_text(encoding="utf-8").split())}
+        models.sort(key=lambda m: rank.get(pathlib.Path(m).stem, 10 ** 6))
     cap = ROOT / "build" / "contact" / "assets"
     cap.mkdir(parents=True, exist_ok=True)
     subprocess.run(["node", str(ROOT / "tools" / "objcubed" / "bbview.mjs"), str(cap), *models,

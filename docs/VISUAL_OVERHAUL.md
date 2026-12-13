@@ -90,5 +90,13 @@ the Qilin's antlers and flames grow; the Void Spirit gains rings and a crown of 
 stages glow and wear a halo. Followers now face the way the player looks (item displays turn items 180 degrees;
 `Companions` turns them back).
 
-Next on the creative roadmap: pets and eggs, vouchers, currency icons, technique and menu icons,
+**Pets (2026-12-14).** The 91 pets had been renamed to cultivation creatures but still wore the inherited sea-creature
+models (a squid for the Bamboo Mouse). `art/assets/pets.py` gives each its own original 3D model and menu icon at the
+same paths (`abyssal:pet/<id>`, `_icon`), from twelve archetypes driven by a spec per pet (Jade Frog, Bamboo Mouse,
+Sage Panda, Peach Monkey with its peach, Jade Golem, Money Toad on its coins, Jade Crane, Fallen Sect Elder, Thunder
+Qilin, Frost White Tiger, Vermilion Phoenix, Celestial Dragon ...); Huge pets are crowned and haloed. It rewrites
+`pet-looks.yml` (movement and size). `PetGen.java` now only makes eggs and the Dragon Egg, and the old full
+`build-pack.ps1` refuses to run because it would delete `resourcepack/pack`.
+
+Next on the creative roadmap: eggs, vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.
