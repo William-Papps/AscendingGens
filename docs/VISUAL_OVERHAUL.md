@@ -40,3 +40,7 @@ that was corrected by providing separate textures in the item atlas.
 
 See [ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md) for coverage and limitations and
 [art/jade-sentinel](../art/jade-sentinel/README.md) for the ImageGen prompt and rebuild.
+
+Wanderer I adds original flax and indigo travel clothes. Reviewed worn front and
+back views and all four inventory models in the client. The bundled progression
+configuration points to the new set. A normal player wear check is pending.

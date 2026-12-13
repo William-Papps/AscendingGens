@@ -8,12 +8,16 @@ import javax.imageio.ImageIO;
 public class BakeSentinel {
  static Path root=Path.of("resourcepack/pack/assets/ascending");
  static BufferedImage source;
+ static boolean wanderer;
  static void write(String file,String data)throws Exception{Path p=root.resolve(file);Files.createDirectories(p.getParent());Files.writeString(p,data+"\n");}
  static void png(String file,BufferedImage im)throws Exception{Path p=root.resolve(file);Files.createDirectories(p.getParent());ImageIO.write(im,"PNG",p.toFile());}
  static void panel(BufferedImage im,int cell,int x,int y,int w,int h){
   int cw=source.getWidth()/4,ch=source.getHeight()/2,sx=cell%4*cw,sy=cell/4*ch;
+  int left=sx+4,right=sx+cw-4;
+  if(wanderer && (cell==3 || cell==4)) right=sx+cw/2-4;
+  if(wanderer && (cell==0 || cell==1 || cell==2)) {left=sx+cw/6;right=sx+5*cw/6;}
   Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-  g.drawImage(source,x*4,y*4,(x+w)*4,(y+h)*4,sx+4,sy+4,sx+cw-4,sy+ch-4,null);g.dispose();
+  g.drawImage(source,x*4,y*4,(x+w)*4,(y+h)*4,left,sy+4,right,sy+ch-4,null);g.dispose();
  }
  static void box(BufferedImage im,int u,int v,int w,int h,int d,int front,int back,int side){
   panel(im,side,u+d,v,w,d);panel(im,side,u+d+w,v,w,d);
@@ -28,7 +32,9 @@ public class BakeSentinel {
    +",\"up\":"+face(u+d,v,w,d)+",\"down\":"+face(u+d+w,v,w,d)+"}}";
  }
  public static void main(String[] args)throws Exception{
-  source=ImageIO.read(Path.of("art/jade-sentinel/material-sheet.png").toFile());
+  wanderer=args.length==1 && args[0].equals("wanderer");
+  String set=wanderer?"wanderer":"jade_sentinel";
+  source=ImageIO.read(Path.of("art",wanderer?"wanderer":"jade-sentinel","material-sheet.png").toFile());
   BufferedImage outer=new BufferedImage(256,128,BufferedImage.TYPE_INT_ARGB);
   box(outer,0,0,8,8,8,5,6,6);
   box(outer,16,16,8,12,4,0,1,6);
@@ -42,12 +48,12 @@ public class BakeSentinel {
   // Waist layer only: avoid the leggings drawing over the entire chestplate.
   Graphics2D clear=inner.createGraphics();clear.setComposite(AlphaComposite.Clear);
   clear.fillRect(16*4,16*4,24*4,11*4);clear.dispose();
-  png("textures/entity/equipment/humanoid/jade_sentinel.png",outer);
-  png("textures/entity/equipment/humanoid_leggings/jade_sentinel.png",inner);
+  png("textures/entity/equipment/humanoid/"+set+".png",outer);
+  png("textures/entity/equipment/humanoid_leggings/"+set+".png",inner);
   // Item models bake from the item atlas. Equipment textures load separately.
-  png("textures/item/jade_sentinel/outer.png",outer);
-  png("textures/item/jade_sentinel/leggings.png",inner);
-  write("equipment/jade_sentinel.json","{\"layers\":{\"humanoid\":[{\"texture\":\"ascending:jade_sentinel\"}],\"humanoid_leggings\":[{\"texture\":\"ascending:jade_sentinel\"}]}}");
+  png("textures/item/"+set+"/outer.png",outer);
+  png("textures/item/"+set+"/leggings.png",inner);
+  write("equipment/"+set+".json","{\"layers\":{\"humanoid\":[{\"texture\":\"ascending:"+set+"\"}],\"humanoid_leggings\":[{\"texture\":\"ascending:"+set+"\"}]}}");
   for(String part:new String[]{"helmet","chestplate","leggings","boots"}){
    String elements=switch(part){
     case "helmet" -> cube(4,4,4,8,8,8,0,0);
@@ -56,9 +62,9 @@ public class BakeSentinel {
     default -> cube(3,2,6,4,6,4,0,22)+","+cube(9,2,6,4,6,4,0,22);
    };
    String texture=part.equals("leggings")?"leggings":"outer";
-   write("models/item/jade_sentinel/"+part+".json","{\"textures\":{\"t\":\"ascending:item/jade_sentinel/"+texture+"\"},\"gui_light\":\"front\",\"display\":{\"gui\":{\"rotation\":[15,155,0],\"scale\":[0.85,0.85,0.85]},\"ground\":{\"scale\":[0.5,0.5,0.5]}},\"elements\":["+elements+"]}");
-   write("items/jade_sentinel/"+part+".json","{\"model\":{\"type\":\"minecraft:model\",\"model\":\"ascending:item/jade_sentinel/"+part+"\"}}");
+   write("models/item/"+set+"/"+part+".json","{\"textures\":{\"t\":\"ascending:item/"+set+"/"+texture+"\"},\"gui_light\":\"front\",\"display\":{\"gui\":{\"rotation\":[15,155,0],\"scale\":[0.85,0.85,0.85]},\"ground\":{\"scale\":[0.5,0.5,0.5]}},\"elements\":["+elements+"]}");
+   write("items/"+set+"/"+part+".json","{\"model\":{\"type\":\"minecraft:model\",\"model\":\"ascending:item/"+set+"/"+part+"\"}}");
   }
-  System.out.println("Jade Sentinel: two 256x128 equipment atlases, equipment definition, four textured inventory models.");
+  System.out.println(set+": two 256x128 equipment atlases, equipment definition, four textured inventory models.");
  }
 }
