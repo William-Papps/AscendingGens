@@ -150,8 +150,9 @@ bushes and the floating glass bubbles became red spirit lanterns on chains. Buil
 (`/abyss buildspawn confirm`). The plaza, pads, zones and their gameplay are unchanged.
 
 Next on the creative roadmap (in this order):
-1. World, part 2: the zone structures still in a western style (Farm barns and windmill -> a terraced farmstead with a
-   granary; Lake dock -> a moon bridge and pavilion), sect buildings around the spawn plaza (a hall and a bell tower).
+1. World, part 2: the Farm's barns are granary halls (tiled hip roofs with upturned eaves) and its windmill a
+   four-storey pagoda (done 2026-12-14); still to do: the Lake dock as a moon bridge and pavilion, and sect
+   buildings around the spawn plaza (a hall and a bell tower).
 2. Technique choreographies: play all 44 in game (`/showroom technique all`) and refine each with the new props.
 3. Interfaces: an original layout for each of the 17 textured menu backgrounds (`resourcepack/icons/GuiGen.java`,
    slot geometry fixed by the menus), the sidebar logo (`BoardGen.java`), then the interface chrome icons (slot

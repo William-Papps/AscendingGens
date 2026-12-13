@@ -1049,15 +1049,19 @@ public final class SpawnBuilder {
         if (r.nextBoolean()) set(x + 1, FLOOR + 2, z, Material.HAY_BLOCK);
     }
 
-    /** Red barn (11 x 9) with white trim, a dark roof, open doors and hay inside. */
+    /** A granary hall: a stone platform, red pillars, white walls and a dark tiled roof with upturned eaves (was a barn). */
     private void barn(int cx, int cz) {
         int hx = 5, hz = 4, wall = 5;
-        for (int dx = -hx - 1; dx <= hx + 1; dx++) {
-            for (int dz = -hz - 1; dz <= hz + 1; dz++) {
-                for (int y = FLOOR + 1; y <= FLOOR + 14; y++) set(cx + dx, y, cz + dz, Material.AIR);
-                set(cx + dx, FLOOR, cz + dz, Math.abs(dx) <= hx && Math.abs(dz) <= hz ? Material.SPRUCE_PLANKS : Material.COARSE_DIRT);
+        for (int dx = -hx - 3; dx <= hx + 3; dx++) {
+            for (int dz = -hz - 3; dz <= hz + 3; dz++) {
+                for (int y = FLOOR + 1; y <= FLOOR + 16; y++) set(cx + dx, y, cz + dz, Material.AIR);
+                boolean base = Math.abs(dx) <= hx + 1 && Math.abs(dz) <= hz + 1;
+                set(cx + dx, FLOOR, cz + dz, base ? Material.STONE_BRICKS : Material.COARSE_DIRT);
+                if (base) set(cx + dx, FLOOR + 1, cz + dz, Math.abs(dx) <= hx && Math.abs(dz) <= hz
+                        ? Material.SPRUCE_PLANKS : Material.STONE_BRICK_SLAB);
             }
         }
+        int fl = FLOOR + 1;
         for (int dx = -hx; dx <= hx; dx++) {
             for (int dz = -hz; dz <= hz; dz++) {
                 boolean edgeX = Math.abs(dx) == hx, edgeZ = Math.abs(dz) == hz;
@@ -1065,82 +1069,87 @@ public final class SpawnBuilder {
                 for (int y = 1; y <= wall; y++) {
                     boolean door = edgeX && Math.abs(dz) <= 1 && y <= 3;
                     if (door) continue;
-                    Material m = (edgeX && edgeZ) || y == wall ? Material.STRIPPED_BIRCH_LOG
-                            : (edgeZ && Math.abs(dx) == 2 && y == 3) ? Material.GLASS_PANE : Material.RED_TERRACOTTA;
-                    set(cx + dx, FLOOR + y, cz + dz, m);
+                    boolean pillar = (edgeX && edgeZ) || (edgeZ && Math.abs(dx) % 3 == 2) || (edgeX && Math.abs(dz) == 2);
+                    Material m = y == wall ? Material.STRIPPED_DARK_OAK_LOG
+                            : pillar ? Material.STRIPPED_MANGROVE_LOG
+                            : (y == 3 && edgeZ) ? Material.SPRUCE_TRAPDOOR : Material.WHITE_TERRACOTTA;
+                    set(cx + dx, fl + y, cz + dz, m);
                 }
             }
         }
-        // gable roof along x: each layer one block narrower in z
-        for (int layer = 0; layer <= hz + 1; layer++) {
-            int y = FLOOR + wall + 1 + layer;
-            int w = hz + 1 - layer;
-            for (int dx = -hx - 1; dx <= hx + 1; dx++) {
-                for (int dz = -w; dz <= w; dz++) {
-                    boolean outer = Math.abs(dz) == w;
-                    boolean gable = Math.abs(dx) == hx && !outer;
-                    if (outer) set(cx + dx, y, cz + dz, Material.DARK_OAK_PLANKS);
-                    else if (gable) set(cx + dx, y, cz + dz, layer == hz ? Material.STRIPPED_BIRCH_LOG : Material.RED_TERRACOTTA);
-                }
-            }
-        }
-        set(cx + hx, FLOOR + wall + 2, cz, Material.BIRCH_TRAPDOOR);
-        set(cx - hx, FLOOR + wall + 2, cz, Material.BIRCH_TRAPDOOR);
+        hipRoof(cx, cz, fl + wall + 1, hx + 2, hz + 2, Material.DEEPSLATE_TILES);
         for (int dz = -hz + 1; dz <= hz - 1; dz++) {
-            set(cx - 3, FLOOR + 1, cz + dz, Material.HAY_BLOCK);
-            if (dz % 2 == 0) set(cx - 3, FLOOR + 2, cz + dz, Material.HAY_BLOCK);
+            set(cx - 3, fl + 1, cz + dz, Material.HAY_BLOCK);
+            if (dz % 2 == 0) set(cx - 3, fl + 2, cz + dz, Material.HAY_BLOCK);
         }
-        set(cx + 3, FLOOR + 1, cz - hz + 1, Material.BARREL);
-        set(cx + 3, FLOOR + 1, cz + hz - 1, Material.COMPOSTER);
-        set(cx, FLOOR + wall, cz, Material.LANTERN);
+        set(cx + 3, fl + 1, cz - hz + 1, Material.BARREL);
+        set(cx + 3, fl + 1, cz + hz - 1, Material.COMPOSTER);
+        set(cx, fl + wall - 1, cz, Material.LANTERN);
+        for (int s = -1; s <= 1; s += 2) set(cx + s * (hx + 1), fl + 3, cz + (s > 0 ? 2 : -2), Material.LANTERN);
     }
 
-    /** Stone and plank windmill with four white sails facing the field. */
+    /**
+     * A hip roof: layers stepping in by one, the eave layer's corners turned up one block, a ridge and gold finials.
+     * hx/hz are the eave half-extents.
+     */
+    private void hipRoof(int cx, int cz, int y0, int hx, int hz, Material tile) {
+        int layer = 0;
+        while (hx - layer >= 1 && hz - layer >= 0) {
+            int ex = hx - layer, ez = hz - layer;
+            for (int dx = -ex; dx <= ex; dx++)
+                for (int dz = -ez; dz <= ez; dz++)
+                    if (Math.abs(dx) == ex || Math.abs(dz) == ez || ez == 0) set(cx + dx, y0 + layer, cz + dz, tile);
+            if (layer == 0) for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2)
+                set(cx + sx * ex, y0 + 1, cz + sz * ez, tile);                 // upturned eave corners
+            layer++;
+        }
+        int top = y0 + layer;
+        int rx = Math.max(1, hx - layer);
+        for (int dx = -rx; dx <= rx; dx++) set(cx + dx, top, cz, Material.POLISHED_BLACKSTONE_BRICKS);
+        set(cx - rx, top + 1, cz, Material.GOLD_BLOCK);
+        set(cx + rx, top + 1, cz, Material.GOLD_BLOCK);
+    }
+
+    /** A four-storey pagoda tower with jade-tiled eaves and a gold spire (was a windmill). */
     private void windmill(int cx, int cz) {
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dz = -3; dz <= 3; dz++) {
-                for (int y = FLOOR + 1; y <= FLOOR + 26; y++) set(cx + dx, y, cz + dz, Material.AIR);
-                set(cx + dx, FLOOR, cz + dz, Material.COBBLESTONE);
+        for (int dx = -6; dx <= 6; dx++) {
+            for (int dz = -6; dz <= 6; dz++) {
+                for (int y = FLOOR + 1; y <= FLOOR + 32; y++) set(cx + dx, y, cz + dz, Material.AIR);
+                set(cx + dx, FLOOR, cz + dz, Math.abs(dx) <= 5 && Math.abs(dz) <= 5 ? Material.STONE_BRICKS : Material.COARSE_DIRT);
             }
         }
-        for (int y = 1; y <= 16; y++) {
-            int rad = y <= 4 ? 3 : y <= 12 ? 2 : 1;
-            for (int dx = -rad; dx <= rad; dx++) {
-                for (int dz = -rad; dz <= rad; dz++) {
-                    if (Math.abs(dx) != rad && Math.abs(dz) != rad) continue;
-                    Material m = y <= 4 ? pick(cx + dx, y, cz + dz, Material.COBBLESTONE, 60, Material.MOSSY_COBBLESTONE, 40)
-                            : (Math.abs(dx) == rad && Math.abs(dz) == rad) ? Material.STRIPPED_SPRUCE_LOG : Material.SPRUCE_PLANKS;
-                    if (y == 2 && dx == -rad && dz == 0) m = Material.AIR; // door facing the field
-                    if (y == 3 && dx == -rad && dz == 0) m = Material.AIR;
-                    if (y == 9 && dz == 0 && Math.abs(dx) == rad) m = Material.GLASS_PANE;
-                    set(cx + dx, FLOOR + y, cz + dz, m);
+        int y = FLOOR + 1;
+        int[] rads = {3, 3, 2, 2};
+        for (int f = 0; f < rads.length; f++) {
+            int rad = rads[f];
+            for (int h = 0; h < 4; h++) {
+                for (int dx = -rad; dx <= rad; dx++) {
+                    for (int dz = -rad; dz <= rad; dz++) {
+                        if (Math.abs(dx) != rad && Math.abs(dz) != rad) continue;
+                        boolean corner = Math.abs(dx) == rad && Math.abs(dz) == rad;
+                        Material m = corner ? Material.STRIPPED_MANGROVE_LOG
+                                : h == 2 && (dx == 0 || dz == 0) ? Material.SPRUCE_TRAPDOOR : Material.WHITE_TERRACOTTA;
+                        if (f == 0 && h < 3 && dx == -rad && dz == 0) m = Material.AIR;   // the door facing the field
+                        set(cx + dx, y + h, cz + dz, m);
+                    }
                 }
             }
-        }
-        for (int y = 17; y <= 19; y++) {
-            int rad = 19 - y;
-            for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) set(cx + dx, FLOOR + y, cz + dz, Material.DARK_OAK_PLANKS);
-        }
-        // hub and sails on the west face (towards the field)
-        int hubY = FLOOR + 13, hubX = cx - 3;
-        set(hubX, hubY, cz, Material.STRIPPED_DARK_OAK_LOG);
-        set(hubX + 1, hubY, cz, Material.STRIPPED_DARK_OAK_LOG);
-        for (int i = 1; i <= 8; i++) {
-            set(hubX, hubY + i, cz, Material.DARK_OAK_FENCE);
-            set(hubX, hubY - i, cz, Material.DARK_OAK_FENCE);
-            set(hubX, hubY, cz + i, Material.DARK_OAK_FENCE);
-            set(hubX, hubY, cz - i, Material.DARK_OAK_FENCE);
-            if (i >= 3) {
-                set(hubX, hubY + i, cz + 1, Material.WHITE_WOOL);
-                set(hubX, hubY + i, cz + 2, Material.WHITE_WOOL);
-                set(hubX, hubY - i, cz - 1, Material.WHITE_WOOL);
-                set(hubX, hubY - i, cz - 2, Material.WHITE_WOOL);
-                set(hubX, hubY - 1, cz + i, Material.WHITE_WOOL);
-                set(hubX, hubY - 2, cz + i, Material.WHITE_WOOL);
-                set(hubX, hubY + 1, cz - i, Material.WHITE_WOOL);
-                set(hubX, hubY + 2, cz - i, Material.WHITE_WOOL);
+            y += 4;
+            int ex = rad + 2;
+            for (int dx = -ex; dx <= ex; dx++) for (int dz = -ex; dz <= ex; dz++)
+                if (Math.abs(dx) > rad - 1 || Math.abs(dz) > rad - 1) set(cx + dx, y, cz + dz, Material.PRISMARINE_BRICKS);
+            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) {
+                set(cx + sx * ex, y + 1, cz + sz * ex, Material.PRISMARINE_BRICKS);
+                set(cx + sx * ex, y, cz + sz * ex, Material.GOLD_BLOCK);
+                set(cx + sx * ex, y - 1, cz + sz * ex, Material.LANTERN);
             }
+            for (int dx = -rad + 1; dx <= rad - 1; dx++) for (int dz = -rad + 1; dz <= rad - 1; dz++)
+                set(cx + dx, y, cz + dz, Material.SPRUCE_PLANKS);
+            y += 1;
         }
+        hipRoof(cx, cz, y, 2, 2, Material.PRISMARINE_BRICKS);
+        for (int i = 0; i < 4; i++) set(cx, y + 3 + i, cz, Material.GOLD_BLOCK);
+        set(cx, y + 7, cz, Material.LIGHTNING_ROD);
     }
 
     private void portalSpire(int x, int z, int height, Random r) {
