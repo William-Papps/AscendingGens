@@ -421,6 +421,17 @@ def cmd_key(args: list[str]) -> None:
     keys = {"f1": (0x70, 0x3B), "f2": (0x71, 0x3C), "f3": (0x72, 0x3D), "f5": (0x74, 0x3F), "esc": (0x1B, 0x01), "e": (0x45, 0x12)}
     hwnd = _client_window()
     for k in args:
+        if k.lower() == "reload":
+            # F3+T reloads local packs without restarting the isolated client.
+            user32 = ctypes.windll.user32
+            user32.PostMessageW(ctypes.c_void_p(hwnd), 0x0100, 0x72, 1 | (0x3D << 16))
+            try:
+                time.sleep(0.1)
+                _press(hwnd, 0x54, 0x14)
+            finally:
+                user32.PostMessageW(ctypes.c_void_p(hwnd), 0x0101, 0x72,
+                                    1 | (0x3D << 16) | (1 << 30) | (1 << 31))
+            continue
         _press(hwnd, *keys[k.lower()])
         time.sleep(0.1)
 
