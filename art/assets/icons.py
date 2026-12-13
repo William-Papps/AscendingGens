@@ -376,6 +376,156 @@ def ui():
 CATS["ui"] = ui
 
 
+# ====================================================================== other menu buttons (pets, rings, perks, gui, milestones, top)
+def seal_btn(S, t, ok=True):
+    m = JADE if ok else tone("btn_red", "C83A2A")
+    S.disc(S.tool, (0, 0, 0), 6.2, 1.6, m, "sbtn", steps=3, detail="engrave")
+    S.disc(S.tool, (0, 0, 0), 6.6, 1.0, GOLD, "sbtn_rim", steps=3)
+    if ok:   # a check mark
+        S.box((-1.6, -0.6, 1.0), (1.6, 4.0, 1.0), GLOW, "check_a", rot=(0, 0, 40), emissive=True)
+        S.box((1.2, 0.6, 1.0), (1.6, 7.0, 1.0), GLOW, "check_b", rot=(0, 0, -35), emissive=True)
+    else:
+        P.cross(Sub(t, (0, 0, 1.0), 0.55), mat=GLOW)
+
+
+def grey_of(fn):
+    return lambda S, t: fn(S, t, grey=True)
+
+
+def lantern_btn(S, t, on=True):
+    P.lantern(S, body=glow("btn_lan", "F2C24E") if on else tone("btn_lan_off", "6A6E7A"))
+
+
+def anvil_btn(S, t, glowing=True):
+    P.anvil(S)
+    if glowing:
+        S.gem(S.tool, (0, 2.2, 0), 2.2, glow("btn_anvil", "FF9A4A"), "anvil_spark", rot=(45, 45, 0))
+
+
+def gemstone(S, t, hexs, name):
+    S.gem(S.tool, (0, 0, 0), 8.0, glow(name, hexs), name + "_stone", rot=(35, 45, 0))
+    S.disc(S.tool, (0, -5.6, 0), 3.6, 0.8, GOLD, name + "_base", steps=2, facing="y")
+
+
+RARITY_HEX = {"common": "C8CCD4", "uncommon": "6EE08A", "rare": "6EAAFF", "epic": "B47CF5", "legendary": "F2C24E",
+              "mythic": "F25A6A", "huge": "FF9AE0"}
+
+BUTTONS = {
+    "petui_all_unlocked": lambda S, t: seal_btn(S, t), "petui_confirm": lambda S, t: seal_btn(S, t),
+    "petui_cancel": lambda S, t: seal_btn(S, t, ok=False), "petui_close": lambda S, t: P.cross(S),
+    "petui_clear": lambda S, t: P.cross(S, mat=SILVER), "petui_back": lambda S, t: P.arrow(S, direction=-1, mat=SILVER),
+    "petui_next": lambda S, t: P.arrow(S, direction=1), "petui_prev": lambda S, t: P.arrow(S, direction=-1),
+    "petui_anim_on": lambda S, t: lantern_btn(S, t), "petui_anim_off": lambda S, t: lantern_btn(S, t, False),
+    "petui_show_on": lambda S, t: lantern_btn(S, t), "petui_show_off": lambda S, t: lantern_btn(S, t, False),
+    "petui_delete": lambda S, t: P.flame(S, mat=glow("btn_del", "F25A3A")),
+    "petui_delete_off": lambda S, t: P.flame(S, mat=tone("btn_del_off", "6A6E7A")),
+    "petui_equip_best": lambda S, t: P.crown(S), "petui_forge": lambda S, t: anvil_btn(S, t),
+    "petui_forged_on": lambda S, t: anvil_btn(S, t), "petui_forged_off": lambda S, t: anvil_btn(S, t, False),
+    "petui_howto": lambda S, t: P.book(S, cover=JADE), "petui_luck": lambda S, t: P.coin(S),
+    "petui_multi": lambda S, t: P.flame(S), "petui_below_multi": lambda S, t: P.flame(S, mat=tone("btn_low", "8A8E96")),
+    "petui_pets": lambda S, t: P.paw(S), "petui_selector": lambda S, t: key_icon(S),
+    "petui_slot_buy": lambda S, t: (P.coin(S), plus(t)), "petui_slots": lambda S, t: (P.paw(S), plus(t)),
+    "petui_unequip_all": lambda S, t: (P.paw(S), P.cross(Sub(t, (4.2, -4.2, 3.0), 0.42))),
+    "petui_unknown": lambda S, t: (P.paw(S, mat=tone("btn_unknown", "8A8E96"))),
+    "petui_upgrades": lambda S, t: (P.star(Sub(t, (-1.0, -1.0, 0), 0.8)), P.arrow(Sub(t, (4.4, 4.0, 3.0), 0.4))),
+    "ringui_auto": lambda S, t: lantern_btn(S, t), "ringui_best": lambda S, t: P.crown(S),
+    "ringui_filter": lambda S, t: P.scales(S), "ringui_finder": lambda S, t: P.compass(S),
+    "ringui_forge": lambda S, t: anvil_btn(S, t), "ringui_forge_off": lambda S, t: anvil_btn(S, t, False),
+    "ringui_info": lambda S, t: P.book(S, cover=tone("btn_ringbook", "C8A040")),
+    "ringui_none": lambda S, t: P.cross(S, mat=SILVER),
+    "ringui_unequip": lambda S, t: (P.ring(S, glow("btn_ring", "F27A9A")), P.cross(Sub(t, (4.2, -4.2, 3.0), 0.42))),
+    "ringui_zones": lambda S, t: (P.ring(Sub(t, (-1.0, 0.6, 0), 0.8), glow("btn_ringz", "6EC6FF")),
+                                  P.compass(Sub(t, (4.4, -4.4, 3.0), 0.42))),
+    "perkui_roll": lambda S, t: P.crystal(S, glow("btn_roll", "B48CF5"), n=4),
+    "perkui_ticket": lambda S, t: P.talisman(S, ink=tone("btn_ticket", "9A4AD8"), glow=True),
+    "perkui_ticket_gold": lambda S, t: P.talisman(S, paper=tone("btn_goldpaper", "F2D27A"), ink=RED, glow=True),
+    "ability_dragon_fury": lambda S, t: __import__("techniques").dragon_head(Sub(t, (0, 0, -1.0), 0.8)),
+    "ability_luck_of_the_sea": lambda S, t: (P.coin(S), __import__("techniques").moon_wave(Sub(t, (0, -3.0, 2.0), 0.45))),
+    "ability_psycho_clone": lambda S, t: __import__("techniques").footprints(S),
+    "ability_tidal_wave": lambda S, t: __import__("techniques").moon_wave(S),
+    "ability_token_booster": lambda S, t: P.gourd(S, glow("btn_tok", "6EC6FF")),
+    "ability_xp_booster": lambda S, t: P.gourd(S, glow("btn_xp", "F2C24E")),
+    "gui_abilities": lambda S, t: P.talisman(S, ink=tone("abil", "F2A030"), glow=True),
+    "gui_anim_on": lambda S, t: lantern_btn(S, t), "gui_anim_off": lambda S, t: lantern_btn(S, t, False),
+    "gui_bell_on": lambda S, t: P.bell(S), "gui_bell_off": lambda S, t: P.bell(S, muted=True),
+    "gui_cat_help": lambda S, t: P.book(S, cover=tone("help", "3A8AC8")), "gui_cat_island": lambda S, t: P.island(S),
+    "gui_cat_progress": lambda S, t: P.star(S), "gui_cat_rings": lambda S, t: P.ring(S, glow("cat_ring", "F27A9A")),
+    "gui_cat_shop": lambda S, t: P.lantern(S), "gui_cat_style": lambda S, t: fan_icon(S),
+    "gui_cat_tool": lambda S, t: P.pickaxe(S), "gui_cat_travel": lambda S, t: P.gate(S),
+    "gui_confirm": lambda S, t: seal_btn(S, t), "gui_keys": lambda S, t: key_icon(S),
+    "gui_keys_on": lambda S, t: (key_icon(S), S.gem(S.tool, (4.0, -4.0, 2.0), 2.0, GLOW, "keys_on")),
+    "gui_perk_index": lambda S, t: P.book(S, cover=tone("perkbook", "6A3AC8")),
+    "gui_perks": lambda S, t: P.talisman(S, ink=tone("perk_ink", "9A4AD8"), glow=True),
+    "gui_roll_max": lambda S, t: P.star(S), "gui_selector_key": lambda S, t: key_icon(S),
+    "ms_cat_farming": lambda S, t: __import__("techniques").sheaf(S), "ms_cat_fishing": lambda S, t: P.fish(S),
+    "ms_cat_mining": lambda S, t: P.pickaxe(S), "ms_cat_prestige": lambda S, t: P.star(S),
+    "ms_claim_all": lambda S, t: P.chest(S, open_glow=GLOW), "ms_credits": lambda S, t: P.coin(S),
+    "ms_overview": lambda S, t: P.scroll(S, ribbon=JADE),
+    "istop_info": lambda S, t: P.book(S, cover=JADE), "istop_money": lambda S, t: P.coin_stack(S, face=tone("bal", CUR["money"])),
+    "istop_overall": lambda S, t: P.trophy(S), "istop_pearls": lambda S, t: gemstone(S, t, CUR["pearls"], "top_pearl"),
+    "istop_tokens": lambda S, t: gemstone(S, t, CUR["tokens"], "top_token"), "istop_refresh": lambda S, t: P.hourglass(S),
+}
+MS_EMBLEM = {"farming": lambda t: __import__("techniques").sheaf(Sub(t, (3.8, -3.8, 2.4), 0.42)),
+             "fishing": lambda t: P.fish(Sub(t, (3.8, -3.8, 2.4), 0.36)),
+             "mining": lambda t: P.pickaxe(Sub(t, (3.8, -3.8, 2.4), 0.42)),
+             "prestige": lambda t: P.star(Sub(t, (3.8, -3.8, 2.4), 0.42))}
+for _c, _e in MS_EMBLEM.items():
+    BUTTONS[f"ms_done_{_c}"] = lambda S, t, e=_e: (seal_btn(S, t), e(t))
+    BUTTONS[f"ms_ready_{_c}"] = lambda S, t, e=_e: (P.chest(S, open_glow=GLOW), e(t))
+for _r, _h in RARITY_HEX.items():
+    BUTTONS[f"petui_rarity_{_r}"] = lambda S, t, h=_h, r=_r: gemstone(S, t, h, f"rar_{r}")
+
+# perk cards: a medallion by family, its emblem by what the perk is about
+PERK_FAMILY = [("rod", ("hook", "angler", "bait", "line", "net", "siren", "oyster", "pearl", "ocean", "tid", "kraken",
+                        "leviathan", "poseidon", "sea", "coral", "current")),
+               ("hoe", ("harvest", "soil", "thumb", "fields", "bloom", "orchard", "farmer", "bountiful", "market",
+                        "reaper")),
+               ("pickaxe", ())]
+PERK_EMBLEM = [(("hook",), "double_hook"), (("net",), "net_cast"), (("siren", "song"), "siren_song"),
+               (("pearl", "oyster"), "credit_pearl"), (("leviathan", "kraken"), "leviathans_call"),
+               (("heart_of_ocean", "poseidon", "tide", "tidal", "tsunami", "current", "sea", "coral"), "moon_tide"),
+               (("angler", "bait", "line"), "feeding_frenzy"), (("harvest", "reaper"), "combine_harvester"),
+               (("moon",), "harvest_moon"), (("soil", "thumb", "bloom", "fertile"), "fertilizer"),
+               (("fields", "golden", "bountiful", "orchard", "farmer"), "golden_harvest"),
+               (("market", "pocket", "riches", "hoard", "change"), "pirates_booty"),
+               (("blast", "shockwave", "charge", "strike"), "overcharge"), (("swing", "arc"), "sweep"),
+               (("vein", "pebble", "grit", "twin"), "credit_finder"), (("focus",), "echo"),
+               (("lucky", "charm", "luck"), "jade_fortune"), (("token",), "token_seedling")]
+
+
+def perk_cards():
+    import techniques as T
+    names = sorted(p.stem for p in (PACK / "assets" / "abyssal" / "items").glob("perk_*.json"))
+    for name in names:
+        pid = name[5:]
+        fam = next(f for f, keys in PERK_FAMILY if not keys or any(k in pid for k in keys))
+        tech = next((tch for keys, tch in PERK_EMBLEM if any(k in pid for k in keys)), "qi_gathering")
+        emblem = T.EMBLEM[tech][0]
+
+        def fn(S, t, fam=fam, emblem=emblem):
+            T.medallion(t, fam)
+            E = Sub(t, (0, 0, 0.8), 0.62)
+            emblem(E, E)
+            used = {v[1] for v in t.keys.values()}
+            a = [m for m in used if m.name.endswith(("_g", "_g_s")) or m in (GLOW,)]
+            return t.pulse(a, 0.3) if a else None
+        build("perks", name, fn)
+
+
+def buttons():
+    for name, fn in BUTTONS.items():
+        def wrap(S, t, fn=fn):
+            fn(S, t)
+            used = {v[1] for v in t.keys.values()}
+            a = [m for m in used if m.name.endswith(("_g", "_g_s")) or m in (GLOW,)]
+            return t.pulse(a, 0.3) if a else None
+        build("buttons", name, wrap)
+
+
+CATS["buttons"] = buttons
+CATS["perks"] = perk_cards
+
+
 if __name__ == "__main__":
     for c in (sys.argv[1:] or list(CATS)):
         CATS[c]()

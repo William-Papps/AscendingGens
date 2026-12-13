@@ -16,7 +16,8 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Menu backgrounds (perks, enchants, compass ×2, pets, rings ×9, selectors ×3) | 17 | `resourcepack/icons/GuiGen.java` | `util/GuiSkins`, font `abyssal:gui` | **interim** — the inherited layouts and ocean shapes recoloured to jade/gold (commit d7530cd). Each menu needs its own new layout. |
 | Sidebar (logo ×32 frames, 15 panel rows, cap, divider, header) | 50 | `resourcepack/icons/BoardGen.java` | `scoreboard/BoardSkin`, font `abyssal:board` | **interim** — inherited tablet layout re-themed (commit 4e7cd5e). Needs an original logo and sidebar design. |
 | Main menu buttons (`menu_*`, 52) | 52 | `art/assets/icons.py` menu (props: `art/assets/props.py`) | `menu/MainMenu` | **original 3D (2026-12-14)** |
-| Other menu buttons / navigation / category icons (`gui_*`, `ms_*`, `perkui_*`, `petui_*`, `ringui`) | ~140 | `resourcepack/icons/IconGen.java` | `util/CustomModels` | inherited |
+| Pet, ring, perk-roll, settings, milestone and Domain-top buttons (`petui_*`, `ringui_*`, `perkui_roll/ticket*`, `gui_*` categories and toggles, `ms_cat/done/ready/claim/credits/overview`, `istop_*` buttons) | 95 | `art/assets/icons.py` buttons | `util/CustomModels` | **original 3D (2026-12-14)** |
+| Interface chrome tied to the textured backgrounds (slot frames, roulette lights and pointers, pity meter, tier pips, milestone step markers, placement numbers, dots) | ~70 | `resourcepack/icons/IconGen.java` | menus | inherited — redesign with the menu backgrounds (interfaces phase) |
 | Progress / placement icons (`istop*`, `gui_pity*`, `gui_tier*`) | ~35 | `IconGen.java` | various menus | inherited |
 | Chat text animation shaders (`chatfx_64`, `chatfx_69`) | 4 | `resourcepack/chatfx.ps1` | `store/SetFx` | tech |
 | Pack icon (`pack.png`) and pack description | 2 | `build-pack.ps1` | client pack list | inherited (description updated) |
@@ -26,7 +27,7 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Asset | Files | Generator / source | Status |
 |---|---:|---|---|
 | Enchant icons (`ench_*`, 40 enchants, plus per-currency variants) | ~120 | `IconGen.java` | inherited — becomes **spiritual technique** icons |
-| Perk / ability icons (`perk_*`, `ability_*`) | ~60 | `IconGen.java` | inherited |
+| Perk cards and ability badges (`perk_*`, `ability_*`) | 46 + 6 | `art/assets/icons.py` perks, buttons | **original 3D (2026-12-14)**: school medallions with emblems |
 | Vouchers (rank, timed rank, perk tickets, ability box, generator slots), crate elixirs, rings | 15 + 6 + 10 | `art/assets/icons.py` vouchers, elixirs, rings | **original 3D (2026-12-14)**; rank vouchers now exist for the current ranks (Disciple … Emperor; the old ocean-rank files are unused) |
 | Other currency and resource icons (keys, crates) | ~30 | `IconGen.java`, `build-pack.ps1` | inherited |
 | Zone / selector icons (ores, crops, fish per tier and state) | 124 textures, 363 item defs | `resourcepack/icons/ZoneGen.java` | inherited |
