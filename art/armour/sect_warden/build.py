@@ -22,6 +22,8 @@ PURPLE = Material("warden_purple", _c("B48DE6"), _c("8A62C4"), _c("6C46A3"), _c(
 CHAIN = Material("chain", _c("C9CED6"), _c("A0A7B2"), _c("7D8591"), _c("59606B"), _c("383D45"), kind="metal")
 SOUL = Material("soul_fire", _c("F0FFFF"), _c("B8FBFF"), _c("6FF0FA"), _c("3CCBE0"), _c("1E8FAE"), kind="glow")
 IRON = Material("black_iron", _c("6E6B72"), _c("524F56"), _c("3D3B41"), _c("2B292E"), _c("18171A"), kind="metal")
+# the padded coat under the plates: the black-iron colours, painted as cloth (metal banding stacked into bricks)
+GAMBESON = Material("warden_gambeson", _c("6E6B72"), _c("524F56"), _c("3D3B41"), _c("2B292E"), _c("18171A"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -55,7 +57,7 @@ def build(tier):
                 rot=(0, 0, -22 * x), origin=(4.6 * x, 30.6, -0.5), name=f"horn_tip_{x:+d}")
 
     # ------------------------------------------------------------------ body
-    s.wrap(B, BODY, 12.3, 24.1, 0.35, IRON, "gambeson")
+    s.wrap(B, BODY, 12.3, 24.1, 0.35, GAMBESON, "gambeson")
     add(B, (-4.6, 13.6, -3.05), (4.6, 23.6, -2.45), STEEL, "cuirass", detail="engrave", trim=PURPLE, hide=("south",))
     add(B, (-4.6, 13.6, 2.45), (4.6, 23.6, 3.05), STEEL, "backplate", detail="engrave", hide=("north",))
     s.disc(B, (0, 19.0, -3.2), 1.4, 0.4, IRON, "soul_grate", steps=3)
@@ -74,7 +76,7 @@ def build(tier):
                 name=f"rune_vert_{x:+.0f}")
 
     # ------------------------------------------------------------------ arms: tower pauldrons
-    s.wrap(RA, ARM_R, 15.6, 24.1, 0.3, IRON, "sleeve", mirror_into=LA)
+    s.wrap(RA, ARM_R, 15.6, 24.1, 0.3, GAMBESON, "sleeve", mirror_into=LA)
     add(RA, (4.0, 18.4, -3.3), (9.3, 25.4, 3.3), STEEL, "tower", trim=PURPLE, detail="engrave", mirror_into=LA)
     add(RA, (3.8, 25.2, -3.5), (9.5, 25.9, 3.5), IRON, "tower_cap", mirror_into=LA)
     for z in (-2.4, 0.0, 2.4):
@@ -105,7 +107,7 @@ def build(tier):
                        name=f"soul_lantern_cap_{dy:+.1f}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, IRON, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, GAMBESON, "trousers", mirror_into=LL, hide=("up",))
     add(RL, (-0.25, 4.4, -3.0), (4.05, 11.0, -2.3), STEEL, "greave", detail="engrave", mirror_into=LL,
         hide=("south",))
     if tier == 4:

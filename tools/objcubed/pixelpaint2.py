@@ -222,6 +222,27 @@ def _detail(a, rect, m, detail):
         for j in range(h):
             for i in range(w):
                 _put(a, x + i, y + j, (R if i == 0 else L) if j % 2 == 0 else S)
+    elif detail == "scales" and w >= 4 and h >= 4:
+        # overlapping scales, 4 wide and 3 tall, staggered: a lit lip on top, the body, a shadow under the next row
+        for j in range(h):
+            r, v = divmod(j, 3)
+            for i in range(w):
+                u = (i + (2 if r % 2 else 0)) % 4
+                if v == 0:
+                    c = L if u in (1, 2) else B
+                elif v == 1:
+                    c = B
+                else:
+                    c = S if u in (0, 3) else B
+                _put(a, x + i, y + j, c)
+    elif detail == "weave" and w >= 3 and h >= 3:
+        # mail or woven cord: staggered short links, a lit top and a shadowed bottom row per link
+        for j in range(h):
+            r, v = divmod(j, 2)
+            for i in range(w):
+                u = (i + (2 if r % 2 else 0)) % 4
+                c = (L if u in (1, 2) else S) if v == 0 else (B if u in (1, 2) else D)
+                _put(a, x + i, y + j, c)
     elif detail == "hem" and h >= 4 and m.accent:
         for i in range(w):
             _put(a, x + i, y + h - 2, m.accent)
@@ -238,7 +259,8 @@ def paint_face2(a, rect, m, face, trim=None, detail=None):
     if trim is not None and side:
         _trim(a, rect, trim)
     if detail and (side or detail == "facet"):
-        if detail in ("panel", "rivets", "scroll", "plates", "seal", "slits", "facet", "hem", "stars", "beads"):
+        if detail in ("panel", "rivets", "scroll", "plates", "seal", "slits", "facet", "hem", "stars", "beads", "scales",
+                      "weave"):
             _detail(a, rect, m, detail)
         else:
             a._detail(rect, m, detail)
