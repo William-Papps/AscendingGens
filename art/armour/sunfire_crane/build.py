@@ -23,6 +23,7 @@ BLACK = Material("feather_black", _c("6C6E7A"), _c("4E505C"), _c("383A44"), _c("
 GOLD = Material("gold", _c("FFF2B8"), _c("F5D872"), _c("DDB54B"), _c("AF8A2F"), _c("715A1A"), accent=_c("D23B30"), kind="metal")
 SUN = Material("sun_glow", _c("FFF8D6"), _c("FFE38A"), _c("FFBF4A"), _c("F0912E"), _c("BD5E1A"), kind="glow")
 FLAME = Material("sun_flame", _c("FFE7B0"), _c("FFB864"), _c("FF8A3D"), _c("E35A27"), _c("A33616"), kind="glow")
+UNDER = Material("crane_crimson", _c("F27A6C"), _c("D2443A"), _c("A82E28"), _c("7C1F1C"), _c("4E1210"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -68,9 +69,14 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, WHITE, "robe")
-    add(B, (-0.75, 16.6, -2.78), (0.75, 24.7, -2.48), BLACK, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), GOLD, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.75, 16.6, -2.88), (0.75, 24.7, -2.48), BLACK, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
     add(B, (-0.4, 16.6, -2.83), (0.4, 24.7, -2.73), RED, "lapel_trim", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
-    s.disc(B, (0, 18.4, -2.95), 1.35, 0.35, GOLD, "sun_emblem", steps=3, detail="cloud")
+    s.roundel(B, (0, 18.4, -2.95), 1.35, 0.35, GOLD, "sun_emblem")
     if tier == 4:
         s.gem(B, (0, 18.4, -3.25), 0.9, SUN, "chest_sun")
     if tier >= 2:
@@ -78,7 +84,7 @@ def build(tier):
         rays = 8 if tier < 4 else 12
         r_disc = 2.6 if tier < 3 else 3.0
         s.disc(B, (0, 19.4, 3.3), r_disc, 0.45, SUN, "sun_disc", steps=3, emissive=True)
-        s.disc(B, (0, 19.4, 3.05), r_disc + 0.5, 0.3, GOLD, "sun_rim", steps=3)
+        s.roundel(B, (0, 19.4, 3.05), r_disc + 0.5, 0.3, GOLD, "sun_rim")
         for k in range(rays):
             a = 360.0 * k / rays + 90
             ln = (1.8 if k % 2 else 2.8) + 0.8 * (tier == 4)
@@ -98,10 +104,13 @@ def build(tier):
     s.wrap(RA, ARM_R, 12.4, 15.0, 0.45, BLACK, "bracer", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, BLACK, "sash", detail="stitch")
-    s.disc(W, (0, 12.65, -3.0), 0.8, 0.35, GOLD, "buckle", steps=2)
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, BLACK, "sash", detail="stitch")
+    s.roundel(W, (0, 12.65, -3.05), 0.9, 0.35, GOLD, "buckle")
     add(W, (-4.2, 6.2, -2.75), (4.2, 12.2, -2.35), WHITE, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         trim=RED, hide=("south",))
+    # a black centre panel down the skirt (the crane's black tail feathers), continuing the crimson under-robe's line
+    add(W, (-1.2, 6.4, -2.92), (1.2, 12.2, -2.76), BLACK, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
+        hide=("south",))
     add(W, (-4.2, 6.2, 2.35), (4.2, 12.2, 2.75), WHITE, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
         hide=("north",))
     if tier >= 3:
@@ -110,7 +119,7 @@ def build(tier):
                     f"tail{k % 2}", name=f"tail_{k}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, WHITE, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, BLACK, "trousers", mirror_into=LL, hide=("up",))
     add(RL, (3.95, 4.4, -0.4), (4.25, 11.8, 0.4), RED, "trouser_stripe", mirror_into=LL)
     s.wrap(RF, LEG_R, 0.5, 5.0, 0.5, BLACK, "boot", mirror_into=LF, z_front=-2.85, hide=("down",))
     add(RF, (-0.65, -0.3, -3.25), (4.45, 0.6, 2.6), GOLD, "sole", mirror_into=LF)

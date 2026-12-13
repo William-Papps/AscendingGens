@@ -23,6 +23,7 @@ IVORY = Material("ivory", _c("FFFDF7"), _c("F6F0E3"), _c("E8DFCB"), _c("CCC0A3")
 WOOD = Material("darkwood", _c("8C6A58"), _c("6E5040"), _c("553A2E"), _c("3E2920"), _c("261812"), kind="wood")
 GOLD = Material("gold", _c("FFF0B0"), _c("F2D56E"), _c("D6B04A"), _c("A8862E"), _c("6E5619"), kind="metal")
 BUD = Material("spirit_bud", _c("FFF5F9"), _c("FFD1E3"), _c("F9A3C6"), _c("E2779F"), _c("AE4B73"), kind="glow")
+UNDER = Material("plum_wine", _c("B8708E"), _c("8E4466"), _c("6C2F4C"), _c("4E2036"), _c("2E1220"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -78,7 +79,12 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, IVORY, "robe")
-    add(B, (-0.7, 16.8, -2.75), (0.7, 24.7, -2.45), PLUM_DEEP, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), GOLD, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.7, 16.8, -2.85), (0.7, 24.7, -2.45), PLUM_DEEP, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
     branch(s, B, (3.6, 23.0), (-2.6, 15.2), -2.75, "chest_branch")
     branch(s, B, (0.6, 19.2), (-2.4, 20.6), -2.78, "chest_twig", thick=0.35)
     for k, (x, y) in enumerate(((2.2, 21.3), (-1.6, 16.4))):
@@ -109,6 +115,12 @@ def build(tier):
                 name=f"streamer_{k}")
 
     # ------------------------------------------------------------------ waist
+    # knee-length robe flaps over the under-robe
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), IVORY, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), UNDER, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), IVORY, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
     s.wrap(W, BODY, 12.0, 13.3, 0.6, PLUM_DEEP, "sash", detail="stitch")
     add(W, (-3.8, 11.4, -3.2), (-2.4, 13.4, -2.6), PLUM_DEEP, "sash_knot", rot=(0, 0, 45), origin=(-3.1, 12.4, -2.9))
     add(W, (-3.8, 7.0, -3.05), (-2.9, 11.6, -2.75), PLUM_DEEP, "sash_tail", rot=(0, 0, -6), origin=(-3.3, 11.6, -2.9))
@@ -127,7 +139,7 @@ def build(tier):
                 name=f"skirt_petal_{k}")
 
     # ------------------------------------------------------------------ legs
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, IVORY, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     if tier >= 3:
         blossom(s, RL, (1.9, 6.4, -2.65), 0.75, 0.95, "z", "knee_blossom", glow=False, mirror_into=LL)
 

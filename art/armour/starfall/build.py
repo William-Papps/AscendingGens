@@ -21,6 +21,7 @@ SILVER = Material("silver", _c("FFFFFF"), _c("E4E9F4"), _c("C4CCE0"), _c("96A0BC
 STAR = Material("star", _c("FFFFFF"), _c("FFFDE8"), _c("FFF3B8"), _c("F5D97A"), _c("C9A646"), kind="glow")
 STAR_B = Material("star_blue", _c("FFFFFF"), _c("EAF4FF"), _c("C4DEFF"), _c("8DB8F5"), _c("5A84C9"), kind="glow")
 COMET = Material("comet", _c("F2FBFF"), _c("C8EBFF"), _c("94D2FA"), _c("5EAEE6"), _c("2F7CBF"), kind="glow")
+UNDER = Material("void_star", _c("5A5A96"), _c("363670"), _c("24244E"), _c("161634"), _c("0A0A1C"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -65,6 +66,11 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, NIGHT, "robe")
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",), detail="stars")
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     add(B, (-4.5, 14.6, -3.0), (4.5, 23.0, -2.45), SILVER, "breastplate", detail="engrave", trim=NIGHT, hide=("south",))
     star(s, B, (0, 19.0, -3.3), 2.6, "emblem_star")
     for k, (x, y) in enumerate(((-3.0, 22.0), (3.0, 16.2))):
@@ -102,7 +108,13 @@ def build(tier):
     s.wrap(RA, ARM_R, 12.4, 15.6, 0.5, SILVER, "bracer", detail="engrave", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, SILVER, "belt", detail="engrave")
+    # knee-length robe flaps over the under-robe
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), NIGHT, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), UNDER, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), NIGHT, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, SILVER, "belt", detail="engrave")
     add(W, (-4.2, 5.8, -2.75), (4.2, 12.2, -2.35), NIGHT, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         trim=SILVER, hide=("south",))
     add(W, (-4.2, 5.8, 2.35), (4.2, 12.2, 2.75), NIGHT, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
@@ -110,7 +122,7 @@ def build(tier):
     star(s, W, (2.4, 9.0, -3.05), 1.2, "skirt_star", mat=STAR_B)
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, NIGHT, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     if tier == 4:
         add(RL, (-0.25, 4.4, -2.95), (4.05, 9.6, -2.3), SILVER, "greave", detail="engrave", mirror_into=LL,
             hide=("south",))
