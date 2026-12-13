@@ -46,6 +46,10 @@ public final class FxKit {
             e.setItemStack(Assets.get().item(assetId));
             e.setBrightness(new Display.Brightness(15, 15));
             e.setBillboard(billboard);
+            // 3D props face +z; an item display turns its item half a circle, which the FIXED transform of the
+            // asset models turns back, so a prop faces the way its rotation points (a summoned wolf runs forwards).
+            // Billboarded displays keep the default: they already show the model's front to the camera.
+            if (billboard == Display.Billboard.FIXED) e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             e.setTransformation(start);
             e.setViewRange(2.0f);
         });
