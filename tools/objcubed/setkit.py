@@ -211,6 +211,20 @@ class SetBuilder:
                      key + ("_b" if m is alt else ""), mirror_into=mirror_into, name=f"{name or key}_{k}",
                      emissive=emissive)
 
+    def twinkle(self, materials, amount=0.65, frames=12, base=0.15):
+        """Stars/sparks: every texture key of these materials flashes at its own phase (keys hash to a frame)."""
+        mats = list(materials)
+
+        def anim(f, frame):
+            for i, (key, (rects, mat)) in enumerate(self.keys.items()):
+                if any(mat is m for m in mats):
+                    phase = (sum(map(ord, key)) * 7) % frames
+                    d = min((f - phase) % frames, (phase - f) % frames)
+                    k = amount if d == 0 else (amount * 0.45 if d == 1 else base)
+                    for rect in rects.values():
+                        self.tint(frame, rect, (255, 255, 255), k)
+        return anim, frames
+
     def flicker(self, materials, amount=0.55, frames=12):
         """A lantern/flame animation: these materials brighten and dim irregularly."""
         mats = list(materials)
