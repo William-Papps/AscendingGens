@@ -154,7 +154,9 @@ Next on the creative roadmap (in this order):
    four-storey pagoda, the Lake dock ends in a roofed pavilion and the spawn plaza is a jade courtyard with stone
    lanterns, and a sect hall (terrace, gold name board, double eaves) and a bell tower stand north of the plaza
    clear of the pads and paths (done 2026-12-14). World part 2 is complete.
-2. Technique choreographies: play all 44 in game (`/showroom technique all`) and refine each with the new props.
+2. Technique choreographies: all 43 play in game with the 3D props facing correctly (QA sheet
+   `docs/visual-review/assets/technique_tour.jpg`, captured 1.6 s into each); next, refine each choreography's
+   timing and scale around its prop (several props appear later than the capture).
 3. Interfaces: an original layout for each of the 17 textured menu backgrounds (`resourcepack/icons/GuiGen.java`,
    slot geometry fixed by the menus), the sidebar logo (`BoardGen.java`), then the interface chrome icons (slot
    frames, roulette lights, pity meter, tier pips, placement numbers).
