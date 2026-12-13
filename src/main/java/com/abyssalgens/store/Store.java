@@ -114,6 +114,43 @@ public final class Store {
     /** Economy overhaul: store.yml multi-stacking ADD (rank + passes add up) or MULTIPLY (the old way). */
     private boolean additive = true;
 
+    /** 2026-12-13: the rank multipliers existing store.yml files get once (money, tokens, pearls and xp). */
+    static final Map<String, Double> RANK_MULTIS = new LinkedHashMap<>();
+    static {
+        RANK_MULTIS.put("tide", 1.10);
+        RANK_MULTIS.put("coral", 1.25);
+        RANK_MULTIS.put("riptide", 1.40);
+        RANK_MULTIS.put("tsunami", 1.55);
+        RANK_MULTIS.put("kraken", 1.75);
+        RANK_MULTIS.put("leviathan", 2.00);
+    }
+    /** Gamepasses taken out of the store on 2026-12-13: a gamepass never boosts a currency. */
+    static final List<String> RETIRED_PASSES = List.of("double_money", "double_tokens", "pearl_boost");
+    /** store.yml retired-gamepasses: id -> the Credits its owners get back. */
+    private final Map<String, Long> retired = new LinkedHashMap<>();
+
+    /**
+     * Gives back the Credits of every retired gamepass this player owns and takes the pass away (once: the pass is
+     * gone afterwards). Returns the Credits refunded (0 = nothing to do). A pass that is still sold is never touched.
+     */
+    public long refundRetired(PlayerData data) {
+        if (data == null || retired.isEmpty()) return 0;
+        long total = 0;
+        for (String id : List.copyOf(data.gamepasses())) {
+            Long credits = retired.get(id);
+            if (credits == null || passes.containsKey(id)) continue;
+            data.removeGamepass(id);
+            data.add(Currency.CREDITS, credits);
+            total += credits;
+            plugin.getLogger().info("Refunded " + credits + " Credits to " + data.name() + " for the retired gamepass " + id + ".");
+        }
+        if (total > 0) {
+            syncPetSlot(data);
+            plugin.multipliers().invalidate(data);
+        }
+        return total;
+    }
+
     public void load() {
         packs.clear();
         ranks.clear();
@@ -174,6 +211,29 @@ public final class Store {
             yaml.set("patches.prices-30c", true);
             file.save();
         }
+        // 2026-12-13: ranks top out at x2 (Tide x1.1 ... Leviathan x2) and no gamepass boosts a currency:
+        // the 2x Money, 2x Tokens and +50% Pearls passes leave the store. Set once in existing files; owners are refunded on join.
+        if (!yaml.getBoolean("patches.rank-multis-2x", false)) {
+            if (rs != null) {
+                for (Map.Entry<String, Double> e : RANK_MULTIS.entrySet()) {
+                    if (!rs.isConfigurationSection(e.getKey())) continue;
+                    for (String k : List.of("money", "tokens", "pearls", "xp")) rs.set(e.getKey() + "." + k, e.getValue());
+                }
+            }
+            for (String id : RETIRED_PASSES) {
+                String path = "gamepasses." + id;
+                if (!yaml.isConfigurationSection(path)) continue;
+                yaml.set("retired-gamepasses." + id, yaml.getLong(path + ".price", 1000));
+                yaml.set(path, null);
+            }
+            yaml.set("patches.rank-multis-2x", true);
+            file.save();
+            plugin.getLogger().info("store.yml: rank multipliers set to x1.1..x2 and the 2x Money / 2x Tokens / +50% Pearls gamepasses "
+                    + "removed (owners are refunded in Credits on join).");
+        }
+        retired.clear();
+        ConfigurationSection rg = yaml.getConfigurationSection("retired-gamepasses");
+        if (rg != null) for (String id : rg.getKeys(false)) retired.put(id.toLowerCase(Locale.ROOT), Math.max(0, rg.getLong(id)));
         // (once) undo the short-lived "/fly for everyone": take fly back out of default-perks.commands on servers that got it
         if (yaml.getBoolean("patches.fly-for-all", false) && !yaml.getBoolean("patches.fly-for-all-undone", false)) {
             List<String> cmds = new ArrayList<>(yaml.getStringList("default-perks.commands"));

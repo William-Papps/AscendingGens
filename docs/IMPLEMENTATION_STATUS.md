@@ -132,13 +132,16 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
     `sell.inventory-for-everyone`).
 * **Handover:** dev profiles `new|early|mid|late|end|complete`; `py dev\devenv.py tour` screenshots every menu and
   animation.
+* **Store (owner decision):** ranks top out at ×2 (Tide ×1.1 … Leviathan ×2); the 2x Money, 2x Tokens and +50% Pearls
+  gamepasses are removed and their owners refunded in Credits on join (`store.yml retired-gamepasses`, patched once
+  into existing files). Credit sinks (perk tickets, pet slots, AFK pads, boosters) stay.
 
 ## Continue from here
 
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
 visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
 
-1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (paid multipliers, `/sell`, season targets,
+1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (`/sell`, season targets,
    constellation/artefact thresholds, season carry-over), then act on them.
 2. Visual redesign of the 26 generated template animations (specification section 14).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).

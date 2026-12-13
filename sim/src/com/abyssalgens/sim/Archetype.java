@@ -11,7 +11,7 @@ import java.util.Map;
  * @param payback     buy an upgrade only if it pays for itself (in prestige value) within this many seconds
  * @param fishShare   share of active time spent fishing (Pearls for pets / island upgrades)
  * @param efficiency  1 = optimal choices; below 1 = the player wastes this share of purchases on random picks
- * @param premium     owns the top rank, 2x Money / 2x Tokens / Pearl passes, AFK pads maxed, extra pet + ring slots
+ * @param premium     owns the top rank (+10%), every gamepass (none boosts a currency), AFK pads maxed, extra pet + ring slots
  * @param perk        perk bonus % per reward (MONEY, TOKENS, PEARLS, SHARDS, ENCHANT_MULTI)
  * @param boosterUptime share of time a server-wide 2x-3x booster is running
  * @param luck        multiplies rare-event odds the simulation rolls (pets, rings, jackpots)
@@ -19,10 +19,22 @@ import java.util.Map;
  * @param awayDays    length of that break in days
  * @param minimalSystems the player ignores the optional AscendingGens decisions: no "roll all" (auto-roll only), no
  *                    rune upgrades, no essence purchases, no star points, nothing set active
+ * @param rankOnly    owns the top store rank (its multiplier and rank perks) and nothing else paid
  */
 record Archetype(String id, String label, double activeHours, double afkHours, double activeRate, double payback,
                  double fishShare, double efficiency, boolean premium, Map<String, Double> perk,
-                 double boosterUptime, double luck, int awayFrom, int awayDays, boolean minimalSystems) {
+                 double boosterUptime, double luck, int awayFrom, int awayDays, boolean minimalSystems,
+                 boolean rankOnly) {
+
+    Archetype(String id, String label, double activeHours, double afkHours, double activeRate, double payback,
+              double fishShare, double efficiency, boolean premium, Map<String, Double> perk, double boosterUptime, double luck,
+              int awayFrom, int awayDays, boolean minimalSystems) {
+        this(id, label, activeHours, afkHours, activeRate, payback, fishShare, efficiency, premium, perk, boosterUptime, luck,
+                awayFrom, awayDays, minimalSystems, false);
+    }
+
+    /** Owns the top store rank: every paying player, and the rank-only player. */
+    boolean ranked() { return premium || rankOnly; }
 
     Archetype(String id, String label, double activeHours, double afkHours, double activeRate, double payback,
               double fishShare, double efficiency, boolean premium, Map<String, Double> perk, double boosterUptime, double luck) {
@@ -42,6 +54,7 @@ record Archetype(String id, String label, double activeHours, double afkHours, d
                 new Archetype("competitive", "Competitive (8h + 10h AFK, F2P)", 8, 10, 10, 43200, 0.12, 1.0, false, F2P_PERK, 0.05, 1),
                 new Archetype("optimized", "Highly optimized (12h + 11h AFK, F2P)", 12, 11, 12, 86400, 0.12, 1.0, false, F2P_PERK, 0.05, 1),
                 new Archetype("passive", "Passive / AFK (0.5h + 16h AFK, F2P)", 0.5, 16, 6, 21600, 0.10, 0.9, false, F2P_PERK, 0.05, 1),
+                new Archetype("ranked", "Regular with the top rank only", 4, 4, 8, 21600, 0.12, 0.9, false, F2P_PERK, 0.05, 1, -1, 0, false, true),
                 new Archetype("premium", "Premium (regular hours, every paid boost)", 4, 4, 8, 21600, 0.12, 0.9, true, PAID_PERK, 0.15, 1),
                 new Archetype("competitive_premium", "Competitive + every paid boost", 8, 10, 10, 43200, 0.12, 1.0, true, PAID_PERK, 0.15, 1),
                 new Archetype("lucky", "Exceptionally lucky regular", 4, 4, 8, 21600, 0.12, 0.9, false, F2P_PERK, 0.05, 3),

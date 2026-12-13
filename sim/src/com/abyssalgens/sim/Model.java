@@ -60,12 +60,13 @@ final class Model {
     }
 
     int slots(Player pl) {
-        int rankSlots = pl.a.premium() && !c.ranks.isEmpty() ? c.ranks.get(c.ranks.size() - 1).genSlots() : 0;
+        int rankSlots = pl.a.ranked() && !c.ranks.isEmpty() ? c.ranks.get(c.ranks.size() - 1).genSlots() : 0;
         return c.defaultSlots + rankSlots + GenEconomy.prestigeSlots(c.slotMode, pl.prestige, c.slotA, c.slotB);
     }
 
     int petSlots(Player pl) {
         if (pl.a.premium()) return c.petFreeSlots + 4 + 1 + (c.ranks.isEmpty() ? 0 : c.ranks.get(c.ranks.size() - 1).petSlots());
+        if (pl.a.rankOnly()) return c.petFreeSlots + 1 + (c.ranks.isEmpty() ? 0 : c.ranks.get(c.ranks.size() - 1).petSlots());
         return c.petFreeSlots + 1; // one slot bought with milestone Credits
     }
 
@@ -134,7 +135,7 @@ final class Model {
     }
 
     double rankMulti(Player pl, int r) {
-        if (!pl.a.premium() || c.ranks.isEmpty()) return 1;
+        if (!pl.a.ranked() || c.ranks.isEmpty()) return 1;
         return c.ranks.get(c.ranks.size() - 1).multi().getOrDefault(R[r], 1.0);
     }
 
@@ -430,7 +431,7 @@ final class Model {
         double[] amount = new double[5];
         double fishExtra = 1, pearlExtra = 1;
         if (mode.equals("rod")) {
-            double luckPct = (pl.a.premium() ? 5.0 * c.ranks.size() : 0);
+            double luckPct = (pl.a.ranked() ? 5.0 * c.ranks.size() : 0);
             for (Cfg.Ench e : list) if (e.kind().equals("LUCK")) luckPct += e.value() * pl.lvl(e.id())
                     * Milestone.product(e.milestones(), pl.lvl(e.id()), Milestone.Effect.POWER);
             double hotUp = c.hotDuration / (c.hotEvery + c.hotDuration) * 0.5;

@@ -4,7 +4,7 @@
 # Minehut store / Tebex and make the store run a console command when someone pays:
 #   credits give {player} 1100          (a credit pack)
 #   abyss setrank {player} leviathan    (gives a rank directly)
-#   abyss gamepass {player} double_money
+#   abyss gamepass {player} ring_slot
 # Players then spend Credits in /store on ranks and gamepasses.
 version: 1
 
@@ -32,19 +32,19 @@ credit-packs:
 
 # Ranks, lowest first. price = Credits. Buying a higher rank only costs the difference (rank upgrade).
 # colors: the animated gradient for the tag; chat messages use the first colour.
-# money / tokens / pearls / xp: multipliers. They multiply with every other source (prestige, pets ...).
-# Economy overhaul: inside the store family, the rank and gamepass bonuses ADD (multi-stacking: ADD):
-#   Leviathan x3 + 2x Money pass = x4 Money (it was x6). MULTIPLY = the old behaviour.
+# money / tokens / pearls / xp: multipliers, x2 at most (2026-12-13: Tide x1.1 ... Leviathan x2; they were up to x3 and
+# gamepasses added x2 more). They multiply with every other source (prestige, pets ...).
+# Inside the store family the rank and gamepass bonuses ADD (multi-stacking: ADD).
 ranks:
   tide:
     name: "Tide"
     colors: ["#81D4FA", "#E1F5FE"]
     icon: LIGHT_BLUE_DYE
     price: 500
-    money: 1.25
-    tokens: 1.25
+    money: 1.1
+    tokens: 1.1
     pearls: 1.1
-    xp: 1.0
+    xp: 1.1
     perks:
       player-warps: 2
       pet-slots: 2
@@ -57,10 +57,10 @@ ranks:
     colors: ["#FF6FB5", "#FFAB91"]
     icon: BRAIN_CORAL
     price: 1250
-    money: 1.5
-    tokens: 1.5
-    pearls: 1.2
-    xp: 1.2
+    money: 1.25
+    tokens: 1.25
+    pearls: 1.25
+    xp: 1.25
     perks:
       player-warps: 3
       pet-slots: 2
@@ -73,9 +73,9 @@ ranks:
     colors: ["#5EE6B0", "#1DE9B6"]
     icon: PRISMARINE_CRYSTALS
     price: 2500
-    money: 1.75
-    tokens: 1.75
-    pearls: 1.35
+    money: 1.4
+    tokens: 1.4
+    pearls: 1.4
     xp: 1.4
     perks:
       player-warps: 4
@@ -89,10 +89,10 @@ ranks:
     colors: ["#2979FF", "#00B0FF"]
     icon: HEART_OF_THE_SEA
     price: 4000
-    money: 2.0
-    tokens: 2.0
-    pearls: 1.5
-    xp: 1.6
+    money: 1.55
+    tokens: 1.55
+    pearls: 1.55
+    xp: 1.55
     perks:
       player-warps: 5
       pet-slots: 4
@@ -105,10 +105,10 @@ ranks:
     colors: ["#7C4DFF", "#E040FB"]
     icon: INK_SAC
     price: 6500
-    money: 2.5
-    tokens: 2.5
+    money: 1.75
+    tokens: 1.75
     pearls: 1.75
-    xp: 1.8
+    xp: 1.75
     perks:
       player-warps: 7
       pet-slots: 5
@@ -121,8 +121,8 @@ ranks:
     colors: ["#FFD54F", "#FF6D00", "#D500F9"]
     icon: NETHER_STAR
     price: 10000
-    money: 3.0
-    tokens: 3.0
+    money: 2.0
+    tokens: 2.0
     pearls: 2.0
     xp: 2.0
     perks:
@@ -147,6 +147,8 @@ default-perks:    # players with no rank
   commands: []
 
 # Gamepasses, bought once with Credits, kept forever.
+# Gamepasses never boost a currency (2026-12-13): the 2x Money, 2x Tokens and +50% Pearls passes were removed.
+# Their owners get the Credits back on join (retired-gamepasses below).
 # pet-slot: true unlocks the 8th pet slot.
 gamepasses:
   pet_slot:
@@ -155,24 +157,6 @@ gamepasses:
     price: 1500
     pet-slot: true
     description: "Unlocks your 8th pet slot."
-  double_tokens:
-    name: "2x Tokens"
-    icon: PRISMARINE_SHARD
-    price: 1000
-    tokens: 2
-    description: "Doubles every Token you earn."
-  double_money:
-    name: "2x Money"
-    icon: EMERALD
-    price: 1000
-    money: 2
-    description: "Doubles every dollar you earn."
-  pearl_boost:
-    name: "+50% Pearls"
-    icon: ENDER_PEARL
-    price: 1000
-    pearls: 1.5
-    description: "50% more Pearls from fishing."
   hatch_9x:
     name: "9x Egg Hatch"
     icon: SNIFFER_EGG
@@ -183,6 +167,12 @@ gamepasses:
     icon: GOLD_NUGGET
     price: 500
     description: "Unlocks your 5th ring slot (/rings)."
+
+# Gamepasses that were taken out of the store. Players who own one get its Credits back once, on join.
+retired-gamepasses:
+  double_money: 1000
+  double_tokens: 1000
+  pearl_boost: 1000
 
 # Chat format. <rank> = animated-colour rank tag (or the no-rank tag), <name>, <message>.
 chat:
@@ -259,3 +249,4 @@ gg-wave:
 patches:
   rank-xp: true
   prices-30c: true
+  rank-multis-2x: true

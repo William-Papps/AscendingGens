@@ -49,6 +49,14 @@ Other staff tools: `/wipe` (now also resets the AscendingGens profile, backed up
   half of a purchase.
 * **Daily:** `/agadmin backup`, plus a copy of the Domain world folders (`island_*`) with the server stopped.
 
+## Store changes (2026-12-13)
+
+* Ranks top out at ×2. Existing `store.yml` files are patched once (`patches.rank-multis-2x`); the log says so.
+* The 2x Money, 2x Tokens and +50% Pearls gamepasses were removed. Players who own one get its Credits back once, on
+  join (`retired-gamepasses`, logged as `Refunded ... for the retired gamepass ...`).
+* On Tebex, delete any package that runs `abyss gamepass {player} double_money`, `double_tokens` or `pearl_boost`:
+  those ids are refused now.
+
 ## Seasons
 
 There is no season reset command on purpose. Before one exists the owner has to decide what carries over:

@@ -61,6 +61,15 @@ public final class PlayerListener implements Listener {
                         + "<#4FC3F7>⛃ " + com.abyssalgens.util.Format.compact(economyRefund) + " Tokens<gray>.");
             }, 80L);
         }
+        // 2026-12-13: the currency gamepasses (2x Money, 2x Tokens, +50% Pearls) left the store; their owners get the Credits back once
+        long passRefund = plugin.store().refundRetired(data);
+        if (passRefund > 0) {
+            org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline()) return;
+                com.abyssalgens.util.Text.send(plugin, player, "<gray>The 2x Money, 2x Tokens and +50% Pearls gamepasses were removed from the store. "
+                        + "You got back <#FFD54F>✦" + com.abyssalgens.util.Format.compact(passRefund) + " Credits<gray> you spent on them.");
+            }, 70L);
+        }
         // 20A: the potion-effect enchants were removed (Tokens paid back), and pets from removed eggs change
         double refund = plugin.enchants().refundRetired(data);
         int movedPets = plugin.pets().migrate(data);

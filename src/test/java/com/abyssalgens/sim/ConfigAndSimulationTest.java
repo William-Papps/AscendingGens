@@ -53,6 +53,31 @@ class ConfigAndSimulationTest {
         assertTrue(c.enchants.get("rod").stream().anyMatch(e -> e.kind().equals("LUCK")));
     }
 
+    /** Monetisation (2026-12-13): the top rank is x2 at most, gamepasses never boost a currency. */
+    @Test
+    void paidRanksAndGamepassesStayMinimal() {
+        YamlConfiguration store = YamlConfiguration.loadConfiguration(new File(RES, "store.yml"));
+        var ranks = store.getConfigurationSection("ranks");
+        assertTrue(ranks != null && !ranks.getKeys(false).isEmpty());
+        for (String id : ranks.getKeys(false)) {
+            for (String r : List.of("money", "tokens", "pearls", "xp", "shards")) {
+                double m = ranks.getDouble(id + "." + r, 1);
+                assertTrue(m >= 1 && m <= 2.0, "rank " + id + " " + r + " multiplier " + m + " is above x2");
+            }
+        }
+        var passes = store.getConfigurationSection("gamepasses");
+        for (String id : passes.getKeys(false)) {
+            for (String r : List.of("money", "tokens", "pearls", "xp", "shards")) {
+                assertFalse(passes.contains(id + "." + r), "gamepass " + id + " boosts " + r);
+            }
+        }
+        var retired = store.getConfigurationSection("retired-gamepasses");
+        for (String id : List.of("double_money", "double_tokens", "pearl_boost")) {
+            assertFalse(passes.contains(id), id + " is still sold");
+            assertTrue(retired != null && retired.getLong(id) > 0, id + " needs a refund price");
+        }
+    }
+
     @Test
     void everyOldEnchantHasARefundPrice() {
         YamlConfiguration now = YamlConfiguration.loadConfiguration(new File(RES, "enchants.yml"));

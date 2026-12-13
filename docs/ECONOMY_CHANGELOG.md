@@ -61,7 +61,7 @@
 | Tools max cost | 9.99e20 | 1e42 (`tools.yml` v8) |
 | Armor cost growth | 1.0038 | 1.0062 (`armor.yml` v4) |
 | Pet slots | every slot counts fully | best 4 x1, next 4 x0.5, rest x0.25 (`pets.yml` v10 `slot-weights`) |
-| Rank x Gamepasses | multiply (x3 x 2 = x6) | add inside the store family (x4), `store.yml multi-stacking` |
+| Rank x Gamepasses | multiply (x3 x 2 = x6) | add inside the store family (x4), `store.yml multi-stacking`; since 2026-12-13 ranks top out at x2 and no gamepass boosts a currency |
 
 ## Player-facing
 

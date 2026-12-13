@@ -358,6 +358,6 @@ Progression by stage (simulator, median):
 | Do upgrades become obsolete? | No longer. Since the previous pass the costs track Token growth, so upgrades are still being bought on day 10+. |
 | Are bulk rolls efficient? | Yes. A max-bulk "roll all" (1,000 rolls × 6 runes) takes well under 250 ms (`RuneMathTest.largeBulkRollsStayFast`). Rolling is capped per click and automatic rolling is 1/s. |
 | Economy interaction | All rune bonuses together are capped at +200% per reward (group `runes`); one family at +100%. |
-| Monetisation | No paid rune luck, rolls or energy anywhere (`store.yml` checked). |
+| Monetisation | No paid rune luck, rolls or energy anywhere (`store.yml` checked). Ranks top out at ×2 and no gamepass boosts a currency (2026-12-13, guarded by `ConfigAndSimulationTest.paidRanksAndGamepassesStayMinimal`). |
 
 Locked families show what unseals them in `/runes` (a realm and/or lifetime rolls).
