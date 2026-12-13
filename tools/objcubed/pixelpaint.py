@@ -217,6 +217,12 @@ class Atlas:
                 self._px(x + i, y + h - 2, m.deep)
                 if i % 2 == 0:
                     self._px(x + i, y + h // 2, m.shade)
+        elif detail == "script" and m.accent and h >= 3:
+            # rows of ink script: short strokes with gaps
+            for j in range(1, h - 1, 2):
+                for i in range(1, w - 1):
+                    if (i * 5 + j * 3) % 7 not in (0, 4):
+                        self._px(x + i, y + j, m.accent)
         elif detail == "talisman" and m.accent:
             # paper charm: a vertical ink stroke with breaks and a square seal near the foot
             ink = m.accent
