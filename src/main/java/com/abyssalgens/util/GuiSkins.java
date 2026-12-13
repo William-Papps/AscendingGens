@@ -64,6 +64,9 @@ public final class GuiSkins {
     public Component title(String skin, String words) {
         String glyph = glyphs.get(skin);
         if (glyph == null || !plugin.models().packOn()) return null;
+        // the legacy decorated backgrounds apply only where the config opts in (ui.textured-menus, matched by prefix):
+        // ordinary menus are clean vanilla chests (docs/UI_DESIGN_STANDARDS.md)
+        if (plugin.getConfig().getStringList("ui.textured-menus").stream().noneMatch(skin::startsWith)) return null;
         int textStart = CENTRE - width(words, true) / 2;
         Component background = Component.text(space(-TITLE_X) + glyph + space(textStart - (WIDTH + 1)))
                 .font(FONT).color(NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false);

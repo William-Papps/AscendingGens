@@ -36,7 +36,17 @@ public abstract class Menu implements InventoryHolder {
         this.plugin = plugin;
         this.viewer = viewer;
         this.skinned = skinnedTitle != null;
-        this.inventory = Bukkit.createInventory(this, rows * 9, skinned ? skinnedTitle : plainTitle);
+        this.inventory = Bukkit.createInventory(this, rows * 9, skinned ? skinnedTitle : readable(plugin, plainTitle));
+    }
+
+    /** Vanilla's dark grey container-title colour: bright or pastel titles are unreadable on the light chest. */
+    private static final net.kyori.adventure.text.format.TextColor TITLE = net.kyori.adventure.text.format.TextColor.color(0x404040);
+
+    /** A plain menu's title in the vanilla title colour, its words kept (config ui.readable-titles, default on). */
+    private static Component readable(AbyssalGens plugin, Component title) {
+        if (!plugin.getConfig().getBoolean("ui.readable-titles", true)) return title;
+        String text = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(title);
+        return Component.text(text.strip(), TITLE);
     }
 
     protected abstract void draw();
@@ -64,13 +74,22 @@ public abstract class Menu implements InventoryHolder {
         actions.put(slot, action);
     }
 
-    /** A glass filler, or nothing on a skinned menu (its background shows through). */
+    /**
+     * Whether decorative glass is drawn. Off by default (config ui.glass-fillers): ordinary menus are clean vanilla
+     * chests where empty slots stay empty (docs/UI_DESIGN_STANDARDS.md). Functional glass (progress bars, roulette
+     * lights, reveal rings) doesn't go through here.
+     */
+    protected boolean decorative() {
+        return !skinned && plugin.getConfig().getBoolean("ui.glass-fillers", false);
+    }
+
+    /** A glass filler, or nothing on a plain or skinned menu. */
     protected ItemStack pane(Material material) {
-        return skinned ? null : Items.filler(material);
+        return decorative() ? Items.filler(material) : null;
     }
 
     protected void fill(Material material) {
-        if (skinned) return;
+        if (!decorative()) return;
         ItemStack filler = Items.filler(material);
         for (int i = 0; i < inventory.getSize(); i++) {
             if (inventory.getItem(i) == null) inventory.setItem(i, filler);

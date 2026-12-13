@@ -40,7 +40,7 @@ public abstract class AscendMenu extends Menu {
 
     /** Fills every slot with the filler unless a background glyph is delivered. Call first in draw(). */
     protected void fillBackground(int size) {
-        if (!skinned) for (int s = 0; s < size; s++) set(s, UiItems.filler());
+        if (decorative()) for (int s = 0; s < size; s++) set(s, UiItems.filler());
     }
 
     /** Standard Back (to the main menu) / Close buttons. */

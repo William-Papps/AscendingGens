@@ -89,7 +89,7 @@ public final class StoreMenu extends Menu {
     // ------------------------------------------------------------------ home
 
     private void home(PlayerData data) {
-        for (int i = 9; i < 18; i++) set(i, Items.filler(Material.PINK_STAINED_GLASS_PANE));
+        if (decorative()) for (int i = 9; i < 18; i++) set(i, Items.filler(Material.PINK_STAINED_GLASS_PANE));
         set(13, Items.icon(Material.BOOK, "<" + ACCENT + "><bold>Server Store", List.of(
                 "<gray>Ranks, gamepasses, global boosters",
                 "<gray>and crate keys, bought with <#FFD54F>⛃ Celestial Jade<gray>.",

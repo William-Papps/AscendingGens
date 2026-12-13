@@ -57,7 +57,7 @@ public final class CultivationMenu extends Menu {
         long prestige = previewPrestige >= 0 ? previewPrestige : data == null ? 0 : data.prestige();
         RealmLadder.Position pos = ladder.at(prestige);
 
-        if (!skinned) for (int s = 0; s < 54; s++) set(s, UiItems.filler());
+        if (decorative()) for (int s = 0; s < 54; s++) set(s, UiItems.filler());
 
         // ---- the current realm
         Realm r = pos.realm();

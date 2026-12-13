@@ -69,7 +69,7 @@ public final class EnchantMenu extends Menu {
         drawButtons(data, discount);
 
         // Background: dark border, light inside (44: or the textured background, which needs no glass).
-        if (skinned) return;
+        if (!decorative()) return;
         ItemStack border = Items.filler(Material.GRAY_STAINED_GLASS_PANE);
         for (int slot = 0; slot < 54; slot++) {
             int row = slot / 9, col = slot % 9;

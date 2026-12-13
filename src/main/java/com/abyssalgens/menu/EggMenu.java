@@ -385,6 +385,7 @@ public final class EggMenu extends Menu {
 
     /** Purple and magenta frame (the Dragon Egg's colours) around a dark middle. */
     private void frame() {
+        if (!decorative()) return;
         Material[] edge = {Material.PURPLE_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS_PANE};
         for (int slot = 0; slot < 54; slot++) {
             int row = slot / 9, col = slot % 9;

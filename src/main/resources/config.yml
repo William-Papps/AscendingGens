@@ -221,3 +221,12 @@ fishing-luck:
 # /sell hand or /sell all, or a Sell Wand.
 sell:
   inventory-for-everyone: true
+
+# Interfaces (docs/UI_DESIGN_STANDARDS.md). Ordinary menus are clean vanilla chests: empty slots stay empty.
+ui:
+  # true: the old decorative glass panes around and behind menu buttons
+  glass-fillers: false
+  # legacy decorated menu backgrounds to keep (skin names from gui-skins.yml, matched by prefix, e.g. "selector_")
+  textured-menus: []
+  # plain menus show their title in the vanilla dark grey (readable on the light chest)
+  readable-titles: true
