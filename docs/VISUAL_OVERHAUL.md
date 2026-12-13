@@ -151,8 +151,9 @@ bushes and the floating glass bubbles became red spirit lanterns on chains. Buil
 
 Next on the creative roadmap (in this order):
 1. World, part 2: the Farm's barns are granary halls (tiled hip roofs with upturned eaves) and its windmill a
-   four-storey pagoda (done 2026-12-14); still to do: the Lake dock as a moon bridge and pavilion, and sect
-   buildings around the spawn plaza (a hall and a bell tower).
+   four-storey pagoda, the Lake dock ends in a roofed pavilion and the spawn plaza is a jade courtyard with stone
+   lanterns (done 2026-12-14); still to do: sect buildings around the spawn plaza (a hall and a bell tower) placed
+   clear of the pads and paths.
 2. Technique choreographies: play all 44 in game (`/showroom technique all`) and refine each with the new props.
 3. Interfaces: an original layout for each of the 17 textured menu backgrounds (`resourcepack/icons/GuiGen.java`,
    slot geometry fixed by the menus), the sidebar logo (`BoardGen.java`), then the interface chrome icons (slot

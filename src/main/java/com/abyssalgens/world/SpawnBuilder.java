@@ -585,6 +585,25 @@ public final class SpawnBuilder {
         if (z == DOCK_Z1 && x == LX) set(x, FLOOR + 1, z, Material.LANTERN);
     }
 
+    /** A roofed pavilion on the water at the end of the dock: four red posts, railings, a tiled roof, a lantern. */
+    private void pavilion(int cx, int cz) {
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            set(cx + dx, FLOOR, cz + dz, Math.abs(dx) == 3 || Math.abs(dz) == 3 ? Material.STRIPPED_SPRUCE_LOG : Material.SPRUCE_PLANKS);
+            for (int y = FLOOR + 1; y <= FLOOR + 9; y++) set(cx + dx, y, cz + dz, Material.AIR);
+        }
+        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2)
+            for (int y = 1; y <= 4; y++) set(cx + sx * 3, FLOOR + y, cz + sz * 3, Material.STRIPPED_MANGROVE_LOG);
+        for (int d = -2; d <= 2; d++) {
+            set(cx + d, FLOOR + 1, cz - 3, Material.SPRUCE_FENCE);                      // the lake side
+            set(cx - 3, FLOOR + 1, cz + d, Material.SPRUCE_FENCE);
+            set(cx + 3, FLOOR + 1, cz + d, Material.SPRUCE_FENCE);
+            if (Math.abs(d) == 2) set(cx + d, FLOOR + 1, cz + 3, Material.SPRUCE_FENCE);  // the dock side stays open
+        }
+        hipRoof(cx, cz, FLOOR + 5, 4, 4, Material.DEEPSLATE_TILES);
+        set(cx, FLOOR + 4, cz, Material.LANTERN);
+        set(cx, FLOOR + 1, cz, Material.AIR);
+    }
+
     private void dockPost(int x, int z, int bottom) {
         for (int y = bottom; y <= FLOOR; y++) set(x, y, z, Material.SPRUCE_LOG);
         set(x, FLOOR + 1, z, Material.SPRUCE_FENCE);
@@ -597,7 +616,7 @@ public final class SpawnBuilder {
         if (pedestal(x, z)) return;
         int ax = Math.abs(x - LPX), az = Math.abs(z - LPZ);
         Material m;
-        if (r < 1.6) m = Material.SEA_LANTERN;
+        if (r < 1.6) m = Material.PEARLESCENT_FROGLIGHT;
         else if (r < 3.6) m = (ax == 0 || az == 0) ? Material.DARK_PRISMARINE : Material.PRISMARINE_BRICKS;
         else if (r < 5.4) m = Math.floorMod(x + z, 2) == 0 ? Material.SPRUCE_PLANKS : Material.STRIPPED_SPRUCE_WOOD;
         else if (r < 6.4) m = Material.DARK_PRISMARINE;
@@ -625,10 +644,11 @@ public final class SpawnBuilder {
         else if (r < 9.2) m = Material.POLISHED_DIORITE;
         else m = Material.DARK_PRISMARINE;
         set(x, FLOOR, z, m);
-        // four lantern posts on the diagonals
+        // four stone lanterns on the diagonals
         if (ax == 6 && az == 6) {
-            set(x, FLOOR + 1, z, Material.PRISMARINE_WALL);
-            set(x, FLOOR + 2, z, Material.SEA_LANTERN);
+            set(x, FLOOR + 1, z, Material.STONE_BRICK_WALL);
+            set(x, FLOOR + 2, z, Material.LANTERN);
+            set(x, FLOOR + 3, z, Material.STONE_BRICK_SLAB);
         }
         return true;
     }
@@ -681,6 +701,9 @@ public final class SpawnBuilder {
         task.cancel();
         Random rng = new Random(424242L);
         List<int[]> used = new ArrayList<>();
+
+        // the pavilion at the end of the lake dock
+        jobs.add(() -> pavilion(LX, DOCK_Z1));
 
         // portal spires first (fixed positions)
         jobs.add(() -> portalSpire(PORTAL_X - 4, PORTAL_Z + 1, 8, new Random(1)));
