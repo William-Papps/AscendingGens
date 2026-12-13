@@ -7,6 +7,7 @@ tickets, the ability box and the generator slot voucher. elixirs: the crate poti
 colour). rings: the five ring kinds and their starred versions. menu: the 52 main menu buttons (menu_<id>).
 Props come from props.py; sources in art/assets/icons/<category>/.
 """
+import math
 import os
 import pathlib
 import re
@@ -587,6 +588,39 @@ def enchants():
 
 
 CATS["enchants"] = enchants
+
+
+# ====================================================================== ring zones (ringzone_1..18, ringzone_locked)
+ZONE_GEMS = ["C8CCD4", "6EE08A", "5EE6B0", "6EC6FF", "6EAAFF", "B48CF5", "C9A0F0", "F27A9A", "F25A6A", "FF9A4A",
+             "F2C24E", "FFE27A", "E6F6FF", "B4EEFF", "D8C8FF", "FFD6EA", "FFFFFF", "FFF4D8"]
+
+
+def ringzones():
+    stages = [tone("rz_stone", "8A8E96"), JADE, GOLD, tone("rz_crystal", "C4DEF8"), tone("rz_celestial", "DCC8FF")]
+    for n in range(1, 19):
+        def fn(S, t, n=n):
+            base = stages[min(4, (n - 1) // 4)]
+            S.disc(S.tool, (0, -5.6, 0), 6.0, 1.4, base, "rz_base", steps=3, facing="y", detail="engrave")
+            S.disc(S.tool, (0, -4.0, 0), 3.6, 2.0, base, "rz_pillar", steps=3, facing="y")
+            gem = glow(f"rz_gem_{n}", ZONE_GEMS[n - 1])
+            P.ring(Sub(t, (0, 0.8, 0), 0.7), gem, metal=GOLD if n > 8 else SILVER, star=n >= 13)
+            for k in range(min(6, (n + 2) // 3)):          # stars of progress around the base
+                a = 360.0 * k / max(1, min(6, (n + 2) // 3)) + 30
+                S.gem(S.tool, (5.4 * math.sin(math.radians(a)), -4.6, 5.4 * math.cos(math.radians(a))), 1.0, gem,
+                      "rz_mark", name=f"rz_mark_{k}")
+            return t.pulse([gem], 0.3)
+        build("ringzones", f"ringzone_{n}", fn)
+
+    def locked_fn(S, t):
+        S.disc(S.tool, (0, -5.6, 0), 6.0, 1.4, tone("rz_grey", "6A6E7A"), "rz_base", steps=3, facing="y",
+               detail="engrave")
+        P.ring(Sub(t, (0, 0.8, 0), 0.7), tone("rz_grey_gem", "8A8E96"), metal=tone("rz_grey_metal", "9A9EA6"))
+        S.box((0, -1.6, 5.4), (5.0, 4.0, 2.0), GOLD, "lock_body", detail="engrave")
+        S.crescent(S.tool, (0, 0.4, 5.4), 1.8, 0.7, 0.7, GOLD, "lock_shackle", start=0, end=180, segs=5)
+    build("ringzones", "ringzone_locked", locked_fn)
+
+
+CATS["ringzones"] = ringzones
 
 
 if __name__ == "__main__":
