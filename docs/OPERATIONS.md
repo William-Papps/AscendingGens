@@ -30,7 +30,7 @@ Other staff tools: `/wipe` (now also resets the AscendingGens profile, backed up
 
 | Symptom | Look at | Usual cause, fix |
 |---|---|---|
-| TPS below 20 | `/agadmin perf` | Many generator stacks on online Domains: each Domain's stacks are processed in one tick every interval, about 0.034 ms per stack. A Domain with ~1,000 stacks makes one ~35 ms tick every 5 s. Also look at the FX budget (`/fx quality reduced`). |
+| TPS below 20 | `/agadmin perf` | Generator production is queued at 300 stacks per tick; 1,000 stacks cost about 0.03 ms of mean tick. Look at the players count, the FX budget (`/fx quality reduced`) and other plugins. |
 | A player's bonuses look wrong | `/agadmin modifiers <p> <stat>` | A group at its cap, or an expired temporary bonus (Lotus, blessing). |
 | "I lost my runes / companions" | `/agadmin inspect`, then `profiles/<uuid>.yml(.bak)`, `profiles/backups/` | A corrupted file is moved aside as `<uuid>.yml.corrupt-<time>` and the `.bak` is used. `/agadmin restore` brings back the last good copy. |
 | Mine, farm or pond do nothing | `/agadmin validate` | The regions aren't set: build the world (`/abyss buildspawn confirm`) or set them with `/abyss setregion`. |

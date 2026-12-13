@@ -22,7 +22,7 @@ Where things are:
 | End-to-end tests | **28-step gameplay loop: 28/28 pass** through the real paths, plus verify after a relog and after a restart, and a hard-kill crash test. | §3 |
 | Multiplayer | **8/8 pass** with 3 bots and the client; rare-discovery broadcasts reach other players. | §4 |
 | Exploit audit | 6 confirmed problems fixed, with regression tests where the logic is pure; no menu item extraction found. | §5 |
-| Performance | Measured with 10, 25 and 50 real connections; JFR profile; generator scaling. | §6 |
+| Performance | Measured with 10, 25 and 50 real connections; JFR profile; generator scaling. The generator tick spike is fixed (36 ms → 1.65 ms at 1,000 stacks). | §6 |
 | Persistence | Relog, clean restart and hard kill tested. A cross-store purchase is now saved together. | §3, §7 |
 | Admin | 9 new `/agadmin` tools, an admin log, and a season reset that is dry-run only. | `OPERATIONS.md` |
 | Onboarding | First-join chat captured from a fresh bot and fixed. The tutorial's `/sell` step now works for free players. | §8 |
@@ -234,9 +234,16 @@ Paper (the last 100 ticks); the heap limit is 3 GB.
   `RewardEngine.reward` in 0.35% of main-thread samples.
 - **Per player (idle)** about 0.2 ms, including vanilla player ticking; the plugin's sidebar and rank display are
   about 1.5% of main-thread samples.
-- **Generators:** 1,002 stacks on one online Domain add 0.2 ms to the mean tick. But each Domain is processed in a
-  single tick every 5 s, so that Domain causes one ~36 ms tick per cycle (about 0.034 ms per stack). **Open:**
-  process a large Domain's stacks over several ticks.
+- **Generators, measured before and after the fix:**
+
+  | | Mean tick | Worst tick |
+  |---|---:|---:|
+  | 1,002 stacks on one online Domain, before | +0.2 ms | ~36 ms every 5 s |
+  | 1,002 stacks on one online Domain, after | +0.03 ms | 1.65 ms |
+
+  Two causes. Each Domain was processed in a single tick, and auto-sell re-evaluated the owner's full sale
+  multiplier for every stack. Production is now queued at most 300 stacks per tick across all Domains, and the
+  price is worked out once per Domain per cycle.
 - **Estimate (not measured):** 100 players at this rate is roughly 22–25 ms mean tick by linear extrapolation. It
   was not run, because the dev machine's free memory (about 2 GB next to the owner's own Minecraft client and
   servers) doesn't leave room for 100 bots safely.
@@ -283,8 +290,9 @@ Feature discovery:
 3. **Regular players end the season at about 0.6× the target** (0.6–0.8× from day 7 on), while competitive
    players are up to 2× ahead on days 3–5. The targets themselves are provisional: decide whether the targets or
    the curve should move.
-4. **Generator processing in one tick per Domain:** a Domain with ~1,000 stacks makes one ~35 ms tick every 5 s.
-   Spread it over ticks, or cap stacks per Domain.
+4. **Done:** generator processing is spread over ticks (300 stacks per tick); the worst tick at 1,000 stacks fell
+   from 36 ms to 1.65 ms. Auto-sales now also publish a sale event: Dao of Fortune and the Jade Qilin respond to
+   auto-sold generator income, as the simulator assumed.
 5. **Constellations (P500K) and artefacts (P150K) are unreachable for regular players in a 14-day season.** A design
    call: lower the thresholds or accept them as endgame.
 6. **Bloodlines** have one slot all season; a second slot at Divinity could be worth it.

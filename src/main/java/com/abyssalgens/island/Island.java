@@ -100,6 +100,8 @@ public final class Island {
     public GenStack gen(Block block) { return gens.get(GenStack.key(block)); }
     public void addGen(GenStack stack) { gens.put(stack.key(), stack); dirty = true; }
     public void removeGen(GenStack stack) { gens.remove(stack.key()); dirty = true; }
+    /** True while this exact stack is still on the island (AscendingGens: queued production skips removed stacks). */
+    public boolean hasGen(GenStack stack) { return gens.get(stack.key()) == stack; }
 
     public int totalGenerators() {
         int total = 0;

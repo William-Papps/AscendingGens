@@ -840,6 +840,26 @@ public final class IslandManager {
      * Every interval: every gen's output goes straight into the island's Collector (the inventory item since 15E).
      * The gen speed upgrade adds extra cycles (e.g. +75% = 7 extra cycles every 4 ... spread evenly).
      */
+    /**
+     * AscendingGens performance: a Domain's production is queued and processed at most {@link #GEN_BUDGET} stacks per
+     * tick across all Domains, so one huge Domain no longer costs one long tick per cycle (measured: ~36 ms at 1,000
+     * stacks). The auto-sell price is worked out once per Domain per cycle instead of once per stack.
+     */
+    private static final int GEN_BUDGET = 300;
+    private final java.util.ArrayDeque<GenJob> genJobs = new java.util.ArrayDeque<>();
+
+    private static final class GenJob {
+        final Island island;
+        final int cycles;
+        final java.util.Iterator<GenStack> stacks;
+        final PlayerData seller;
+        final double sellMulti;
+        double sold;
+        GenJob(Island island, int cycles, List<GenStack> stacks, PlayerData seller, double sellMulti) {
+            this.island = island; this.cycles = cycles; this.stacks = stacks.iterator(); this.seller = seller; this.sellMulti = sellMulti;
+        }
+    }
+
     private void generate() {
         int slot = genTick++ % genPeriod;
         for (Island island : byOwner.values()) {
@@ -849,20 +869,53 @@ public final class IslandManager {
             int cycles = (int) Math.floor(c);
             island.genCarry = c - cycles;
             if (cycles <= 0) continue;
+            PlayerData seller = island.autosell() ? seller(island) : null;
+            genJobs.add(new GenJob(island, cycles, new ArrayList<>(island.gens()), seller, seller == null ? 0 : multiplier(seller)));
+        }
+        int budget = GEN_BUDGET;
+        while (budget > 0 && !genJobs.isEmpty()) {
+            GenJob job = genJobs.peek();
+            Island island = job.island;
+            if (byOwner.get(island.owner()) != island) { genJobs.poll(); continue; }   // the Domain was deleted meanwhile
             World world = world(island);
-            for (GenStack s : island.gens()) {
-                GenTier tier = settings.tier(s.tier());
-                long count = (long) s.amount() * cycles;
-                boolean loaded = world != null && world.isChunkLoaded(s.x() >> 4, s.z() >> 4);
-                // AscendingGens: generator mutations (multiply this stack's drops, may mutate it)
-                if (plugin.mutations() != null) count = plugin.mutations().onProduce(island, s, count, cycles, world, loaded);
-                // Phase 21: real items on top of the gen for the team to pick up and /sell. While nobody is on the
-                // island (chunk not loaded) or there's no room around the gen, it goes into the Collector instead.
-                if (!(settings.realDrops && loaded && drops.drop(world, s, tier, count))) collect(island, tier.level(), count);
-                if (settings.particle != null && loaded) {
-                    world.spawnParticle(settings.particle, s.x() + 0.5, s.y() + 1.05, s.z() + 0.5, 4, 0.25, 0.1, 0.25, 0);
+            while (budget > 0 && job.stacks.hasNext()) {
+                GenStack s = job.stacks.next();
+                if (!island.hasGen(s)) continue;
+                budget--;
+                produce(island, s, job, world);
+            }
+            if (!job.stacks.hasNext()) {
+                genJobs.poll();
+                // one Sale per Domain per cycle for auto-sold drops (Dao of Fortune, Jade Qilin ...), like /sell
+                if (job.sold > 0 && plugin.bus() != null && job.seller != null) {
+                    Player p = Bukkit.getPlayer(job.seller.uuid());
+                    if (p != null) plugin.bus().publish(new com.ascendinggens.core.ActionBus.Sale(p, job.sold));
                 }
             }
+        }
+    }
+
+    private void produce(Island island, GenStack s, GenJob job, World world) {
+        int cycles = job.cycles;
+        GenTier tier = settings.tier(s.tier());
+        long count = (long) s.amount() * cycles;
+        boolean loaded = world != null && world.isChunkLoaded(s.x() >> 4, s.z() >> 4);
+        // AscendingGens: generator mutations (multiply this stack's drops, may mutate it)
+        if (plugin.mutations() != null) count = plugin.mutations().onProduce(island, s, count, cycles, world, loaded);
+        // Phase 21: real items on top of the gen for the team to pick up and /sell. While nobody is on the
+        // island (chunk not loaded) or there's no room around the gen, it goes into the Collector instead.
+        if (!(settings.realDrops && loaded && drops.drop(world, s, tier, count))) {
+            if (job.seller != null) {
+                double money = count * tier.value() * job.sellMulti;
+                job.seller.add(Currency.MONEY, money);
+                island.addEarned(money);
+                job.sold += money;
+            } else {
+                collect(island, tier.level(), count);
+            }
+        }
+        if (settings.particle != null && loaded) {
+            world.spawnParticle(settings.particle, s.x() + 0.5, s.y() + 1.05, s.z() + 0.5, 4, 0.25, 0.1, 0.25, 0);
         }
     }
 

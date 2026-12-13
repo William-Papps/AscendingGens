@@ -271,8 +271,8 @@ public final class E2E {
         step("mining: go to the mine", () -> { holdTool(); go(regionTop("mine")); }, 40,
                 () -> ag.gameplay().in("mine", p.getLocation().getBlock().getRelative(0, -1, 0)) ? null : "not above the mine");
         step("mining: break 60 blocks", () -> {
-            d().enchant("explosive", 50);           // a technique-bound enchant at a usable level
-            d().enchant("token_greed", 50);
+            d().enchant("explosive", 300);          // technique-bound enchants at max level: ~15% procs, a miss in 60 breaks ~1e-4
+            d().enchant("token_greed", 300);
             v.put("tokens0", cur(Currency.TOKENS));
             v.put("mastery0", (double) masterySum());
             breakAround("mine", 60, null);
