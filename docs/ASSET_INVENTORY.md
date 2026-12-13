@@ -26,7 +26,7 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 
 | Asset | Files | Generator / source | Status |
 |---|---:|---|---|
-| Enchant icons (`ench_*`, 40 enchants, plus per-currency variants) | ~120 | `IconGen.java` | inherited — becomes **spiritual technique** icons |
+| Enchant icons (`ench_*`, current and legacy enchants) | 133 | `art/assets/icons.py` enchants | **original 3D (2026-12-14)**: tool-coloured medallions with emblems; enchants with a technique show its `technique.<id>.icon` |
 | Perk cards and ability badges (`perk_*`, `ability_*`) | 46 + 6 | `art/assets/icons.py` perks, buttons | **original 3D (2026-12-14)**: school medallions with emblems |
 | Vouchers (rank, timed rank, perk tickets, ability box, generator slots), crate elixirs, rings | 15 + 6 + 10 | `art/assets/icons.py` vouchers, elixirs, rings | **original 3D (2026-12-14)**; rank vouchers now exist for the current ranks (Disciple … Emperor; the old ocean-rank files are unused) |
 | Other currency and resource icons (keys, crates) | ~30 | `IconGen.java`, `build-pack.ps1` | inherited |

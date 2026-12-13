@@ -526,6 +526,69 @@ CATS["buttons"] = buttons
 CATS["perks"] = perk_cards
 
 
+# ====================================================================== enchant icons (ench_*)
+KEY_HEX = {"common": "C8CCD4", "rare": "6EAAFF", "epic": "B47CF5", "legendary": "F2C24E", "abyssal": "5EE6B0"}
+ENCH_EMBLEM = [(("keys",), "KEY"), (("momentum",), "ARROW"),
+               (("wisdom", "scholar", "sage", "knowledge", "experienced", "enlighten"), "BOOK"),
+               (("jackpot", "booty", "hoard", "market", "merchant", "coin", "cash", "value"), "pirates_booty"),
+               (("ruby",), "ruby_greed"), (("token",), "token_seedling"), (("credit",), "credit_finder"),
+               (("explosive", "blast", "detonate", "depth", "seismic", "tremor", "overload", "surge"), "overcharge"),
+               (("shockwave",), "echo"), (("sweep", "scythe", "reaper", "whirlwind", "tractor", "plow", "trawler"), "sweep"),
+               (("hook", "lure", "bite", "chum", "catch"), "double_hook"), (("net",), "net_cast"),
+               (("siren",), "siren_song"), (("leviathan", "kraken", "abyssal_call"), "leviathans_call"),
+               (("sunken", "treasure"), "sunken_chest"), (("pearl",), "credit_pearl"),
+               (("tide", "tsunami", "monsoon", "riptide", "whirlpool", "current", "poseidon", "geyser", "rain"), "moon_tide"),
+               (("harvest", "crop", "orchard", "grove", "field"), "golden_harvest"),
+               (("bloom", "blossom", "growth", "sprout", "seed", "root", "overgrowth", "thumb", "gaia"), "fertilizer"),
+               (("lucky", "fortune"), "jade_fortune"), (("demeter",), "demeters_gift"), (("frenzy",), "feeding_frenzy"),
+               (("greed", "finder", "vein", "gem", "gold", "abyssal"), "credit_finder")]
+
+
+def ench_family():
+    text = (ROOT / "src" / "main" / "resources" / "enchants.yml").read_text(encoding="utf-8")
+    fam = {}
+    for mode in ("pickaxe", "hoe", "rod"):
+        body = re.split(r"\n[a-z_]+:\n", text.split(f"\n{mode}:\n", 1)[1], maxsplit=1)[0]
+        for m in re.finditer(r"^  - \{id: ([a-z_]+),", body, re.M):
+            fam[m.group(1)] = mode
+    return fam
+
+
+def enchants():
+    import techniques as T
+    fam_of = ench_family()
+    names = sorted(p.stem for p in (PACK / "assets" / "abyssal" / "items").glob("ench_*.json"))
+    for name in names:
+        eid = name[5:]
+        fam = fam_of.get(eid) or ("rod" if any(k in eid for k in PERK_FAMILY[0][1] + ("catch", "fish", "lure", "bite",
+                                                                                         "chum", "trawler", "angler"))
+                                  else "hoe" if any(k in eid for k in PERK_FAMILY[1][1] + ("crop", "seed", "grow",
+                                                                                           "plow", "tractor", "scythe",
+                                                                                           "sprout", "root", "farm"))
+                                  else "pickaxe")
+        kind = next((e for keys, e in ENCH_EMBLEM if any(k in eid for k in keys)), "qi_gathering")
+
+        def fn(S, t, fam=fam, kind=kind, eid=eid):
+            T.medallion(t, fam)
+            E = Sub(t, (0, 0, 0.8), 0.62)
+            if kind == "KEY":
+                rar = next((r for r in KEY_HEX if r in eid), "common")
+                T.P_key(E, glow("ench_key_" + rar, KEY_HEX[rar]))
+            elif kind == "ARROW":
+                P.arrow(E, mat=GOLD)
+            elif kind == "BOOK":
+                P.book(E, cover=tone("ench_book", "6A3AC8"), glow=True)
+            else:
+                T.EMBLEM[kind][0](E, E)
+            used = {v[1] for v in t.keys.values()}
+            a = [m for m in used if m.name.endswith(("_g", "_g_s")) or m in (GLOW,)]
+            return t.pulse(a, 0.3) if a else None
+        build("enchants", name, fn)
+
+
+CATS["enchants"] = enchants
+
+
 if __name__ == "__main__":
     for c in (sys.argv[1:] or list(CATS)):
         CATS[c]()
