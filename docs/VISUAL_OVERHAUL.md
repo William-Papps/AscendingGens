@@ -82,5 +82,13 @@ shows them as item displays over each stack (the vanilla block stays for interac
 `resource-pack.generator-models`, default true; off without the pack). No generator values changed. Checked in game
 on a Domain (`/agdev genrow <player> <firstTier> <count> [mutation] [perRow]` lays out a review grid).
 
-Next on the creative roadmap: spirit companions, pets and eggs, vouchers, currency icons, technique and menu icons,
+**Spirit companions (2026-12-14).** `art/assets/companions.py`: each of the 7 companions in its 5 evolution stages
+(`companion.<key>.s0..s4`) plus its menu icon. Stages add anatomy, not colour alone: the serpent grows fins, horns,
+whiskers, claws, a mane and a pearl into a celestial dragon; the fox grows 1, 2, 3, 5 and 9 tails; the tiger gains a
+collar, ruffs, then spirit wings and cloud paws as a white tiger; the tortoise gains a serpent, peaks and a shrine;
+the Qilin's antlers and flames grow; the Void Spirit gains rings and a crown of shards. Celestial and Primordial
+stages glow and wear a halo. Followers now face the way the player looks (item displays turn items 180 degrees;
+`Companions` turns them back).
+
+Next on the creative roadmap: pets and eggs, vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

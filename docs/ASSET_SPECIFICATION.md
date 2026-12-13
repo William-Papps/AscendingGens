@@ -315,13 +315,13 @@ companion evolves. Previews: `/showroom interface <bloodlines|companions|artefac
 | `bloodline.ancient_tortoise` | Ancient Tortoise bloodline icon | item icon | GREEN_BANNER | placeholder |
 | `bloodline.void_serpent` | Void Serpent bloodline icon | item icon | PURPLE_BANNER | placeholder |
 | `bloodline.celestial_emperor` | Celestial Emperor bloodline icon | item icon | WHITE_BANNER | placeholder |
-| `companion.spirit_serpent` | Spirit Serpent: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.spirit_serpent.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_SCUTE | placeholder |
-| `companion.phoenix` | Phoenix: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.phoenix.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | BLAZE_POWDER | placeholder |
-| `companion.celestial_fox` | Celestial Fox: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.celestial_fox.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | SWEET_BERRIES | placeholder |
-| `companion.heavenly_tiger` | Heavenly Tiger: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.heavenly_tiger.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ORANGE_DYE | placeholder |
-| `companion.ancient_tortoise` | Ancient Tortoise: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.ancient_tortoise.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_HELMET | placeholder |
-| `companion.jade_qilin` | Jade Qilin: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.jade_qilin.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | EMERALD | placeholder |
-| `companion.void_spirit` | Void Spirit: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.void_spirit.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ENDER_PEARL | placeholder |
+| `companion.spirit_serpent` | Spirit Serpent: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.spirit_serpent.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_SCUTE | delivered |
+| `companion.phoenix` | Phoenix: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.phoenix.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | BLAZE_POWDER | delivered |
+| `companion.celestial_fox` | Celestial Fox: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.celestial_fox.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | SWEET_BERRIES | delivered |
+| `companion.heavenly_tiger` | Heavenly Tiger: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.heavenly_tiger.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ORANGE_DYE | delivered |
+| `companion.ancient_tortoise` | Ancient Tortoise: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.ancient_tortoise.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_HELMET | delivered |
+| `companion.jade_qilin` | Jade Qilin: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.jade_qilin.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | EMERALD | delivered |
+| `companion.void_spirit` | Void Spirit: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.void_spirit.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ENDER_PEARL | delivered |
 | `artefact.celestial_hourglass` | Celestial Hourglass artefact icon | item icon | CLOCK | placeholder |
 | `artefact.emperors_seal` | Emperors Seal artefact icon | item icon | GOLDEN_HELMET | placeholder |
 | `artefact.mirror_of_souls` | Mirror Of Souls artefact icon | item icon | GLASS_PANE | placeholder |
@@ -594,3 +594,45 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 | `mutation.voidborn.overlay` | Voidborn mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
 | `mutation.immortal.overlay` | Immortal mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
 | `mutation.primordial.overlay` | Primordial mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+
+## 18. Spirit companion stages (2026-12-14)
+
+`Companions.follow` shows `companion.<key>.s<stage>` at the player's shoulder (falls back to `companion.<key>`). Built by `art/assets/companions.py`; creatures face +z.
+
+| ID | Purpose | Kind | Status |
+|---|---|---|---|
+| `companion.spirit_serpent.s0` | Spirit Serpent, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.spirit_serpent.s1` | Spirit Serpent, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.spirit_serpent.s2` | Spirit Serpent, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.spirit_serpent.s3` | Spirit Serpent, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.spirit_serpent.s4` | Spirit Serpent, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.phoenix.s0` | Phoenix, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.phoenix.s1` | Phoenix, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.phoenix.s2` | Phoenix, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.phoenix.s3` | Phoenix, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.phoenix.s4` | Phoenix, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.celestial_fox.s0` | Celestial Fox, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.celestial_fox.s1` | Celestial Fox, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.celestial_fox.s2` | Celestial Fox, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.celestial_fox.s3` | Celestial Fox, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.celestial_fox.s4` | Celestial Fox, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.heavenly_tiger.s0` | Heavenly Tiger, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.heavenly_tiger.s1` | Heavenly Tiger, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.heavenly_tiger.s2` | Heavenly Tiger, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.heavenly_tiger.s3` | Heavenly Tiger, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.heavenly_tiger.s4` | Heavenly Tiger, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.ancient_tortoise.s0` | Ancient Tortoise, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.ancient_tortoise.s1` | Ancient Tortoise, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.ancient_tortoise.s2` | Ancient Tortoise, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.ancient_tortoise.s3` | Ancient Tortoise, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.ancient_tortoise.s4` | Ancient Tortoise, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.jade_qilin.s0` | Jade Qilin, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.jade_qilin.s1` | Jade Qilin, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.jade_qilin.s2` | Jade Qilin, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.jade_qilin.s3` | Jade Qilin, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.jade_qilin.s4` | Jade Qilin, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.void_spirit.s0` | Void Spirit, Hatchling stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.void_spirit.s1` | Void Spirit, Adept stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.void_spirit.s2` | Void Spirit, Ascended stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.void_spirit.s3` | Void Spirit, Celestial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |
+| `companion.void_spirit.s4` | Void Spirit, Primordial stage (follower) | item model (item display, scale 0.5 + 0.12 x stage) | delivered |

@@ -215,7 +215,10 @@ public final class Companions extends CollectionSystem implements Listener {
                     e.setPersistent(false);
                     e.setItemStack(model(key, stage));
                     e.setBillboard(Display.Billboard.FIXED);
-                    e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(scale, scale, scale), new Quaternionf()));
+                    // models face +z (towards the viewer in menus); an item display turns its item 180 degrees, so
+                    // turn it back to face the way the player looks
+                    e.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateY((float) Math.PI),
+                            new Vector3f(scale, scale, scale), new Quaternionf()));
                     e.setTeleportDuration(2);
                 });
                 followers.put(id, f);
