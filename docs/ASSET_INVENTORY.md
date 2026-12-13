@@ -15,7 +15,8 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 |---|---:|---|---|---|
 | Menu backgrounds (perks, enchants, compass ×2, pets, rings ×9, selectors ×3) | 17 | `resourcepack/icons/GuiGen.java` | `util/GuiSkins`, font `abyssal:gui` | **interim** — the inherited layouts and ocean shapes recoloured to jade/gold (commit d7530cd). Each menu needs its own new layout. |
 | Sidebar (logo ×32 frames, 15 panel rows, cap, divider, header) | 50 | `resourcepack/icons/BoardGen.java` | `scoreboard/BoardSkin`, font `abyssal:board` | **interim** — inherited tablet layout re-themed (commit 4e7cd5e). Needs an original logo and sidebar design. |
-| Menu buttons / navigation / category icons (`menu_*`, `gui_*`, `ms_*`, `perkui_*`, `petui_*`, `ringui`) | ~190 | `resourcepack/icons/IconGen.java` | `util/CustomModels` | inherited |
+| Main menu buttons (`menu_*`, 52) | 52 | `art/assets/icons.py` menu (props: `art/assets/props.py`) | `menu/MainMenu` | **original 3D (2026-12-14)** |
+| Other menu buttons / navigation / category icons (`gui_*`, `ms_*`, `perkui_*`, `petui_*`, `ringui`) | ~140 | `resourcepack/icons/IconGen.java` | `util/CustomModels` | inherited |
 | Progress / placement icons (`istop*`, `gui_pity*`, `gui_tier*`) | ~35 | `IconGen.java` | various menus | inherited |
 | Chat text animation shaders (`chatfx_64`, `chatfx_69`) | 4 | `resourcepack/chatfx.ps1` | `store/SetFx` | tech |
 | Pack icon (`pack.png`) and pack description | 2 | `build-pack.ps1` | client pack list | inherited (description updated) |
@@ -26,10 +27,10 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 |---|---:|---|---|
 | Enchant icons (`ench_*`, 40 enchants, plus per-currency variants) | ~120 | `IconGen.java` | inherited — becomes **spiritual technique** icons |
 | Perk / ability icons (`perk_*`, `ability_*`) | ~60 | `IconGen.java` | inherited |
-| Currency and resource icons (Tokens, Pearls, Shards, Credits, keys, vouchers, crates) | ~60 | `IconGen.java`, `build-pack.ps1` | inherited |
-| Rank icons and vouchers (Tide … Leviathan) | 14+ | `IconGen.java` | inherited (ocean rank names too) |
+| Vouchers (rank, timed rank, perk tickets, ability box, generator slots), crate elixirs, rings | 15 + 6 + 10 | `art/assets/icons.py` vouchers, elixirs, rings | **original 3D (2026-12-14)**; rank vouchers now exist for the current ranks (Disciple … Emperor; the old ocean-rank files are unused) |
+| Other currency and resource icons (keys, crates) | ~30 | `IconGen.java`, `build-pack.ps1` | inherited |
 | Zone / selector icons (ores, crops, fish per tier and state) | 124 textures, 363 item defs | `resourcepack/icons/ZoneGen.java` | inherited |
-| Omnitool 3D skins (pickaxe / hoe / rod × 28 upgrade tiers × stages) | 560 textures, 420 item defs | `resourcepack/pets/ToolGen.java` | inherited |
+| Omnitool 3D skins (pickaxe / hoe / rod × 28 upgrade tiers × stages) | 560 textures, 420 item defs | `resourcepack/pets/ToolGen.java` | **superseded** — `tools.yml` uses the original 3D tools from `art/tools/build_tools.py` ([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)); the old files stay only as unused fallbacks |
 | Pets (3D models and menu icons) | 91 + 91 | `art/assets/pets.py` (sources `art/assets/pets/`) | **original 3D (2026-12-14)**, matching the pets' cultivation names |
 | Egg icons (and locked looks), Dragon Egg | 26 + 1 | `art/assets/eggs.py` (sources `art/assets/eggs/`) | **original 3D (2026-12-14)** |
 | Fish | 8 | `build-pack.ps1` | inherited |
@@ -40,8 +41,8 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 
 | Asset | Files | Generator / source | Status |
 |---|---:|---|---|
-| Atlantis armour sets (equipment textures, humanoid + leggings) | 240 | `resourcepack/atlantis/AtlantisGen.java` | inherited |
-| Generator block appearances | — | vanilla blocks via `generators.yml` | vanilla (original generator art planned with Generator Mutations) |
+| Atlantis armour sets (equipment textures, humanoid + leggings) | 240 | `resourcepack/atlantis/AtlantisGen.java` | **superseded** — all 120 sets are original worn 3D armour from `art/armour/` ([ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md)); flat textures kept as shader-less fallbacks |
+| Generator block appearances | 75 + 7 overlays | `art/assets/generators.py` | **original 3D (2026-12-14)**: item displays over the vanilla blocks |
 | Legacy overlay (pack formats 32–45) | 14 | `build-pack.ps1` | tech |
 
 ## Original AscendingGens assets

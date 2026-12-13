@@ -1,0 +1,267 @@
+"""Item and menu icons in 3D (replacing the inherited flat icons at the same paths in the abyssal namespace).
+
+    py art/assets/icons.py [category ...]        # vouchers elixirs rings menu
+
+vouchers: rank vouchers (an imperial edict scroll in the rank's colours; timed ranks carry an hourglass charm), perk
+tickets, the ability box and the generator slot voucher. elixirs: the crate potions (calabash gourds in the reward's
+colour). rings: the five ring kinds and their starred versions. menu: the 52 main menu buttons (menu_<id>).
+Props come from props.py; sources in art/assets/icons/<category>/.
+"""
+import os
+import pathlib
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = pathlib.Path(HERE).parents[1]
+sys.path.insert(0, str(ROOT / "tools" / "objcubed"))
+sys.path.insert(0, HERE)
+from toolkit import ToolBuilder, ICON     # noqa: E402
+import props as P                         # noqa: E402
+from props import Sub, tone, GOLD, SILVER, JADE, WHITE_JADE, RED, GLOW, PAPER, LACQUER, DARKWOOD, BRONZE  # noqa: E402
+from forge import G, M, NIGHT             # noqa: E402
+
+PACK = ROOT / "resourcepack" / "pack"
+OUT = os.path.join(HERE, "icons")
+DONE = []
+
+# currencies: Spirit Stones (money), Qi (tokens), Spirit Pearls (pearls), Soul Shards (shards), cultivation XP (xp)
+CUR = {"money": "5EE6B0", "tokens": "6EC6FF", "pearls": "C9A0F0", "shards": "F27A9A", "xp": "F2C24E",
+       "all": "FFF4D8"}
+
+
+def glow(name, hexs):
+    t = tone(name, hexs)
+    return G(name + "_g", *("%02X%02X%02X" % c[:3] for c in (t.rim, t.light, t.base, t.shade, t.deep)))
+
+
+def build(category, path, fn, size=128):
+    t = ToolBuilder(path.replace("/", "_"), os.path.join(OUT, category), kind="icon", size=size)
+    anim = fn(Sub(t), t)
+    a, f = anim if anim else (None, 0)
+    t.finish(PACK, "abyssal", path, animation=a, frames=f, display=ICON)
+    DONE.append(path)
+
+
+def ranks():
+    text = (ROOT / "src" / "main" / "resources" / "store.yml").read_text(encoding="utf-8")
+    body = text.split("\nranks:\n", 1)[1]
+    return re.findall(r'^  ([a-z_]+):\n    name: "[^"]+"\n    colors: \["#([0-9A-Fa-f]{6})"(?:, "#([0-9A-Fa-f]{6})")?', body,
+                      re.M)
+
+
+# ====================================================================== vouchers
+def vouchers():
+    for rid, c1, c2 in ranks():
+        ribbon = tone(f"rank_{rid}", (c2 or c1).upper())
+        seal = tone(f"rank_{rid}_seal", c1.upper())
+        for temp in (False, True):
+            def fn(S, t, ribbon=ribbon, seal=seal, temp=temp):
+                P.scroll(S, ribbon=ribbon, seal=seal, hourglass=temp)
+            build("vouchers", ("voucher_temprank_" if temp else "voucher_rank_") + rid, fn)
+
+    def tickets(S, t):
+        for k in range(3):
+            P.talisman(Sub(t, (-2.4 + 2.4 * k, -0.6 * k, -1.0 + 1.0 * k), 0.85), ink=tone("ticket_ink", "9A4AD8"),
+                       key=f"ticket{k}", glow=True)
+        return t.pulse([v[1] for k, v in t.keys.items() if k.startswith("ticket") and k.endswith("head")][:1], 0.4)
+    build("vouchers", "voucher_perk_tickets", tickets)
+
+    def abox(S, t):
+        P.chest(S, body=tone("abox", "6A3AC8"), open_glow=glow("abox_glow", "FFB05A"))
+        return t.pulse([v[1] for k, v in t.keys.items() if k == "chest_glow"], 0.45)
+    build("vouchers", "voucher_ability_box", abox)
+
+    def slots(S, t):
+        P.generator(Sub(t, (-1.0, -1.0, 0), 0.8))
+        S.box((4.6, 4.6, 4.0), (5.0, 1.6, 1.2), GLOW, "plus_h", emissive=True)
+        S.box((4.6, 4.6, 4.0), (1.6, 5.0, 1.2), GLOW, "plus_v", emissive=True)
+        return t.pulse([GLOW], 0.35)
+    build("vouchers", "voucher_gen_slots", slots)
+
+
+# ====================================================================== elixirs (crate potions)
+def elixirs():
+    for kind, col in CUR.items():
+        liquid = glow(f"elixir_{kind}", col)
+
+        def fn(S, t, liquid=liquid):
+            return t.pulse([P.gourd(S, liquid)], 0.3)
+        build("elixirs", f"crate_potion_{kind}", fn)
+
+
+# ====================================================================== rings
+def rings():
+    for kind in ("money", "tokens", "pearls", "shards", "xp"):
+        gem = glow(f"ringgem_{kind}", CUR[kind])
+        for star in (False, True):
+            def fn(S, t, gem=gem, star=star):
+                P.ring(S, gem, metal=GOLD if star else SILVER, star=star)
+                return t.pulse([gem, GLOW] if star else [gem], 0.35)
+            build("rings", f"ring_{kind}" + ("_star" if star else ""), fn)
+
+
+# ====================================================================== main menu buttons
+def badge(t, fn, at=(4.2, -4.2, 4.0), s=0.42, **kw):
+    fn(Sub(t, at, s), **kw)
+
+
+MENU = {
+    "abilities": lambda S, t: (P.talisman(S, ink=tone("abil", "F2A030"), glow=True), P.flame(Sub(t, (0, -1.0, 1.0), 0.4))),
+    "afk": lambda S, t: (P.lotus_flower(S), S.cloud(S.tool, (3.6, 4.6, 0), 3.0, P.M("afk_cloud", "FFFFFF", "F6FAFF",
+                                                                                   "E6EEF8", "C8D4E6", "98A8C0"), "afk_cloud", parts=3)),
+    "armor": lambda S, t: armor_icon(S),
+    "balances": lambda S, t: P.coin_stack(S, face=tone("bal", CUR["money"])),
+    "boosters": lambda S, t: (P.gourd(S, glow("boost", "F2C24E")), P.arrow(Sub(t, (4.6, 3.6, 3.0), 0.4), direction=1)),
+    "case": lambda S, t: P.chest(S, open_glow=glow("case_glow", "FFE0A0")),
+    "close": lambda S, t: P.cross(S),
+    "collector": lambda S, t: collector_icon(S),
+    "commands": lambda S, t: P.scroll(S, ribbon=JADE),
+    "compass": lambda S, t: P.compass(S),
+    "cosmetic_ah": lambda S, t: P.scales(S),
+    "cosmetics": lambda S, t: fan_icon(S),
+    "crates": lambda S, t: P.chest(S, body=tone("crate", "3A6AC8")),
+    "enchants": lambda S, t: (P.book(S, cover=tone("tech_book", "6A3AC8"), glow=True)),
+    "farm": lambda S, t: (P.hoe(S), crop_badge(t)),
+    "fish_game": lambda S, t: P.fish(S),
+    "gamepasses": lambda S, t: pass_icon(S),
+    "gen_shop": lambda S, t: (P.generator(Sub(t, (0, 0, 0), 0.8)), P.coin(Sub(t, (4.6, -4.6, 4.0), 0.4))),
+    "gen_slots": lambda S, t: (P.generator(Sub(t, (-1.0, -1.0, 0), 0.8)), plus(t)),
+    "is_help": lambda S, t: (P.book(S, cover=tone("help", "3A8AC8"))),
+    "island": lambda S, t: P.island(S),
+    "island_top": lambda S, t: P.trophy(S),
+    "island_upgrades": lambda S, t: (P.pagoda(Sub(t, (-1.0, 0, 0), 0.9)), P.arrow(Sub(t, (4.8, 3.0, 3.0), 0.42), direction=1)),
+    "lake": lambda S, t: lake_icon(S, t),
+    "leaderboards": lambda S, t: P.podium(S),
+    "level": lambda S, t: P.flame(S),
+    "milestones": lambda S, t: P.banner(S, cloth=JADE),
+    "mine": lambda S, t: (P.pickaxe(S), P.crystal(Sub(t, (-3.6, -3.0, 2.0), 0.45), tone("ore", "6EC6FF"))),
+    "multi": lambda S, t: multi_icon(S, t),
+    "my_gens": lambda S, t: P.generator(S),
+    "next": lambda S, t: P.arrow(S, direction=1),
+    "omnitool": lambda S, t: (P.pickaxe(S), P.hoe(Sub(t, (0, 0, -1.0), 1.0))),
+    "pay": lambda S, t: (P.coin(S), P.arrow(Sub(t, (4.6, -4.6, 3.0), 0.4), direction=1)),
+    "pets": lambda S, t: P.paw(S),
+    "prestige": lambda S, t: P.star(S),
+    "prestige_shop": lambda S, t: (P.star(Sub(t, (-1.0, 1.0, 0), 0.8)), P.coin(Sub(t, (4.6, -4.6, 4.0), 0.4))),
+    "prev": lambda S, t: P.arrow(S, direction=-1),
+    "ranks": lambda S, t: P.crown(S),
+    "ring_forge": lambda S, t: (P.anvil(S), P.ring(Sub(t, (0, 3.4, 0), 0.4), glow("rf_gem", CUR["pearls"]))),
+    "ring_zones": lambda S, t: (P.ring(Sub(t, (-1.0, 0.6, 0), 0.8), glow("rz_gem", CUR["tokens"])), P.compass(Sub(t, (4.4, -4.4, 3.0), 0.42))),
+    "rings": lambda S, t: P.ring(S, glow("rings_gem", CUR["shards"]), metal=GOLD),
+    "selector": lambda S, t: key_icon(S),
+    "sell": lambda S, t: bag_icon(S),
+    "sell_wands": lambda S, t: wand_icon(S),
+    "shop": lambda S, t: P.lantern(S),
+    "spawn": lambda S, t: P.gate(S),
+    "store": lambda S, t: (P.crown(Sub(t, (0, -1.0, 0), 0.9), mat=GOLD, gem=tone("store_gem", "5EE6B0"))),
+    "team": lambda S, t: (P.banner(Sub(t, (-2.6, 0, -1.0), 0.85), cloth=RED), P.banner(Sub(t, (2.6, -0.6, 1.0), 0.85), cloth=JADE)),
+    "toggles": lambda S, t: (P.toggle(Sub(t, (0, 2.6, 0), 0.8), on=True), P.toggle(Sub(t, (0, -2.8, 0), 0.8), on=False)),
+    "tutorial": lambda S, t: P.book(S, cover=tone("tut", "F2C24E")),
+    "vaults": lambda S, t: P.chest(S, body=tone("vault", "6A7488"), trim=GOLD),
+    "warps": lambda S, t: (P.gate(Sub(t, (0, 0.8, 0), 0.85)), S.cloud(S.tool, (0, -6.2, 2.4), 6.0, P.M("warp_cloud", "FFFFFF",
+                                                                                                "F6FAFF", "E6EEF8", "C8D4E6", "98A8C0"), "warp_cloud", parts=4)),
+}
+
+
+def plus(t, at=(4.6, 4.6, 4.0)):
+    S = Sub(t, at, 1.0)
+    S.box((0, 0, 0), (5.0, 1.6, 1.2), GLOW, "plus_h", emissive=True)
+    S.box((0, 0, 0), (1.6, 5.0, 1.2), GLOW, "plus_v", emissive=True)
+
+
+def armor_icon(S):
+    m = tone("menu_armor", "3FAE8A")
+    S.box((0, 0, 0), (9.0, 10.0, 4.0), m, "cuirass", detail="lamellar", trim=GOLD)
+    for sx in (1, -1):
+        S.box((sx * 5.6, 3.6, 0), (3.6, 3.0, 4.6), m, "pauldron", rot=(0, 0, sx * -18), origin=(sx * 4.4, 3.6, 0),
+              trim=GOLD, name=f"pauldron_{sx:+d}")
+    S.box((0, -5.6, 0), (9.4, 1.4, 4.4), GOLD, "belt")
+    S.gem(S.tool, (0, 1.0, 2.2), 1.8, GLOW, "heart_gem", rot=(0, 0, 45))
+
+
+def collector_icon(S):
+    S.disc(S.tool, (0, -2.0, 0), 5.6, 7.0, BRONZE, "cauldron", steps=3, facing="y", detail="engrave")
+    S.disc(S.tool, (0, 1.8, 0), 6.0, 1.0, BRONZE, "cauldron_rim", steps=3, facing="y")
+    S.disc(S.tool, (0, 2.0, 0), 5.0, 0.6, glow("cauldron_qi", "5EE6B0"), "cauldron_qi", steps=3, facing="y", emissive=True)
+    for k, (x, z) in enumerate(((-3.0, 0), (3.0, 0), (0, 3.0))):
+        S.box((x, -6.4, z), (1.2, 2.2, 1.2), BRONZE, "cauldron_leg", name=f"cauldron_leg_{k}")
+    P.crystal(Sub(S.t, S.p((0, 4.4, 0)), 0.35 * S.s), tone("coll_crystal", "5EE6B0"), key="coll_crystal", n=3)
+
+
+def fan_icon(S):
+    paper = tone("fan_paper", "F7B2D4", accent="FFFFFF")
+    for k in range(9):
+        a = -60 + 15 * k
+        S.box((0, 0, 0), (2.2, 12.0, 0.3), paper if k % 2 else tone("fan_paper2", "F2C8DA"), f"fan_rib{k % 2}",
+              rot=(0, 0, a), origin=(0, -5.4, 0), detail="patina", name=f"fan_rib_{k}")
+    S.box((0, -5.6, 0.4), (1.2, 1.2, 0.8), GOLD, "fan_pivot")
+    S.box((0, -7.0, 0.4), (0.4, 2.0, 0.4), RED, "fan_tassel")
+
+
+def crop_badge(t):
+    S = Sub(t, (-3.4, -3.6, 2.0), 0.5)
+    for k in range(3):
+        S.box((-2.0 + 2.0 * k, 0, 0), (0.5, 9.0, 0.5), P.LEAFG, "stalk", name=f"stalk_{k}")
+        S.box((-2.0 + 2.0 * k, 5.0, 0), (1.4, 3.0, 1.4), GOLD, "grain", name=f"grain_{k}", detail="weave")
+
+
+def pass_icon(S):
+    S.box((0, 0, 0), (10.0, 13.0, 0.8), GOLD, "pass", detail="engrave")
+    S.box((0, 0, 0.5), (7.6, 10.4, 0.3), tone("pass_face", "3A2A6A"), "pass_face", detail="script")
+    S.gem(S.tool, (0, 1.4, 0.8), 3.0, GLOW, "pass_gem", rot=(0, 0, 45))
+    S.box((0, 5.8, 0.6), (3.0, 1.4, 0.5), GLOW, "pass_slot", emissive=True)
+
+
+def lake_icon(S, t):
+    S.disc(S.tool, (0, -4.6, 0), 7.0, 1.2, P.WATER, "lake_water", steps=3, facing="y", detail="patina")
+    S.disc(S.tool, (0, -5.4, 0), 7.4, 0.8, P.STONE, "lake_rim", steps=3, facing="y")
+    P.lotus_flower(Sub(t, (-2.0, 1.6, 0), 0.55))
+    P.fish(Sub(t, (3.0, -2.8, 2.0), 0.35))
+
+
+def multi_icon(S, t):
+    P.flame(Sub(t, (0, 0, 0), 0.9))
+    S.box((3.8, 3.8, 3.6), (4.6, 1.4, 1.0), GOLD, "x_a", rot=(0, 0, 45), emissive=True)
+    S.box((3.8, 3.8, 3.6), (4.6, 1.4, 1.0), GOLD, "x_b", rot=(0, 0, -45), emissive=True)
+
+
+def key_icon(S):
+    S.crescent(S.tool, (-3.0, 3.0, 0), 3.0, 1.2, 1.2, GOLD, "key_bow", start=0, end=360, segs=10)
+    S.box((1.0, -1.0, 0), (1.4, 10.0, 1.2), GOLD, "key_shaft", rot=(0, 0, 45), origin=(-1.0, 1.0, 0))
+    S.box((3.4, -3.0, 0), (2.4, 1.0, 1.2), GOLD, "key_tooth", rot=(0, 0, 45), origin=(3.4, -3.0, 0))
+    S.gem(S.tool, (-3.0, 3.0, 0.6), 1.8, glow("key_gem", "5EE6B0"), "key_gem", rot=(0, 0, 45))
+
+
+def bag_icon(S):
+    cloth = tone("bag", "C8483A")
+    S.disc(S.tool, (0, -2.0, 0), 5.6, 8.0, cloth, "bag_body", steps=3, facing="y", detail="weave")
+    S.disc(S.tool, (0, 2.4, 0), 2.4, 1.2, GOLD, "bag_tie", steps=2, facing="y")
+    S.cone_plates(S.tool, (0, 5.6, 0), 3.0, -40, 6, 0.6, cloth, "bag_top")
+    P.coin(Sub(S.t, S.p((0, -2.0, 5.6)), 0.42 * S.s), key="bag_coin")
+
+
+def wand_icon(S):
+    S.box((0, -1.0, 0), (1.0, 13.0, 1.0), DARKWOOD, "wand_shaft", rot=(0, 0, -35), origin=(0, 0, 0))
+    S.gem(S.tool, (3.8, 5.4, 0), 3.0, glow("wand_gem", "5EE6B0"), "wand_gem", rot=(45, 45, 0))
+    S.crescent(S.tool, (3.8, 5.4, 0), 2.6, 0.5, 0.5, GOLD, "wand_claw", start=180, end=360, segs=5)
+    P.coin(Sub(S.t, S.p((-4.0, -4.2, 3.0)), 0.36 * S.s), key="wand_coin")
+
+
+def menu():
+    for mid, fn in MENU.items():
+        def wrap(S, t, fn=fn):
+            fn(S, t)
+            used = {v[1] for v in t.keys.values()}
+            anim = [m for m in used if m.name.endswith(("_g", "_g_s")) or m in (GLOW,)]
+            return t.pulse(anim, 0.3) if anim else None
+        build("menu", f"menu_{mid}", wrap)
+
+
+CATS = {"vouchers": vouchers, "elixirs": elixirs, "rings": rings, "menu": menu}
+
+if __name__ == "__main__":
+    for c in (sys.argv[1:] or list(CATS)):
+        CATS[c]()
+        print(c, "done")
+    print(len(DONE), "icons")

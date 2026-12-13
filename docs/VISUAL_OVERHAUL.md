@@ -103,5 +103,13 @@ ornament (lily pad and lotus, mist, bamboo, crescent and stars, blossoms, jade c
 talisman, clouds, lightning, ice, a gold halo), the locked look in grey stone with a gold padlock, and the Dragon Egg
 held by a golden claw on a lotus. `PetGen.java` is no longer needed for any pet art.
 
+**Icons (2026-12-14).** `art/assets/props.py` is a library of 3D props (edict scrolls, calabash elixirs, rings, cash
+coins, crystals, chests, talismans, gateways, pagodas, floating islands, lanterns, a luopan compass, hourglass, crown,
+trophy, books, tools, arrows, bells, lotus, generators, banners, podium, anvil, scales, flames, stars, toggles) placed
+at any size with `Sub(t, offset, scale)`. `art/assets/icons.py` builds the 52 main menu buttons, the rank vouchers
+(which had pointed to models that did not exist since the ranks were renamed), timed rank vouchers, perk tickets, the
+ability box, the generator slot voucher, the crate elixirs and the rings. Sheets: `asset_sheet.py <cat> <cols>
+front_right` shows the menu side (`bbview.mjs` gained `front_right` / `front_left`).
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

@@ -30,7 +30,10 @@ try {
                 if (typeof vm.change === 'function') vm.change(mode); else { vm.set(mode); vm.onChange && vm.onChange(vm); }
                 await new Promise(r => setTimeout(r, 200));
                 for (const id of ${JSON.stringify(ANGLES)}) {
-                    pv.loadAnglePreset(DefaultCameraPresets.find(x => x.id == id));
+                    // front_right / front_left: the isometric presets seen from the front (+z, the side menus show)
+                    let preset = DefaultCameraPresets.find(x => x.id == id.replace('front_', 'isometric_'));
+                    if (id.startsWith('front_')) preset = Object.assign({}, preset, { id, position: [preset.position[0], preset.position[1], -preset.position[2]] });
+                    pv.loadAnglePreset(preset);
                     await new Promise(r => setTimeout(r, 250));
                     out[id + '-' + mode] = await Promise.race([new Promise(r => pv.screenshot({}, r)), new Promise((_, j) => setTimeout(() => j(new Error('screenshot timed out: ' + id)), 15000))]);
                 }
