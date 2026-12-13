@@ -169,7 +169,7 @@ improvement, Ready for owner review, Blocked. Nothing is "approved" until the ow
 | 6 | Dragon's Descent: v2 eastern dragon (antlered head, flame mane, open gold jaw with the pearl, round scaled segments, clawed limb segments, tail fan); jade/gold strike replaces vanilla explosion puffs | Ready for owner review | `visual-review/assets/dragons_descent_*.jpg` | the body has no undulation yet (segments follow the path rigidly) |
 | 7 | Clean Minecraft-native menus | Visually reviewed | `visual-review/ui/native-menus-*.jpg` | the selector menu wasn't reviewed in game (the dev command didn't open it) |
 | 8 | Premium rune interface | Placeholder | — | needs a purpose-built layout |
-| 9 | Architectural landmark: Hall of Ascension | Ready for owner review | `visual-review/world/hall-*.jpg` | portal clashes in front; approach path unpaved; the rest of the valley still needs a full recomposition |
+| 9 | Architectural landmark: Hall of Ascension complex and the recomposed spawn valley (processional way, jade moon gate, drum and bell towers, paifang gateways, karst peaks, waterfalls, sect hall and pagoda belfry rebuilt) | Ready for owner review | `visual-review/world/spawn-*.jpg` | the Mine, Farm and Lake zones are not yet recomposed; the moon gate ring is blocky at its size |
 
 ### Continuation order
 

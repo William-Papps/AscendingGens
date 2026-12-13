@@ -33,8 +33,8 @@ limb segments, a tail fan).
 
 ## Next (in order)
 
-1. Spawn recomposition: a paved processional approach, the domain portal as a jade moon gate, layered peaks with
-   waterfalls instead of the uniform cliff ring, gardens; keep pads, paths and gameplay positions.
+1. Spawn recomposition: done (processional way, moon gate, towers, paifang gates, peaks, waterfalls). Review views:
+   scratchpad script spawn_views.py (copy kept in docs/CONTINUATION.md history); next zone: the Mine surroundings.
 2. Second-pass refinement of the two armour benchmarks (waist clutter, plain vambraces, side views).
 3. Premium rune interface (purpose-built layout).
 4. Armour families in progression order at the new standard (each with its own silhouette and palette).

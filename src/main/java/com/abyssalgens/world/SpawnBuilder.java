@@ -300,9 +300,15 @@ public final class SpawnBuilder {
         if (!reserved(x, z) && d < r - 3) {
             double mound = noise.noise(x / 18.0, z / 18.0, 31);
             // (no raised mounds: they read as boxy bumps at player height)
-            if (!worn && rnd(x, FLOOR + 1, z) < 0.05) set(x, FLOOR + 1, z,
-                    pick(x, FLOOR + 3, z, Material.SHORT_GRASS, 60, Material.PINK_PETALS, 15, Material.LILY_OF_THE_VALLEY, 10,
-                            Material.AZURE_BLUET, 10, Material.FERN, 5));
+            // flowers grow in drifts of one kind (planted, not scattered); short grass and ferns elsewhere
+            double drift = noise.noise(x / 7.0, z / 7.0, 61);
+            if (drift > 0.55 && rnd(x, FLOOR + 1, z) < 0.6) {
+                double kind = noise.noise(x / 30.0, z / 30.0, 67);
+                set(x, FLOOR + 1, z, kind > 0.3 ? Material.PINK_PETALS : kind > -0.2 ? Material.AZURE_BLUET
+                        : kind > -0.5 ? Material.LILY_OF_THE_VALLEY : Material.CORNFLOWER);
+            } else if (rnd(x, FLOOR + 1, z) < 0.06) {
+                set(x, FLOOR + 1, z, rnd(x, FLOOR + 2, z) < 0.8 ? Material.SHORT_GRASS : Material.FERN);
+            }
         }
     }
 
@@ -725,6 +731,11 @@ public final class SpawnBuilder {
         int skirtTop = a.eave(0, 75, roofY, 18, 12, 4, pal);
         int upper = a.hall(-10, 70, 10, 80, skirtTop - 1, 6, 4, 1, false, pal);
         a.roof(0, 75, upper, 14, 9, 6, pal);
+        // the drum tower and the bell tower (鼓楼 / 钟楼) at the front corners of the first terrace, framing the stair
+        for (int sx = -1; sx <= 1; sx += 2) {
+            int top = a.tower(sx * 24, 55, f + 2, 2, 3, pal);
+            set(sx * 24, top, 55, sx < 0 ? Material.NOTE_BLOCK : Material.BELL);
+        }
         // the name board over the door and an altar inside
         for (int x = -2; x <= 2; x++) set(x, f + 15, 66, Material.GOLD_BLOCK);
         set(0, f + 7, 80, Material.POLISHED_BLACKSTONE_BRICKS);
