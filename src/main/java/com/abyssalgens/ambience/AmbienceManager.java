@@ -79,7 +79,7 @@ public final class AmbienceManager {
 
         long interval = Math.max(1, section.getLong("update-ticks", 2));
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> tick(interval), 1L, interval);
-        plugin.getLogger().info("Spawned " + swimmers.size() + " flying sea creatures.");
+        plugin.getLogger().info("Spawned " + swimmers.size() + " ambient creatures.");
     }
 
     public void stop() {

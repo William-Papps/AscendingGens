@@ -632,6 +632,53 @@ public final class SpawnBuilder {
         hipRoof(cx, cz, fl + wall + 5, hx, hz - 1, Material.DEEPSLATE_TILES);       // upper eaves
     }
 
+    /**
+     * The landmark: the Hall of Ascension, straight ahead of the arrival point (spawn faces south). Three stepped
+     * terraces with balustrades and a central stair, a seven-bay red-columned hall, a lower eave skirt, an upper
+     * storey and a hip-and-gable roof with flying corners (docs/BUILDING_STANDARDS.md, Architecture components).
+     */
+    private void ascensionHall() {
+        com.ascendinggens.world.Architecture a = new com.ascendinggens.world.Architecture(
+                new com.ascendinggens.world.Architecture.Placer() {
+                    public void set(int x, int y, int z, Material m) { SpawnBuilder.this.set(x, y, z, m); }
+
+                    public void data(int x, int y, int z, BlockData d) { SpawnBuilder.this.data(x, y, z, d); }
+                });
+        var pal = com.ascendinggens.world.Architecture.CELESTIAL;
+        int f = FLOOR;
+        for (int x = -30; x <= 30; x++) for (int z = 46; z <= 102; z++)
+            for (int y = f + 1; y <= f + 44; y++) set(x, y, z, Material.AIR);
+        a.terrace(-27, 52, 27, 100, f + 1, 2, 5, false);
+        a.terrace(-21, 58, 21, 96, f + 3, 2, 5, false);
+        a.terrace(-16, 63, 16, 92, f + 5, 2, 5, false);
+        a.stairs(0, 4, f + 1, 50, 2, 1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        a.stairs(0, 4, f + 3, 56, 2, 1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        a.stairs(0, 4, f + 5, 61, 2, 1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        // stone lanterns flanking the approach
+        for (int s = -1; s <= 1; s += 2) for (int z : new int[]{46, 54, 60}) {
+            int y = z < 52 ? f + 1 : z < 58 ? f + 3 : f + 5;
+            set(s * 8, y, z, Material.STONE_BRICKS);
+            set(s * 8, y + 1, z, Material.STONE_BRICK_WALL);
+            set(s * 8, y + 2, z, Material.LANTERN);
+            set(s * 8, y + 3, z, Material.STONE_BRICK_SLAB);
+        }
+        // the hall: seven bays, a lower eave skirt, an upper storey and the hip-and-gable roof
+        int roofY = a.hall(-14, 67, 14, 83, f + 6, 9, 4, 1, false, pal);
+        int skirtTop = a.eave(0, 75, roofY, 18, 12, 4, pal);
+        int upper = a.hall(-10, 70, 10, 80, skirtTop - 1, 6, 4, 1, false, pal);
+        a.roof(0, 75, upper, 14, 9, 6, pal);
+        // the name board over the door and an altar inside
+        for (int x = -2; x <= 2; x++) set(x, f + 15, 66, Material.GOLD_BLOCK);
+        set(0, f + 7, 80, Material.POLISHED_BLACKSTONE_BRICKS);
+        set(0, f + 8, 80, Material.GOLD_BLOCK);
+        set(0, f + 9, 80, Material.END_ROD);
+        // lanterns under the front eave
+        for (int s = -1; s <= 1; s += 2) {
+            set(s * 6, roofY - 1, 65, Material.IRON_CHAIN);
+            set(s * 6, roofY - 2, 65, Material.LANTERN);
+        }
+    }
+
     /** A bell tower: a stone base, an open red-pillared belfry with a bronze bell, and a tiled roof. */
     private void bellTower(int cx, int cz) {
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
@@ -761,6 +808,7 @@ public final class SpawnBuilder {
                 || Math.hypot(x - LPX, z - LPZ) < 12 || (Math.abs(x - LPX) <= 3 && z > LPZ);
         if (x * x + z * z < 14 * 14) return true;
         if (Math.abs(x - HALL_X) <= 12 && Math.abs(z - HALL_Z) <= 10) return true;      // the sect hall
+        if (Math.abs(x) <= 36 && z >= 42 && z <= 104) return true;                       // the Hall of Ascension
         if (Math.abs(x - TOWER_X) <= 6 && Math.abs(z - TOWER_Z) <= 6) return true;     // the bell tower
         if (Math.abs(x - PORTAL_X) <= 6 && z >= PORTAL_Z - 6 && z <= PORTAL_Z + 7) return true;
         if (Math.abs(x - MINE_PAD_X) <= 6 && Math.abs(z - MINE_PAD_Z) <= 6) return true;
@@ -781,6 +829,7 @@ public final class SpawnBuilder {
 
         // the sect hall and the bell tower
         jobs.add(() -> sectHall(HALL_X, HALL_Z));
+        jobs.add(this::ascensionHall);
         jobs.add(() -> bellTower(TOWER_X, TOWER_Z));
 
         // the pavilion at the end of the lake dock
