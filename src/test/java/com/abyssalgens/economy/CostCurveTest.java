@@ -88,4 +88,20 @@ class CostCurveTest {
         assertThrows(IllegalArgumentException.class, () -> new CostCurve.Term(1, 1, -2));
         assertThrows(IllegalArgumentException.class, () -> new CostCurve.Segments(1, 1, new double[]{5}, new double[]{1}));
     }
+
+    /** prestige.curve.early: the first prestiges are cheaper, the ramp joins the curve, bulk prices stay consistent. */
+    @Test
+    void earlyDiscountRampsIntoTheCurve() {
+        CostCurve early = SEGMENTS.withEarly(20, 0.15);
+        assertEquals(0.15 * SEGMENTS.cost(0), early.cost(0), SEGMENTS.cost(0) * 1e-12, "P0 costs the factor");
+        assertEquals(SEGMENTS.cost(20), early.cost(20), SEGMENTS.cost(20) * 1e-12, "from `until` on the curve is unchanged");
+        for (long p = 1; p < 20; p++) assertTrue(early.cost(p) < SEGMENTS.cost(p), "discounted below until at " + p);
+        for (long p = 0; p < 25; p++) {
+            double sum = 0;
+            for (int i = 0; i < 10; i++) sum += early.cost(p + i);
+            assertEquals(sum, early.range(p, 10), sum * 1e-9, "bulk = sum of singles at " + p);
+        }
+        long n = early.affordable(0, early.range(0, 15), 1000);
+        assertEquals(15, n, "affordable inverts range across the ramp");
+    }
 }

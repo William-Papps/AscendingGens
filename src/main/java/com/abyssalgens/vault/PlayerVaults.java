@@ -163,6 +163,9 @@ public final class PlayerVaults implements Listener {
     public void onClose(InventoryCloseEvent event) {
         if (!(event.getInventory().getHolder(false) instanceof Vault vault)) return;
         save(vault);
+        // AscendingGens (exploit audit): save the player's own inventory at the same moment, so a crash can't keep
+        // the items both in the vault (saved) and in the inventory (not saved yet)
+        for (var viewer : java.util.List.copyOf(vault.inventory.getViewers())) if (viewer instanceof Player vp) vp.saveData();
         // the closing player still counts as a viewer here
         if (vault.inventory.getViewers().size() <= 1) open.remove(vault.owner + "#" + vault.number);
         if (event.getPlayer() instanceof Player p) p.playSound(p.getLocation(), Sound.BLOCK_ENDER_CHEST_CLOSE, 0.6f, 1.2f);

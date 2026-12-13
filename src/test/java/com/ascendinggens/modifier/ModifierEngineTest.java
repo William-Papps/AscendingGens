@@ -126,4 +126,17 @@ class ModifierEngineTest {
         assertEquals(2, eng.factor(new Object(), "money", Activity.ANY, 0), EPS);
         assertEquals(7, eng.factor(new Object(), "xp", Activity.ANY, 0), EPS);
     }
+
+    /** Generator sales are priced without personal temporary bonuses (exploit audit: Lotus on a stockpile). */
+    @Test
+    void factorWithoutLeavesOutTheExcludedGroupsAndSources() {
+        ModifierSet set = new ModifierSet();
+        set.put(Modifier.additive("lotus", "lotus", "money", 1.0));          // a temporary group: x2
+        set.put(Modifier.multiply("legacy:Potions", "money", 3));            // a temporary multiplicative source: x3
+        set.put(Modifier.additive("runeA", "runes", "money", 0.5));          // permanent: x1.5
+        var eng = engine();
+        assertEquals(2 * 3 * 1.5, eng.factor(set, "money", Activity.ANY, 0), EPS);
+        assertEquals(1.5, eng.factorWithout(set, "money", Activity.ANY, 0, java.util.Set.of("lotus", "legacy:Potions")), EPS);
+        assertEquals(2 * 3 * 1.5, eng.factorWithout(set, "money", Activity.ANY, 0, java.util.Set.of()), EPS);
+    }
 }

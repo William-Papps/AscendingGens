@@ -27,7 +27,7 @@ Where things are:
 | Admin | 9 new `/agadmin` tools, an admin log, and a season reset that is dry-run only. | `OPERATIONS.md` |
 | Onboarding | First-join chat captured from a fresh bot and fixed. The tutorial's `/sell` step now works for free players. | §8 |
 | Creative handover | 7 developer profiles (including `complete`) and a one-command `tour` that screenshots 25 menus and 19 animations. | `TECHNICAL_HANDOVER.md` |
-| Unit tests | **117 JUnit tests pass** (`gradlew build`), including new regression tests for the exploit fixes and the statistical rune test. | build |
+| Unit tests | **119 JUnit tests pass** (`gradlew build`), including new regression tests for the exploit fixes and the statistical rune test. | build |
 
 ## 2. Economy
 
@@ -204,6 +204,8 @@ An adversarial read of the code, then fixes:
 | The Lotus kept working after being unequipped | Low | Checked on every evaluation |
 | Rune upgrade: Tokens and level saved by different autosaves (a crash refund) | Medium (crash-only) | Both saved at once; hard-kill tested |
 | A Phoenix Rebirth boost lost after one action; Duality compounding jackpots | Logic | Fixed |
+| Player vaults: the vault saved on close but the player's inventory later (a crash duplication, inherited) | Low | The player's data is saved when the vault closes |
+| An admin `collection` reset refunds milestone claims | Info | The command now warns the admin |
 
 Verified safe:
 - **Menus:** every menu cancels all click and drag types (shift-click, number keys, offhand, double-click collect,
@@ -217,8 +219,7 @@ Remaining:
 - `ascendinggens.showroom` is full economy admin; never grant it on a live server.
 - An admin `reset collection` refunds milestone claims.
 - Relogging resets the Spirit Serpent's strike counter (low).
-- Inherited player vaults could duplicate items on a crash, because the vault and the player inventory are saved at
-  different times (low, inherited).
+- Relogging resets the Spirit Serpent's strike counter (low).
 
 ## 6. Performance (measured)
 
@@ -303,13 +304,12 @@ Feature discovery:
 9. **Colours are literal hex values throughout the code;** `Brand` holds the palette but nothing uses it. A recolour
    must search for hex values.
 10. Not automated: auction-house trades, shared building on a team Domain.
-11. Low: the strike counter resets on relog; the inherited vault crash duplication; an admin `collection` reset
-    refunds claims.
+11. Low: the Spirit Serpent's strike counter resets on relog.
 
 ## 11. How to reproduce
 
 ```powershell
-.\gradlew build                                                         # 117 unit tests
+.\gradlew build                                                         # 119 unit tests
 .\gradlew simulate --args="--seeds 10 --label new --sensitivity"        # economy (sim/results/new/summary.md)
 py dev\devenv.py setup ; py dev\devenv.py deploy ; py dev\devenv.py server ; py dev\devenv.py client
 py dev\devenv.py rcon "abyss buildspawn confirm"                       # once: mine, farm, pond, warps

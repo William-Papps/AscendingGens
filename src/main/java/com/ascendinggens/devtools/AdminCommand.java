@@ -90,6 +90,7 @@ public final class AdminCommand implements TabExecutor {
                 PlayerData d = plugin.data().get(t.getUniqueId());
                 if (d != null) plugin.multipliers().invalidate(d);
                 Text.send(plugin, s, "<gray>Reset <white>" + sys + "<gray> for <white>" + a[1] + "<gray> (backup in profiles/backups).");
+                if (sys.equals("collection")) Text.send(plugin, s, "<yellow>Note: their collection score is unchanged, so they can claim every reached milestone again (a refund of its essence and rune rolls).");
             }
             case "restore" -> {
                 OfflinePlayer t = player(a);
