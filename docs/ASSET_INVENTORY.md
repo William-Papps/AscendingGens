@@ -34,7 +34,7 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Omnitool 3D skins (pickaxe / hoe / rod × 28 upgrade tiers × stages) | 560 textures, 420 item defs | `resourcepack/pets/ToolGen.java` | **superseded** — `tools.yml` uses the original 3D tools from `art/tools/build_tools.py` ([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)); the old files stay only as unused fallbacks |
 | Pets (3D models and menu icons) | 91 + 91 | `art/assets/pets.py` (sources `art/assets/pets/`) | **original 3D (2026-12-14)**, matching the pets' cultivation names |
 | Egg icons (and locked looks), Dragon Egg | 26 + 1 | `art/assets/eggs.py` (sources `art/assets/eggs/`) | **original 3D (2026-12-14)** |
-| Fish | 8 | `build-pack.ps1` | inherited |
+| Fish (8 rarities) | 8 | `art/assets/icons.py` fish | **original 3D (2026-12-14)** |
 | Christmas skins / sets (`xmas_*`, `set_*`, `christmas_case`) | ~30 | `resourcepack/xmas3d.ps1` | inherited (seasonal) |
 | Item models (JSON) for all of the above | 2,089 | generators above | follow their textures |
 

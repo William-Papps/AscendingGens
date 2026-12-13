@@ -623,6 +623,62 @@ def ringzones():
 CATS["ringzones"] = ringzones
 
 
+# ====================================================================== tribulation formation, rarity fish
+def formation():
+    import forge
+
+    def fn(t):
+        S = Sub(t)
+        ink = glow("form_ink", "8EC8FF")
+        S.crescent(S.tool, (0, 0, 0), 7.4, 0.6, 0.4, GOLD, "form_outer", start=0, end=360, segs=16)
+        S.crescent(S.tool, (0, 0, 0), 5.6, 0.4, 0.4, ink, "form_mid", start=0, end=360, segs=14, emissive=True)
+        S.crescent(S.tool, (0, 0, 0), 3.0, 0.4, 0.4, ink, "form_inner", start=0, end=360, segs=10, emissive=True)
+        for k in range(8):           # eight trigram bars between the rings
+            a = 45 * k
+            for j in range(3):
+                broken = (k >> j) & 1
+                r = 6.2 + 0.0 * j
+                x, y = (4.0 + 0.55 * j) * math.cos(math.radians(a)), (4.0 + 0.55 * j) * math.sin(math.radians(a))
+                if broken:
+                    for side in (-1, 1):
+                        S.box((x + side * 0.45 * -math.sin(math.radians(a)), y + side * 0.45 * math.cos(math.radians(a)), 0),
+                              (0.35, 0.7, 0.3), GLOW, "trigram", rot=(0, 0, a), emissive=True,
+                              name=f"trigram_{k}_{j}_{side:+d}")
+                else:
+                    S.box((x, y, 0), (0.35, 1.7, 0.3), GLOW, "trigram", rot=(0, 0, a), emissive=True,
+                          name=f"trigram_{k}_{j}")
+        import techniques as T
+        T.taiji(Sub(t, (0, 0, 0), 0.42))
+        return t.pulse([ink, GLOW], 0.45)
+    forge.build("fx.tribulation.formation", "fx", fn, size=128)
+    forge.write_registry()
+
+
+FISH_HEX = {"common": "A8B4A0", "uncommon": "6EE08A", "rare": "6EAAFF", "epic": "B47CF5", "legendary": "F2C24E",
+            "mythic": "F25A6A", "divine": "FFF4D8", "secret": "3A3A5A"}
+
+
+def rarity_fish():
+    for k, (rar, hexs) in enumerate(FISH_HEX.items()):
+        def fn(S, t, rar=rar, hexs=hexs, k=k):
+            col = glow(f"fish_{rar}", hexs) if k >= 4 else tone(f"fish_{rar}", hexs)
+            P.fish(S, col=col)
+            if k >= 3:    # fancier fish: barbels and a fin crest
+                S.box((5.8, -2.2, 1.0), (0.3, 0.3, 3.0), GOLD, "barbel", rot=(20, 30, 0))
+                S.box((5.8, -2.2, -1.0), (0.3, 0.3, 3.0), GOLD, "barbel_l", rot=(-20, -30, 0))
+            if k >= 5:
+                S.crescent(S.tool, (0, 0, 0), 7.4, 0.4, 0.3, GLOW, "aura", start=0, end=360, segs=12, emissive=True)
+            if rar == "secret":
+                S.gem(S.tool, (6.4, 0.8, 0), 1.2, glow("fish_secret_eye", "B48CF5"), "secret_eye")
+            return t.pulse([m for m in {v[1] for v in t.keys.values()} if m.name.endswith("_g") or m is GLOW], 0.35) \
+                if k >= 4 or rar == "secret" else None
+        build("fish", f"fish/{rar}", fn)
+
+
+CATS["formation"] = formation
+CATS["fish"] = rarity_fish
+
+
 if __name__ == "__main__":
     for c in (sys.argv[1:] or list(CATS)):
         CATS[c]()

@@ -115,7 +115,7 @@ ground under the player and turns; a pillar of light grows upward. Impact 0.25 s
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
 | `fx.breakthrough.pillar` | Pillar of heavenly light (block display, scaled to 0.6 × 6 × 0.6 blocks, centred on the player) | block/item model, translucent, unlit (full brightness); ideally a soft vertical beam texture | WHITE_STAINED_GLASS | placeholder |
-| `fx.tribulation.formation` | Heavenly Tribulation: the formation seal that locks under the cultivator at the heavenly beam (item display lying flat, scaled 0 → 5 blocks while it turns half a circle, then fades). A circular formation with transparency; emissive | flat item model | ENCHANTING_TABLE | placeholder |
+| `fx.tribulation.formation` | Heavenly Tribulation: the formation seal that locks under the cultivator at the heavenly beam (item display lying flat, scaled 0 → 5 blocks while it turns half a circle, then fades). A circular formation with transparency; emissive | flat item model | ENCHANTING_TABLE | delivered |
 | `fx.breakthrough.seal` | The formation seal under the player (block display, scaled to 3 × 0.05 × 3 blocks, rotating about Y) | flat model or a block whose top face is a circular formation texture with transparency | GOLD_BLOCK | placeholder |
 
 ## 5. Spiritual techniques
