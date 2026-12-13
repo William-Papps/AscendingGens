@@ -21,7 +21,7 @@ PIECES = {"helmet": ["head"], "chestplate": ["body", "right_arm", "left_arm"],
           "leggings": ["waist", "right_leg", "left_leg"], "boots": ["right_foot", "left_foot"]}
 # obj^3 draws one armour layer per four faces of the busiest carrier box (the head is an item model, not obj^3)
 BUDGET = {"body": 280, "waist": 280, "right_arm": 150, "left_arm": 150, "right_leg": 150, "left_leg": 150,
-          "right_foot": 150, "left_foot": 150, "head": 400}
+          "right_foot": 150, "left_foot": 150, "head": 600}
 
 
 # vanilla limb boxes in player pixels (the wearer's right is +x); armour sits outside these
@@ -52,12 +52,13 @@ class SetBuilder:
 
     # ------------------------------------------------------------------ primitives
     def add(self, group, frm, to, mat, key, rot=(0, 0, 0), origin=None, trim=None, detail=None, emissive=False,
-            mirror_into=None, name=None, hide=()):
+            mirror_into=None, name=None, hide=(), uv_scale=1.0):
         """A cube (and, with mirror_into, its mirror across x). Same key -> same texture rects (and paint).
         hide: faces never visible in any pose: no UV space, not exported."""
         size = tuple(b - a for a, b in zip(frm, to))
         faces = tuple(f for f in ("north", "east", "south", "west", "up", "down") if f not in hide)
-        rects = self.atlas.cube_uv(size, key=key, faces=faces)
+        # uv_scale > 1 gives the faces more texels than units (crisp painted emblems on small plates)
+        rects = self.atlas.cube_uv(tuple(v * uv_scale for v in size), key=key, faces=faces)
         self.keys[key] = (rects, mat)
         if key not in self._painted:
             self.atlas.paint(rects, mat, trim=trim, detail=detail)

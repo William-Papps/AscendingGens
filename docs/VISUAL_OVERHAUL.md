@@ -52,10 +52,15 @@ and all four inventory models. See [the art source](../art/divine-ascendant/READ
 and [Minecraft evidence](visual-review/divine-ascendant/).
 
 **3D armour pipeline (2026-12-14).** Divine Ascendant I is now real worn 3D geometry: an original, editable
-Blockbench model (`art/divine-ascendant/model/`, ~210 cubes, most rotated) with a crowned, closed helm, a spoked
+Blockbench model (`art/armour/divine_ascendant/`, ~210 cubes, most rotated) with a crowned, closed helm, a spoked
 eclipse halo, arc-plate pauldrons, a sculpted cuirass with a crystal compass star, wing feathers and lotus tassets.
 Body pieces render through obj³ core shaders (free, MIT, ported to 1.21.11), the helmet as a vanilla item model with
 an animated halo glint and crystal pulse. Validated in game from all angles, in motion and in multiplayer; measured
 at ~0.23 ms per visible wearer. Pipeline, measurements and open issues (shader-less clients):
 [ARMOUR_RENDERING.md](ARMOUR_RENDERING.md). The display-entity torso rig is superseded. The remaining sets follow
 the same pipeline. The Jade pickaxe has a separate sculpted prototype; the hoe and rod still use the original relief.
+
+**Armour catalogue complete (2026-12-14).** All 120 armour sets (30 families x 4 tiers) are original worn 3D armour
+through the same pipeline, in the eight progression stages of [ARMOUR_DESIGN_BIBLE.md](ARMOUR_DESIGN_BIBLE.md), with
+editable Blockbench sources (`art/armour/<family>/`), animated helmets, 3D inventory icons, Blockbench contact sheets
+and in-game lineups ([ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md)). Next: the tool catalogue.

@@ -17,9 +17,9 @@ Real worn 3D armour for **unmodified vanilla clients**, without paid plugins.
 Full workflow, measurements and open issues: `docs/ARMOUR_RENDERING.md`.
 
 ```
-py art/divine-ascendant/model/build_divine_ascendant_1.py      # geometry, UVs, texture, animation frames
-node tools/objcubed/bbview.mjs build/da1-views art/divine-ascendant/model/divine_ascendant_1.bbmodel
-py tools/objcubed/build_equipment.py                            # export into resourcepack/pack
+py art/armour/divine_ascendant/build.py                        # all four tiers: geometry, UVs, texture, animation
+py tools/objcubed/contact_sheet.py build/contact/divine_ascendant.png "art/armour/divine_ascendant/*.bbmodel"
+py tools/objcubed/build_equipment.py --config divine_ascendant_  # export into resourcepack/pack + armor.yml
 py resourcepack/zip-pack.py
 ```
 

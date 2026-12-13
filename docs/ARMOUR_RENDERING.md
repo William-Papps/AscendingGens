@@ -66,6 +66,11 @@ The obj³ cost grows linearly with the number of armour layers. Each layer carri
 | **Jade Talisman I full set (67 obj³ layers)** | **+2.4 ms (~0.12 ms per visible wearer)** |
 | Wanderer IV (Mortal, 49 layers), at a ~500 fps baseline | +3.3 ms (~0.17 ms per wearer) |
 | Cloud Walker IV (Soul-forged, 77 layers), at a ~500 fps baseline | +4.6 ms (~0.23 ms per wearer) |
+| Divine Ascendant IV (Primordial, 115 layers, the heaviest set) | +8.6 ms (~0.43 ms per wearer) |
+
+All 120 sets: Mortal sets use 13-59 obj³ layers, Immortal and Divine 14-100, Primordial 100-115. Pack size with all
+armour: ~42 MB (each obj³ layer stores a full copy of the piece's model data; sharing one data texture per piece and
+indexing layers by their tint would cut this roughly tenfold: an open optimisation).
 
 Budget for new sets: ≤ ~280 faces on the busiest body box (body/torso), ≤ ~150 per limb. `bbmodel.cull_hidden()`
 removes buried faces automatically; `hide=(...)` in the build scripts removes faces that are covered in every pose.

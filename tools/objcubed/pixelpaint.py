@@ -223,6 +223,18 @@ class Atlas:
                 for i in range(1, w - 1):
                     if (i * 5 + j * 3) % 7 not in (0, 4):
                         self._px(x + i, y + j, m.accent)
+        elif detail == "scales" and w >= 3 and h >= 3:
+            # overlapping dragon scales: staggered rows of small arcs, lit at the top, dark at the lower edge
+            for j in range(1, h - 1):
+                row = (j - 1) // 2
+                for i in range(w):
+                    u = (i + (1 if row % 2 else 0)) % 3
+                    top = (j - 1) % 2 == 0
+                    if top:
+                        c = m.light if u == 1 else m.base
+                    else:
+                        c = m.shade if u == 0 else m.base
+                    self._px(x + i, y + j, c)
         elif detail == "talisman" and m.accent:
             # paper charm: a vertical ink stroke with breaks and a square seal near the foot
             ink = m.accent
