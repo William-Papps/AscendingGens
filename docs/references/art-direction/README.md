@@ -24,3 +24,7 @@ Original direction: jade cloud seals, ivory edges, antique gold fittings and cha
 lacquer. Share a material language while changing silhouettes across equipment types.
 Keep references separate from original sources in `art/` and production assets in
 `resourcepack/pack/assets/ascending/`.
+
+Images 26 and 27 are a second owner-supplied equipment group. Study their angled
+pauldrons, tiered collars and purposeful negative space. The commercial artwork
+stays in this reference archive.

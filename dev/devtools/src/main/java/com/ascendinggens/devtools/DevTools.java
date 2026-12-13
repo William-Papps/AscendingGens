@@ -29,6 +29,12 @@ import java.util.Locale;
  * /agdev e2e <player> [loop|verify]           end-to-end gameplay scenarios (see e2e/E2E)
  */
 public final class DevTools extends JavaPlugin {
+    private final ArmorPosePreview armorPreview = new ArmorPosePreview(this);
+
+    @Override
+    public void onDisable() {
+        armorPreview.close();
+    }
 
     @Override
     public void onEnable() {
@@ -51,6 +57,16 @@ public final class DevTools extends JavaPlugin {
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
+            case "armorpose" -> {
+                if (args.length != 3 || (!args[2].equals("on") && !args[2].equals("off"))) {
+                    sender.sendMessage("usage: /agdev armorpose <player> on|off");
+                } else if (args[2].equals("on")) {
+                    armorPreview.start(p);
+                    sender.sendMessage("Started Divine Ascendant torso preview for two minutes.");
+                } else {
+                    sender.sendMessage(armorPreview.stop(p.getUniqueId()) ? "Removed torso preview." : "No active preview.");
+                }
+            }
             case "e2e" -> {
                 String suite = args.length > 2 ? args[2] : "loop";
                 var e2e = new com.ascendinggens.devtools.e2e.E2E(this, p, suite);

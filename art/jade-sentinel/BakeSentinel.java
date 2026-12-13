@@ -20,6 +20,31 @@ public class BakeSentinel {
   if(set.equals("divine_ascendant") && cell==4) {left=sx+cw/4;right=sx+cw*3/4;}
   Graphics2D g=im.createGraphics();g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
   g.drawImage(source,x*4,y*4,(x+w)*4,(y+h)*4,left,sy+4,right,sy+ch-4,null);g.dispose();
+  if(cell==5) trimHelmetBackdrop(im,x*4,y*4,w*4,h*4);
+ }
+ /** Remove only side-connected backdrop in the front-panel crop; preserve the visor interior. */
+ static void trimHelmetBackdrop(BufferedImage image,int x,int y,int width,int height){
+  int backdrop=image.getRGB(x,y);
+  boolean[][] seen=new boolean[height][width];
+  java.util.ArrayDeque<Integer> edge=new java.util.ArrayDeque<>();
+  for(int row=0;row<height;row++){
+   edge.add(row*width);
+   edge.add(row*width+width-1);
+  }
+  while(!edge.isEmpty()){
+   int index=edge.remove(), row=index/width, col=index%width;
+   if(seen[row][col]) continue;
+   seen[row][col]=true;
+   int pixel=image.getRGB(x+col,y+row), difference=0;
+   for(int shift:new int[]{0,8,16})
+    difference+=Math.abs(((pixel>>shift)&255)-((backdrop>>shift)&255));
+   if(difference>26) continue;
+   image.setRGB(x+col,y+row,0);
+   if(col>0) edge.add(index-1);
+   if(col<width-1) edge.add(index+1);
+   if(row>0) edge.add(index-width);
+   if(row<height-1) edge.add(index+width);
+  }
  }
  static void box(BufferedImage im,int u,int v,int w,int h,int d,int front,int back,int side){
   panel(im,side,u+d,v,w,d);panel(im,side,u+d+w,v,w,d);

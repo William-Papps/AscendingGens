@@ -50,3 +50,9 @@ crystal pulse. Revised lateral plate angles, sleeve framing and boot crops after
 first client review. The installed client displayed the changed light intensity
 and all four inventory models. See [the art source](../art/divine-ascendant/README.md)
 and [Minecraft evidence](visual-review/divine-ascendant/).
+
+The wearable geometry pass tested an actual player with a 14-part Divine torso
+shell and a passenger-based anchor. The downward first-person view is obstructed
+with the rig enabled. See [ARMOUR_RENDERING.md](ARMOUR_RENDERING.md) for the
+comparison, captured limitations and production gates. The Jade pickaxe now has
+a separate sculpted prototype. The hoe and rod still use the original relief.
