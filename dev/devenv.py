@@ -453,7 +453,13 @@ def cmd_shot(args: list[str]) -> None:
         new = (set(shots_dir.glob("*.png")) if shots_dir.exists() else set()) - before
         if new:
             src = max(new, key=lambda p: p.stat().st_mtime)
-            time.sleep(0.3)  # let the game finish writing the file
+            last = -1
+            for _ in range(50):     # let the game finish writing the file: wait for a stable, non-empty size
+                time.sleep(0.2)
+                size = src.stat().st_size
+                if size > 0 and size == last:
+                    break
+                last = size
             SHOTS.mkdir(parents=True, exist_ok=True)
             dest = SHOTS / f"{name}.png"
             shutil.copy2(src, dest)

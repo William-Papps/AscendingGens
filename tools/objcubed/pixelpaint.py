@@ -34,6 +34,7 @@ class Material:
     shade: tuple
     deep: tuple
     accent: tuple | None = None       # optional sparse accent (iridescence, stitching)
+    kind: str | None = None           # v2 painter: metal | jade | stone | cloth | lacquer | wood | paper | glow
 
 
 class Atlas:
@@ -85,6 +86,9 @@ class Atlas:
             self.image.putpixel((x, y), c)
 
     def paint_face(self, rect, m: Material, face: str, trim: Material | None = None, detail: str | None = None):
+        if m.kind:
+            from pixelpaint2 import paint_face2
+            return paint_face2(self, rect, m, face, trim, detail)
         x, y, w, h = rect
         side = face not in ("up", "down")
         for j in range(h):

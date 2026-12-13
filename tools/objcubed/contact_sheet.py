@@ -13,7 +13,7 @@ import sys
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VIEWS = ("isometric_right", "south")
+VIEWS = ("isometric_right", "north", "south")      # front three-quarter, front, back (armour faces north)
 
 
 def main():
@@ -23,7 +23,7 @@ def main():
         models += sorted(glob.glob(a)) or [a]
     cap = ROOT / "build" / "contact"
     cap.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["node", str(ROOT / "tools" / "objcubed" / "bbview.mjs"), str(cap), *models], check=True,
+    subprocess.run(["node", str(ROOT / "tools" / "objcubed" / "bbview.mjs"), str(cap), "--angles=" + ",".join(VIEWS), "--modes=textured", *models], check=True,
                    stdout=subprocess.DEVNULL)
     cols = []
     for mpath in models:

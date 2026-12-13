@@ -1,0 +1,86 @@
+# Interface design standards
+
+Applies to every chest menu, signature interface, scoreboard, boss bar, title and announcement. Colours come from
+`ui-palette.yml`.
+
+Sources studied (2026-12-14): Nielsen Norman Group *10 Usability Heuristics*, Game Accessibility Guidelines (basic and
+intermediate), Xbox Accessibility Guideline 114 (UI context), MC GUI Designer docs (position calculation), Nexo glyph
+documentation (custom GUIs), and the UI Peeps resource index.
+
+## 1. Before designing a menu, write down
+
+The player's goal, the information they need to decide, the primary action, secondary actions, how they navigate in
+and out, and what deserves the most emphasis. If you can't fill this in, the menu isn't ready to lay out.
+
+## 2. Default: Minecraft-native
+
+* **Keep the vanilla chest background** for ordinary menus (shops, upgrades, settings, lists). Never decorate empty
+  slots, and never put decorative panes that look clickable.
+* Improve the menu with: original item icons, logical slot groups, short names, concise lore, readable prices and a
+  clear "before → after" for upgrades.
+* The player's own inventory and hotbar always stay unchanged.
+* **Custom graphical backgrounds only for signature interfaces**, where the art carries information: rune rolling,
+  rune collection, cultivation progress, constellations, companion evolution, major reward reveals. Each one is
+  designed for its purpose, never a shared decorative frame.
+
+## 3. Heuristics applied to chest menus
+
+| Heuristic | Rule here |
+|---|---|
+| Status visible | Page "2/5", cooldowns, "Owned" / "Equipped" in lore. Click feedback: a sound plus an immediate item change. |
+| Speak the player's language | Player-facing names, never config IDs. One meaning per icon across all menus. |
+| Control and freedom | Back in the bottom-left slot and Close in the bottom-centre on every menu. Closing never performs an action. |
+| Consistency | Same slot for paging arrows (bottom row, slots 48 and 50), Back, Confirm, Info. Same icon means same action. |
+| Error prevention | Cancel shift-click, number-key and drop on menu slots. Purchases over a threshold and destructive actions go through a confirm menu. Unavailable options are shown locked, with the reason. |
+| Recognition, not recall | Cost, requirement and keybind are on the item itself. |
+| Efficiency | Shift-click for x10 or max where it makes sense; right-click for the secondary action, stated in lore. |
+| Minimalism | Lore of 3–6 lines: what it is, the number that matters, the action line. No paragraphs. |
+| Error recovery | On failure, state the reason and the next step: "Need 1.2k Qi more — mine or sell to earn it." |
+| Help | One "?" info item in a fixed slot (top-right) where a menu needs explaining. |
+
+## 4. Lore layout (every item)
+
+1. Name: rarity or theme colour, bold only for the name.
+2. One-line description in grey.
+3. Blank line.
+4. Stats and values: label in grey, value in white or the palette value colour, change shown as `12 → 18`.
+5. Blank line.
+6. Action lines: `Left-click to buy`, `Right-click to preview` in the palette action colour.
+
+Numbers use one abbreviation style everywhere (`1.2k`, `3.4M`, `5.6B`). Check that late-game values (1e15+) fit.
+
+## 5. Accessibility
+
+* High contrast between text and its background. Never rely on colour alone: a locked item also says "Locked" and
+  why, and rarity is also written.
+* Simple, clear language; define cultivation terms on first use in lore.
+* No flicker or fast repeating patterns. Animated glyph backgrounds are subtle and can be turned off.
+* Interactive items look interactive (an action line); decoration never does.
+* The UI context changes only on the player's action (no menu opening unprompted), and every screen shows where the
+  player is (the title names the menu and the parent, e.g. `Runes › Roll`).
+
+## 6. Signature interface technique (glyph backgrounds)
+
+* The background is a font glyph in the container title, offset with negative-space characters. `ascent` must never
+  exceed `height`: the client rejects the whole font otherwise. Keep each bitmap at most 256×256, or split it.
+* Use our own font namespace, never `minecraft:default`.
+* Chest geometry (vanilla, verify in client): 176 px wide, slots 18 px apart, the first slot at (8, 18), the title at
+  (8, 6). Gameplay code addresses slots by role, not by art position.
+* Text on art must stay readable: no busy texture behind values.
+
+## 7. HUD: scoreboard, boss bars, titles
+
+* Sidebar: up to 8 lines, label in grey and value in white; the most important resource first.
+* Boss bars only for timed or global events. At most one at a time per player.
+* Titles for milestones only (breakthrough, rare drop), never for routine actions. Action bar for routine feedback.
+
+## 8. Inspection checklist
+
+Open the **fully populated** menu in the dev client (early, mid and endgame profiles) and check: slot alignment,
+every button, navigation in and out, tooltips, large numbers, GUI scales 2–4, readability, and the visual hierarchy.
+Screenshot it with `shot --corner`. Never review an empty GUI texture file on its own.
+
+## Common mistakes
+
+A coloured frame and background on every menu; decorative panes in empty slots; colour-only state; inconsistent Back
+positions; lore paragraphs; different number formats in different menus; menus opening without a player action.

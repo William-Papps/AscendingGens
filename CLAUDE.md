@@ -109,6 +109,11 @@ recommended redesign order). No long progress reports in between; keep the statu
   **[`docs/MINECRAFT_COMPLIANCE.md`](docs/MINECRAFT_COMPLIANCE.md)** — the owner's monetisation model over many seasons
   and the pre-launch compliance review. **Don't change monetisation config (ranks, Jade prices and sinks, store
   perks) without the owner's approval.**
+* **Production standards (read before any visual work):** [`docs/MODELLING_STANDARDS.md`](docs/MODELLING_STANDARDS.md)
+  (painter v2 materials, geometry rules, tier evolution, inspection), [`docs/UI_DESIGN_STANDARDS.md`](docs/UI_DESIGN_STANDARDS.md)
+  (Minecraft-native menus by default, signature interfaces only where purposeful), [`docs/BUILDING_STANDARDS.md`](docs/BUILDING_STANDARDS.md)
+  (composition-first world workflow, Chinese roof and terrain rules). Dev pack loop without a restart:
+  `py resourcepack/zip-pack.py`, `py dev/devenv.py rcon "abyss pack"`, `py dev/rejoin.py`.
 * **[`docs/VISUAL_OVERHAUL_BRIEF.md`](docs/VISUAL_OVERHAUL_BRIEF.md)** — entry point for the visual session.
 * **[`docs/SEASON_RESET.md`](docs/SEASON_RESET.md)** — the season reset (`/agadmin season ...`, `season-reset.yml`):
   purchased entitlements are always kept; never run it on real data without the owner.

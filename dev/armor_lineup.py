@@ -48,7 +48,16 @@ def main():
         devenv.cmd_shot([name])
         shots.append(devenv.ROOT / "run" / "shots" / f"{name}.png")
     devenv.cmd_key(["f1"])
-    ims = [Image.open(p) for p in shots]
+    def load(p):
+        for _ in range(40):     # the client writes the PNG asynchronously: wait until it decodes
+            try:
+                im = Image.open(p)
+                im.load()
+                return im
+            except Exception:
+                time.sleep(0.5)
+        raise SystemExit(f"screenshot never finished: {p}")
+    ims = [load(p) for p in shots]
     w, h = ims[0].size
     crop = [im.crop((0, int(h * 0.12), w, int(h * 0.86))) for im in ims]
     sheet = Image.new("RGB", (w, sum(c.height for c in crop)))

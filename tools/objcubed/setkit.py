@@ -112,6 +112,22 @@ class SetBuilder:
             self.add(group, frm, to, mat, key, rot=rot, origin=center, trim=trim, detail=detail, emissive=emissive,
                      mirror_into=mirror_into, name=f"{name or key}_{k}")
 
+    def roundel(self, group, center, radius, thick, mat, key, facing="z", trim=None, detail=None, emissive=False,
+                mirror_into=None, name=None):
+        """A round plate the Minecraft way: a pixel circle of three axis-aligned boxes (wide, square, tall), never
+        rotated squares (those read as a star/sawblade). facing z: in the x-y plane; x: y-z plane; y: horizontal."""
+        cx, cy, cz = center
+        for k, (a, b) in enumerate(((1.0, 0.55), (0.82, 0.82), (0.55, 1.0))):
+            u, v, t = radius * a, radius * b, thick / 2 - 0.04 * (k == 1)
+            if facing == "z":
+                frm, to = (cx - u, cy - v, cz - t), (cx + u, cy + v, cz + t)
+            elif facing == "x":
+                frm, to = (cx - t, cy - v, cz - u), (cx + t, cy + v, cz + u)
+            else:
+                frm, to = (cx - u, cy - t, cz - v), (cx + u, cy + t, cz + v)
+            self.add(group, frm, to, mat, f"{key}_{k}", trim=trim, detail=detail, emissive=emissive,
+                     mirror_into=mirror_into, name=f"{name or key}_{k}")
+
     def cylinder(self, group, center, radius, length, mat, key, axis="x", steps=2, trim=None, detail=None,
                  mirror_into=None, name=None, emissive=False):
         """A short cylinder along an axis (bedrolls, scrolls, lanterns, gourds): a disc as thick as it is long."""
