@@ -40,8 +40,8 @@ limb segments, a tail fan).
    Redesigned by hand so far: Jade Talisman, Divine Ascendant, Wanderer, Crimson Dragon, Moon Lotus, Cloud Walker,
    Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Starfall, Apprentice, Herbalist, Golden Sutra (robe layer). `tools/objcubed/layer_robe.py` applies
    the robe recipe (contrasting under-robe with metal edges, robe flaps, roundels, under-robe trousers); always look
-   at the result (it puts a centre panel on a family's own skirt instead of flaps). Next: the helms (Sunfire
-   Crane's box helm, Outer Sect's cap), then the remaining families. Other rules: pauldron
+   at the result (it puts a centre panel on a family's own skirt instead of flaps). Next: the helms (Sunfire Crane done:
+   a red-crowned kabuto; Outer Sect's cap next), then the remaining families. Other rules: pauldron
    flanges, organised plates, one identity silhouette per family, robes painted as cloth (not lacquer).
 3. Signature interfaces: runes and constellations done (art/ui/rune_gui.py, art/ui/constellation_gui.py; one font
    ascending:ui, add a row to GLYPHS in rune_gui.py per screen, plugin rebuild needed since assets.yml is in the jar).

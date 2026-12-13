@@ -2,10 +2,10 @@
 
     py art/armour/sunfire_crane/build.py
 
-I: white helm with a red crown and a crest feather, white robe with red and black trim, gold sun emblem, three-feather
+I: red-crowned white kabuto with a black neck guard and feathers swept back from the temples, gold sun crest, white robe with red and black trim, gold sun emblem, three-feather
    wing pauldrons (white with black tips), black boots.
-II: + small crane-head crest, sun disc with flame rays on the back (glowing), four-feather wings.
-III: + full crane head and neck crest with a long beak, five-feather wings with gold edges, tail feathers.
+II: + a third temple feather, flame rays on the sun crest, sun disc with flame rays on the back (glowing), four-feather wings.
+III: + longer gold-edged temple feathers, five-feather wings with gold edges, tail feathers.
 IV: + glowing sun heart on the helm and chest, longer rays, the sun's flames glint and flow.
 Soul-forged: flowing glow; IV animated flames. Design bible: docs/ARMOUR_DESIGN_BIBLE.md.
 """
@@ -41,31 +41,31 @@ def build(tier):
     add, H, B, RA, LA, W, RL, LL, RF, LF = (s.add, s.head, s.body, s.r_arm, s.l_arm, s.waist, s.r_leg, s.l_leg,
                                             s.r_foot, s.l_foot)
     # ------------------------------------------------------------------ head
-    s.wrap(H, HEAD, 28.2, 31.6, 0.5, WHITE, "helm", detail="engrave")
-    add(H, (-4.5, 31.5, -4.5), (4.5, 32.6, 4.5), WHITE, "helm_cap", hide=("down",))
-    add(H, (-2.2, 32.5, -2.2), (2.2, 33.3, 2.2), RED, "crown", hide=("down",))
+    # a red-crowned crane as a kabuto: white stepped dome with the crane's red crown on top, a black neck guard (the
+    # crane's black neck), white feathers swept back from the temples like folded wings, a gold sun crest at the brow
+    s.wrap(H, HEAD, 28.2, 31.4, 0.5, WHITE, "helm", detail="engrave")
+    add(H, (-4.05, 31.3, -4.05), (4.05, 32.3, 4.05), WHITE, "helm_dome0", hide=("down",))
+    add(H, (-3.0, 32.2, -3.0), (3.0, 33.0, 3.0), WHITE, "helm_dome1", hide=("down",))
+    add(H, (-1.9, 32.9, -1.9), (1.9, 33.6, 1.9), RED, "crown", hide=("down",))
     s.wrap(H, HEAD, 28.0, 28.7, 0.8, GOLD, "helm_rim")
-    if tier == 1:
-        feather(s, H, (0, 36.6, 1.6), 3.0, 1.2, (-18, 0, 0), "crest_feather")
-    else:
-        # crane head on a curved neck, beak pointing forward
-        big = 1.0 if tier == 2 else 1.35
-        add(H, (-0.6 * big, 33.0, -0.4), (0.6 * big, 33.0 + 2.6 * big, 0.8), WHITE, "neck", rot=(-18, 0, 0),
-            origin=(0, 33.0, 0.2))
-        hy, hz = 33.0 + 2.5 * big, -0.9 * big
-        add(H, (-1.0 * big, hy - 0.4, hz - 1.1 * big), (1.0 * big, hy + 1.4 * big, hz + 1.0 * big), WHITE, "crane_head")
-        add(H, (-0.8 * big, hy + 1.3 * big, hz - 0.8 * big), (0.8 * big, hy + 1.75 * big, hz + 0.6 * big), RED,
-            "crane_crown")
-        add(H, (-0.35, hy + 0.1, hz - 1.1 * big - 2.8 * big), (0.35, hy + 0.65, hz - 1.0 * big), GOLD, "beak",
-            rot=(-6, 0, 0), origin=(0, hy + 0.4, hz - 1.0 * big))
-        for x in (-1.0 * big - 0.02, 1.0 * big - 0.12):
-            add(H, (x, hy + 0.5 * big, hz - 0.6 * big), (x + 0.14, hy + 0.9 * big, hz - 0.2 * big), BLACK,
-                "crane_eye", name=f"crane_eye_{x:+.1f}")
-        if tier >= 3:
-            for k, rx in enumerate((-30, -48)):
-                feather(s, H, (0, hy + 1.0, hz + 0.8), 2.6, 0.9, (rx - 90, 0, 0), f"plume{k}", name=f"plume_{k}")
+    for t, (y0, y1, grow) in enumerate(((26.6, 28.2, 0.0), (25.2, 26.8, 0.5))):
+        add(H, (-4.9 - grow, y0, 4.5 + grow * 0.6), (4.9 + grow, y1, 5.1 + grow * 0.6), BLACK, f"neck_guard{t}",
+            name=f"neck_guard_back{t}", trim=RED if t == 1 else None)
+        add(H, (4.5 + grow * 0.6, y0, -1.6), (5.1 + grow * 0.6, y1, 4.9 + grow), BLACK, f"neck_guard{t}",
+            name=f"neck_guard_side{t}", mirror_into=H)
+    n = 2 if tier == 1 else 3
+    for k in range(n):
+        feather(s, H, (4.55, 30.9 - 0.7 * k, 1.2 + 0.9 * k), 3.0 + 0.5 * k + 0.4 * (tier >= 3), 1.0,
+                (-112 - 9 * k, 0, -8), "temple_feather", gold_edge=tier >= 3, mirror_into=H,
+                name=f"temple_feather_{k}")
+    s.roundel(H, (0, 29.9, -4.85), 1.15 + 0.15 * (tier >= 3), 0.35, GOLD, "sun_crest")
+    if tier >= 2:
+        # flame rays fanning up from the sun crest
+        for k, a in enumerate((-30, 0, 30)):
+            add(H, (-0.3, 31.0, -5.0), (0.3, 31.0 + (2.4 if a == 0 else 1.7) + 0.5 * (tier >= 3), -4.7), FLAME if tier == 4
+                else GOLD, "crest_ray", rot=(0, 0, a), origin=(0, 30.2, -4.85), name=f"crest_ray_{k}")
     if tier == 4:
-        s.gem(H, (0, 30.0, -5.0), 1.1, SUN, "helm_sun")
+        s.gem(H, (0, 29.9, -5.2), 0.9, SUN, "helm_sun")
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, WHITE, "robe")
