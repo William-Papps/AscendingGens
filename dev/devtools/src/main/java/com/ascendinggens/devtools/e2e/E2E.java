@@ -441,12 +441,14 @@ public final class E2E {
         step("collection: claim the first milestone once", () -> {
             int first = ag.collectionLog().milestoneScores().get(0);
             v.put("ess0", ag.essence().amount(id));
+            v.put("cred0", cur(Currency.CREDITS));
             v.put("claim1", ag.collectionLog().claim(p, first) == null ? 1.0 : 0.0);
             v.put("claim2", ag.collectionLog().claim(p, first) == null ? 1.0 : 0.0);
         }, 5, () -> {
             if (v.get("claim1") != 1.0) return "first claim refused (score " + ag.collectionLog().score(id) + ")";
             if (v.get("claim2") != 0.0) return "claimed the same milestone twice";
-            return gt("essence", v.get("ess0"), ag.essence().amount(id));
+            String credits = gt("credits", v.get("cred0"), cur(Currency.CREDITS));
+            return credits != null ? credits : gt("essence", v.get("ess0"), ag.essence().amount(id));
         });
 
         // tribulation animations (from the realm jumps above) pay their essence when they end: let them finish

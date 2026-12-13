@@ -17,15 +17,29 @@ import java.util.List;
  * One category's milestones (30C: 20, or 40 for Prestige): a barrier until claimed, green glass once claimed.
  * 24A: with the pack, hex badges: a check once claimed, a glowing "!" when ready to claim, a padlock with a
  * progress ring when not reached. Every milestone shows its exact requirement and rewards.
+ * 2026-12-13: tracks longer than 40 milestones page (previous / next in the side panel); the menu opens on the page
+ * with the first milestone still to claim.
  */
 public final class MilestoneCategoryMenu extends Menu {
 
+    /** Milestones on one page: 8 columns x 5 rows. */
+    static final int PER_PAGE = 40;
+
     private final Category category;
+    private int page;
 
     public MilestoneCategoryMenu(AbyssalGens plugin, Player viewer, Category category) {
         super(plugin, viewer, 6, Text.parse("<" + category.color() + "><bold>" + category.name() + " Milestones"));
         this.category = category;
+        PlayerData data = plugin.data().get(viewer.getUniqueId());
+        if (data != null) {
+            for (int i = 0; i < category.size(); i++) {
+                if (!plugin.milestones().isClaimed(data, category, i)) { page = i / PER_PAGE; break; }
+            }
+        }
     }
+
+    private int pages() { return Math.max(1, (category.size() + PER_PAGE - 1) / PER_PAGE); }
 
     /** 8 columns x 5 rows; the right-hand column is the side panel. */
     private static int slot(int index) {
@@ -44,14 +58,17 @@ public final class MilestoneCategoryMenu extends Menu {
         Milestones ms = plugin.milestones();
         long have = ms.progress(data, category);
         int next = -1;
-        int shown = Math.min(category.size(), 40);
-        for (int i = 0; i < shown; i++) {
+        page = Math.max(0, Math.min(page, pages() - 1));
+        int from = page * PER_PAGE, to = Math.min(category.size(), from + PER_PAGE);
+        for (int i = 0; i < category.size(); i++) {
+            if (next < 0 && have < category.goal(i)) next = i;
+        }
+        for (int i = from; i < to; i++) {
             Milestones.Milestone m = category.milestones().get(i);
             long goal = m.goal();
             long prevGoal = i == 0 ? 0 : category.goal(i - 1);
             boolean claimed = ms.isClaimed(data, category, i);
             boolean reached = have >= goal;
-            if (!reached && next < 0) next = i;
             String title = "#" + (i + 1) + " · " + requirement(category, goal);
 
             List<String> lore = new ArrayList<>();
@@ -61,7 +78,7 @@ public final class MilestoneCategoryMenu extends Menu {
             lore.add("");
             if (claimed) {
                 lore.add("<green>✔ Claimed");
-                set(slot(i), ms(Items.icon(Material.LIME_STAINED_GLASS_PANE, "<green>" + title, lore), "ms_done_" + category.id()));
+                set(slot(i - from), ms(Items.icon(Material.LIME_STAINED_GLASS_PANE, "<green>" + title, lore), "ms_done_" + category.id()));
                 continue;
             }
             double fraction = Math.min(1, have / (double) goal);
@@ -80,7 +97,7 @@ public final class MilestoneCategoryMenu extends Menu {
             final int index = i;
             if (reached) {
                 lore.add("<yellow>➜ Click to claim!");
-                set(slot(i), ms(Items.icon(Material.BARRIER, "<#FFD54F><bold>" + title, lore, !pack()), "ms_ready_" + category.id()), e -> {
+                set(slot(i - from), ms(Items.icon(Material.BARRIER, "<#FFD54F><bold>" + title, lore, !pack()), "ms_ready_" + category.id()), e -> {
                     List<String> got = ms.claim(viewer, data, category, index);
                     if (got == null) {
                         deny();
@@ -92,7 +109,7 @@ public final class MilestoneCategoryMenu extends Menu {
             } else {
                 lore.add("<red>Not reached yet");
                 int ring = Math.min(7, (int) Math.floor(fraction * 8));
-                set(slot(i), ms(Items.icon(Material.BARRIER, "<gray>" + title, lore), "ms_locked_" + category.id() + "_" + ring), e -> deny());
+                set(slot(i - from), ms(Items.icon(Material.BARRIER, "<gray>" + title, lore), "ms_locked_" + category.id() + "_" + ring), e -> deny());
             }
         }
 
@@ -131,6 +148,22 @@ public final class MilestoneCategoryMenu extends Menu {
             MilestonesMenu.claimed(viewer, got);
             redraw();
         });
+        if (pages() > 1) {
+            if (page > 0) {
+                set(17, com.ascendinggens.ui.UiItems.of("ui.common.previous", "<white>Previous page", List.of("<gray>Page " + page + "<dark_gray>/" + pages())), e -> {
+                    click();
+                    page--;
+                    redraw();
+                });
+            }
+            if (page < pages() - 1) {
+                set(35, com.ascendinggens.ui.UiItems.of("ui.common.next", "<white>Next page", List.of("<gray>Page " + (page + 2) + "<dark_gray>/" + pages())), e -> {
+                    click();
+                    page++;
+                    redraw();
+                });
+            }
+        }
         set(44, plugin.models().apply(Items.icon(Material.ARROW, "<white>Back", List.of("<gray>All categories")), plugin.models().petUi("back")), e -> {
             click();
             new MilestonesMenu(plugin, viewer).open();

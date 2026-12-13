@@ -57,6 +57,13 @@ Other staff tools: `/wipe` (now also resets the AscendingGens profile, backed up
 * On Tebex, delete any package that runs `abyss gamepass {player} double_money`, `double_tokens` or `pearl_boost`:
   those ids are refused now.
 
+## Season Credits
+
+Fixed rewards (milestones, Collection Log, any Credits prize in a crate or kit) give at most `season-credits.cap`
+(3,000) Credits per player per season. When a new season starts, raise `season-credits.season` in `config.yml` by
+one and run `/abyss reload`: everyone's allowance starts again. Credit Finder enchants, GG waves, webstore packs, `/pay`
+and refunds are never capped. Domain Top Credits at the end of a season are given by hand (`credits give`).
+
 ## Seasons
 
 There is no season reset command on purpose. Before one exists the owner has to decide what carries over:

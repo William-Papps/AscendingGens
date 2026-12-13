@@ -47,10 +47,10 @@ public final class Kits {
     static final String NEW_KIT_KEY = "rare";
     static final String MONTHLY_KEY = "monthly";
     /** kits.yml version: 2 = the owner's per-rank rewards (2026-12-08); 3 = more Perk Tickets for higher ranks (2026-12-11). */
-    static final int VERSION = 3;
+    static final int VERSION = 4;
 
     /**
-     * The owner's kits (2026-12-08): keys from crates.yml (no uncommon key), Perk Tickets and Credits.
+     * The owner's kits (2026-12-08): keys from crates.yml (no uncommon key) and Perk Tickets (no Credits since 2026-12-13).
      * kits.yml gets these once (version 2); the server can change them there afterwards.
      */
     static final Map<String, List<Map<String, Object>>> OWNER_KITS = new LinkedHashMap<>();
@@ -61,7 +61,7 @@ public final class Kits {
         ownerKit("riptide", 15, 10, 10, 5, 0, 10, 0);
         ownerKit("tsunami", 25, 15, 15, 10, 0, 20, 0);
         ownerKit("kraken", 40, 30, 25, 20, 1, 35, 0);
-        ownerKit("leviathan", 50, 40, 35, 30, 2, 50, 250);
+        ownerKit("leviathan", 50, 40, 35, 30, 2, 50, 0);   // 2026-12-13: ranks never give Credits
     }
 
     private static void ownerKit(String id, int common, int rare, int epic, int legendary, int monthly, int perkTickets, int credits) {
@@ -178,7 +178,7 @@ public final class Kits {
         List<String> changed = new ArrayList<>();
         int version = y.getInt("version", 1);
         if (version >= VERSION) return changed;
-        for (Map.Entry<String, List<Map<String, Object>>> e : OWNER_KITS.entrySet()) {
+        for (Map.Entry<String, List<Map<String, Object>>> e : version >= 3 ? List.<Map.Entry<String, List<Map<String, Object>>>>of() : OWNER_KITS.entrySet()) {
             String path = "kits." + e.getKey();
             if (!y.isConfigurationSection(path)) continue;
             if (version < 2) {
@@ -199,6 +199,20 @@ public final class Kits {
                 y.set(path + ".rewards", list);
             }
             changed.add(e.getKey());
+        }
+        // version 4 (2026-12-13): ranks never give Credits, so every kit loses its Credits reward
+        ConfigurationSection ks = y.getConfigurationSection("kits");
+        if (ks != null) {
+            for (String id : ks.getKeys(false)) {
+                String path = "kits." + id + ".rewards";
+                List<Map<?, ?>> rewards = y.getMapList(path);
+                List<Map<?, ?>> kept = new ArrayList<>();
+                for (Map<?, ?> m : rewards) if (!"CREDITS".equalsIgnoreCase(String.valueOf(m.get("type")))) kept.add(m);
+                if (kept.size() != rewards.size()) {
+                    y.set(path, kept);
+                    if (!changed.contains(id)) changed.add(id);
+                }
+            }
         }
         y.set("version", VERSION);
         if (changed.isEmpty()) changed.add("(none)");
@@ -241,7 +255,7 @@ public final class Kits {
                 #             or once (only ever claimed one time). Left out = default-cooldown.
                 #   rewards:  crate rewards, the same format as crates.yml. A crate key:
                 #               {type: KEY, key: <key id from crates.yml>, amount: 5}
-                #             Other types work too, e.g. {type: CREDITS, amount: 50} or {type: PERK_TICKETS, amount: 3}.
+                #             Other types work too, e.g. {type: PERK_TICKETS, amount: 3}. Ranks never give Credits.
                 #   enabled:  false turns a kit off.
                 #
                 # A rank added to store.yml later gets a kit here by itself. LuckPerms can also give one kit

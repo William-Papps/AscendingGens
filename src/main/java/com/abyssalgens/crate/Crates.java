@@ -51,8 +51,8 @@ public final class Crates {
     private final Map<String, SeasonalRank> ranks = new LinkedHashMap<>();
     private String season = "";
     private int duplicateTickets = 3;
-    /** Credits for an ability or permanent rank you already have (Monthly Crate). */
-    private long duplicateCredits = 250;
+    /** Perk Tickets for a permanent rank you already have (crates never give Credits: owner decision 2026-12-13). */
+    private int duplicateRankTickets = 20;
     /** 22A: potions, tickets, ranks, abilities and Gen Slots are given as right-click items. */
     private boolean prizesAsItems = true;
 
@@ -74,7 +74,7 @@ public final class Crates {
         YamlConfiguration y = file.loadVersioned();
         season = y.getString("season", "");
         duplicateTickets = Math.max(0, y.getInt("duplicate-perk-tickets", 3));
-        duplicateCredits = Math.max(0, y.getLong("duplicate-credits", 250));
+        duplicateRankTickets = Math.max(0, y.getInt("duplicate-rank-perk-tickets", 20));
         prizesAsItems = y.getBoolean("prizes-as-items", true);
         ConfigurationSection rs = y.getConfigurationSection("seasonal-ranks");
         if (rs != null) {
@@ -132,7 +132,7 @@ public final class Crates {
     }
 
     public List<Key> keys() { return List.copyOf(keys.values()); }
-    public long duplicateCredits() { return duplicateCredits; }
+    public int duplicateRankTickets() { return duplicateRankTickets; }
 
     /** An icon for a prize (crate preview). */
     public Material icon(Prize p) {
@@ -258,8 +258,9 @@ public final class Crates {
                 return "<#FF80AB>+" + Format.compact(p.value()) + " Shards";
             }
             case CREDITS -> {
-                data.add(Currency.CREDITS, p.value());
-                return "<#FFD54F>+⛃ " + Format.compact(p.value()) + " Credits";
+                // milestones (and any Credits prize an owner adds): within the season cap (SeasonCredits)
+                long asked = Math.round(p.value());
+                return com.ascendinggens.store.SeasonCredits.line(asked, com.ascendinggens.store.SeasonCredits.grant(plugin, data, asked));
             }
             case STORE_RANK -> {
                 var store = plugin.store();
@@ -267,9 +268,9 @@ public final class Crates {
                 if (target == null) return "<red>missing rank '" + p.rank() + "'";
                 var current = store.permanentRank(data);
                 if (current != null && current.index() >= target.index()) {
-                    data.add(Currency.CREDITS, duplicateCredits);
-                    return "<gray>" + target.styled() + " <gray>rank (you have it or better) → <#FFD54F>⛃ "
-                            + Format.full(duplicateCredits) + " Credits";
+                    data.perkRolls(data.perkRolls() + duplicateRankTickets);
+                    return "<gray>" + target.styled() + " <gray>rank (you have it or better) → <light_purple>"
+                            + duplicateRankTickets + " Perk Tickets";
                 }
                 store.setRank(data, target);
                 broadcast(player, "the permanent rank " + target.styled());

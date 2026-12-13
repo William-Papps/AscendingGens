@@ -228,6 +228,7 @@ public final class DataManager {
         }
         data.toolAscends(yaml.getInt("omnitool.ascends", 0));     // 27B
         data.economyVersion(yaml.getInt("economy.version", 0));        // economy overhaul
+        data.seasonCredits(yaml.getInt("season-credits.season", 0), yaml.getLong("season-credits.earned", 0)); // 2026-12-13
         data.genOverclock(yaml.getInt("generators.overclock", 0));
         data.toolTaken(yaml.getBoolean("omnitool.taken", false)); // 29D
         data.stats(yaml.getLong("stats.blocks-mined"), yaml.getLong("stats.crops-harvested"), yaml.getLong("stats.fish-caught"));
@@ -405,6 +406,8 @@ public final class DataManager {
             yaml.set("omnitool.taken", data.toolTaken() ? true : null);
         }
         yaml.set("economy.version", data.economyVersion());   // economy overhaul
+        yaml.set("season-credits.season", data.creditSeason() == 0 ? null : data.creditSeason());
+        yaml.set("season-credits.earned", data.creditSeason() == 0 ? null : data.seasonCreditsRaw());
         yaml.set("generators.overclock", data.genOverclock());
         yaml.set("stats.blocks-mined", data.blocksMined());
         yaml.set("stats.crops-harvested", data.cropsHarvested());

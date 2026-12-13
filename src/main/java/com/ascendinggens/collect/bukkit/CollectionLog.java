@@ -33,8 +33,8 @@ import java.util.UUID;
  */
 public final class CollectionLog {
 
-    /** A milestone: score needed, one-time essence / rune rolls, and a permanent stat bonus. */
-    record Milestone(int score, double essence, long runeRolls, String stat, double bonus) {}
+    /** A milestone: score needed, one-time essence / rune rolls / Credits, and a permanent stat bonus. */
+    record Milestone(int score, double essence, long runeRolls, long credits, String stat, double bonus) {}
 
     public static final ProfileComponent<Set<Integer>> CLAIMED = new ProfileComponent<>() {
         @Override public String key() { return "collection"; }
@@ -56,7 +56,7 @@ public final class CollectionLog {
         YamlConfiguration y = new ConfigFile(plugin, "collection.yml").loadVersioned();
         milestones.clear();
         for (Map<?, ?> m : y.getMapList("milestones")) {
-            milestones.add(new Milestone(((Number) m.get("score")).intValue(), n(m, "essence"), (long) n(m, "rune-rolls"),
+            milestones.add(new Milestone(((Number) m.get("score")).intValue(), n(m, "essence"), (long) n(m, "rune-rolls"), (long) n(m, "credits"),
                     m.get("stat") == null ? null : String.valueOf(m.get("stat")), n(m, "bonus")));
         }
         plugin.multipliers().engine().capGroup("collection", y.getDouble("group-cap", 1.0));
@@ -112,6 +112,11 @@ public final class CollectionLog {
         claimed.add(m.score());
         if (m.essence() > 0) plugin.essence().add(p.getUniqueId(), m.essence());
         if (m.runeRolls() > 0) plugin.runes().giveRolls(p.getUniqueId(), m.runeRolls());
+        PlayerData data = plugin.data().get(p.getUniqueId());
+        if (m.credits() > 0 && data != null) {
+            long given = com.ascendinggens.store.SeasonCredits.grant(plugin, data, m.credits());
+            if (given < m.credits()) Text.send(plugin, p, com.ascendinggens.store.SeasonCredits.line(m.credits(), given));
+        }
         plugin.profiles().markDirty(p.getUniqueId());
         return null;
     }
@@ -162,6 +167,7 @@ public final class CollectionLog {
                 List<String> lore = new ArrayList<>();
                 if (m.essence() > 0) lore.add("<gray>+" + Format.compact(m.essence()) + " Spirit Essence");
                 if (m.runeRolls() > 0) lore.add("<gray>+" + Format.full(m.runeRolls()) + " rune rolls");
+                if (m.credits() > 0) lore.add("<gray>+<#FFD54F>✦" + Format.full(m.credits()) + " Credits");
                 if (m.stat() != null) lore.add("<gray>Permanent: <green>+" + Format.compact(m.bonus() * 100) + "% " + m.stat());
                 lore.add("");
                 lore.add(got ? "<green>✔ Claimed" : reached ? "<yellow>Click to claim" : "<red>Score " + m.score() + " needed");

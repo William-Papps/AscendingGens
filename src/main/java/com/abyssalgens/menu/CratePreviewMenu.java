@@ -59,7 +59,7 @@ public final class CratePreviewMenu extends Menu {
             lore.add(LINE);
             lore.add("<gray>Chance: <white>" + pct(pct));
             if (p.type() == Crates.Type.ABILITY || p.type() == Crates.Type.STORE_RANK) {
-                lore.add("<dark_gray>Already have it? You get ⛃ " + Format.full(crates.duplicateCredits()) + " Credits.");
+                lore.add("<dark_gray>Already have it? You get " + crates.duplicateRankTickets() + " Perk Tickets.");
             }
             if (admin) {
                 lore.add("");

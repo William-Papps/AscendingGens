@@ -30,7 +30,7 @@
 # Admins: /keys give <player> <key> <amount>   (also /crates give)
 # Players: right-click a crate in /crates to preview it (admins and up can take any prize from the preview).
 # =========================================================
-version: 7
+version: 8
 
 # v7: the GENERATOR prizes (the best generator you can afford) are gone from every crate.
 
@@ -38,8 +38,8 @@ version: 7
 # Right-click them in your hand or in your inventory to use them. false = they apply straight away, like before.
 prizes-as-items: true
 
-# Credits given for a permanent rank you already have (or better).
-duplicate-credits: 250
+# Perk Tickets given for a permanent rank you already have (or better). Crates never give Credits (2026-12-13).
+duplicate-rank-perk-tickets: 20
 
 # v4: seasonal ranks are the real ranks for 1 week (the old Frostbite/Snowdrift/... ranks are gone).
 duplicate-perk-tickets: 3
@@ -141,12 +141,10 @@ keys:
       - {type: POTION, reward: SHARDS, multi: 10,  minutes: 45, weight: 8}
       - {type: POTION, reward: XP,     multi: 5,   minutes: 45, weight: 7}
       # Shards
-      - {type: SHARDS,  amount: 10000,   weight: 10}
+      - {type: SHARDS,  amount: 10000,   weight: 10.6}
       - {type: SHARDS,  amount: 100000,  weight: 5}
       - {type: SHARDS,  amount: 1000000, weight: 1}
-      # v6: the only Credits: 1000 (0.5%) and 2750 (0.1%)
-      - {type: CREDITS, amount: 1000, weight: 0.5}
-      - {type: CREDITS, amount: 2750, weight: 0.1}
+      # 2026-12-13: crates never give Credits (the 0.6% Credit prizes went to the 10K Shards prize)
       # global boosters (low chance)
       - {type: GLOBAL_BOOSTER, booster: everything_3x, minutes: 15, weight: 1.5}
       - {type: GLOBAL_BOOSTER, booster: shards_3x,     minutes: 30, weight: 1.5}

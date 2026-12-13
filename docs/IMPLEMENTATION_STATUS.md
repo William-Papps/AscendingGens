@@ -135,6 +135,12 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
 * **Store (owner decision):** ranks top out at ×2 (Tide ×1.1 … Leviathan ×2); the 2x Money, 2x Tokens and +50% Pearls
   gamepasses are removed and their owners refunded in Credits on join (`store.yml retired-gamepasses`, patched once
   into existing files). Credit sinks (perk tickets, pet slots, AFK pads, boosters) stay.
+* **Credits (owner decision):** fixed rewards give at most 3,000 Credits a season (`config.yml season-credits`,
+  `com.ascendinggens.store.SeasonCredits`): milestones 600 per track + Collection Log 600 = exactly the cap. Credit
+  Finder enchants and GG waves are on top. Crates never give Credits (a duplicate permanent rank gives 20 Perk Tickets),
+  rank kits never give Credits. Credits carry over between seasons.
+* **Milestones:** quick early milestones on every track (P5, 250 blocks, 25 fish), 11 Monthly Crate keys spread
+  through the tracks; track menus page past 40 (`ui.common.previous` / `next` at slots 17 / 35).
 
 ## Continue from here
 

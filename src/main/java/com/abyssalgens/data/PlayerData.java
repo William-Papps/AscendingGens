@@ -571,6 +571,15 @@ public final class PlayerData {
 
     // ---- economy overhaul ----
     /** Which economy migration this player's data has had (24 = the v24 enchant / slot migration ran). */
+    // ---- 2026-12-13: Credits from fixed rewards this season (com.ascendinggens.store.SeasonCredits) ----
+    private int creditSeason;
+    private long seasonCredits;
+    /** Credits from fixed rewards in this season (0 if the saved count is from another season). */
+    public long seasonCredits(int season) { return season == creditSeason ? seasonCredits : 0; }
+    public void seasonCredits(int season, long earned) { creditSeason = season; seasonCredits = Math.max(0, earned); dirty = true; }
+    public int creditSeason() { return creditSeason; }
+    public long seasonCreditsRaw() { return seasonCredits; }
+
     private int economyVersion;
     public int economyVersion() { return economyVersion; }
     public void economyVersion(int v) { economyVersion = Math.max(0, v); dirty = true; }

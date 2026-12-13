@@ -90,7 +90,7 @@ path and give slot 4 a prominent frame.
 | `ui.common.filler` | Empty slot filler in menus without a background glyph | item icon (usually fully transparent once a background exists) | BLACK_STAINED_GLASS_PANE | placeholder |
 | `ui.common.close` | Close button | item icon | BARRIER | placeholder |
 | `ui.common.back` | Back / previous menu | item icon | ARROW | placeholder |
-| `ui.common.previous` | Previous page of a paged menu | item icon | SPECTRAL_ARROW | placeholder |
+| `ui.common.previous` | Previous page of a paged menu (also milestone tracks, slot 17; next at 35) | item icon | SPECTRAL_ARROW | placeholder |
 | `ui.common.next` | Next page of a paged menu | item icon | TIPPED_ARROW | placeholder |
 | `ui.common.info` | Help / how this works | item icon | BOOK | placeholder |
 

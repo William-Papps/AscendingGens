@@ -1,11 +1,13 @@
 # AscendingGens - milestones (/milestones)
-# v1 (30C): Mining and Farming have 20 milestones each (10K to 5M), Fishing 20 (1K to 1M) and Prestige 40
-#   (every 250 prestige, 250 to 10,000).
-#   Each track gives Credits on exactly 8 evenly spaced milestones: 100, 250, 250, 250, 500, 500, 750, 1,000.
+# v2 (2026-12-13): every track starts with quick early milestones (the first in minutes) and 11 Monthly Crate keys
+#   are spread through the tracks. Credits: 600 per track (2,400 a season) + 600 from the Collection Log = the
+#   3,000 season cap (config.yml season-credits). Credits carry over between seasons, so long-term free players can
+#   buy store items with them; Credit Finder enchants and GG waves give more.
+#   Mining and Farming: 24 milestones (250 to 5M). Fishing: 24 (25 to 1M). Prestige: 46 (P5 to P10,000).
 #   Every other milestone gives a mix of boosters (potions), Perk Tickets, Shards, Gen Slots, Ring Boxes and crate keys.
 #
 # Rewards use the crates.yml prize format:
-#   {type: CREDITS, amount: 100}                          Credits
+#   {type: CREDITS, amount: 50}                           Credits (within the season cap)
 #   {type: POTION, reward: MONEY, multi: 2, minutes: 15}  a booster potion (MONEY / TOKENS / PEARLS / XP / SHARDS / ALL)
 #   {type: PERK_TICKETS, amount: 3}                       Perk Tickets (as a voucher item)
 #   {type: SHARDS, amount: 10000}                         Shards
@@ -15,113 +17,131 @@
 #   {type: GLOBAL_BOOSTER, booster: money_2x, minutes: 30} a global booster
 # Each milestone's goal is the exact amount needed (blocks mined, crops harvested, fish caught or prestige).
 # Changing a goal or reward is fine: claims are kept by position (milestone #1, #2 ...).
-version: 1
+version: 2
 
 tracks:
   mining:
+    - {goal: 250,     rewards: [{type: CREDITS, amount: 25}, {type: KEY, key: common, amount: 1}]}
+    - {goal: 1000,    rewards: [{type: PERK_TICKETS, amount: 2}]}
+    - {goal: 2500,    rewards: [{type: CREDITS, amount: 50}, {type: POTION, reward: TOKENS, multi: 2, minutes: 10}]}
+    - {goal: 5000,    rewards: [{type: KEY, key: rare, amount: 1}]}
     - {goal: 10000,   rewards: [{type: POTION, reward: TOKENS, multi: 2, minutes: 15}]}
     - {goal: 50000,   rewards: [{type: RING_BOX, tier: 1}]}
-    - {goal: 100000,  rewards: [{type: CREDITS, amount: 100}]}
+    - {goal: 100000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 150000,  rewards: [{type: PERK_TICKETS, amount: 3}, {type: KEY, key: common, amount: 1}]}
-    - {goal: 200000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 200000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 250000,  rewards: [{type: SHARDS, amount: 10000}]}
     - {goal: 300000,  rewards: [{type: POTION, reward: TOKENS, multi: 3, minutes: 20}, {type: KEY, key: rare, amount: 1}]}
-    - {goal: 400000,  rewards: [{type: CREDITS, amount: 250}]}
-    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 2}, {type: PERK_TICKETS, amount: 5}]}
-    - {goal: 600000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 400000,  rewards: [{type: CREDITS, amount: 50}]}
+    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 2}, {type: PERK_TICKETS, amount: 5}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 600000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 700000,  rewards: [{type: GEN_SLOTS, amount: 1}]}
     - {goal: 800000,  rewards: [{type: SHARDS, amount: 50000}, {type: KEY, key: epic, amount: 1}]}
-    - {goal: 900000,  rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 900000,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 1000000, rewards: [{type: RING_BOX, tier: 4}, {type: POTION, reward: ALL, multi: 3, minutes: 30}]}
-    - {goal: 1500000, rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 1500000, rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 2000000, rewards: [{type: PERK_TICKETS, amount: 10}, {type: KEY, key: epic, amount: 2}]}
-    - {goal: 2500000, rewards: [{type: SHARDS, amount: 250000}, {type: KEY, key: legendary, amount: 1}]}
-    - {goal: 3000000, rewards: [{type: CREDITS, amount: 750}]}
+    - {goal: 2500000, rewards: [{type: SHARDS, amount: 250000}, {type: KEY, key: legendary, amount: 1}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 3000000, rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 4000000, rewards: [{type: RING_BOX, tier: 6}, {type: POTION, reward: ALL, multi: 5, minutes: 30}, {type: PERK_TICKETS, amount: 20}]}
-    - {goal: 5000000, rewards: [{type: CREDITS, amount: 1000}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
+    - {goal: 5000000, rewards: [{type: CREDITS, amount: 100}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
 
   farming:
+    - {goal: 250,     rewards: [{type: CREDITS, amount: 25}, {type: KEY, key: common, amount: 1}]}
+    - {goal: 1000,    rewards: [{type: PERK_TICKETS, amount: 2}]}
+    - {goal: 2500,    rewards: [{type: CREDITS, amount: 50}, {type: POTION, reward: MONEY, multi: 2, minutes: 10}]}
+    - {goal: 5000,    rewards: [{type: KEY, key: rare, amount: 1}]}
     - {goal: 10000,   rewards: [{type: POTION, reward: MONEY, multi: 2, minutes: 15}]}
     - {goal: 50000,   rewards: [{type: RING_BOX, tier: 1}]}
-    - {goal: 100000,  rewards: [{type: CREDITS, amount: 100}]}
+    - {goal: 100000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 150000,  rewards: [{type: PERK_TICKETS, amount: 3}, {type: KEY, key: common, amount: 1}]}
-    - {goal: 200000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 200000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 250000,  rewards: [{type: SHARDS, amount: 10000}]}
     - {goal: 300000,  rewards: [{type: POTION, reward: MONEY, multi: 3, minutes: 20}, {type: KEY, key: rare, amount: 1}]}
-    - {goal: 400000,  rewards: [{type: CREDITS, amount: 250}]}
-    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 2}, {type: PERK_TICKETS, amount: 5}]}
-    - {goal: 600000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 400000,  rewards: [{type: CREDITS, amount: 50}]}
+    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 2}, {type: PERK_TICKETS, amount: 5}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 600000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 700000,  rewards: [{type: GEN_SLOTS, amount: 1}]}
     - {goal: 800000,  rewards: [{type: SHARDS, amount: 50000}, {type: KEY, key: epic, amount: 1}]}
-    - {goal: 900000,  rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 900000,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 1000000, rewards: [{type: RING_BOX, tier: 4}, {type: POTION, reward: ALL, multi: 3, minutes: 30}]}
-    - {goal: 1500000, rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 1500000, rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 2000000, rewards: [{type: PERK_TICKETS, amount: 10}, {type: KEY, key: epic, amount: 2}]}
-    - {goal: 2500000, rewards: [{type: SHARDS, amount: 250000}, {type: KEY, key: legendary, amount: 1}]}
-    - {goal: 3000000, rewards: [{type: CREDITS, amount: 750}]}
+    - {goal: 2500000, rewards: [{type: SHARDS, amount: 250000}, {type: KEY, key: legendary, amount: 1}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 3000000, rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 4000000, rewards: [{type: RING_BOX, tier: 6}, {type: POTION, reward: ALL, multi: 5, minutes: 30}, {type: PERK_TICKETS, amount: 20}]}
-    - {goal: 5000000, rewards: [{type: CREDITS, amount: 1000}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
+    - {goal: 5000000, rewards: [{type: CREDITS, amount: 100}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
 
   fishing:
+    - {goal: 25,      rewards: [{type: CREDITS, amount: 25}, {type: KEY, key: common, amount: 1}]}
+    - {goal: 100,     rewards: [{type: PERK_TICKETS, amount: 2}]}
+    - {goal: 250,     rewards: [{type: CREDITS, amount: 50}, {type: POTION, reward: PEARLS, multi: 2, minutes: 10}]}
+    - {goal: 500,     rewards: [{type: KEY, key: rare, amount: 1}]}
     - {goal: 1000,    rewards: [{type: POTION, reward: PEARLS, multi: 2, minutes: 15}]}
     - {goal: 5000,    rewards: [{type: RING_BOX, tier: 1}]}
-    - {goal: 10000,   rewards: [{type: CREDITS, amount: 100}]}
+    - {goal: 10000,   rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 25000,   rewards: [{type: PERK_TICKETS, amount: 3}, {type: KEY, key: common, amount: 1}]}
-    - {goal: 50000,   rewards: [{type: CREDITS, amount: 250}]}
-    - {goal: 100000,  rewards: [{type: SHARDS, amount: 10000}]}
+    - {goal: 50000,   rewards: [{type: CREDITS, amount: 50}]}
+    - {goal: 100000,  rewards: [{type: SHARDS, amount: 10000}, {type: KEY, key: monthly, amount: 1}]}
     - {goal: 150000,  rewards: [{type: POTION, reward: PEARLS, multi: 3, minutes: 20}, {type: KEY, key: rare, amount: 1}]}
-    - {goal: 200000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 200000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 250000,  rewards: [{type: RING_BOX, tier: 3}, {type: PERK_TICKETS, amount: 5}]}
-    - {goal: 300000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 300000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 350000,  rewards: [{type: GEN_SLOTS, amount: 1}]}
     - {goal: 400000,  rewards: [{type: SHARDS, amount: 50000}, {type: KEY, key: epic, amount: 1}]}
-    - {goal: 450000,  rewards: [{type: CREDITS, amount: 500}]}
-    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 5}, {type: POTION, reward: ALL, multi: 3, minutes: 30}]}
-    - {goal: 550000,  rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 450000,  rewards: [{type: CREDITS, amount: 75}]}
+    - {goal: 500000,  rewards: [{type: RING_BOX, tier: 5}, {type: POTION, reward: ALL, multi: 3, minutes: 30}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 550000,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 600000,  rewards: [{type: PERK_TICKETS, amount: 10}, {type: KEY, key: epic, amount: 2}]}
     - {goal: 700000,  rewards: [{type: SHARDS, amount: 250000}, {type: KEY, key: legendary, amount: 1}]}
-    - {goal: 800000,  rewards: [{type: CREDITS, amount: 750}]}
+    - {goal: 800000,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 900000,  rewards: [{type: RING_BOX, tier: 7}, {type: POTION, reward: ALL, multi: 5, minutes: 30}, {type: PERK_TICKETS, amount: 20}]}
-    - {goal: 1000000, rewards: [{type: CREDITS, amount: 1000}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
+    - {goal: 1000000, rewards: [{type: CREDITS, amount: 100}, {type: GEN_SLOTS, amount: 1}, {type: KEY, key: abyssal, amount: 1}]}
 
   prestige:
+    - {goal: 5,     rewards: [{type: CREDITS, amount: 25}, {type: KEY, key: common, amount: 1}]}
+    - {goal: 10,    rewards: [{type: PERK_TICKETS, amount: 2}]}
+    - {goal: 25,    rewards: [{type: CREDITS, amount: 50}, {type: KEY, key: common, amount: 2}]}
+    - {goal: 50,    rewards: [{type: RING_BOX, tier: 1}, {type: POTION, reward: ALL, multi: 2, minutes: 10}]}
+    - {goal: 100,   rewards: [{type: CREDITS, amount: 50}, {type: KEY, key: rare, amount: 1}]}
+    - {goal: 175,   rewards: [{type: KEY, key: monthly, amount: 1}]}
     - {goal: 250,   rewards: [{type: PERK_TICKETS, amount: 3}, {type: POTION, reward: ALL, multi: 2, minutes: 15}]}
     - {goal: 500,   rewards: [{type: RING_BOX, tier: 1}]}
     - {goal: 750,   rewards: [{type: KEY, key: rare, amount: 1}]}
-    - {goal: 1000,  rewards: [{type: GEN_SLOTS, amount: 1}]}
-    - {goal: 1250,  rewards: [{type: CREDITS, amount: 100}]}
+    - {goal: 1000,  rewards: [{type: GEN_SLOTS, amount: 1}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 1250,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 1500,  rewards: [{type: RING_BOX, tier: 2}, {type: PERK_TICKETS, amount: 5}]}
     - {goal: 1750,  rewards: [{type: SHARDS, amount: 25000}]}
     - {goal: 2000,  rewards: [{type: POTION, reward: ALL, multi: 3, minutes: 30}]}
     - {goal: 2250,  rewards: [{type: RING_BOX, tier: 3}]}
-    - {goal: 2500,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 2500,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 2750,  rewards: [{type: KEY, key: epic, amount: 2}]}
-    - {goal: 3000,  rewards: [{type: GEN_SLOTS, amount: 1}, {type: PERK_TICKETS, amount: 8}]}
+    - {goal: 3000,  rewards: [{type: GEN_SLOTS, amount: 1}, {type: PERK_TICKETS, amount: 8}, {type: KEY, key: monthly, amount: 1}]}
     - {goal: 3250,  rewards: [{type: RING_BOX, tier: 4}]}
     - {goal: 3500,  rewards: [{type: SHARDS, amount: 100000}]}
-    - {goal: 3750,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 3750,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 4000,  rewards: [{type: POTION, reward: ALL, multi: 5, minutes: 30}, {type: KEY, key: legendary, amount: 1}]}
     - {goal: 4250,  rewards: [{type: RING_BOX, tier: 5}]}
     - {goal: 4500,  rewards: [{type: PERK_TICKETS, amount: 12}]}
     - {goal: 4750,  rewards: [{type: GEN_SLOTS, amount: 1}]}
-    - {goal: 5000,  rewards: [{type: CREDITS, amount: 250}]}
+    - {goal: 5000,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 5250,  rewards: [{type: RING_BOX, tier: 6}]}
     - {goal: 5500,  rewards: [{type: SHARDS, amount: 250000}]}
     - {goal: 5750,  rewards: [{type: KEY, key: legendary, amount: 2}]}
-    - {goal: 6000,  rewards: [{type: POTION, reward: ALL, multi: 5, minutes: 60}]}
-    - {goal: 6250,  rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 6000,  rewards: [{type: POTION, reward: ALL, multi: 5, minutes: 60}, {type: KEY, key: monthly, amount: 1}]}
+    - {goal: 6250,  rewards: [{type: CREDITS, amount: 50}]}
     - {goal: 6500,  rewards: [{type: RING_BOX, tier: 7}]}
     - {goal: 6750,  rewards: [{type: PERK_TICKETS, amount: 15}]}
     - {goal: 7000,  rewards: [{type: GEN_SLOTS, amount: 1}, {type: KEY, key: legendary, amount: 2}]}
     - {goal: 7250,  rewards: [{type: RING_BOX, tier: 8}]}
-    - {goal: 7500,  rewards: [{type: CREDITS, amount: 500}]}
+    - {goal: 7500,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 7750,  rewards: [{type: SHARDS, amount: 500000}]}
     - {goal: 8000,  rewards: [{type: KEY, key: abyssal, amount: 1}, {type: POTION, reward: ALL, multi: 7.5, minutes: 45}]}
     - {goal: 8250,  rewards: [{type: RING_BOX, tier: 9}]}
     - {goal: 8500,  rewards: [{type: PERK_TICKETS, amount: 20}]}
-    - {goal: 8750,  rewards: [{type: CREDITS, amount: 750}]}
+    - {goal: 8750,  rewards: [{type: CREDITS, amount: 75}]}
     - {goal: 9000,  rewards: [{type: GEN_SLOTS, amount: 2}]}
     - {goal: 9250,  rewards: [{type: SHARDS, amount: 1000000}]}
     - {goal: 9500,  rewards: [{type: RING_BOX, tier: 10}]}
     - {goal: 9750,  rewards: [{type: KEY, key: abyssal, amount: 2}, {type: PERK_TICKETS, amount: 25}]}
-    - {goal: 10000, rewards: [{type: CREDITS, amount: 1000}, {type: RING_BOX, tier: 10}]}
+    - {goal: 10000, rewards: [{type: CREDITS, amount: 75}, {type: RING_BOX, tier: 10}, {type: KEY, key: monthly, amount: 1}]}
