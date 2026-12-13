@@ -275,10 +275,14 @@ public final class Armor implements Listener {
             // model on the head like a carved pumpkin); the other pieces use the set's own armor textures
             String key = set.model();
             String suffix = piece.name().toLowerCase(Locale.ROOT);
-            if (com.abyssalgens.util.CustomModels.setModel(item, "abyssal:" + key + (piece == Piece.HELMET ? "_hat" : "_" + suffix))) {
+            boolean equipmentAsset = key.contains(":");
+            String itemModel = equipmentAsset ? key + "/" + suffix
+                    : "abyssal:" + key + (piece == Piece.HELMET ? "_hat" : "_" + suffix);
+            if (com.abyssalgens.util.CustomModels.setModel(item, itemModel)) {
                 io.papermc.paper.datacomponent.item.Equippable.Builder eq =
                         io.papermc.paper.datacomponent.item.Equippable.equippable(piece.slot);
-                if (piece != Piece.HELMET) eq.assetId(net.kyori.adventure.key.Key.key("abyssal", key));
+                if (equipmentAsset) eq.assetId(net.kyori.adventure.key.Key.key(key));
+                else if (piece != Piece.HELMET) eq.assetId(net.kyori.adventure.key.Key.key("abyssal", key));
                 item.setData(DataComponentTypes.EQUIPPABLE, eq.build());
             }
         }

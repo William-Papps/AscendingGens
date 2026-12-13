@@ -25,10 +25,18 @@ configuration remain unchanged. No deployment or publication was performed.
 
 Remaining: sculpted geometry with stronger edge-on silhouettes, live rod casting,
 left-hand views, hoe/rod hand transforms, progression-stage variants, and full gameplay
-binding. Armour, creature models, architectural builds and the broader attached roadmap
-have not been implemented in this pass. Do not infer their completion from the references
-or generated source art.
+binding. Creature models and architectural builds remain pending.
 
 Validation: `python art/jade-cloud/validate.py` verifies geometry/UV bounds, RGBA dimensions,
 rod condition, packed bytes, pack SHA-1 and all archived reference hashes. `git diff --check`
 passes. No plugin Java gameplay code changed.
+
+## Jade Sentinel armour
+
+Jade Talisman I now has an original four-piece set with worn equipment textures and
+matching inventory models. The actual client review covered front, rear, angled,
+inventory and Armour Sets menu views. It exposed an inventory texture lookup failure
+that was corrected by providing separate textures in the item atlas.
+
+See [ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md) for coverage and limitations and
+[art/jade-sentinel](../art/jade-sentinel/README.md) for the ImageGen prompt and rebuild.
