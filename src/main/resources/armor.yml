@@ -11,7 +11,7 @@
 # v3 (30B): every armor bonus is a third of v2 (bonus-scale): +90% -> +30%, x409 -> x137.
 # v4 (economy overhaul): each level costs 0.62% more than the last (was 0.38%): the last level is ~2e14 Shards
 #     (was ~2B), so maxing armor is an end-of-season goal instead of day 2-4.
-version: 8
+version: 10
 
 levels-per-piece: 10
 
@@ -45,26 +45,26 @@ wear: true
 # renderer: obj3 = real worn 3D armour (tools/objcubed): equipment assets <model>_<piece> for all four pieces, never
 # dyed; icon: <icon>/<piece> item models for the inventory (optional, defaults to <model>/<piece>).
 sets:
-  - {name: "Wanderer I", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer"}
-  - {name: "Wanderer II", material: LEATHER, color: "#C8A97E", model: atl_castaway_2}
-  - {name: "Wanderer III", material: LEATHER, color: "#C8A97E", model: atl_castaway_3}
-  - {name: "Wanderer IV", material: LEATHER, color: "#C8A97E", model: atl_castaway_4}
-  - {name: "Apprentice I", material: LEATHER, color: "#FFCBA4", model: atl_seashell_1}
-  - {name: "Apprentice II", material: LEATHER, color: "#FFCBA4", model: atl_seashell_2}
-  - {name: "Apprentice III", material: LEATHER, color: "#FFCBA4", model: atl_seashell_3}
-  - {name: "Apprentice IV", material: LEATHER, color: "#FFCBA4", model: atl_seashell_4}
-  - {name: "Bamboo Weaver I", material: LEATHER, color: "#E6C88A", model: atl_beachcomber_1}
-  - {name: "Bamboo Weaver II", material: LEATHER, color: "#E6C88A", model: atl_beachcomber_2}
-  - {name: "Bamboo Weaver III", material: LEATHER, color: "#E6C88A", model: atl_beachcomber_3}
-  - {name: "Bamboo Weaver IV", material: LEATHER, color: "#E6C88A", model: atl_beachcomber_4}
-  - {name: "Herbalist I", material: LEATHER, color: "#7CB342", model: atl_kelpwood_1}
-  - {name: "Herbalist II", material: LEATHER, color: "#7CB342", model: atl_kelpwood_2}
-  - {name: "Herbalist III", material: LEATHER, color: "#7CB342", model: atl_kelpwood_3}
-  - {name: "Herbalist IV", material: LEATHER, color: "#7CB342", model: atl_kelpwood_4}
-  - {name: "Tigerclaw I", material: LEATHER, color: "#FF7043", model: atl_crabclaw_1}
-  - {name: "Tigerclaw II", material: LEATHER, color: "#FF7043", model: atl_crabclaw_2}
-  - {name: "Tigerclaw III", material: LEATHER, color: "#FF7043", model: atl_crabclaw_3}
-  - {name: "Tigerclaw IV", material: LEATHER, color: "#FF7043", model: atl_crabclaw_4}
+  - {name: "Wanderer I", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer_1", renderer: obj3}
+  - {name: "Wanderer II", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer_2", renderer: obj3}
+  - {name: "Wanderer III", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer_3", renderer: obj3}
+  - {name: "Wanderer IV", material: LEATHER, color: "#C8A97E", model: "ascending:wanderer_4", renderer: obj3}
+  - {name: "Apprentice I", material: LEATHER, color: "#FFCBA4", model: "ascending:apprentice_1", renderer: obj3}
+  - {name: "Apprentice II", material: LEATHER, color: "#FFCBA4", model: "ascending:apprentice_2", renderer: obj3}
+  - {name: "Apprentice III", material: LEATHER, color: "#FFCBA4", model: "ascending:apprentice_3", renderer: obj3}
+  - {name: "Apprentice IV", material: LEATHER, color: "#FFCBA4", model: "ascending:apprentice_4", renderer: obj3}
+  - {name: "Bamboo Weaver I", material: LEATHER, color: "#E6C88A", model: "ascending:bamboo_weaver_1", renderer: obj3}
+  - {name: "Bamboo Weaver II", material: LEATHER, color: "#E6C88A", model: "ascending:bamboo_weaver_2", renderer: obj3}
+  - {name: "Bamboo Weaver III", material: LEATHER, color: "#E6C88A", model: "ascending:bamboo_weaver_3", renderer: obj3}
+  - {name: "Bamboo Weaver IV", material: LEATHER, color: "#E6C88A", model: "ascending:bamboo_weaver_4", renderer: obj3}
+  - {name: "Herbalist I", material: LEATHER, color: "#7CB342", model: "ascending:herbalist_1", renderer: obj3}
+  - {name: "Herbalist II", material: LEATHER, color: "#7CB342", model: "ascending:herbalist_2", renderer: obj3}
+  - {name: "Herbalist III", material: LEATHER, color: "#7CB342", model: "ascending:herbalist_3", renderer: obj3}
+  - {name: "Herbalist IV", material: LEATHER, color: "#7CB342", model: "ascending:herbalist_4", renderer: obj3}
+  - {name: "Tigerclaw I", material: LEATHER, color: "#FF7043", model: "ascending:tigerclaw_1", renderer: obj3}
+  - {name: "Tigerclaw II", material: LEATHER, color: "#FF7043", model: "ascending:tigerclaw_2", renderer: obj3}
+  - {name: "Tigerclaw III", material: LEATHER, color: "#FF7043", model: "ascending:tigerclaw_3", renderer: obj3}
+  - {name: "Tigerclaw IV", material: LEATHER, color: "#FF7043", model: "ascending:tigerclaw_4", renderer: obj3}
   - {name: "Outer Sect I", material: CHAINMAIL, color: "#7FA7FF", model: atl_sea_captain_1}
   - {name: "Outer Sect II", material: CHAINMAIL, color: "#7FA7FF", model: atl_sea_captain_2}
   - {name: "Outer Sect III", material: CHAINMAIL, color: "#7FA7FF", model: atl_sea_captain_3}

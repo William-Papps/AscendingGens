@@ -26,7 +26,7 @@ CHARCOAL = Material("charcoal", _c("6A6F77"), _c("50545B"), _c("3A3D43"), _c("2A
 VERMILION = Material("vermilion", _c("F28C6E"), _c("DC5A3E"), _c("B83A2A"), _c("8A2A1E"), _c("571812"))
 GLOW = Material("jade_glow", _c("F2FFF9"), _c("C4FBE5"), _c("84ECC6"), _c("4FC9A0"), _c("2A9A76"))
 
-s = SetBuilder("jade_talisman_1", HERE)
+s = SetBuilder("jade_talisman_1", HERE, display="Jade Talisman I")
 add, H, B, RA, LA, W, RL, LL, RF, LF = s.add, s.head, s.body, s.r_arm, s.l_arm, s.waist, s.r_leg, s.l_leg, s.r_foot, s.l_foot
 
 
@@ -156,7 +156,7 @@ add(RF, (-0.4, 0.6, -2.5), (4.2, 5.0, 2.5), CHARCOAL, "boot", detail="stitch", m
 add(RF, (-0.3, 1.6, -3.0), (4.1, 5.6, -2.45), JADE, "shin_plate", rot=(-6, 0, 0), origin=(1.9, 5.6, -2.7),
     trim=GOLD, detail="cloud", mirror_into=LF, hide=("south",))
 add(RF, (-0.6, 4.6, -2.7), (4.4, 5.4, 2.7), GOLD, "boot_cuff", mirror_into=LF)
-add(RF, (-0.5, 0.0, -3.3), (4.3, 0.7, 2.6), GOLD, "sole", mirror_into=LF)
+add(RF, (-0.5, -0.3, -3.3), (4.3, 0.7, 2.6), GOLD, "sole", mirror_into=LF)
 add(RF, (0.8, 0.3, -4.2), (3.0, 1.5, -3.1), GOLD, "toe", mirror_into=LF)
 add(RF, (1.3, 1.0, -4.65), (2.5, 2.7, -3.95), GOLD, "toe_curl", rot=(32, 0, 0), origin=(1.9, 1.0, -4.3),
     mirror_into=LF)

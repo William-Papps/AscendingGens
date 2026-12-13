@@ -29,7 +29,7 @@ try {
                 for (const id of ${JSON.stringify(ANGLES)}) {
                     pv.loadAnglePreset(DefaultCameraPresets.find(x => x.id == id));
                     await new Promise(r => setTimeout(r, 250));
-                    out[id + '-' + mode] = await new Promise(r => pv.screenshot({}, r));
+                    out[id + '-' + mode] = await Promise.race([new Promise(r => pv.screenshot({}, r)), new Promise((_, j) => setTimeout(() => j(new Error('screenshot timed out: ' + id)), 15000))]);
                 }
             }
             { const vm = BarItems.view_mode; if (typeof vm.change === 'function') vm.change('textured'); else vm.set('textured'); }

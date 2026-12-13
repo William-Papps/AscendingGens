@@ -24,9 +24,17 @@ BUDGET = {"body": 280, "waist": 280, "right_arm": 150, "left_arm": 150, "right_l
           "right_foot": 150, "left_foot": 150, "head": 400}
 
 
+# vanilla limb boxes in player pixels (the wearer's right is +x); armour sits outside these
+HEAD = ((-4, 24, -4), (4, 32, 4))
+BODY = ((-4, 12, -2), (4, 24, 2))
+ARM_R = ((4, 12, -2), (8, 24, 2))
+LEG_R = ((-0.1, 0, -2), (3.9, 12, 2))
+
+
 class SetBuilder:
-    def __init__(self, name: str, out_dir: str, size: int = 128):
-        self.name, self.out_dir, self.size = name, out_dir, size
+    def __init__(self, name: str, out_dir: str, size: int = 128, display: str | None = None):
+        """name: asset name (e.g. wanderer_2); display: the armor.yml set name (e.g. "Wanderer II")."""
+        self.name, self.out_dir, self.size, self.display = name, out_dir, size, display
         self.atlas = Atlas(size, size)
         self.model = BBModel(name, size, size)
         self.keys = {}          # texture key -> (face rects, material), for animation frames and custom painting
@@ -90,14 +98,64 @@ class SetBuilder:
         rotated evenly through 90 degrees: 2 = octagon, 3 = dodecagon."""
         half = radius * math.cos(math.pi / (4 * steps))     # apothem of the 4*steps-gon with this circumradius
         cx, cy, cz = center
+        base_thick = thick
         for k in range(steps):
             r = 90.0 * k / steps
+            thick = base_thick - 0.06 * k        # never coplanar: overlapping squares would z-fight in game
             if facing == "z":
                 frm, to, rot = (cx - half, cy - half, cz - thick / 2), (cx + half, cy + half, cz + thick / 2), (0, 0, r)
+            elif facing == "y":     # horizontal disc (hat brims, dome tiers, shell layers)
+                frm, to, rot = (cx - half, cy - thick / 2, cz - half), (cx + half, cy + thick / 2, cz + half), (0, r, 0)
             else:
                 frm, to, rot = (cx - thick / 2, cy - half, cz - half), (cx + thick / 2, cy + half, cz + half), (r, 0, 0)
             self.add(group, frm, to, mat, key, rot=rot, origin=center, trim=trim, detail=detail, emissive=emissive,
                      mirror_into=mirror_into, name=f"{name or key}_{k}")
+
+    def cylinder(self, group, center, radius, length, mat, key, axis="x", steps=2, trim=None, detail=None,
+                 mirror_into=None, name=None, emissive=False):
+        """A short cylinder along an axis (bedrolls, scrolls, lanterns, gourds): a disc as thick as it is long."""
+        facing = {"x": "x", "y": "y", "z": "z"}[axis]
+        self.disc(group, center, radius, length, mat, key, steps=steps, trim=trim, detail=detail,
+                  mirror_into=mirror_into, name=name, facing=facing, emissive=emissive)
+
+    def cone_plates(self, group, apex, radius, pitch, n, thick, mat, key, detail=None, trim=None, name=None,
+                    yaw0=0.0, hide=()):
+        """A smooth cone (conical hats, roofs, flared skirts) of n plates radiating from the apex, each pitched
+        `pitch` degrees below horizontal: the brim is a clean n-gon. Plates overlap near the apex."""
+        L = radius / math.cos(math.radians(pitch))
+        w = 2 * radius * math.tan(math.pi / n) + 0.25
+        ax, ay, az = apex
+        for k in range(n):
+            self.add(group, (ax - w / 2, ay - thick, az), (ax + w / 2, ay, az + L), mat, key,
+                     rot=(pitch, yaw0 + 360.0 * k / n, 0), origin=apex, detail=detail, trim=trim,
+                     name=f"{name or key}_{k}", hide=hide)
+
+    def cone(self, group, base_center, radii, layer_h, mat, key, steps=2, detail=None, mirror_into=None, name=None,
+             tilt=(0, 0, 0)):
+        """A stepped cone/dome of horizontal discs (conical hats, domes, roofs): radii from the bottom layer up."""
+        bx, by, bz = base_center
+        for i, rad in enumerate(radii):
+            c = (bx, by + layer_h * (i + 0.5), bz)
+            self.disc(group, c, rad, layer_h, mat, f"{key}{i}", steps=steps, detail=detail, mirror_into=mirror_into,
+                      name=f"{name or key}_{i}", facing="y")
+
+    def wrap(self, group, box, y0, y1, out, mat, key, trim=None, detail=None, mirror_into=None, name=None,
+             hide=("up", "down"), rot=(0, 0, 0), origin=None, z_front=None):
+        """A sleeve, band, trouser or boot around a limb box ((x0,y0,z0),(x1,y1,z1)), `out` texels outside it,
+        between heights y0 and y1. Caps are hidden by default (they sit against the limb)."""
+        (x0, by0, z0), (x1, by1, z1) = box
+        # a cap at the very end of the limb (the shoulder top, the robe's neckline) is visible: keep it
+        hide = tuple(f for f in hide if not (f == "up" and y1 >= by1 - 0.01) and not (f == "down" and y0 <= by0 + 0.01))
+        frm = (x0 - out, y0, (z_front if z_front is not None else z0 - out))
+        to = (x1 + out, y1, z1 + out)
+        self.add(group, frm, to, mat, key, trim=trim, detail=detail, mirror_into=mirror_into, name=name, hide=hide,
+                 rot=rot, origin=origin)
+
+    def gem(self, group, c, size, mat, key, rot=(0, 0, 45), mirror_into=None, name=None, emissive=True):
+        """A faceted gem (spirit stone, crystal, pearl) rotated to show its facets; glows unless emissive=False."""
+        h = size / 2
+        self.add(group, (c[0] - h, c[1] - h, c[2] - h), (c[0] + h, c[1] + h, c[2] + h), mat, key, rot=rot, origin=c,
+                 detail="facet", emissive=emissive, mirror_into=mirror_into, name=name)
 
     # ------------------------------------------------------------------ texture helpers
     def tint(self, image, rect, toward, amount):
@@ -123,6 +181,12 @@ class SetBuilder:
                        for ch in g.children)
         faces = {g.name: count(g) for g in m.roots}
         print(f"{self.name}: culled {culled} hidden faces; faces per part: {faces}")
+        for g in m.roots:     # a down face at y=0 z-fights the player's own foot: soles must reach below the foot
+            if g.name in ("right_foot", "left_foot"):
+                for c in g.children:
+                    if hasattr(c, "frm") and abs(min(c.frm[1], c.to[1])) < 0.01 and c.faces.get("down") \
+                            and not any(c.rotation):
+                        print(f"  WARNING {c.name}: bottom face at y=0 z-fights the foot; start soles at y=-0.3")
         over = {k: v for k, v in faces.items() if v > BUDGET.get(k, 150)}
         if over:
             print(f"  WARNING over the face budget {BUDGET}: {over}")
@@ -139,5 +203,12 @@ class SetBuilder:
                 animation(f, frame)
                 strip.paste(frame, (0, self.size * f))
             strip.save(os.path.join(self.out_dir, f"{self.name}_helmet_anim.png"))
+        rel = lambda p: os.path.relpath(p, ROOT).replace(os.sep, "/")       # noqa: E731
+        manifest = {"name": self.name, "display": self.display, "bbmodel": rel(out), "faces": faces}
+        if animation and frames:
+            manifest["anim"] = rel(os.path.join(self.out_dir, f"{self.name}_helmet_anim.png"))
+        import json
+        with open(os.path.join(self.out_dir, f"{self.name}.set.json"), "w", encoding="utf-8") as fh:
+            json.dump(manifest, fh, indent=1)
         print(out, m.stats())
         return faces

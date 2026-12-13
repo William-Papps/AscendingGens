@@ -1,15 +1,24 @@
-"""Exports every worn 3D armour set into the resource pack (the automated Blockbench -> pack step).
+"""Exports worn 3D armour sets into the resource pack (the automated Blockbench -> pack step).
 
-    py tools/objcubed/build_equipment.py            # then: py resourcepack/zip-pack.py
+    py tools/objcubed/build_equipment.py [--no-export] [--config] [set-or-prefix ...]
+    py resourcepack/zip-pack.py
 
-For each set below: runs the real obj^3 exporter in Blockbench (bbexport.mjs), then moves the result into our
-namespace: resourcepack/pack/assets/ascending/equipment/<name>_<piece>.json and its layer textures under
-assets/ascending/textures/entity/equipment/<layer>/. obj^3's held-item outputs (an override of the vanilla leather
-chestplate item, its atlas entry) are not copied: armour needs only the equipment assets. Finally the 1.21.11 shader
-port is installed as the pack overlay objcubed_75 (format 75 only; other versions keep vanilla shaders).
+Sets are discovered from the `<name>.set.json` manifests the build scripts write next to their .bbmodel files
+(setkit.SetBuilder.finish). With names or prefixes (e.g. `wanderer_`), only those sets are exported and installed;
+other installed sets stay untouched.
+
+Per set: the real obj^3 exporter runs in Blockbench (bbexport.mjs) for the chestplate, leggings and boots, each from
+its per-piece sub-model (build/objcubed-pieces), and the result moves into our namespace
+(assets/ascending/equipment/<name>_<piece>.json and its layer textures). The helmet becomes a vanilla item model worn
+on the head (item_model.py; animated when the manifest names a frame strip) and the other pieces get 3D inventory
+icons from the same geometry. The 1.21.11 shader port is installed as the pack overlay objcubed_75.
+
+--config: point those sets' armor.yml entries (matched by the manifest's display name) at the 3D model
+(`model: "ascending:<name>", renderer: obj3`). Nothing else in an entry changes: material, colour and every value stay.
 """
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -17,40 +26,48 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACK = ROOT / "resourcepack" / "pack"
 STAGE = ROOT / "build" / "objcubed-export"
+PIECES_DIR = ROOT / "build" / "objcubed-pieces"
 OVERLAY = "objcubed_75"
-
-# One export per piece (from the per-piece sub-models the build scripts write to build/objcubed-pieces): each armour
-# layer texture then carries only that piece's geometry instead of the whole set's. The helmet is not an obj^3 piece:
-# it becomes a vanilla item model worn on the head (item_model.py), which renders far cheaper.
+ARMOR_YML = ROOT / "src" / "main" / "resources" / "armor.yml"
 PIECES = ["chestplate", "leggings", "boots"]
-SET_NAMES = ["divine_ascendant_1", "jade_talisman_1"]
-SET_MODELS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1.bbmodel",
-              "jade_talisman_1": "art/jade-talisman/model/jade_talisman_1.bbmodel"}
-# optional animated helmet texture strips (written by the set's build script), played with a .mcmeta
-HELMET_ANIMATIONS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1_helmet_anim.png",
-                     "jade_talisman_1": "art/jade-talisman/model/jade_talisman_1_helmet_anim.png"}
-SETS = [{"bbmodel": f"build/objcubed-pieces/{n}_{p}.bbmodel", "name": n, "pieces": [p]} for n in SET_NAMES for p in PIECES]
+ICONS = (("chestplate", ["body", "right_arm", "left_arm"], (0, 18, 0)),
+         ("leggings", ["waist", "right_leg", "left_leg"], (0, 10, 0)),
+         ("boots", ["right_foot", "left_foot"], (0, 3, 0)))
 
 
-def export():
+def manifests(selectors):
+    out = []
+    for f in sorted((ROOT / "art").rglob("*.set.json")):
+        m = json.loads(f.read_text(encoding="utf-8"))
+        if not selectors or any(m["name"] == s or m["name"].startswith(s) for s in selectors):
+            out.append(m)
+    return out
+
+
+def export(sets):
     if STAGE.exists():
         shutil.rmtree(STAGE)
-    job = {"packDir": str(STAGE), "models": SETS}
     STAGE.mkdir(parents=True)
-    (STAGE / "job.json").write_text(json.dumps(job), encoding="utf-8")
-    subprocess.run(["node", str(ROOT / "tools" / "objcubed" / "bbexport.mjs"), str(STAGE / "job.json")], check=True)
+    models = [{"bbmodel": str(PIECES_DIR / f"{s['name']}_{p}.bbmodel"), "name": s["name"], "pieces": [p]}
+              for s in sets for p in PIECES]
+    (STAGE / "job.json").write_text(json.dumps({"packDir": str(STAGE), "models": models}), encoding="utf-8")
+    subprocess.run(["node", str(ROOT / "tools" / "objcubed" / "bbexport.mjs"), str(STAGE / "job.json")], check=True,
+                   stdout=subprocess.DEVNULL)
 
 
-def install():
+def install(sets):
     eq_src = STAGE / "assets" / "minecraft" / "equipment"
     tex_src = STAGE / "assets" / "minecraft" / "textures" / "entity" / "equipment"
     eq_dst = PACK / "assets" / "ascending" / "equipment"
     tex_dst = PACK / "assets" / "ascending" / "textures" / "entity" / "equipment"
     eq_dst.mkdir(parents=True, exist_ok=True)
-    count = 0
-    for s in SETS:
-        for piece in s["pieces"]:
+    report = {}
+    for s in sets:
+        layers = 0
+        for piece in PIECES:
             asset = f'{s["name"]}_{piece}'
+            for old in tex_dst.glob(f"*/{asset}_*.png"):      # stale layers from an earlier, larger export
+                old.unlink()
             data = json.loads((eq_src / f"{asset}.json").read_text(encoding="utf-8"))
             for layer, entries in data["layers"].items():
                 (tex_dst / layer).mkdir(parents=True, exist_ok=True)
@@ -58,9 +75,24 @@ def install():
                     tex = e["texture"].split(":", 1)[1]
                     shutil.copyfile(tex_src / layer / f"{tex}.png", tex_dst / layer / f"{tex}.png")
                     e["texture"] = f"ascending:{tex}"
-                    count += 1
+                    layers += 1
             (eq_dst / f"{asset}.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"installed {len(SET_NAMES)} set(s), {count} armour layers")
+        report[s["name"]] = layers
+    return report
+
+
+def install_items(sets):
+    sys.path.insert(0, str(ROOT / "tools" / "objcubed"))
+    from item_model import export_item_model
+    for s in sets:
+        name, bb = s["name"], ROOT / s["bbmodel"]
+        stale = PACK / "assets" / "ascending" / "equipment" / f"{name}_helmet.json"
+        if stale.exists():
+            stale.unlink()
+        anim = s.get("anim")
+        export_item_model(bb, "head", PACK, "ascending", f"{name}/helmet", animation=str(ROOT / anim) if anim else None)
+        for piece, groups, centre in ICONS:
+            export_item_model(bb, groups, PACK, "ascending", f"{name}/{piece}", centre=centre)
 
 
 def install_shaders():
@@ -75,30 +107,40 @@ def install_shaders():
     if not any(e.get("directory") == OVERLAY for e in entries):
         entries.append({"formats": [75, 75], "min_format": 75, "max_format": 75, "directory": OVERLAY})
         meta_path.write_text(json.dumps(meta, separators=(",", ":")), encoding="utf-8")
-    print(f"shader port installed as overlay {OVERLAY}")
 
 
-def install_helmets():
-    sys.path.insert(0, str(ROOT / "tools" / "objcubed"))
-    from item_model import export_item_model
-    for name in SET_NAMES:
-        stale = PACK / "assets" / "ascending" / "equipment" / f"{name}_helmet.json"
-        if stale.exists():
-            stale.unlink()
-        anim = HELMET_ANIMATIONS.get(name)
-        info = export_item_model(ROOT / SET_MODELS[name], "head", PACK, "ascending", f"{name}/helmet",
-                                 animation=str(ROOT / anim) if anim else None)
-        print(f"{name} helmet item model: {info['elements']} elements, {info['faces']} faces")
-        # inventory icons for the obj3 pieces: the same geometry as small 3D item models (GUI only)
-        for piece, groups, centre in (("chestplate", ["body", "right_arm", "left_arm"], (0, 18, 0)),
-                                      ("leggings", ["waist", "right_leg", "left_leg"], (0, 10, 0)),
-                                      ("boots", ["right_foot", "left_foot"], (0, 3, 0))):
-            export_item_model(ROOT / SET_MODELS[name], groups, PACK, "ascending", f"{name}/{piece}", centre=centre)
+def configure(sets):
+    """Points armor.yml entries at the 3D models; bumps the file version once. Changes only model and renderer."""
+    text = ARMOR_YML.read_text(encoding="utf-8")
+    changed = 0
+    for s in sets:
+        display = s.get("display")
+        if not display:
+            continue
+        pat = re.compile(r'^(  - \{name: "' + re.escape(display) + r'",.*?)model: [^,}]+(, renderer: obj3)?(.*)$', re.M)
+        new, n = pat.subn(lambda m: f'{m.group(1)}model: "ascending:{s["name"]}", renderer: obj3{m.group(3)}', text)
+        if n == 1 and new != text:
+            text, changed = new, changed + 1
+        elif n != 1:
+            print(f"  armor.yml: no single entry named {display!r}")
+    if changed:
+        m = re.search(r"^version: (\d+)", text, re.M)
+        text = text[:m.start()] + f"version: {int(m.group(1)) + 1}" + text[m.end():]
+        ARMOR_YML.write_text(text, encoding="utf-8")
+    print(f"armor.yml: {changed} set(s) pointed at their 3D models")
 
 
 if __name__ == "__main__":
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sets = manifests(args)
+    if not sets:
+        sys.exit("no matching sets (build scripts write <name>.set.json manifests)")
     if "--no-export" not in sys.argv:
-        export()
-    install()
-    install_helmets()
+        export(sets)
+        report = install(sets)
+        print("obj3 layers:", ", ".join(f"{k} {v}" for k, v in report.items()))
+    install_items(sets)
     install_shaders()
+    if "--config" in sys.argv:
+        configure(sets)
+    print(f"installed {len(sets)} set(s)")

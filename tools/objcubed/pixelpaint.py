@@ -159,6 +159,36 @@ class Atlas:
                     else:
                         c = m.shade if (i + 2 * (row % 2)) % 4 == 3 else m.base
                     self._px(x + i, y + j, c)
+        elif detail == "weave" and h >= 3 and w >= 3:
+            # woven straw/bamboo/cane: a two-texel checker of light and shade under the rim
+            for j in range(1, h - 1):
+                for i in range(w):
+                    if ((i // 2) + (j // 2)) % 2 == 0:
+                        self._px(x + i, y + j, m.light if j % 2 else m.base)
+                    else:
+                        self._px(x + i, y + j, m.shade if j % 2 else m.base)
+        elif detail == "thatch" and h >= 3:
+            # layered straw: vertical strands (alternating tones) with ragged dark tips along the bottom
+            for i in range(w):
+                tone = (m.light, m.base, m.base, m.shade)[(i * 3 + i // 2) % 4]
+                for j in range(1, h):
+                    self._px(x + i, y + j, tone)
+                for j in range(h - 1 - (i % 3 == 0) - (i % 5 == 2), h):
+                    if i % 2 == 0:
+                        self._px(x + i, y + j, m.deep)
+        elif detail == "fringe" and h >= 3:
+            # straw or cloth fringe: ragged dark gaps along the bottom edge
+            for i in range(w):
+                depth = 1 + (i * 7 % 3 == 0) + (i % 4 == 1)
+                for j in range(h - min(depth, h - 1), h):
+                    if i % 2 == 0:
+                        self._px(x + i, y + j, m.deep)
+        elif detail == "stripes" and m.accent and w >= 3:
+            # bold diagonal stripes (tiger, banded lacquer)
+            for j in range(1, h - 1):
+                for i in range(w):
+                    if (i + j) % 5 in (0, 1) and (i * 3 + j) % 7 != 0:
+                        self._px(x + i, y + j, m.accent)
         elif detail == "talisman" and m.accent:
             # paper charm: a vertical ink stroke with breaks and a square seal near the foot
             ink = m.accent

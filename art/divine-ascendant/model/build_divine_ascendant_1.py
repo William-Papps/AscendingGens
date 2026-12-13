@@ -259,7 +259,7 @@ add(r_leg, (4.15, 4.2, -2.1), (4.7, 7.8, 0.9), ELECTRUM, "knee_fan", rot=(0, 0, 
 # ====================================================================== BOOTS: pointed sabatons and ankle wings
 add(r_foot, (-0.4, 0.8, -2.5), (4.2, 4.8, 2.5), OPAL, "boot", trim=ELECTRUM, mirror_into=l_foot)
 add(r_foot, (-0.6, 4.4, -2.75), (4.4, 5.2, 2.75), ELECTRUM, "boot_cuff", mirror_into=l_foot)
-add(r_foot, (-0.45, 0.0, -3.3), (4.25, 0.8, 2.6), ELECTRUM, "sole", mirror_into=l_foot)
+add(r_foot, (-0.45, -0.3, -3.3), (4.25, 0.8, 2.6), ELECTRUM, "sole", mirror_into=l_foot)
 add(r_foot, (-0.25, 0.4, -3.75), (4.05, 2.1, -2.4), OPAL, "sabaton", rot=(-8, 0, 0), origin=(1.9, 0.4, -2.4),
     trim=ELECTRUM, mirror_into=l_foot)
 add(r_foot, (0.9, 0.4, -4.5), (2.9, 1.7, -3.45), ELECTRUM, "toe_cap", rot=(0, 45, 0), origin=(1.9, 1.05, -3.95),
