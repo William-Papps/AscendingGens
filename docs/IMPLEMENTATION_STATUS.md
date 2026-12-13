@@ -141,7 +141,7 @@ visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. 
 1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (paid multipliers, `/sell`, season targets,
    constellation/artefact thresholds, season carry-over), then act on them.
 2. Spread a large Domain's generator processing over several ticks (one ~35 ms tick per cycle at ~1,000 stacks).
-3. Technique animations for the six interaction enchants and the hoe/rod ultimates (asset IDs, data-driven sequences).
+3. Visual redesign of the 26 generated template animations (specification section 14).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
 3. Rename the remaining ocean-themed player text (ranks Tide…Leviathan, zones, Atlantis armour) together with the
    visual session's new names.

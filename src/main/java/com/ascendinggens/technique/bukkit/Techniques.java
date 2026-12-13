@@ -70,7 +70,7 @@ public final class Techniques implements Listener {
 
     public void load() {
         YamlConfiguration y = new ConfigFile(plugin, "techniques.yml").loadVersioned();
-        sequences.load(new ConfigFile(plugin, "fx-sequences.yml").load());
+        sequences.load(new ConfigFile(plugin, "fx-sequences.yml").loadVersioned());
         sequenceOf.clear();
         enabled = y.getBoolean("enabled", true);
         afkPads = y.getBoolean("afk-pads", false);
@@ -193,19 +193,24 @@ public final class Techniques implements Listener {
 
     /** /techniques: every technique with its mastery and evolution stage. Elements: info, techniques[], back, close. */
     public final class MasteryMenu extends com.ascendinggens.ui.AscendMenu {
-        MasteryMenu(Player viewer) { super(Techniques.this.plugin, viewer, "techniques", 5, "Technique Mastery"); }
+        private int page;
+
+        MasteryMenu(Player viewer) { super(Techniques.this.plugin, viewer, "techniques", 6, "Technique Mastery"); }
 
         @Override
         protected void draw() {
-            fillBackground(45);
+            fillBackground(54);
             var data = plugin.data().get(viewer.getUniqueId());
             set(slot("info", 4), com.ascendinggens.ui.UiItems.of("ui.techniques.info", "<white><bold>Technique Mastery", java.util.List.of(
                     "<gray>Every activation of a technique counts.",
                     "<gray>Techniques evolve at " + masteryStages.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(", ")) + " activations:",
                     "<gray>their animations grow stronger and change.", "<dark_gray>Learn techniques in /enchants.")));
-            java.util.List<Integer> slots = slots("techniques", java.util.List.of(10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34));
+            java.util.List<Integer> slots = slots("techniques", java.util.stream.IntStream.range(9, 45).boxed().toList());
+            java.util.List<Technique> all = new java.util.ArrayList<>(byId.values());
+            int pages = Math.max(1, (all.size() + slots.size() - 1) / slots.size());
+            page = Math.max(0, Math.min(page, pages - 1));
             int i = 0;
-            for (Technique t : byId.values()) {
+            for (Technique t : all.subList(page * slots.size(), Math.min(all.size(), (page + 1) * slots.size()))) {
                 if (i >= slots.size()) break;
                 long n = mastery(viewer.getUniqueId(), t.id());
                 int st = stage(n);
@@ -219,8 +224,12 @@ public final class Techniques implements Listener {
                 if (!learned) lore.add("<dark_gray>Not learned (enchant " + t.enchant() + ")");
                 set(slots.get(i++), com.ascendinggens.ui.UiItems.of(t.iconAsset(), (learned ? "<gold>" : "<gray>") + "<bold>" + t.name(), lore, st >= 3));
             }
-            set(slot("back", 36), com.ascendinggens.ui.UiItems.of("ui.common.back", "<gray>Back", java.util.List.of()), e -> { click(); com.ascendinggens.ui.Hub.open(plugin, viewer); });
-            set(slot("close", 40), com.ascendinggens.ui.UiItems.of("ui.common.close", "<red>Close", java.util.List.of()), e -> viewer.closeInventory());
+            if (page > 0) set(slot("previous", 45), com.ascendinggens.ui.UiItems.of("ui.common.previous", "<gray>Previous page <dark_gray>(" + page + "/" + pages + ")", java.util.List.of()),
+                    e -> { click(); page--; redraw(); });
+            if (page < pages - 1) set(slot("next", 53), com.ascendinggens.ui.UiItems.of("ui.common.next", "<gray>Next page <dark_gray>(" + (page + 2) + "/" + pages + ")", java.util.List.of()),
+                    e -> { click(); page++; redraw(); });
+            set(slot("back", 48), com.ascendinggens.ui.UiItems.of("ui.common.back", "<gray>Back", java.util.List.of()), e -> { click(); com.ascendinggens.ui.Hub.open(plugin, viewer); });
+            set(slot("close", 49), com.ascendinggens.ui.UiItems.of("ui.common.close", "<red>Close", java.util.List.of()), e -> viewer.closeInventory());
         }
     }
 

@@ -16,7 +16,7 @@ Where things are:
 |---|---|---|
 | Economy | **Re-tuned and evaluated.** The P10K jump and the "every enchant maxed on unlock" problem are fixed. The curve was re-fitted with casual players in the objective, and first prestiges are cheaper. | §2, `ECONOMY_SIMULATION.md` §5, `ECONOMY_CHANGELOG.md` |
 | Systems design | Every system reviewed against the ten questions; the fixes made are marked per system, and the open concerns are listed. | `DESIGN_REVIEW.md` |
-| Technique catalogue | 23 → **31 distinct mechanics**. Area and directional harvesting are now real, and there are six new interaction mechanics (generators, mutations, companions, runes, patience, rarity). | `DESIGN_REVIEW.md` |
+| Technique catalogue | 23 → **31 distinct mechanics**. Area and directional harvesting are now real, and there are six new interaction mechanics (generators, mutations, companions, runes, patience, rarity). **Every enchant that procs (43) now has a technique** with mastery, a showroom preview and replaceable asset IDs. | `DESIGN_REVIEW.md` |
 | Runes | Odds verified statistically (2M rolls × 4 luck levels). The menu shows the real chance at your luck. Bulk rolls are fast. | `RuneMathTest`, `DESIGN_REVIEW.md` |
 | Playable dev world | Mine, farm, fishing pond, AFK pads, Domains and warps, built reproducibly with one command. | `dev/README.md` |
 | End-to-end tests | **28-step gameplay loop: 28/28 pass** through the real paths, plus verify after a relog and after a restart, and a hard-kill crash test. | §3 |
@@ -289,7 +289,8 @@ Feature discovery:
    call: lower the thresholds or accept them as endgame.
 6. **Bloodlines** have one slot all season; a second slot at Divinity could be worth it.
 7. **A 4-day break** leaves a player at 40% of a regular player. Consider rested time or catch-up.
-8. **The new interaction enchants and the hoe and rod ultimates have no technique animation** (asset IDs to add).
+8. **Generated technique animations:** the 26 techniques added this pass use template sequences and placeholder
+   models. They're functional previews for the visual redesign.
 9. **Colours are literal hex values throughout the code;** `Brand` holds the palette but nothing uses it. A recolour
    must search for hex values.
 10. Not automated: auction-house trades, Domain teams, witness blessings.

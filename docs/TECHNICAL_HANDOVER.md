@@ -110,10 +110,8 @@ wide × (114 + 18 × rows) tall), and the slot maps are listed per system in the
 | `profile` | `apply <new\|early\|mid\|late\|end\|complete\|reset>`: become a new / early / mid / late / endgame player, or one with **every collectible owned and maxed** (`complete`), in one command |
 | `fx` | `formation` |
 
-The six interaction enchants added in the QA pass (Verdant Pulse, Spirit Catalyst, Spirit Bond, Rune Attunement,
-Still Water, Siren's Charm) and the hoe/rod ultimates have **no technique animation yet**: candidates for new
-`technique.<id>.*` assets (register them in `techniques.yml` with a `sequence`, then add the IDs to `assets.yml` and the
-specification).
+Every enchant that procs has a technique: 43 in total, 26 of them generated in the QA pass from per-mechanic
+templates (specification section 14). The always-on enchants never proc and have none.
 
 Techniques: `qi_gathering`, `thunder_palm`, `wind_slash`, `golden_lotus`, `dragons_descent` (code) and
 `phantom_step`, `spirit_touch`, `moon_tide`, `spirit_wolves`, `heavenly_storm`, `eternal_blossom`, `jade_fortune`,

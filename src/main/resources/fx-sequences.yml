@@ -21,6 +21,9 @@
 # Particles: Bukkit Particle names (DUST, END_ROD, ELECTRIC_SPARK, CLOUD, CHERRY_LEAVES, SOUL_FIRE_FLAME, ENCHANT ...).
 # Preview: /showroom technique play <technique id>
 
+# Don't change this: it lets the plugin update this file when a new version needs to.
+version: 2
+
 sequences:
   phantom_step:
     stages: {anticipation: 0, manifestation: 6, impact: 1, aftermath: 6}
@@ -148,3 +151,259 @@ sequences:
       - {stage: manifestation, from: 0, to: 9, every: 1, type: burst, particle: DUST, color: "#3FCB8E", size: 0.9, points: [4, 2, 1], spread: 0.3, offset: [0, 1.2, 0]}
       - {stage: impact, at: 0, type: sound, sound: block.amethyst_block.chime, volume: 0.9, pitch: 1.5}
       - {stage: aftermath, at: 0, type: move, group: jade, offset: [0, 2.2, 0], scale: 0.01, ticks: 6}
+
+  # ---- QA pass (2026-12-13): every enchant that procs has a technique; generated from per-mechanic templates,
+  # meant to be redesigned by the visual workflow (assets technique.<id>.core / .icon)
+  wisdom_sprout:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.wisdom_sprout.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.experience_orb.pickup, volume: 0.7, pitch: 1.4}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FF5C8A", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  pickaxe_common_keys:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.pickaxe_common_keys.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: block.chest.locked, volume: 0.7, pitch: 1.6}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD54F", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  credit_finder:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.credit_finder.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.experience_orb.pickup, volume: 0.7, pitch: 1.4}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD54F", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  overcharge:
+    stages: {anticipation: 4, manifestation: 12, impact: 2, aftermath: 10}
+    cues:
+      - {stage: anticipation, from: 0, to: 3, every: 1, type: ring, particle: DUST, color: "#FFEA00", size: 1.0, radius: 2.2, grow: -0.4, points: [16, 8, 4], offset: [0, 0.2, 0]}
+      - {stage: manifestation, from: 0, to: 11, every: 2, type: spiral, particle: END_ROD, radius: 1.4, rise: 0.12, spin: 0.5, points: [3, 2, 1], length: 12}
+      - {stage: impact, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.8, pitch: 1.4}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#FFEA00", size: 1.2, radius: 1.6, points: [36, 18, 9]}
+      - {stage: aftermath, from: 0, to: 9, every: 3, type: burst, particle: DUST, color: "#FFEA00", size: 0.8, points: [6, 3, 0], spread: 1.0, offset: [0, 1.0, 0]}
+
+  chain_reaction:
+    stages: {anticipation: 1, manifestation: 12, impact: 2, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [0, 0.4, 0]}
+      - {stage: manifestation, at: 0, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.4}
+      - {stage: manifestation, at: 3, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [1.5, 0.4, 1]}
+      - {stage: manifestation, at: 3, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.5}
+      - {stage: manifestation, at: 6, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [-1, 0.4, 2.5]}
+      - {stage: manifestation, at: 6, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.6}
+      - {stage: manifestation, at: 9, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [1, 0.4, 4]}
+      - {stage: manifestation, at: 9, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.7}
+      - {stage: impact, at: 0, type: model, asset: technique.chain_reaction.core, scale: 0.6, billboard: center, offset: [1, 0.6, 4], group: core}
+      - {stage: aftermath, at: 4, type: remove, group: core}
+
+  echo:
+    stages: {anticipation: 2, manifestation: 8, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, at: 0, type: ring, particle: DUST, color: "#80DEEA", size: 1.0, radius: 0.6, grow: 0.25, points: [16, 8, 4], offset: [0, 0.4, 0]}
+      - {stage: manifestation, at: 4, type: ring, particle: DUST, color: "#80DEEA", size: 1.0, radius: 0.6, grow: 0.25, points: [16, 8, 4], offset: [0, 0.4, 0]}
+      - {stage: impact, at: 0, type: sound, sound: block.amethyst_block.resonate, volume: 0.8, pitch: 1.2}
+      - {stage: impact, at: 0, type: model, asset: technique.echo.core, scale: 0.5, billboard: center, offset: [0, 0.8, 0], group: core}
+
+  treasure_hunter:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.treasure_hunter.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: block.chest.open, volume: 0.7, pitch: 1.2}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD54F", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  token_seedling:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.token_seedling.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.experience_orb.pickup, volume: 0.7, pitch: 1.4}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#4FC3F7", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  sweep:
+    stages: {anticipation: 2, manifestation: 6, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, at: 0, type: line, particle: SWEEP_ATTACK, offset: [0, 0.4, 0], to-offset: [0, 0.4, 8], step: 1.0}
+      - {stage: manifestation, from: 0, to: 5, every: 1, type: line, particle: DUST, color: "#C5E1A5", size: 1.1, offset: [-0.6, 0.3, 0], to-offset: [0.6, 0.3, 8], step: 0.8}
+      - {stage: impact, at: 0, type: sound, sound: entity.player.attack.sweep, volume: 0.9, pitch: 1.0}
+      - {stage: impact, at: 0, type: model, asset: technique.sweep.core, scale: 1.2, billboard: fixed, offset: [0, 0.6, 4], group: core}
+
+  hoe_common_keys:
+    stages: {anticipation: 2, manifestation: 12, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, from: 0, to: 11, every: 2, type: spiral, particle: HEART, radius: 1.2, rise: 0.08, spin: 0.6, points: [2, 1, 1], length: 12}
+      - {stage: manifestation, at: 0, type: model, asset: technique.hoe_common_keys.core, scale: 0.01, billboard: center, offset: [0, 1.2, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.6, 0], scale: 0.8, spin: 360, ticks: 10}
+      - {stage: impact, at: 0, type: sound, sound: entity.allay.ambient_with_item, volume: 0.8, pitch: 1.2}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.2, 0], scale: 0.01, ticks: 5}
+
+  fertilizer:
+    stages: {anticipation: 4, manifestation: 12, impact: 2, aftermath: 10}
+    cues:
+      - {stage: anticipation, from: 0, to: 3, every: 1, type: ring, particle: DUST, color: "#FFEA00", size: 1.0, radius: 2.2, grow: -0.4, points: [16, 8, 4], offset: [0, 0.2, 0]}
+      - {stage: manifestation, from: 0, to: 11, every: 2, type: spiral, particle: END_ROD, radius: 1.4, rise: 0.12, spin: 0.5, points: [3, 2, 1], length: 12}
+      - {stage: impact, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.8, pitch: 1.4}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#FFEA00", size: 1.2, radius: 1.6, points: [36, 18, 9]}
+      - {stage: aftermath, from: 0, to: 9, every: 3, type: burst, particle: DUST, color: "#FFEA00", size: 0.8, points: [6, 3, 0], spread: 1.0, offset: [0, 1.0, 0]}
+
+  credit_seed:
+    stages: {anticipation: 3, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, from: 0, to: 9, every: 3, type: ring, particle: DUST, color: "#9CCC65", size: 1.2, radius: 0.5, grow: 0.35, points: [20, 10, 5], offset: [0, 0.1, 0]}
+      - {stage: impact, at: 0, type: sound, sound: block.beacon.activate, volume: 0.6, pitch: 1.6}
+      - {stage: impact, at: 0, type: block, asset: technique.credit_seed.core, width: 0.6, height: 0.6, offset: [0, 0.3, 0], group: core}
+      - {stage: aftermath, at: 4, type: remove, group: core}
+      - {stage: aftermath, from: 0, to: 7, every: 2, type: burst, particle: HAPPY_VILLAGER, points: [6, 3, 1], spread: 1.2, offset: [0, 0.4, 0]}
+
+  harvest_moon:
+    stages: {anticipation: 16, manifestation: 20, impact: 3, aftermath: 16}
+    cues:
+      - {stage: anticipation, from: 0, to: 15, every: 1, type: spiral, particle: DUST, color: "#B388FF", size: 1.3, radius: 3.0, rise: 0.05, spin: 0.4, points: [4, 2, 1], length: 16}
+      - {stage: anticipation, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.9, pitch: 0.6}
+      - {stage: manifestation, at: 0, type: model, asset: technique.harvest_moon.core, scale: 0.01, billboard: center, offset: [0, 1.5, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 3.0, 0], scale: 2.2, spin: 360, ticks: 18}
+      - {stage: manifestation, from: 0, to: 19, every: 2, type: line, particle: END_ROD, offset: [0, 0, 0], to-offset: [0, 6, 0], step: 0.5}
+      - {stage: impact, at: 0, type: sound, sound: entity.ender_dragon.growl, volume: 1.0, pitch: 1.4}
+      - {stage: impact, at: 0, type: flash, color: "#B388FF"}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#B388FF", size: 1.5, radius: 3.0, points: [60, 30, 12]}
+      - {stage: aftermath, at: 6, type: move, group: core, offset: [0, 1.5, 0], scale: 0.01, ticks: 10}
+
+  golden_harvest:
+    stages: {anticipation: 6, manifestation: 10, impact: 2, aftermath: 12}
+    cues:
+      - {stage: anticipation, from: 0, to: 5, every: 1, type: burst, particle: WAX_ON, points: [6, 3, 1], spread: 0.8, offset: [0, 0.5, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.golden_harvest.core, scale: 0.01, billboard: fixed, offset: [0, 0.6, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.8, 0], scale: 1.2, spin: 360, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.player.levelup, volume: 1.0, pitch: 1.0}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD740", size: 1.4, points: [40, 20, 8], spread: 1.4, offset: [0, 1.8, 0]}
+      - {stage: aftermath, at: 6, type: move, group: core, offset: [0, 1.0, 0], scale: 0.01, ticks: 6}
+
+  seed_pouch:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.seed_pouch.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: block.chest.open, volume: 0.7, pitch: 1.2}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD54F", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  combine_harvester:
+    stages: {anticipation: 2, manifestation: 6, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, at: 0, type: line, particle: SWEEP_ATTACK, offset: [0, 0.4, 0], to-offset: [0, 0.4, 8], step: 1.0}
+      - {stage: manifestation, from: 0, to: 5, every: 1, type: line, particle: DUST, color: "#C5E1A5", size: 1.1, offset: [-0.6, 0.3, 0], to-offset: [0.6, 0.3, 8], step: 0.8}
+      - {stage: impact, at: 0, type: sound, sound: entity.player.attack.sweep, volume: 0.9, pitch: 1.0}
+      - {stage: impact, at: 0, type: model, asset: technique.combine_harvester.core, scale: 1.2, billboard: fixed, offset: [0, 0.6, 4], group: core}
+
+  demeters_gift:
+    stages: {anticipation: 16, manifestation: 20, impact: 3, aftermath: 16}
+    cues:
+      - {stage: anticipation, from: 0, to: 15, every: 1, type: spiral, particle: DUST, color: "#B388FF", size: 1.3, radius: 3.0, rise: 0.05, spin: 0.4, points: [4, 2, 1], length: 16}
+      - {stage: anticipation, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.9, pitch: 0.6}
+      - {stage: manifestation, at: 0, type: model, asset: technique.demeters_gift.core, scale: 0.01, billboard: center, offset: [0, 1.5, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 3.0, 0], scale: 2.2, spin: 360, ticks: 18}
+      - {stage: manifestation, from: 0, to: 19, every: 2, type: line, particle: END_ROD, offset: [0, 0, 0], to-offset: [0, 6, 0], step: 0.5}
+      - {stage: impact, at: 0, type: sound, sound: entity.ender_dragon.growl, volume: 1.0, pitch: 1.4}
+      - {stage: impact, at: 0, type: flash, color: "#B388FF"}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#B388FF", size: 1.5, radius: 3.0, points: [60, 30, 12]}
+      - {stage: aftermath, at: 6, type: move, group: core, offset: [0, 1.5, 0], scale: 0.01, ticks: 10}
+
+  ruby_greed:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.ruby_greed.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.experience_orb.pickup, volume: 0.7, pitch: 1.4}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#C77DFF", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  double_hook:
+    stages: {anticipation: 1, manifestation: 8, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, from: 0, to: 6, every: 2, type: burst, particle: SPLASH, points: [12, 6, 3], spread: 0.6, offset: [0, 0.3, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.double_hook.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.3, 0], scale: 0.7, spin: 270, ticks: 7}
+      - {stage: impact, at: 0, type: sound, sound: entity.fish.swim, volume: 0.8, pitch: 1.2}
+      - {stage: aftermath, at: 2, type: move, group: core, offset: [0, 0.2, 0], scale: 0.01, ticks: 4}
+
+  credit_pearl:
+    stages: {anticipation: 4, manifestation: 14, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, from: 0, to: 13, every: 1, type: spiral, particle: DUST, color: "#9B7BFF", size: 1.0, radius: 1.5, rise: 0.1, spin: 0.5, points: [3, 2, 1], length: 14}
+      - {stage: manifestation, at: 0, type: model, asset: technique.credit_pearl.core, scale: 0.6, billboard: center, offset: [0, 1.0, 0], group: core}
+      - {stage: impact, at: 0, type: sound, sound: block.brewing_stand.brew, volume: 0.8, pitch: 1.0}
+      - {stage: impact, at: 0, type: burst, particle: WITCH, points: [20, 10, 4], spread: 0.8, offset: [0, 1.2, 0]}
+      - {stage: aftermath, at: 3, type: remove, group: core}
+
+  feeding_frenzy:
+    stages: {anticipation: 4, manifestation: 12, impact: 2, aftermath: 10}
+    cues:
+      - {stage: anticipation, from: 0, to: 3, every: 1, type: ring, particle: DUST, color: "#FFEA00", size: 1.0, radius: 2.2, grow: -0.4, points: [16, 8, 4], offset: [0, 0.2, 0]}
+      - {stage: manifestation, from: 0, to: 11, every: 2, type: spiral, particle: END_ROD, radius: 1.4, rise: 0.12, spin: 0.5, points: [3, 2, 1], length: 12}
+      - {stage: impact, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.8, pitch: 1.4}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#FFEA00", size: 1.2, radius: 1.6, points: [36, 18, 9]}
+      - {stage: aftermath, from: 0, to: 9, every: 3, type: burst, particle: DUST, color: "#FFEA00", size: 0.8, points: [6, 3, 0], spread: 1.0, offset: [0, 1.0, 0]}
+
+  net_cast:
+    stages: {anticipation: 1, manifestation: 12, impact: 2, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [0, 0.4, 0]}
+      - {stage: manifestation, at: 0, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.4}
+      - {stage: manifestation, at: 3, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [1.5, 0.4, 1]}
+      - {stage: manifestation, at: 3, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.5}
+      - {stage: manifestation, at: 6, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [-1, 0.4, 2.5]}
+      - {stage: manifestation, at: 6, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.6}
+      - {stage: manifestation, at: 9, type: burst, particle: EXPLOSION, points: [1, 1, 1], spread: 0.1, offset: [1, 0.4, 4]}
+      - {stage: manifestation, at: 9, type: sound, sound: entity.generic.explode, volume: 0.4, pitch: 1.7}
+      - {stage: impact, at: 0, type: model, asset: technique.net_cast.core, scale: 0.6, billboard: center, offset: [1, 0.6, 4], group: core}
+      - {stage: aftermath, at: 4, type: remove, group: core}
+
+  sunken_chest:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 8}
+    cues:
+      - {stage: manifestation, at: 0, type: model, asset: technique.sunken_chest.core, scale: 0.01, billboard: center, offset: [0, 0.3, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.4, 0], scale: 0.9, spin: 180, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: block.chest.open, volume: 0.7, pitch: 1.2}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD54F", size: 1.0, points: [14, 8, 4], spread: 0.5, offset: [0, 1.4, 0]}
+      - {stage: aftermath, at: 3, type: move, group: core, offset: [0, 2.0, 0], scale: 0.01, ticks: 5}
+
+  pirates_booty:
+    stages: {anticipation: 6, manifestation: 10, impact: 2, aftermath: 12}
+    cues:
+      - {stage: anticipation, from: 0, to: 5, every: 1, type: burst, particle: WAX_ON, points: [6, 3, 1], spread: 0.8, offset: [0, 0.5, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.pirates_booty.core, scale: 0.01, billboard: fixed, offset: [0, 0.6, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 1.8, 0], scale: 1.2, spin: 360, ticks: 9}
+      - {stage: impact, at: 0, type: sound, sound: entity.player.levelup, volume: 1.0, pitch: 1.0}
+      - {stage: impact, at: 0, type: burst, particle: DUST, color: "#FFD740", size: 1.4, points: [40, 20, 8], spread: 1.4, offset: [0, 1.8, 0]}
+      - {stage: aftermath, at: 6, type: move, group: core, offset: [0, 1.0, 0], scale: 0.01, ticks: 6}
+
+  siren_song:
+    stages: {anticipation: 2, manifestation: 10, impact: 1, aftermath: 6}
+    cues:
+      - {stage: manifestation, from: 0, to: 9, every: 1, type: ring, particle: DUST, color: "#80DEEA", size: 1.0, radius: 1.8, spin: 0.3, points: [14, 7, 3], offset: [0, 0.2, 0]}
+      - {stage: manifestation, at: 0, type: model, asset: technique.siren_song.core, scale: 0.7, billboard: center, offset: [0, 0.9, 0], group: core}
+      - {stage: impact, at: 0, type: sound, sound: entity.dolphin.play, volume: 0.8, pitch: 1.2}
+      - {stage: aftermath, at: 2, type: remove, group: core}
+
+  leviathans_call:
+    stages: {anticipation: 16, manifestation: 20, impact: 3, aftermath: 16}
+    cues:
+      - {stage: anticipation, from: 0, to: 15, every: 1, type: spiral, particle: DUST, color: "#B388FF", size: 1.3, radius: 3.0, rise: 0.05, spin: 0.4, points: [4, 2, 1], length: 16}
+      - {stage: anticipation, at: 0, type: sound, sound: block.beacon.power_select, volume: 0.9, pitch: 0.6}
+      - {stage: manifestation, at: 0, type: model, asset: technique.leviathans_call.core, scale: 0.01, billboard: center, offset: [0, 1.5, 0], group: core}
+      - {stage: manifestation, at: 1, type: move, group: core, offset: [0, 3.0, 0], scale: 2.2, spin: 360, ticks: 18}
+      - {stage: manifestation, from: 0, to: 19, every: 2, type: line, particle: END_ROD, offset: [0, 0, 0], to-offset: [0, 6, 0], step: 0.5}
+      - {stage: impact, at: 0, type: sound, sound: entity.ender_dragon.growl, volume: 1.0, pitch: 1.4}
+      - {stage: impact, at: 0, type: flash, color: "#B388FF"}
+      - {stage: impact, at: 0, type: sphere, particle: DUST, color: "#B388FF", size: 1.5, radius: 3.0, points: [60, 30, 12]}
+      - {stage: aftermath, at: 6, type: move, group: core, offset: [0, 1.5, 0], scale: 0.01, ticks: 10}

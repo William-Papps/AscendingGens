@@ -13,9 +13,8 @@ every technique at its last evolution stage plus the breakthrough and a tribulat
 an index of the commands to see each one live. `/showroom profile apply new|early|mid|late|end|complete` sets the test
 player to any stage (`complete`: every collectible owned and maxed).
 
-**Not yet assets:** the six interaction enchants added in the QA pass (Verdant Pulse, Spirit Catalyst, Spirit Bond,
-Rune Attunement, Still Water, Siren's Charm) use their placeholder icon material and have no technique animation.
-When the visual workflow designs them, add `technique.<id>.*` IDs here and in `assets.yml`.
+**Techniques:** all 43 enchants that proc have a technique with icon and core assets (section 14 lists the 26 generated
+in the QA pass). The 9 always-on enchants never proc and have none.
 
 ## 1. Conventions
 
@@ -91,6 +90,8 @@ path and give slot 4 a prominent frame.
 | `ui.common.filler` | Empty slot filler in menus without a background glyph | item icon (usually fully transparent once a background exists) | BLACK_STAINED_GLASS_PANE | placeholder |
 | `ui.common.close` | Close button | item icon | BARRIER | placeholder |
 | `ui.common.back` | Back / previous menu | item icon | ARROW | placeholder |
+| `ui.common.previous` | Previous page of a paged menu | item icon | SPECTRAL_ARROW | placeholder |
+| `ui.common.next` | Next page of a paged menu | item icon | TIPPED_ARROW | placeholder |
 | `ui.common.info` | Help / how this works | item icon | BOOK | placeholder |
 
 ## 4. Animations
@@ -388,7 +389,7 @@ Preview: `/showroom technique play <id> [radius] [stage 0-3]`, `/showroom interf
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
 | `ui.techniques.info` | Technique mastery overview | item icon | ENCHANTED_BOOK | placeholder |
-| `gui.techniques.background` | Technique mastery menu (5 rows) | glyph 176×204 | none | not delivered |
+| `gui.techniques.background` | Technique mastery menu (6 rows, 36 techniques per page, previous 45, back 48, close 49, next 53) | glyph 176×222 | none | not delivered |
 
 ## 13. Collection Log
 
@@ -410,3 +411,67 @@ milestones[7], back, close). Preview: `/showroom interface collection`.
 | `ui.hub.collection` | /ascend hub: collection log | item icon | BOOKSHELF | placeholder |
 | `ui.hub.mastery` | /ascend hub: technique mastery | item icon | EXPERIENCE_BOTTLE | placeholder |
 | `gui.collection.background` | Collection Log menu (5 rows) | glyph 176×204 | none | not delivered |
+
+## 14. Techniques for every enchant that procs (QA pass)
+
+26 more techniques, one per enchant that procs and had no animation, each a data-driven sequence in
+`fx-sequences.yml` generated from a per-mechanic template (rise, aura, chain, echo, line, bond, pulse, ultimate,
+jackpot, splash, spiral, ring). Each has an icon and one core model; the sequences are starting points for the visual
+redesign (timings, colours, particles and sounds are all in the YAML). Preview: `/showroom technique play <id>` or
+`py dev\devenv.py tour`. Always-on enchants (Momentum, Green Thumb, Demolition, Bountiful, Lure, Lucky Catch, Rune
+Attunement, Still Water) never proc, so they have no technique.
+
+| ID | Purpose | Format | Placeholder | Status |
+|---|---|---|---|---|
+| `technique.wisdom_sprout.icon` | Prospector icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
+| `technique.wisdom_sprout.core` | Prospector: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
+| `technique.pickaxe_common_keys.icon` | Key Finder icon (/techniques) | item icon | TRIPWIRE_HOOK | placeholder |
+| `technique.pickaxe_common_keys.core` | Key Finder: rises and spins above the strike (billboard) | item model | TRIPWIRE_HOOK | placeholder |
+| `technique.credit_finder.icon` | Credit Finder icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
+| `technique.credit_finder.core` | Credit Finder: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
+| `technique.overcharge.icon` | Overcharge icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
+| `technique.overcharge.core` | Overcharge: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
+| `technique.chain_reaction.icon` | Chain Reaction icon (/techniques) | item icon | TNT_MINECART | placeholder |
+| `technique.chain_reaction.core` | Chain Reaction: shown at the last blast of the chain | item model | TNT | placeholder |
+| `technique.echo.icon` | Echo icon (/techniques) | item icon | ECHO_SHARD | placeholder |
+| `technique.echo.core` | Echo: echo shard shown with the second ring | item model | ECHO_SHARD | placeholder |
+| `technique.treasure_hunter.icon` | Treasure Hunter icon (/techniques) | item icon | CHEST | placeholder |
+| `technique.treasure_hunter.core` | Treasure Hunter: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
+| `technique.token_seedling.icon` | Token Seedling icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
+| `technique.token_seedling.core` | Token Seedling: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
+| `technique.sweep.icon` | Sweep icon (/techniques) | item icon | STICKY_PISTON | placeholder |
+| `technique.sweep.core` | Sweep: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | placeholder |
+| `technique.hoe_common_keys.icon` | Spirit Bond icon (/techniques) | item icon | LEAD | placeholder |
+| `technique.hoe_common_keys.core` | Spirit Bond: bond charm that rises and spins (billboard) | item model | LEAD | placeholder |
+| `technique.fertilizer.icon` | Fertilizer icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
+| `technique.fertilizer.core` | Fertilizer: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
+| `technique.credit_seed.icon` | Verdant Pulse icon (/techniques) | item icon | MOSS_BLOCK | placeholder |
+| `technique.credit_seed.core` | Verdant Pulse: small block at the strike while the pulse rings spread | item model | MOSS_BLOCK | placeholder |
+| `technique.harvest_moon.icon` | Blood Moon icon (/techniques) | item icon | END_CRYSTAL | placeholder |
+| `technique.harvest_moon.core` | Blood Moon: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
+| `technique.golden_harvest.icon` | Golden Harvest icon (/techniques) | item icon | GOLD_BLOCK | placeholder |
+| `technique.golden_harvest.core` | Golden Harvest: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | placeholder |
+| `technique.seed_pouch.icon` | Seed Pouch icon (/techniques) | item icon | CHEST | placeholder |
+| `technique.seed_pouch.core` | Seed Pouch: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
+| `technique.combine_harvester.icon` | Combine Harvester icon (/techniques) | item icon | STICKY_PISTON | placeholder |
+| `technique.combine_harvester.core` | Combine Harvester: blade along the line you face (fixed, ~1.2 blocks) | item model | WHITE_STAINED_GLASS_PANE | placeholder |
+| `technique.demeters_gift.icon` | Harvest Festival icon (/techniques) | item icon | END_CRYSTAL | placeholder |
+| `technique.demeters_gift.core` | Harvest Festival: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |
+| `technique.ruby_greed.icon` | Pearl Greed icon (/techniques) | item icon | AMETHYST_SHARD | placeholder |
+| `technique.ruby_greed.core` | Pearl Greed: rises and spins above the strike (billboard) | item model | AMETHYST_SHARD | placeholder |
+| `technique.double_hook.icon` | Double Hook icon (/techniques) | item icon | COD_BUCKET | placeholder |
+| `technique.double_hook.core` | Double Hook: fish that leaps out of the water (billboard) | item model | COD | placeholder |
+| `technique.credit_pearl.icon` | Spirit Catalyst icon (/techniques) | item icon | BREWING_STAND | placeholder |
+| `technique.credit_pearl.core` | Spirit Catalyst: catalyst core inside the spiral (billboard) | item model | DRAGON_BREATH | placeholder |
+| `technique.feeding_frenzy.icon` | Feeding Frenzy icon (/techniques) | item icon | GLOWSTONE_DUST | placeholder |
+| `technique.feeding_frenzy.core` | Feeding Frenzy: aura model (not used: particles only) | item model | GLOWSTONE | placeholder |
+| `technique.net_cast.icon` | Net Cast icon (/techniques) | item icon | TNT_MINECART | placeholder |
+| `technique.net_cast.core` | Net Cast: shown at the last blast of the chain | item model | TNT | placeholder |
+| `technique.sunken_chest.icon` | Sunken Chest icon (/techniques) | item icon | CHEST | placeholder |
+| `technique.sunken_chest.core` | Sunken Chest: rises and spins above the strike (billboard) | item model | CHEST | placeholder |
+| `technique.pirates_booty.icon` | Pirate's Booty icon (/techniques) | item icon | GOLD_BLOCK | placeholder |
+| `technique.pirates_booty.core` | Pirate's Booty: jackpot treasure that rises and spins (fixed) | item model | GOLD_BLOCK | placeholder |
+| `technique.siren_song.icon` | Siren's Charm icon (/techniques) | item icon | NAUTILUS_SHELL | placeholder |
+| `technique.siren_song.core` | Siren's Charm: charm shell inside the ring (billboard) | item model | NAUTILUS_SHELL | placeholder |
+| `technique.leviathans_call.icon` | Leviathan's Call icon (/techniques) | item icon | END_CRYSTAL | placeholder |
+| `technique.leviathans_call.core` | Leviathan's Call: ultimate sigil that rises to 3 blocks and grows to x2.2, spinning (billboard) | item model | END_CRYSTAL | placeholder |

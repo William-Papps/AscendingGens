@@ -309,9 +309,12 @@ So none can be echoed, mirrored or compounded. The end-to-end loop exercises all
 errors. The simulator models Pulse, Attunement and Still Water; Catalyst, Bond and Charm don't change prestige
 currencies.
 
+**Techniques for every enchant that procs.** All 43 enchants that proc now have a technique, 26 of them added in this
+pass. Each has mastery stages, a showroom preview and its own `technique.<id>.icon` / `.core` asset IDs, through
+data-driven sequences generated from per-mechanic templates (`fx-sequences.yml`, specification section 14).
+`/techniques` is paged. The 9 always-on enchants never proc, so they have no technique.
+
 **Open:**
-- The hoe and rod ultimates (Blood Moon, Harvest Festival, Leviathan's Call) and the new kinds have no technique
-  animation yet (asset IDs to add).
 - The remaining duplicates are by role: one Key Finder, one Credit finder, and Momentum on the pickaxe and hoe.
 - Proposals from the audit not done yet:
   - Everbloom: duplication; a crop that skips regrowth.
