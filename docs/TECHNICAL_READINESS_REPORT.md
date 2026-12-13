@@ -219,7 +219,6 @@ Remaining:
 - `ascendinggens.showroom` is full economy admin; never grant it on a live server.
 - An admin `reset collection` refunds milestone claims.
 - Relogging resets the Spirit Serpent's strike counter (low).
-- Relogging resets the Spirit Serpent's strike counter (low).
 
 ## 6. Performance (measured)
 
