@@ -111,5 +111,11 @@ at any size with `Sub(t, offset, scale)`. `art/assets/icons.py` builds the 52 ma
 ability box, the generator slot voucher, the crate elixirs and the rings. Sheets: `asset_sheet.py <cat> <cols>
 front_right` shows the menu side (`bbview.mjs` gained `front_right` / `front_left`).
 
+**Menu icons of the AscendingGens systems (2026-12-14).** The 65 `ui.*` registry icons (cultivation stages and path,
+navigation, runes, Dao, mutations, bloodlines, companions, artefacts, constellations, techniques, hub, collection) are
+3D: built from the props (`icons.py ui`), or pointing at the system's own 3D art for hub and collection entries (a
+rune, the Celestial Fox, a mutation, a bloodline banner, the Eye of Heaven, a constellation). `ui.common.filler` keeps
+its glass pane.
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

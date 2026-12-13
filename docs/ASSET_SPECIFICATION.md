@@ -42,16 +42,16 @@ held by the breakthrough animation's seal. They should grow visibly more preciou
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `realm.emblem.mortal` | Emblem of realm 1, Mortal (stone, humble start) | item icon 32–64 px, transparent | WHEAT_SEEDS | placeholder |
-| `realm.emblem.qi_awakening` | Realm 2, Qi Awakening (pale jade) | item icon | EMERALD | placeholder |
-| `realm.emblem.foundation_establishment` | Realm 3, Foundation Establishment (jade) | item icon | POLISHED_DEEPSLATE | placeholder |
-| `realm.emblem.core_formation` | Realm 4, Core Formation (gold) | item icon | GOLD_INGOT | placeholder |
-| `realm.emblem.nascent_soul` | Realm 5, Nascent Soul (pale gold) | item icon | ECHO_SHARD | placeholder |
-| `realm.emblem.spirit_ascension` | Realm 6, Spirit Ascension (lilac) | item icon | PHANTOM_MEMBRANE | placeholder |
-| `realm.emblem.immortal` | Realm 7, Immortal (celestial purple) | item icon | TOTEM_OF_UNDYING | placeholder |
-| `realm.emblem.celestial_sovereign` | Realm 8, Celestial Sovereign (violet and gold) | item icon | NETHER_STAR | placeholder |
-| `realm.emblem.divinity` | Realm 9, Divinity (white-gold, endless ranks) | item icon; may be animated | BEACON | placeholder |
-| `realm.emblem.locked` | A realm not reached yet (shown instead of its emblem) | item icon | GRAY_DYE | placeholder |
+| `realm.emblem.mortal` | Emblem of realm 1, Mortal (stone, humble start) | item icon 32–64 px, transparent | WHEAT_SEEDS | delivered |
+| `realm.emblem.qi_awakening` | Realm 2, Qi Awakening (pale jade) | item icon | EMERALD | delivered |
+| `realm.emblem.foundation_establishment` | Realm 3, Foundation Establishment (jade) | item icon | POLISHED_DEEPSLATE | delivered |
+| `realm.emblem.core_formation` | Realm 4, Core Formation (gold) | item icon | GOLD_INGOT | delivered |
+| `realm.emblem.nascent_soul` | Realm 5, Nascent Soul (pale gold) | item icon | ECHO_SHARD | delivered |
+| `realm.emblem.spirit_ascension` | Realm 6, Spirit Ascension (lilac) | item icon | PHANTOM_MEMBRANE | delivered |
+| `realm.emblem.immortal` | Realm 7, Immortal (celestial purple) | item icon | TOTEM_OF_UNDYING | delivered |
+| `realm.emblem.celestial_sovereign` | Realm 8, Celestial Sovereign (violet and gold) | item icon | NETHER_STAR | delivered |
+| `realm.emblem.divinity` | Realm 9, Divinity (white-gold, endless ranks) | item icon; may be animated | BEACON | delivered |
+| `realm.emblem.locked` | A realm not reached yet (shown instead of its emblem) | item icon | GRAY_DYE | delivered |
 
 ### Interface: Cultivation (`/realm`, also `/cultivation`)
 
@@ -75,12 +75,12 @@ path and give slot 4 a prominent frame.
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `ui.cultivation.stage.reached` | A completed stage of the current realm | item icon | LIME_STAINED_GLASS_PANE | placeholder |
-| `ui.cultivation.stage.current` | The stage the player is in | item icon (may be animated) | YELLOW_STAINED_GLASS_PANE | placeholder |
-| `ui.cultivation.stage.locked` | A stage not reached yet | item icon | GRAY_STAINED_GLASS_PANE | placeholder |
-| `ui.cultivation.progress` | Progress to the next stage | item icon | EXPERIENCE_BOTTLE | placeholder |
-| `ui.cultivation.path.reached` | Lit path marker above a reached realm | item icon | GOLD_NUGGET | placeholder |
-| `ui.cultivation.path.locked` | Unlit path marker | item icon | IRON_NUGGET | placeholder |
+| `ui.cultivation.stage.reached` | A completed stage of the current realm | item icon | LIME_STAINED_GLASS_PANE | delivered |
+| `ui.cultivation.stage.current` | The stage the player is in | item icon (may be animated) | YELLOW_STAINED_GLASS_PANE | delivered |
+| `ui.cultivation.stage.locked` | A stage not reached yet | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `ui.cultivation.progress` | Progress to the next stage | item icon | EXPERIENCE_BOTTLE | delivered |
+| `ui.cultivation.path.reached` | Lit path marker above a reached realm | item icon | GOLD_NUGGET | delivered |
+| `ui.cultivation.path.locked` | Unlit path marker | item icon | IRON_NUGGET | delivered |
 | `gui.cultivation.background` | Background of the Cultivation menu | glyph 176×222, ascent 13, height 222 | none (plain chest + fillers) | not delivered |
 
 ## 3. Shared interface parts
@@ -88,11 +88,11 @@ path and give slot 4 a prominent frame.
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
 | `ui.common.filler` | Empty slot filler in menus without a background glyph | item icon (usually fully transparent once a background exists) | BLACK_STAINED_GLASS_PANE | placeholder |
-| `ui.common.close` | Close button | item icon | BARRIER | placeholder |
-| `ui.common.back` | Back / previous menu | item icon | ARROW | placeholder |
-| `ui.common.previous` | Previous page of a paged menu (also milestone tracks, slot 17; next at 35) | item icon | SPECTRAL_ARROW | placeholder |
-| `ui.common.next` | Next page of a paged menu | item icon | TIPPED_ARROW | placeholder |
-| `ui.common.info` | Help / how this works | item icon | BOOK | placeholder |
+| `ui.common.close` | Close button | item icon | BARRIER | delivered |
+| `ui.common.back` | Back / previous menu | item icon | ARROW | delivered |
+| `ui.common.previous` | Previous page of a paged menu (also milestone tracks, slot 17; next at 35) | item icon | SPECTRAL_ARROW | delivered |
+| `ui.common.next` | Next page of a paged menu | item icon | TIPPED_ARROW | delivered |
+| `ui.common.info` | Help / how this works | item icon | BOOK | delivered |
 
 ## 4. Animations
 
@@ -164,65 +164,65 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `rune.qi.common` | Common Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.qi.uncommon` | Uncommon Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.qi.rare` | Rare Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.qi.epic` | Epic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.qi.legendary` | Legendary Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.qi.mythic` | Mythic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.qi.divine` | Divine Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.qi.primordial` | Primordial Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `rune.earth.common` | Common Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.earth.uncommon` | Uncommon Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.earth.rare` | Rare Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.earth.epic` | Epic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.earth.legendary` | Legendary Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.earth.mythic` | Mythic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.earth.divine` | Divine Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.earth.primordial` | Primordial Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `rune.life.common` | Common Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.life.uncommon` | Uncommon Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.life.rare` | Rare Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.life.epic` | Epic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.life.legendary` | Legendary Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.life.mythic` | Mythic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.life.divine` | Divine Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.life.primordial` | Primordial Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `rune.fortune.common` | Common Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.fortune.uncommon` | Uncommon Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.fortune.rare` | Rare Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.fortune.epic` | Epic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.fortune.legendary` | Legendary Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.fortune.mythic` | Mythic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.fortune.divine` | Divine Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.fortune.primordial` | Primordial Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `rune.spirit.common` | Common Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.spirit.uncommon` | Uncommon Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.spirit.rare` | Rare Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.spirit.epic` | Epic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.spirit.legendary` | Legendary Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.spirit.mythic` | Mythic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.spirit.divine` | Divine Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.spirit.primordial` | Primordial Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `rune.celestial.common` | Common Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | placeholder |
-| `rune.celestial.uncommon` | Uncommon Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | placeholder |
-| `rune.celestial.rare` | Rare Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | placeholder |
-| `rune.celestial.epic` | Epic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | placeholder |
-| `rune.celestial.legendary` | Legendary Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | placeholder |
-| `rune.celestial.mythic` | Mythic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | placeholder |
-| `rune.celestial.divine` | Divine Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | placeholder |
-| `rune.celestial.primordial` | Primordial Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | placeholder |
-| `ui.runes.info` | Runes overview (stored rolls, energy, luck, pity) | item icon | ENCHANTED_BOOK | placeholder |
-| `ui.runes.locked` | A sealed family / runes not unlocked | item icon | BARRIER | placeholder |
-| `ui.runes.undiscovered` | A rune not found yet ("???") | item icon | GRAY_DYE | placeholder |
-| `ui.runes.roll` | Roll once | item icon | AMETHYST_SHARD | placeholder |
-| `ui.runes.roll_all` | Roll every stored roll | item icon | AMETHYST_CLUSTER | placeholder |
-| `ui.runes.auto_on` | Auto roll on | item icon | LIME_CANDLE | placeholder |
-| `ui.runes.auto_off` | Auto roll off | item icon | GRAY_CANDLE | placeholder |
-| `ui.runes.upgrade.luck` | Rune Luck upgrade | item icon | RABBIT_FOOT | placeholder |
-| `ui.runes.upgrade.bulk` | Rune Bulk upgrade | item icon | BUNDLE | placeholder |
-| `ui.runes.upgrade.speed` | Rune Speed upgrade | item icon | SUGAR | placeholder |
-| `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | placeholder |
+| `rune.qi.common` | Common Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.qi.uncommon` | Uncommon Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.qi.rare` | Rare Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.qi.epic` | Epic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.qi.legendary` | Legendary Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.qi.mythic` | Mythic Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.qi.divine` | Divine Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.qi.primordial` | Primordial Qi Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `rune.earth.common` | Common Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.earth.uncommon` | Uncommon Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.earth.rare` | Rare Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.earth.epic` | Epic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.earth.legendary` | Legendary Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.earth.mythic` | Mythic Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.earth.divine` | Divine Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.earth.primordial` | Primordial Earth Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `rune.life.common` | Common Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.life.uncommon` | Uncommon Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.life.rare` | Rare Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.life.epic` | Epic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.life.legendary` | Legendary Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.life.mythic` | Mythic Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.life.divine` | Divine Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.life.primordial` | Primordial Life Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `rune.fortune.common` | Common Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.fortune.uncommon` | Uncommon Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.fortune.rare` | Rare Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.fortune.epic` | Epic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.fortune.legendary` | Legendary Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.fortune.mythic` | Mythic Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.fortune.divine` | Divine Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.fortune.primordial` | Primordial Fortune Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `rune.spirit.common` | Common Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.spirit.uncommon` | Uncommon Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.spirit.rare` | Rare Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.spirit.epic` | Epic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.spirit.legendary` | Legendary Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.spirit.mythic` | Mythic Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.spirit.divine` | Divine Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.spirit.primordial` | Primordial Spirit Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `rune.celestial.common` | Common Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | WHITE_DYE | delivered |
+| `rune.celestial.uncommon` | Uncommon Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIME_DYE | delivered |
+| `rune.celestial.rare` | Rare Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | LIGHT_BLUE_DYE | delivered |
+| `rune.celestial.epic` | Epic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | PURPLE_DYE | delivered |
+| `rune.celestial.legendary` | Legendary Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | YELLOW_DYE | delivered |
+| `rune.celestial.mythic` | Mythic Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | RED_DYE | delivered |
+| `rune.celestial.divine` | Divine Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | GLOWSTONE_DUST | delivered |
+| `rune.celestial.primordial` | Primordial Celestial Rune | item icon; rarity must read at a glance (frame/glow), family by symbol/colour | MAGENTA_DYE | delivered |
+| `ui.runes.info` | Runes overview (stored rolls, energy, luck, pity) | item icon | ENCHANTED_BOOK | delivered |
+| `ui.runes.locked` | A sealed family / runes not unlocked | item icon | BARRIER | delivered |
+| `ui.runes.undiscovered` | A rune not found yet ("???") | item icon | GRAY_DYE | delivered |
+| `ui.runes.roll` | Roll once | item icon | AMETHYST_SHARD | delivered |
+| `ui.runes.roll_all` | Roll every stored roll | item icon | AMETHYST_CLUSTER | delivered |
+| `ui.runes.auto_on` | Auto roll on | item icon | LIME_CANDLE | delivered |
+| `ui.runes.auto_off` | Auto roll off | item icon | GRAY_CANDLE | delivered |
+| `ui.runes.upgrade.luck` | Rune Luck upgrade | item icon | RABBIT_FOOT | delivered |
+| `ui.runes.upgrade.bulk` | Rune Bulk upgrade | item icon | BUNDLE | delivered |
+| `ui.runes.upgrade.speed` | Rune Speed upgrade | item icon | SUGAR | delivered |
+| `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | delivered |
 | `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | not delivered |
 | `gui.rune_family.background` | Rune family collection background (4 rows) | glyph 176×186 | none | not delivered |
 
@@ -233,14 +233,14 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `dao.earth` | Dao of Earth (mining → Tokens) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | COARSE_DIRT | placeholder |
-| `dao.life` | Dao of Life (farming → XP) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | OAK_SAPLING | placeholder |
-| `dao.fortune` | Dao of Fortune (selling → Money) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | GOLD_NUGGET | placeholder |
-| `dao.fate` | Dao of Fate (rune rolls → rune luck) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | ENDER_EYE | placeholder |
-| `dao.creation` | Dao of Creation (generator upgrades → generator drop value) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | CRAFTER | placeholder |
-| `dao.destruction` | Dao of Destruction (enchant procs → proc chance) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | TNT | placeholder |
-| `ui.dao.info` | Dao Mastery overview | item icon | KNOWLEDGE_BOOK | placeholder |
-| `ui.dao.locked` | Dao not unlocked yet | item icon | BARRIER | placeholder |
+| `dao.earth` | Dao of Earth (mining → Tokens) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | COARSE_DIRT | delivered |
+| `dao.life` | Dao of Life (farming → XP) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | OAK_SAPLING | delivered |
+| `dao.fortune` | Dao of Fortune (selling → Money) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | GOLD_NUGGET | delivered |
+| `dao.fate` | Dao of Fate (rune rolls → rune luck) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | ENDER_EYE | delivered |
+| `dao.creation` | Dao of Creation (generator upgrades → generator drop value) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | CRAFTER | delivered |
+| `dao.destruction` | Dao of Destruction (enchant procs → proc chance) | item icon; one symbol per Dao, mastery shown by glint at level 50+ | TNT | delivered |
+| `ui.dao.info` | Dao Mastery overview | item icon | KNOWLEDGE_BOOK | delivered |
+| `ui.dao.locked` | Dao not unlocked yet | item icon | BARRIER | delivered |
 | `gui.dao.background` | Dao Mastery menu background (4 rows) | glyph 176×186 | none | not delivered |
 
 ## 8. Techniques with new mechanics (data-driven animations)
@@ -286,16 +286,16 @@ generators (e.g. an item display overlay or block-model variant keyed by `mutati
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `mutation.golden` | Golden mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | GOLD_BLOCK | placeholder |
-| `mutation.spiritbound` | Spiritbound mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | PRISMARINE | placeholder |
-| `mutation.celestial` | Celestial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | AMETHYST_BLOCK | placeholder |
-| `mutation.corrupted` | Corrupted mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | CRYING_OBSIDIAN | placeholder |
-| `mutation.voidborn` | Voidborn mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | OBSIDIAN | placeholder |
-| `mutation.immortal` | Immortal mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | BEACON | placeholder |
-| `mutation.primordial` | Primordial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | NETHER_STAR | placeholder |
-| `ui.mutations.info` | Mutations overview | item icon | SPAWNER | placeholder |
-| `ui.mutations.locked` | Mutations not unlocked | item icon | BARRIER | placeholder |
-| `ui.mutations.undiscovered` | A mutation not found yet | item icon | GRAY_DYE | placeholder |
+| `mutation.golden` | Golden mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | GOLD_BLOCK | delivered |
+| `mutation.spiritbound` | Spiritbound mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | PRISMARINE | delivered |
+| `mutation.celestial` | Celestial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | AMETHYST_BLOCK | delivered |
+| `mutation.corrupted` | Corrupted mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | CRYING_OBSIDIAN | delivered |
+| `mutation.voidborn` | Voidborn mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | OBSIDIAN | delivered |
+| `mutation.immortal` | Immortal mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | BEACON | delivered |
+| `mutation.primordial` | Primordial mutation: icon in the index; the visual workflow may also give mutated generators their own appearance (see below) | item icon | NETHER_STAR | delivered |
+| `ui.mutations.info` | Mutations overview | item icon | SPAWNER | delivered |
+| `ui.mutations.locked` | Mutations not unlocked | item icon | BARRIER | delivered |
+| `ui.mutations.undiscovered` | A mutation not found yet | item icon | GRAY_DYE | delivered |
 | `gui.mutations.background` | Mutations menu background (4 rows) | glyph 176×186 | none | not delivered |
 
 ## 10. Phase 3: Bloodlines, Spirit Companions, Divine Artefacts, the /ascend hub
@@ -309,12 +309,12 @@ companion evolves. Previews: `/showroom interface <bloodlines|companions|artefac
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `bloodline.azure_dragon` | Azure Dragon bloodline icon | item icon | LIGHT_BLUE_BANNER | placeholder |
-| `bloodline.golden_phoenix` | Golden Phoenix bloodline icon | item icon | YELLOW_BANNER | placeholder |
-| `bloodline.heavenly_tiger` | Heavenly Tiger bloodline icon | item icon | ORANGE_BANNER | placeholder |
-| `bloodline.ancient_tortoise` | Ancient Tortoise bloodline icon | item icon | GREEN_BANNER | placeholder |
-| `bloodline.void_serpent` | Void Serpent bloodline icon | item icon | PURPLE_BANNER | placeholder |
-| `bloodline.celestial_emperor` | Celestial Emperor bloodline icon | item icon | WHITE_BANNER | placeholder |
+| `bloodline.azure_dragon` | Azure Dragon bloodline icon | item icon | LIGHT_BLUE_BANNER | delivered |
+| `bloodline.golden_phoenix` | Golden Phoenix bloodline icon | item icon | YELLOW_BANNER | delivered |
+| `bloodline.heavenly_tiger` | Heavenly Tiger bloodline icon | item icon | ORANGE_BANNER | delivered |
+| `bloodline.ancient_tortoise` | Ancient Tortoise bloodline icon | item icon | GREEN_BANNER | delivered |
+| `bloodline.void_serpent` | Void Serpent bloodline icon | item icon | PURPLE_BANNER | delivered |
+| `bloodline.celestial_emperor` | Celestial Emperor bloodline icon | item icon | WHITE_BANNER | delivered |
 | `companion.spirit_serpent` | Spirit Serpent: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.spirit_serpent.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_SCUTE | delivered |
 | `companion.phoenix` | Phoenix: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.phoenix.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | BLAZE_POWDER | delivered |
 | `companion.celestial_fox` | Celestial Fox: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.celestial_fox.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | SWEET_BERRIES | delivered |
@@ -322,33 +322,33 @@ companion evolves. Previews: `/showroom interface <bloodlines|companions|artefac
 | `companion.ancient_tortoise` | Ancient Tortoise: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.ancient_tortoise.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | TURTLE_HELMET | delivered |
 | `companion.jade_qilin` | Jade Qilin: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.jade_qilin.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | EMERALD | delivered |
 | `companion.void_spirit` | Void Spirit: menu icon and the follower model when no stage model exists (item display ~0.5–1 block, floats behind the right shoulder, facing the player's direction). Add `companion.void_spirit.s0` … `.s4` for the evolution stages (Hatchling → Primordial) | item model | ENDER_PEARL | delivered |
-| `artefact.celestial_hourglass` | Celestial Hourglass artefact icon | item icon | CLOCK | placeholder |
-| `artefact.emperors_seal` | Emperors Seal artefact icon | item icon | GOLDEN_HELMET | placeholder |
-| `artefact.mirror_of_souls` | Mirror Of Souls artefact icon | item icon | GLASS_PANE | placeholder |
-| `artefact.lotus_of_eternity` | Lotus Of Eternity artefact icon | item icon | PINK_TULIP | placeholder |
-| `artefact.eye_of_heaven` | Eye Of Heaven artefact icon | item icon | ENDER_EYE | placeholder |
-| `artefact.primordial_core` | Primordial Core artefact icon | item icon | HEART_OF_THE_SEA | placeholder |
-| `artefact.book_of_fate` | Book Of Fate artefact icon | item icon | WRITTEN_BOOK | placeholder |
-| `ui.bloodlines.info` | Bloodlines menu: info | item icon | BOOK | placeholder |
-| `ui.bloodlines.locked` | Bloodlines menu: locked | item icon | BARRIER | placeholder |
-| `ui.bloodlines.unknown` | Bloodlines menu: unknown | item icon | GRAY_DYE | placeholder |
-| `ui.companions.info` | Companions menu: info | item icon | BOOK | placeholder |
-| `ui.companions.locked` | Companions menu: locked | item icon | BARRIER | placeholder |
-| `ui.companions.unknown` | Companions menu: unknown | item icon | GRAY_DYE | placeholder |
-| `ui.artefacts.info` | Artefacts menu: info | item icon | BOOK | placeholder |
-| `ui.artefacts.locked` | Artefacts menu: locked | item icon | BARRIER | placeholder |
-| `ui.artefacts.unknown` | Artefacts menu: unknown | item icon | GRAY_DYE | placeholder |
-| `ui.artefacts.lotus` | Activate the Lotus of Eternity | item icon | PINK_PETALS | placeholder |
-| `ui.hub.cultivation` | /ascend hub: cultivation | item icon | NETHER_STAR | placeholder |
-| `ui.hub.techniques` | /ascend hub: techniques | item icon | ENCHANTED_BOOK | placeholder |
-| `ui.hub.runes` | /ascend hub: runes | item icon | AMETHYST_SHARD | placeholder |
-| `ui.hub.dao` | /ascend hub: dao | item icon | KNOWLEDGE_BOOK | placeholder |
-| `ui.hub.companions` | /ascend hub: companions | item icon | ALLAY_SPAWN_EGG | placeholder |
-| `ui.hub.mutations` | /ascend hub: mutations | item icon | SPAWNER | placeholder |
-| `ui.hub.bloodlines` | /ascend hub: bloodlines | item icon | RED_BANNER | placeholder |
-| `ui.hub.artefacts` | /ascend hub: artefacts | item icon | TOTEM_OF_UNDYING | placeholder |
-| `ui.hub.constellations` | /ascend hub: constellations | item icon | END_CRYSTAL | placeholder |
-| `ui.hub.locked` | /ascend hub: locked | item icon | GRAY_DYE | placeholder |
+| `artefact.celestial_hourglass` | Celestial Hourglass artefact icon | item icon | CLOCK | delivered |
+| `artefact.emperors_seal` | Emperors Seal artefact icon | item icon | GOLDEN_HELMET | delivered |
+| `artefact.mirror_of_souls` | Mirror Of Souls artefact icon | item icon | GLASS_PANE | delivered |
+| `artefact.lotus_of_eternity` | Lotus Of Eternity artefact icon | item icon | PINK_TULIP | delivered |
+| `artefact.eye_of_heaven` | Eye Of Heaven artefact icon | item icon | ENDER_EYE | delivered |
+| `artefact.primordial_core` | Primordial Core artefact icon | item icon | HEART_OF_THE_SEA | delivered |
+| `artefact.book_of_fate` | Book Of Fate artefact icon | item icon | WRITTEN_BOOK | delivered |
+| `ui.bloodlines.info` | Bloodlines menu: info | item icon | BOOK | delivered |
+| `ui.bloodlines.locked` | Bloodlines menu: locked | item icon | BARRIER | delivered |
+| `ui.bloodlines.unknown` | Bloodlines menu: unknown | item icon | GRAY_DYE | delivered |
+| `ui.companions.info` | Companions menu: info | item icon | BOOK | delivered |
+| `ui.companions.locked` | Companions menu: locked | item icon | BARRIER | delivered |
+| `ui.companions.unknown` | Companions menu: unknown | item icon | GRAY_DYE | delivered |
+| `ui.artefacts.info` | Artefacts menu: info | item icon | BOOK | delivered |
+| `ui.artefacts.locked` | Artefacts menu: locked | item icon | BARRIER | delivered |
+| `ui.artefacts.unknown` | Artefacts menu: unknown | item icon | GRAY_DYE | delivered |
+| `ui.artefacts.lotus` | Activate the Lotus of Eternity | item icon | PINK_PETALS | delivered |
+| `ui.hub.cultivation` | /ascend hub: cultivation | item icon | NETHER_STAR | delivered |
+| `ui.hub.techniques` | /ascend hub: techniques | item icon | ENCHANTED_BOOK | delivered |
+| `ui.hub.runes` | /ascend hub: runes | item icon | AMETHYST_SHARD | delivered |
+| `ui.hub.dao` | /ascend hub: dao | item icon | KNOWLEDGE_BOOK | delivered |
+| `ui.hub.companions` | /ascend hub: companions | item icon | ALLAY_SPAWN_EGG | delivered |
+| `ui.hub.mutations` | /ascend hub: mutations | item icon | SPAWNER | delivered |
+| `ui.hub.bloodlines` | /ascend hub: bloodlines | item icon | RED_BANNER | delivered |
+| `ui.hub.artefacts` | /ascend hub: artefacts | item icon | TOTEM_OF_UNDYING | delivered |
+| `ui.hub.constellations` | /ascend hub: constellations | item icon | END_CRYSTAL | delivered |
+| `ui.hub.locked` | /ascend hub: locked | item icon | GRAY_DYE | delivered |
 | `gui.bloodlines.background` | Bloodlines menu (5 rows) | glyph 176×204 | none | not delivered |
 | `gui.companions.background` | Companions menu (5 rows) | glyph 176×204 | none | not delivered |
 | `gui.artefacts.background` | Artefacts menu (5 rows) | glyph 176×204 | none | not delivered |
@@ -362,18 +362,18 @@ close). Previews: `/showroom interface constellations`, `/showroom profile apply
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `constellation.fortune` | A lit star of the Fortune path (5 per path; the 5th glints when the path is complete) | item icon | GOLD_NUGGET | placeholder |
-| `constellation.creation` | A lit star of the Creation path (5 per path; the 5th glints when the path is complete) | item icon | PRISMARINE_CRYSTALS | placeholder |
-| `constellation.destruction` | A lit star of the Destruction path (5 per path; the 5th glints when the path is complete) | item icon | FIRE_CHARGE | placeholder |
-| `constellation.fate` | A lit star of the Fate path (5 per path; the 5th glints when the path is complete) | item icon | ENDER_EYE | placeholder |
-| `constellation.spirit` | A lit star of the Spirit path (5 per path; the 5th glints when the path is complete) | item icon | AMETHYST_SHARD | placeholder |
-| `constellation.eternity` | A lit star of the Eternity path (5 per path; the 5th glints when the path is complete) | item icon | SLIME_BALL | placeholder |
-| `constellation.divinity` | A lit star of the Divinity path (5 per path; the 5th glints when the path is complete) | item icon | NETHER_STAR | placeholder |
-| `ui.constellations.info` | Overview: star points, bonuses | item icon | ENCHANTED_BOOK | placeholder |
-| `ui.constellations.locked` | Not unlocked | item icon | BARRIER | placeholder |
-| `ui.constellations.next` | The next star you can light | item icon | LIGHT_GRAY_STAINED_GLASS_PANE | placeholder |
-| `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | placeholder |
-| `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | placeholder |
+| `constellation.fortune` | A lit star of the Fortune path (5 per path; the 5th glints when the path is complete) | item icon | GOLD_NUGGET | delivered |
+| `constellation.creation` | A lit star of the Creation path (5 per path; the 5th glints when the path is complete) | item icon | PRISMARINE_CRYSTALS | delivered |
+| `constellation.destruction` | A lit star of the Destruction path (5 per path; the 5th glints when the path is complete) | item icon | FIRE_CHARGE | delivered |
+| `constellation.fate` | A lit star of the Fate path (5 per path; the 5th glints when the path is complete) | item icon | ENDER_EYE | delivered |
+| `constellation.spirit` | A lit star of the Spirit path (5 per path; the 5th glints when the path is complete) | item icon | AMETHYST_SHARD | delivered |
+| `constellation.eternity` | A lit star of the Eternity path (5 per path; the 5th glints when the path is complete) | item icon | SLIME_BALL | delivered |
+| `constellation.divinity` | A lit star of the Divinity path (5 per path; the 5th glints when the path is complete) | item icon | NETHER_STAR | delivered |
+| `ui.constellations.info` | Overview: star points, bonuses | item icon | ENCHANTED_BOOK | delivered |
+| `ui.constellations.locked` | Not unlocked | item icon | BARRIER | delivered |
+| `ui.constellations.next` | The next star you can light | item icon | LIGHT_GRAY_STAINED_GLASS_PANE | delivered |
+| `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | delivered |
 | `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | not delivered |
 
 ## 12. Evolving techniques
@@ -388,7 +388,7 @@ Preview: `/showroom technique play <id> [radius] [stage 0-3]`, `/showroom interf
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `ui.techniques.info` | Technique mastery overview | item icon | ENCHANTED_BOOK | placeholder |
+| `ui.techniques.info` | Technique mastery overview | item icon | ENCHANTED_BOOK | delivered |
 | `gui.techniques.background` | Technique mastery menu (6 rows, 36 techniques per page, previous 45, back 48, close 49, next 53) | glyph 176×222 | none | not delivered |
 
 ## 13. Collection Log
@@ -398,18 +398,18 @@ milestones[7], back, close). Preview: `/showroom interface collection`.
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `ui.collection.score` | Collection score | item icon | NETHER_STAR | placeholder |
-| `ui.collection.runes` | Category: runes | item icon | AMETHYST_SHARD | placeholder |
-| `ui.collection.mutations` | Category: mutations | item icon | SPAWNER | placeholder |
-| `ui.collection.companions` | Category: companions | item icon | ALLAY_SPAWN_EGG | placeholder |
-| `ui.collection.bloodlines` | Category: bloodlines | item icon | RED_BANNER | placeholder |
-| `ui.collection.artefacts` | Category: artefacts | item icon | TOTEM_OF_UNDYING | placeholder |
-| `ui.collection.evolved_techniques` | Category: evolved techniques | item icon | ENCHANTED_BOOK | placeholder |
-| `ui.collection.claimed` | Milestone claimed | item icon | LIME_DYE | placeholder |
-| `ui.collection.ready` | Milestone ready to claim | item icon | CHEST | placeholder |
-| `ui.collection.locked` | Milestone not reached | item icon | GRAY_DYE | placeholder |
-| `ui.hub.collection` | /ascend hub: collection log | item icon | BOOKSHELF | placeholder |
-| `ui.hub.mastery` | /ascend hub: technique mastery | item icon | EXPERIENCE_BOTTLE | placeholder |
+| `ui.collection.score` | Collection score | item icon | NETHER_STAR | delivered |
+| `ui.collection.runes` | Category: runes | item icon | AMETHYST_SHARD | delivered |
+| `ui.collection.mutations` | Category: mutations | item icon | SPAWNER | delivered |
+| `ui.collection.companions` | Category: companions | item icon | ALLAY_SPAWN_EGG | delivered |
+| `ui.collection.bloodlines` | Category: bloodlines | item icon | RED_BANNER | delivered |
+| `ui.collection.artefacts` | Category: artefacts | item icon | TOTEM_OF_UNDYING | delivered |
+| `ui.collection.evolved_techniques` | Category: evolved techniques | item icon | ENCHANTED_BOOK | delivered |
+| `ui.collection.claimed` | Milestone claimed | item icon | LIME_DYE | delivered |
+| `ui.collection.ready` | Milestone ready to claim | item icon | CHEST | delivered |
+| `ui.collection.locked` | Milestone not reached | item icon | GRAY_DYE | delivered |
+| `ui.hub.collection` | /ascend hub: collection log | item icon | BOOKSHELF | delivered |
+| `ui.hub.mastery` | /ascend hub: technique mastery | item icon | EXPERIENCE_BOTTLE | delivered |
 | `gui.collection.background` | Collection Log menu (5 rows) | glyph 176×204 | none | not delivered |
 
 ## 14. Techniques for every enchant that procs (QA pass)

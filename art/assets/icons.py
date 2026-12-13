@@ -1,6 +1,6 @@
 """Item and menu icons in 3D (replacing the inherited flat icons at the same paths in the abyssal namespace).
 
-    py art/assets/icons.py [category ...]        # vouchers elixirs rings menu
+    py art/assets/icons.py [category ...]        # vouchers elixirs rings menu ui
 
 vouchers: rank vouchers (an imperial edict scroll in the rank's colours; timed ranks carry an hourglass charm), perk
 tickets, the ability box and the generator slot voucher. elixirs: the crate potions (calabash gourds in the reward's
@@ -259,6 +259,122 @@ def menu():
 
 
 CATS = {"vouchers": vouchers, "elixirs": elixirs, "rings": rings, "menu": menu}
+
+
+
+# ====================================================================== ui.* registry icons (AscendingGens menus)
+UI_REF = {   # hub and collection entries show the system's own 3D art
+    "ui.hub.runes": "ascending:asset/rune/celestial/legendary", "ui.collection.runes": "ascending:asset/rune/qi/epic",
+    "ui.hub.dao": "ascending:asset/dao/life", "ui.hub.companions": "ascending:asset/companion/celestial_fox",
+    "ui.collection.companions": "ascending:asset/companion/celestial_fox",
+    "ui.hub.mutations": "ascending:asset/mutation/celestial", "ui.collection.mutations": "ascending:asset/mutation/celestial",
+    "ui.mutations.info": "ascending:asset/mutation/golden",
+    "ui.hub.bloodlines": "ascending:asset/bloodline/azure_dragon",
+    "ui.collection.bloodlines": "ascending:asset/bloodline/azure_dragon",
+    "ui.bloodlines.info": "ascending:asset/bloodline/golden_phoenix",
+    "ui.hub.artefacts": "ascending:asset/artefact/eye_of_heaven",
+    "ui.collection.artefacts": "ascending:asset/artefact/eye_of_heaven",
+    "ui.hub.constellations": "ascending:asset/constellation/divinity",
+    "ui.companions.info": "ascending:asset/companion/spirit_serpent",
+}
+
+
+def lock_badge(t, at=(4.0, -4.0, 4.0), s=0.5):
+    S = Sub(t, at, s)
+    S.box((0, -1.6, 0), (5.0, 4.0, 2.0), GOLD, "lockb_body", detail="engrave")
+    S.crescent(S.tool, (0, 0.4, 0), 1.8, 0.7, 0.7, GOLD, "lockb_shackle", start=0, end=180, segs=5)
+    S.box((0, -1.8, 1.05), (0.7, 1.4, 0.15), P.INK, "lockb_hole")
+
+
+def stone_seal(S, t, mat, glyph_glow=None, key="seal"):
+    S.disc(S.tool, (0, 0, 0), 6.4, 1.6, mat, key, steps=3, detail="engrave")
+    S.disc(S.tool, (0, 0, 0), 6.8, 1.0, GOLD if glyph_glow else P.STONE, key + "_rim", steps=3)
+    if glyph_glow is not None:
+        S.gem(S.tool, (0, 0, 1.2), 3.4, glyph_glow, key + "_core", rot=(0, 0, 45))
+
+
+GREY = tone("ui_grey", "8A8E96")
+DIM = tone("ui_dim", "5A5E6A")
+VIOLET = glow("ui_violet", "B48CF5")
+JADEG = glow("ui_jade", "5EE6B0")
+GOLDG = glow("ui_gold", "F2C24E")
+
+
+def locked(S, t):
+    stone_seal(S, t, GREY)
+    lock_badge(t, at=(0, -0.4, 1.6), s=0.95)
+
+
+def unknown(S, t):
+    stone_seal(S, t, DIM)
+    S.cloud(S.tool, (0, 0.6, 1.4), 6.0, tone("ui_mist", "C8CCD8"), "mist", parts=4)
+
+
+UI = {
+    "ui.cultivation.stage.reached": lambda S, t: stone_seal(S, t, JADE, JADEG),
+    "ui.cultivation.stage.current": lambda S, t: (stone_seal(S, t, tone("ui_cur", "F2D27A"), GOLDG),
+                                                  S.crescent(S.tool, (0, 0, 1.4), 7.4, 0.5, 0.5, GLOW, "cur_ring",
+                                                             start=0, end=360, segs=12, emissive=True)),
+    "ui.cultivation.stage.locked": lambda S, t: stone_seal(S, t, GREY),
+    "ui.cultivation.progress": lambda S, t: P.gourd(S, GOLDG),
+    "ui.cultivation.path.reached": lambda S, t: P.lotus_flower(S),
+    "ui.cultivation.path.locked": lambda S, t: P.lotus_flower(S, mat=tone("ui_lotus_grey", "A8ACB4")),
+    "ui.common.close": lambda S, t: P.cross(S),
+    "ui.common.back": lambda S, t: P.arrow(S, direction=-1, mat=SILVER),
+    "ui.common.previous": lambda S, t: P.arrow(S, direction=-1),
+    "ui.common.next": lambda S, t: P.arrow(S, direction=1),
+    "ui.common.info": lambda S, t: P.book(S, cover=JADE),
+    "ui.runes.info": lambda S, t: P.book(S, cover=tone("ui_runebook", "6A3AC8"), glow=True),
+    "ui.runes.locked": locked, "ui.runes.undiscovered": unknown,
+    "ui.runes.roll": lambda S, t: P.crystal(S, VIOLET, n=3),
+    "ui.runes.roll_all": lambda S, t: P.crystal(S, VIOLET, n=5),
+    "ui.runes.auto_on": lambda S, t: P.lantern(S, body=JADEG),
+    "ui.runes.auto_off": lambda S, t: P.lantern(S, body=GREY),
+    "ui.runes.upgrade.luck": lambda S, t: P.coin(S),
+    "ui.runes.upgrade.bulk": lambda S, t: P.chest(S, body=tone("ui_bulk", "6A3AC8")),
+    "ui.runes.upgrade.speed": lambda S, t: P.hourglass(S),
+    "ui.runes.upgrade.mastery": lambda S, t: P.star(S),
+    "ui.dao.info": lambda S, t: P.book(S, cover=tone("ui_daobook", "C8A040")),
+    "ui.dao.locked": locked, "ui.mutations.locked": locked, "ui.mutations.undiscovered": unknown,
+    "ui.bloodlines.locked": locked, "ui.bloodlines.unknown": unknown,
+    "ui.companions.locked": locked, "ui.companions.unknown": unknown,
+    "ui.artefacts.info": lambda S, t: P.book(S, cover=tone("ui_artbook", "C8483A"), glow=True),
+    "ui.artefacts.locked": locked, "ui.artefacts.unknown": unknown,
+    "ui.artefacts.lotus": lambda S, t: P.lotus_flower(S),
+    "ui.hub.cultivation": lambda S, t: P.flame(S),
+    "ui.hub.techniques": lambda S, t: P.book(S, cover=tone("ui_techbook", "6A3AC8"), glow=True),
+    "ui.hub.locked": locked,
+    "ui.constellations.info": lambda S, t: P.book(S, cover=NIGHT, glow=True),
+    "ui.constellations.locked": locked,
+    "ui.constellations.next": lambda S, t: P.star(S),
+    "ui.constellations.dim": lambda S, t: P.star(S, mat=tone("ui_dimstar", "6A6E7A")),
+    "ui.constellations.reset": lambda S, t: P.hourglass(S),
+    "ui.techniques.info": lambda S, t: P.book(S, cover=tone("ui_techbook", "6A3AC8")),
+    "ui.collection.score": lambda S, t: P.trophy(S),
+    "ui.collection.evolved_techniques": lambda S, t: P.book(S, cover=tone("ui_evo", "C8A040"), glow=True),
+    "ui.collection.claimed": lambda S, t: stone_seal(S, t, JADE, JADEG),
+    "ui.collection.ready": lambda S, t: P.chest(S, open_glow=GOLDG),
+    "ui.collection.locked": locked,
+    "ui.hub.collection": lambda S, t: P.scroll(S, ribbon=JADE),
+    "ui.hub.mastery": lambda S, t: P.trophy(S),
+}
+
+
+def ui():
+    import forge
+    for aid, fn in UI.items():
+        def wrap(t, fn=fn):
+            fn(Sub(t), t)
+            used = {v[1] for v in t.keys.values()}
+            anim = [m for m in used if m.name.endswith(("_g", "_g_s")) or m in (GLOW,)]
+            return t.pulse(anim, 0.3) if anim else None
+        forge.build(aid, "ui", wrap, size=128)
+    forge.DONE.update(UI_REF)
+    forge.write_registry()
+
+
+CATS["ui"] = ui
+
 
 if __name__ == "__main__":
     for c in (sys.argv[1:] or list(CATS)):
