@@ -76,35 +76,98 @@ def orb(S, mat, key="orb", ring=GOLD):
         S.crescent(S.tool, (0, 0, 0), 6.0, 0.5, 0.5, ring, key + "_ring", start=0, end=360, segs=12)
 
 
+import dataclasses as _dc   # noqa: E402
+
+
+def _v2(m, kind):
+    return _dc.replace(m, kind=kind)
+
+
+# the spirit dragon (painter v2): jade scales, gold belly and jaw, ivory antlers and fangs, a crimson flame mane
+DJ = _v2(M("dr_jade", "D8FFE6", "8EE6B4", "3FAE8A", "227F6E", "0F4550"), "jade")
+DJ_PALE = _v2(M("dr_jade_pale", "EFFFF4", "B4F0CC", "6FD3A6", "3C9C88", "1C5A5C"), "jade")
+DGOLD = _v2(M("dr_gold", "FFF6C2", "F5D45E", "D9A632", "A4661F", "5E3214"), "metal")
+DIVORY = _v2(M("dr_ivory", "FFFFF4", "F2EBD6", "E0D4B4", "B9A983", "6E6048"), "lacquer")
+DMANE = _v2(G("dr_mane", "FFD0A0", "FF8A4A", "E2502E", "A8301E", "5E1410"), "cloth")
+DEYE = _v2(G("dr_eye", "FFFFFF", "FFF2A0", "FFC83D", "E08A1A", "8A4A0A"), "glow")
+
+
+def _antler(S, side, key):
+    """A branching deer antler (the eastern dragon's): a beam and two tines built in the antler's own frame and turned
+    together about its base, so the tines stay on the beam."""
+    base = (side * 1.7, 2.6, -1.0)
+    rot = (42, 0, side * -16)
+    for name, c, size in (("beam", (0, 0, -2.2), (0.8, 0.8, 4.4)), ("tine", (0, 1.1, -1.6), (0.6, 2.2, 0.6)),
+                          ("tine", (0, 0.9, -3.6), (0.55, 1.8, 0.55))):
+        S.box(tuple(b + v for b, v in zip(base, c)), size, DIVORY, f"{key}_{name}", rot=rot, origin=base,
+              name=f"{key}_{name}_{c[2]:+.1f}_{side:+d}")
+
+
 def dragon_head(S, key="dh"):
-    jade = tone("tq_dragon", "3FAE8A", accent="1E5F47")
-    S.box((0, 0, 0), (6.0, 5.0, 7.0), jade, key + "_skull", detail="scales")
-    S.box((0, -1.0, 5.2), (4.4, 2.6, 4.4), jade, key + "_snout", detail="scales")
-    S.box((0, -3.0, 4.4), (4.0, 1.2, 5.0), GOLD, key + "_jaw", rot=(18, 0, 0), origin=(0, -2.4, 2.0))
+    S.box((0, 0.6, 0), (5.6, 4.4, 6.0), DJ, key + "_skull")
     for sx in (1, -1):
-        S.box((sx * 2.0, 4.0, -2.8), (0.9, 5.6, 0.9), GOLD, key + "_horn", rot=(-40, 0, sx * -18),
-              origin=(sx * 2.0, 2.0, -2.0), name=f"{key}_horn_{sx:+d}")
-        S.box((sx * 2.2, -1.4, 9.0), (0.3, 0.3, 4.0), GOLD, key + "_whisker", rot=(10, sx * 30, 0),
-              origin=(sx * 2.0, -1.2, 7.0), name=f"{key}_whisker_{sx:+d}")
-        S.box((sx * 3.05, 1.2, 2.4), (0.3, 1.2, 1.6), GLOW, key + "_eye", emissive=True, name=f"{key}_eye_{sx:+d}")
-    S.cloud(S.tool, (0, 2.4, -3.4), 6.0, WHITE_JADE, key + "_mane", parts=5)
-    S.gem(S.tool, (0, 0.4, 7.6), 1.4, GLOW, key + "_pearl_glint")
+        S.box((sx * 1.9, 3.0, 1.4), (2.0, 1.0, 3.6), DJ_PALE, key + "_brow", rot=(-10, 0, sx * 8),
+              name=f"{key}_brow_{sx:+d}")
+        S.gem(S.tool, (sx * 2.9, 1.5, 2.4), 1.0, DEYE, key + "_eye", rot=(0, 45, 0), name=f"{key}_eye_{sx:+d}")
+        S.box((sx * 0.85, 1.0, 7.4), (0.7, 0.5, 0.4), M("dr_nostril", "3A2A22", "2A1E18", "1E1410", "140C0A", "0A0605"),
+              key + "_nostril", name=f"{key}_nostril_{sx:+d}")
+        S.box((sx * 1.4, -1.7, 6.6), (0.6, 1.2, 0.6), DIVORY, key + "_fang", name=f"{key}_fang_{sx:+d}")
+        _antler(S, sx, key + "_antler")
+        # whiskers: barbels from the snout, out and drooping back
+        S.box((sx * 3.0, -0.4, 6.2), (2.6, 0.35, 0.35), DGOLD, key + "_whisker", rot=(0, sx * -30, sx * -12),
+              origin=(sx * 2.0, -0.4, 6.6), name=f"{key}_whisker0_{sx:+d}")
+        S.box((sx * 4.6, -1.4, 4.6), (2.6, 0.3, 0.3), DGOLD, key + "_whisker", rot=(0, sx * -55, sx * -30),
+              origin=(sx * 3.9, -0.9, 5.4), name=f"{key}_whisker1_{sx:+d}")
+    S.box((0, -0.2, 5.0), (4.2, 2.8, 4.8), DJ, key + "_snout")
+    S.box((0, 1.1, 6.6), (3.0, 0.8, 1.8), DJ_PALE, key + "_nose")
+    # the open lower jaw (gold like the belly) with fangs
+    S.box((0, -2.5, 4.0), (3.8, 1.1, 5.0), DGOLD, key + "_jaw", rot=(24, 0, 0), origin=(0, -1.8, 1.6))
+    for sx in (1, -1):
+        S.box((sx * 1.2, -2.0, 5.8), (0.5, 1.0, 0.5), DIVORY, key + "_lfang", rot=(24, 0, 0), origin=(0, -1.8, 1.6),
+              name=f"{key}_lfang_{sx:+d}")
+    S.box((0, -3.6, 1.8), (2.0, 2.4, 1.6), DMANE, key + "_beard", rot=(-15, 0, 0), origin=(0, -2.4, 2.2))
+    # flame mane flowing back from the crown and cheeks
+    for k, (x, y, z, rx, rz, ln) in enumerate(((0, 3.0, -2.6, -30, 0, 5.0), (1.8, 2.4, -2.2, -22, -20, 4.4),
+                                                (-1.8, 2.4, -2.2, -22, 20, 4.4), (2.8, 0.6, -1.6, -12, -34, 3.6),
+                                                (-2.8, 0.6, -1.6, -12, 34, 3.6))):
+        S.box((x, y + ln / 2 - 0.6, z - 0.4), (2.2, ln, 0.5), DMANE, key + "_mane", rot=(rx - 60, 0, rz),
+              origin=(x, y, z), emissive=True, name=f"{key}_mane_{k}")
+    S.gem(S.tool, (0, -1.5, 7.2), 1.0, glow("tq_pearl", "FFF2C8"), key + "_pearl_glint")     # the pearl, held in the jaws
+
+
+def _segment(S, key, r=2.8, length=7.6, fins=3):
+    """A round-sectioned body segment along z: jade scales, a gold belly plate, crimson dorsal fins."""
+    S.t.roundel(S.tool, S.p((0, 0, 0)), r * S.s, length * S.s, DJ, key + "_core", facing="z")
+    S.box((0, -r + 0.1, 0), (r * 1.2, 0.9, length * 0.92), DGOLD, key + "_belly", detail="plates")
+    for k in range(fins):
+        z = -length * 0.32 + length * 0.32 * k
+        S.box((0, r + 0.7, z), (0.5, 2.0, 1.7), DMANE, key + "_fin", rot=(-32, 0, 0), origin=(0, r - 0.2, z),
+              emissive=True, name=f"{key}_fin_{k}")
 
 
 def dragon_body(S, key="db"):
-    jade = tone("tq_dragon", "3FAE8A", accent="1E5F47")
-    S.box((0, 0, 0), (5.0, 5.0, 8.0), jade, key, detail="scales")
-    S.box((0, -2.6, 0), (4.0, 0.5, 7.4), GOLD, key + "_belly", detail="lamellar")
-    for k in range(3):
-        S.box((0, 3.2, -2.6 + 2.6 * k), (0.4, 2.0, 1.6), GOLD, key + "_fin", rot=(-25, 0, 0), name=f"{key}_fin_{k}")
+    _segment(S, key)
+
+
+def dragon_limb(S, key="dl"):
+    """A body segment carrying a clawed leg (eastern dragons have four)."""
+    _segment(S, key)
+    for sx in (1, -1):         # legs hang from the flanks, knees forward, claws spread
+        S.box((sx * 2.6, -2.6, 0.6), (1.6, 3.2, 2.0), DJ, key + "_thigh", name=f"{key}_thigh_{sx:+d}")
+        S.box((sx * 2.7, -4.8, 1.4), (1.2, 2.2, 1.3), DJ_PALE, key + "_shin", name=f"{key}_shin_{sx:+d}")
+        for c in range(3):
+            S.box((sx * (2.25 + 0.45 * c), -5.9, 2.5), (0.35, 0.35, 1.4), DGOLD, key + "_claw",
+                  name=f"{key}_claw_{sx:+d}_{c}")
 
 
 def dragon_tail(S, key="dt"):
-    jade = tone("tq_dragon", "3FAE8A", accent="1E5F47")
     for k in range(3):
-        w = 4.4 - 1.2 * k
-        S.box((0, 0, 3.0 - 3.0 * k), (w, w, 3.2), jade, key + str(k), detail="scales", name=f"{key}_{k}")
-    S.cloud(S.tool, (0, 0, -5.4), 3.6, WHITE_JADE, key + "_tuft", parts=4)
+        r = 2.4 - 0.65 * k
+        _segment(Sub(S, (0, 0, 3.0 - 3.2 * k), 1.0), f"{key}{k}", r=r, length=3.4, fins=1)
+    # a flowing tail fan of flame hair
+    for k, a in enumerate((-36, -12, 12, 36)):
+        S.box((0, 0, -9.0), (0.5, 2.6 if k in (1, 2) else 2.0, 5.0), DMANE, key + "_fan", rot=(0, a, 0),
+              origin=(0, 0, -6.4), emissive=True, name=f"{key}_fan_{k}")
 
 
 def wolf(S, t):
@@ -345,6 +408,7 @@ PROPS = {   # technique.<id>.<part> other than .icon
     "dragons_descent.head": lambda S, t: dragon_head(S),
     "dragons_descent.body": lambda S, t: dragon_body(S),
     "dragons_descent.tail": lambda S, t: dragon_tail(S),
+    "dragons_descent.limb": lambda S, t: dragon_limb(S),
     "spirit_wolves.wolf": lambda S, t: wolf(S, t),
     "eternal_blossom.flower": lambda S, t: flower(S),
     "jade_fortune.jade": lambda S, t: jade_bi(S),
@@ -358,6 +422,7 @@ PROPS = {   # technique.<id>.<part> other than .icon
 
 def asset_ids():
     text = forge.ASSETS_YML.read_text(encoding="utf-8")
+    text = text.split("\nsounds:")[0]       # item assets only (technique.proc.* are sounds)
     return re.findall(r"^  (technique\.[a-z_]+\.[a-z_]+):", text, re.M)
 
 

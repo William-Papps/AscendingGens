@@ -44,7 +44,7 @@ public final class DragonsDescentFx {
     public static Choreography create(TechniqueCast cast) {
         // evolution: spirit serpent (0) -> jade dragon (1) -> golden celestial dragon (2) -> primordial dragon (3)
         int stage = Math.max(0, Math.min(3, cast.stage()));
-        int[] trailColor = {0x3FCB8E, 0x7DF0C4, 0xF2C14E, 0xFF4FD8};
+        int[] trailColor = {0x3FCB8E, 0x7DF0C4, 0xF2C14E, 0xB48CF5};     // jade, pale jade, gold, celestial violet
         Particle.DustOptions jade = dust(trailColor[stage], 1.4f + 0.2f * stage), light = dust(0x9FEBC6, 1.0f), gold = dust(0xF2C14E, 1.2f);
         Location t0 = cast.target();
         double startAngle = Math.atan2(-cast.facing().getZ(), -cast.facing().getX()); // starts behind the target, as seen by the caster
@@ -84,7 +84,12 @@ public final class DragonsDescentFx {
                     fx.sound(Sound.ENTITY_GENERIC_EXPLODE, t0, 1f, 0.7f);
                     fx.sound(Sound.ENTITY_LIGHTNING_BOLT_IMPACT, t0, 1f, 0.6f);
                     fx.particle(Particle.FLASH, t0, 1, 0, 0, Color.WHITE);
-                    fx.particle(Particle.EXPLOSION_EMITTER, t0, 1, 0, 0);
+                    // a jade-and-gold strike (no vanilla explosion puffs, whose grey sprites clash with the style):
+                    // radial qi sparks, earth thrown up from the ground, a low ring of mist
+                    fx.particle(Particle.END_ROD, t0.clone().add(0, 0.4, 0), q(ctx, 36, 18, 8), 0.3, 0.32);
+                    fx.particle(Particle.BLOCK, t0.clone().add(0, 0.2, 0), q(ctx, 60, 30, 12), 1.2, 0.2,
+                            t0.clone().add(0, -1, 0).getBlock().getBlockData());
+                    fx.particle(Particle.CLOUD, t0.clone().add(0, 0.2, 0), q(ctx, 18, 10, 4), 1.4, 0.04);
                     sphere(fx, t0, 2.5, q(ctx, 80, 40, 16), Particle.DUST, gold);
                 })
                 .during(Stage.IMPACT, 0, 5, 1, Quality.MINIMAL, (ctx, t) ->
@@ -108,7 +113,10 @@ public final class DragonsDescentFx {
         double[] s = path.at(0);
         Location start = t0.clone().add(s[0], s[1], s[2]);
         for (int k = 0; k < n; k++) {
-            String asset = k == 0 ? "technique.dragons_descent.head" : k == n - 1 ? "technique.dragons_descent.tail" : "technique.dragons_descent.body";
+            // fore and hind legs on two body segments (a quarter and two thirds along), when the body is long enough
+            boolean limb = n >= 6 && (k == Math.max(2, n / 4) || k == (2 * n) / 3);
+            String asset = k == 0 ? "technique.dragons_descent.head" : k == n - 1 ? "technique.dragons_descent.tail"
+                    : limb ? "technique.dragons_descent.limb" : "technique.dragons_descent.body";
             float size = k == 0 ? 1.6f : (float) (1.25 - 0.75 * k / (double) (n - 1));
             ItemDisplay seg = item(fx, start, asset, scaled(size), Display.Billboard.FIXED, stage);
             if (seg != null) body.add(seg);

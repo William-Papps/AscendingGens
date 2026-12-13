@@ -140,6 +140,7 @@ Preview any of them: `/showroom technique play <id>` (7 blocks ahead) or `/showr
 | `technique.dragons_descent.head` | The spirit dragon's head | item model, about 1.6 blocks at scale 1; origin at the skull centre, snout towards +Z; jade with gold horns; emissive eyes. Animated textures welcome | DRAGON_HEAD | delivered |
 | `technique.dragons_descent.body` | A body segment (5–14 of them, scaled 1.25 → 0.5 head to tail) | item model about 1 block; front towards +Z, overlapping neighbours by ~30%; serpentine scales | EMERALD_BLOCK | delivered |
 | `technique.dragons_descent.tail` | The tail tip | item model, front towards +Z, a fin or flame tip | EMERALD | delivered |
+| `technique.dragons_descent.limb` | A body segment with a clawed leg (used for two segments: fore and hind legs) | item model like the body segment, front towards +Z | EMERALD_BLOCK | delivered |
 
 Choreography summaries (ticks, 20 = 1 s):
 
