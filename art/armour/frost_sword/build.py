@@ -17,12 +17,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-WHITE = Material("frost_white", _c("FFFFFF"), _c("F2F8FC"), _c("E0ECF4"), _c("C1D3E2"), _c("8CA4B8"), accent=_c("9FD8F5"), kind="jade")
+WHITE = Material("frost_white", _c("FFFFFF"), _c("F2F8FC"), _c("E0ECF4"), _c("C1D3E2"), _c("8CA4B8"), accent=_c("9FD8F5"), kind="cloth")
 ICE = Material("ice", _c("FFFFFF"), _c("DDF6FF"), _c("A9E4FB"), _c("72C4EC"), _c("3E93C4"), kind="jade")
 ICE_DEEP = Material("ice_deep", _c("C9F0FF"), _c("8FD6F7"), _c("5FB5E6"), _c("3E8BC4"), _c("235E92"), accent=_c("DDF6FF"), kind="jade")
 SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF2"), _c("C4D0DA"), _c("96A6B4"), _c("617282"), accent=_c("72C4EC"), kind="metal")
 GRIP = Material("grip", _c("6E7A8C"), _c("525C6C"), _c("3C4452"), _c("2A303B"), _c("181C24"), kind="cloth")
 FROST = Material("frost_glow", _c("FFFFFF"), _c("E6FBFF"), _c("B4EEFF"), _c("7DD4F5"), _c("44A2D6"), kind="glow")
+UNDER = Material("frost_navy", _c("8094C0"), _c("52699C"), _c("38507E"), _c("26385E"), _c("141F38"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -58,7 +59,12 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, WHITE, "robe")
-    add(B, (-0.7, 16.8, -2.75), (0.7, 24.7, -2.45), ICE_DEEP, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.7, 16.8, -2.85), (0.7, 24.7, -2.45), ICE_DEEP, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
     add(B, (-4.5, 15.4, -3.0), (4.5, 22.8, -2.45), SILVER, "breastplate", detail="engrave", trim=ICE_DEEP,
         hide=("south",))
     s.gem(B, (0, 19.4, -3.3), 1.1, FROST, "frost_gem")
@@ -86,9 +92,12 @@ def build(tier):
         shard(s, RA, (8.6, 13.0, 0.0), 3.0, 0.8, (0, 45, -24), "bracer_shard", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, SILVER, "belt", detail="engrave")
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, SILVER, "belt", detail="engrave")
     add(W, (-4.2, 6.0, -2.75), (4.2, 12.2, -2.35), WHITE, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         trim=ICE_DEEP, hide=("south",))
+    # the under-robe continues down the skirt
+    add(W, (-1.2, 6.2, -2.92), (1.2, 12.2, -2.76), UNDER, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
+        hide=("south",))
     add(W, (-4.2, 6.0, 2.35), (4.2, 12.2, 2.75), WHITE, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
         hide=("north",))
     if tier >= 2:
@@ -99,7 +108,7 @@ def build(tier):
             shard(s, W, (x, 6.6, -2.85), -1.8 - 0.6 * (k % 2), 0.7, (0, 45, 0), "hem_shard", name=f"hem_shard_{k}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, ICE_DEEP, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     s.wrap(RF, LEG_R, 0.5, 5.2, 0.5, SILVER, "boot", detail="engrave", mirror_into=LF, z_front=-2.85, hide=("down",))
     add(RF, (-0.65, -0.3, -3.25), (4.45, 0.6, 2.6), ICE_DEEP, "sole", mirror_into=LF)
     s.wrap(RF, LEG_R, 4.8, 5.6, 0.65, ICE, "boot_cuff", mirror_into=LF)

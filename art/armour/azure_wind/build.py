@@ -20,6 +20,7 @@ SKY = Material("azure", _c("C8EBFF"), _c("8FD0FA"), _c("5DB3EE"), _c("3E8FCB"), 
 WHITE = Material("wind_white", _c("FFFFFF"), _c("F3F9FD"), _c("E2EEF6"), _c("C3D5E2"), _c("8FA6B8"), accent=_c("9FD3F5"), kind="cloth")
 SILVER = Material("silver", _c("FFFFFF"), _c("E3ECF2"), _c("C2D0DA"), _c("94A6B4"), _c("5F7282"), accent=_c("5DB3EE"), kind="metal")
 WIND = Material("wind_gem", _c("F4FFFF"), _c("C8FBFF"), _c("8CEEF7"), _c("56CBE0"), _c("2E98B5"), kind="glow")
+UNDER = Material("azure_cobalt", _c("7FA6E0"), _c("4A74BE"), _c("325A9E"), _c("223F78"), _c("13264C"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -52,6 +53,11 @@ def build(tier):
                   name=f"helm_blade_{k}")
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, SKY, "robe")
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     for side in (-1, 1):
         add(B, (0.8 if side > 0 else -4.55, 13.0, -2.95), (4.55 if side > 0 else -0.8, 24.0, -2.5), WHITE,
             "vest_front", detail="cloud", hide=("south",), name=f"vest_front_{side:+d}")
@@ -59,7 +65,7 @@ def build(tier):
     if tier >= 2:
         s.disc(B, (0, 17.6, 3.05), 2.0 + 0.4 * (tier >= 3), 0.35, SKY, "back_spiral", steps=3, detail="cloud",
                trim=SILVER)
-    s.disc(B, (0, 18.8, -3.0), 1.3, 0.35, SILVER, "spiral_mount", steps=3, detail="cloud")
+    s.roundel(B, (0, 18.8, -3.0), 1.3, 0.35, SILVER, "spiral_mount")
     s.gem(B, (0, 18.8, -3.3), 1.0, WIND, "spiral_gem")
     # streaming scarf from the neck, swept back
     s.wrap(B, BODY, 23.0, 24.8, 0.8, SKY, "scarf_wrap", detail="stitch")
@@ -85,10 +91,13 @@ def build(tier):
         blade(s, RA, (8.5, 14.4, -0.8), 3.4, 1.0, (-18, 0, 0), "forearm_fin", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, SILVER, "belt", detail="engrave")
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, SILVER, "belt", detail="engrave")
     if tier >= 2:
-        s.disc(W, (0, 12.65, -3.0), 0.9, 0.35, SKY, "buckle", steps=3, detail="cloud")
+        s.roundel(W, (0, 12.65, -3.0), 0.9, 0.35, SKY, "buckle")
     add(W, (-4.2, 6.4, -2.75), (4.2, 12.2, -2.35), SKY, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
+        hide=("south",))
+    # the under-robe continues down the skirt
+    add(W, (-1.2, 6.6, -2.92), (1.2, 12.2, -2.76), UNDER, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         hide=("south",))
     add(W, (-4.2, 6.4, 2.35), (4.2, 12.2, 2.75), SKY, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
         hide=("north",))
@@ -98,7 +107,7 @@ def build(tier):
                   mirror_into=W, name=f"skirt_blade_{k}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, WHITE, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     s.wrap(RF, LEG_R, 0.5, 5.0, 0.45, SKY, "boot", mirror_into=LF, z_front=-2.85, hide=("down",))
     add(RF, (-0.65, -0.3, -3.2), (4.45, 0.6, 2.6), SILVER, "sole", mirror_into=LF)
     blade(s, RF, (4.3, 3.6, -1.4), 3.2 + 0.4 * (tier >= 3), 1.0, (-10, 0, 0), "ankle_fin", mirror_into=LF)
