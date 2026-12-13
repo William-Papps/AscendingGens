@@ -165,7 +165,7 @@ public final class AbyssCommand implements TabExecutor {
             return;
         }
         if (args.length < 2 || !args[1].equalsIgnoreCase("confirm")) {
-            Text.send(plugin, sender, "<gray>This builds the reef canyon spawn in <white><world></white> (plaza, cliffs, corals, domain portal, warp pads, sky logo) plus the big Mine (x 490..710), Farm (x -750..-450) and Lake (z -710..-490) zones with their AFK pads, NPCs and the Pet Egg, <red>wipes everything else in those areas</red>, and moves the mine/farm/lake regions and warps to match.",
+            Text.send(plugin, sender, "<gray>This builds the mountain sect valley spawn in <white><world></white> (plaza, cliffs, cherry trees, bamboo, peaks, domain portal, warp pads, sky logo) plus the big Mine (x 490..710), Farm (x -750..-450) and Lake (z -710..-490) zones with their AFK pads, NPCs and the Pet Egg, <red>wipes everything else in those areas</red>, and moves the mine/farm/lake regions and warps to match.",
                     Text.ph("world", world.getName()));
             Text.send(plugin, sender, "<gray>Type <#5EE6B0>/<label> buildspawn confirm</#5EE6B0> to start.", Text.ph("label", label));
             return;

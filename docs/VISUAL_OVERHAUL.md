@@ -142,5 +142,12 @@ matter use them: breakthrough rise and bell, tribulation thunder, mutation spark
 hatching and big hatches, realm stages, technique procs (one pluck, a phrase, or a phrase with a bell by weight) and
 technique evolution, and every menu click. Levels checked (peaks about -1.5 dB); the client loads them without errors.
 
+**World: the spawn valley (2026-12-14).** `SpawnBuilder` no longer builds the inherited reef canyon: the bowl is a
+mountain-sect meadow (grass, moss and podzol with worn gravel and earth paths, flowers), cliffs are capped with grass
+instead of sand, the reef spires are karst peaks crowned with pines, corals became cherry trees with fallen petals,
+kelp became bamboo groves, palms became mountain pines (cherry trees ring the lake), sponge clumps became azalea
+bushes and the floating glass bubbles became red spirit lanterns on chains. Built and checked on the dev server
+(`/abyss buildspawn confirm`). The plaza, pads, zones and their gameplay are unchanged.
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

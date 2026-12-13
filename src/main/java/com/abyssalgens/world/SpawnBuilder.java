@@ -216,16 +216,16 @@ public final class SpawnBuilder {
     }
 
     private void buildWall(int x, int z, int top) {
-        boolean sandCap = noise.noise(x / 7.0, z / 7.0, 5) > -0.2;
+        boolean sandCap = noise.noise(x / 7.0, z / 7.0, 5) > -0.2;      // (AscendingGens: a grassy cap, not sand)
         boolean moss = mossy(x, z);
         for (int y = 94; y <= top; y++) {
             Material m;
             if (y == top) {
                 m = moss && rnd(x, y, z) < 0.6 ? Material.MOSS_BLOCK
-                        : sandCap ? pick(x, y, z, Material.SMOOTH_SANDSTONE, 50, Material.END_STONE, 30, Material.SANDSTONE, 20)
+                        : sandCap ? pick(x, y, z, Material.GRASS_BLOCK, 55, Material.MOSS_BLOCK, 25, Material.PODZOL, 12, Material.CALCITE, 8)
                         : rock(x, y, z, moss);
             } else if (y == top - 1 && sandCap && rnd(x, y, z) < 0.4) {
-                m = Material.SANDSTONE;
+                m = Material.DIRT;
             } else {
                 m = rock(x, y, z, moss);
             }
@@ -246,23 +246,26 @@ public final class SpawnBuilder {
     // ---- the bowl floor ----
 
     private void floor(int x, int z, double d, double r) {
-        for (int y = 94; y < FLOOR; y++) set(x, y, z, pick(x, y, z, Material.SANDSTONE, 60, Material.STONE, 40));
+        for (int y = 94; y < FLOOR; y++) set(x, y, z, pick(x, y, z, Material.DIRT, 60, Material.STONE, 40));
 
         if (warpPad(x, z)) return;
         if (plaza(x, z)) return;
         if (portalPad(x, z)) return;
         if (pedestal(x, z)) return;
 
-        // sand with brown mud patches
-        boolean mud = noise.noise(x / 14.0, z / 14.0, 21) > 0.38;
-        set(x, FLOOR, z, mud
-                ? pick(x, FLOOR, z, Material.PACKED_MUD, 50, Material.ROOTED_DIRT, 25, Material.COARSE_DIRT, 25)
-                : pick(x, FLOOR, z, Material.SAND, 62, Material.SMOOTH_SANDSTONE, 18, Material.SANDSTONE, 12, Material.END_STONE, 8));
-        // low dunes away from paths and features
+        // AscendingGens: a mountain valley meadow with worn gravel and earth patches (was sand with mud)
+        boolean worn = noise.noise(x / 14.0, z / 14.0, 21) > 0.38;
+        set(x, FLOOR, z, worn
+                ? pick(x, FLOOR, z, Material.COARSE_DIRT, 45, Material.GRAVEL, 25, Material.ROOTED_DIRT, 15, Material.PACKED_MUD, 15)
+                : pick(x, FLOOR, z, Material.GRASS_BLOCK, 62, Material.MOSS_BLOCK, 18, Material.PODZOL, 12, Material.COARSE_DIRT, 8));
+        // low grassy mounds with flowers away from paths and features
         if (!reserved(x, z) && d < r - 3) {
-            double dune = noise.noise(x / 18.0, z / 18.0, 31);
-            if (dune > 0.5) set(x, FLOOR + 1, z, Material.SAND);
-            if (dune > 0.68) set(x, FLOOR + 2, z, Material.SMOOTH_SANDSTONE);
+            double mound = noise.noise(x / 18.0, z / 18.0, 31);
+            if (mound > 0.5) set(x, FLOOR + 1, z, Material.MOSS_BLOCK);
+            if (mound > 0.68) set(x, FLOOR + 2, z, Material.GRASS_BLOCK);
+            else if (!worn && rnd(x, FLOOR + 1, z) < 0.05) set(x, FLOOR + (mound > 0.5 ? 2 : 1), z,
+                    pick(x, FLOOR + 3, z, Material.SHORT_GRASS, 60, Material.PINK_PETALS, 15, Material.LILY_OF_THE_VALLEY, 10,
+                            Material.AZURE_BLUET, 10, Material.FERN, 5));
         }
     }
 
@@ -685,15 +688,15 @@ public final class SpawnBuilder {
 
         // on the bowl floor
         floorJobs(rng, used, 9, 22, (x, z, r) -> spire(x, z, r));
-        floorJobs(rng, used, 14, 12, (x, z, r) -> coral(x, FLOOR + 1, z, r));
-        floorJobs(rng, used, 10, 9, (x, z, r) -> kelp(x, FLOOR + 1, z, r));
+        floorJobs(rng, used, 14, 12, (x, z, r) -> cherry(x, FLOOR + 1, z, r));
+        floorJobs(rng, used, 10, 9, (x, z, r) -> bamboo(x, FLOOR + 1, z, r));
         floorJobs(rng, used, 14, 9, (x, z, r) -> blob(x, FLOOR, z, 2.5 + r.nextDouble() * 2, 2 + r.nextDouble() * 1.5, r,
                 Material.CALCITE, 35, Material.DIORITE, 25, Material.POLISHED_DIORITE, 15, Material.WHITE_CONCRETE_POWDER, 15, Material.SMOOTH_QUARTZ, 10));
         floorJobs(rng, used, 8, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble() * 1.5, 1.8 + r.nextDouble(), r,
                 Material.PACKED_MUD, 50, Material.MUD_BRICKS, 25, Material.BROWN_TERRACOTTA, 25));
         floorJobs(rng, used, 6, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble(), 1.5 + r.nextDouble(), r,
-                Material.SPONGE, 50, Material.YELLOW_CONCRETE, 30, Material.HORN_CORAL_BLOCK, 20));
-        floorJobs(rng, used, 6, 10, (x, z, r) -> palm(x, FLOOR + 1, z, r));
+                Material.FLOWERING_AZALEA_LEAVES, 45, Material.AZALEA_LEAVES, 35, Material.MOSS_BLOCK, 20));
+        floorJobs(rng, used, 6, 10, (x, z, r) -> pine(x, FLOOR + 1, z, r));
 
         // ---- the Lake zone: palms around the beach, trees and lamp posts in the meadow ----
         for (int i = 0; i < 14; i++) {
@@ -705,7 +708,7 @@ public final class SpawnBuilder {
                     double rr = Math.hypot(x - LX, z - LZ);
                     if (rr > lakeEdge(x, z) + 8.5) {
                         if (Math.hypot(x - LPX, z - LPZ) < 14 || Math.abs(x - LX) <= 4) return; // keep the plaza and dock clear
-                        palm(x, FLOOR + 1, z, new Random(x * 31L + z));
+                        cherry(x, FLOOR + 1, z, new Random(x * 31L + z));
                         return;
                     }
                 }
@@ -716,11 +719,11 @@ public final class SpawnBuilder {
         zoneJobs(rng, lakeUsed, 12, 12, this::lakeDecoSpot, (x, z, r) -> lampPost(x, z, false));
 
         // on top of the cliffs
-        wallJobs(rng, 16, (x, y, z, r) -> coral(x, y, z, r));
-        wallJobs(rng, 12, (x, y, z, r) -> kelp(x, y, z, r));
+        wallJobs(rng, 16, (x, y, z, r) -> pine(x, y, z, r));
+        wallJobs(rng, 12, (x, y, z, r) -> bamboo(x, y, z, r));
         wallJobs(rng, 6, (x, y, z, r) -> blob(x, y - 1, z, 2 + r.nextDouble() * 1.5, 1.5 + r.nextDouble(), r,
-                Material.SPONGE, 50, Material.YELLOW_CONCRETE, 30, Material.HORN_CORAL_BLOCK, 20));
-        wallJobs(rng, 4, (x, y, z, r) -> palm(x, y, z, r));
+                Material.FLOWERING_AZALEA_LEAVES, 45, Material.AZALEA_LEAVES, 35, Material.MOSS_BLOCK, 20));
+        wallJobs(rng, 8, (x, y, z, r) -> cherry(x, y, z, r));
 
         // ---- 14B: Mine zone: rock spires and amethyst geodes on the cave floor ----
         List<int[]> mineUsed = new ArrayList<>();
@@ -751,15 +754,15 @@ public final class SpawnBuilder {
             });
         }
 
-        // floating bubbles
+        // floating spirit lanterns (were bubbles)
         for (int i = 0; i < 26; i++) {
             double a = rng.nextDouble() * Math.PI * 2, dist = Math.sqrt(rng.nextDouble()) * 115;
             int bx = (int) (Math.cos(a) * dist), bz = (int) (Math.sin(a) * dist), by = 112 + rng.nextInt(55);
             double br = 1.8 + rng.nextDouble() * 3.4;
-            jobs.add(() -> bubble(bx, by, bz, br));
+            jobs.add(() -> lantern(bx, by, bz, br));
         }
 
-        Text.send(plugin, sender, "<gray>Terrain done. Placing <#5EE6B0><n></#5EE6B0> corals, kelp, spires, palms and bubbles...",
+        Text.send(plugin, sender, "<gray>Terrain done. Placing <#5EE6B0><n></#5EE6B0> cherry trees, bamboo, peaks, pines and lanterns...",
                 Text.ph("n", jobs.size()));
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             for (int i = 0; i < 2 && !jobs.isEmpty(); i++) {
@@ -864,66 +867,103 @@ public final class SpawnBuilder {
 
     // ---- structures ----
 
-    private static final Material[][] CORAL_COLORS = {
-            {Material.ORANGE_CONCRETE, Material.ORANGE_WOOL},
-            {Material.ORANGE_CONCRETE, Material.ORANGE_TERRACOTTA},
-            {Material.RED_CONCRETE, Material.RED_WOOL},
-            {Material.PINK_CONCRETE, Material.PINK_WOOL},
-            {Material.MAGENTA_CONCRETE, Material.PURPLE_CONCRETE},
-    };
 
-    /** Branching giant coral, 12-25 blocks tall. */
-    private void coral(int x, int y, int z, Random r) {
-        Material[] colors = CORAL_COLORS[r.nextInt(CORAL_COLORS.length)];
-        int trunk = 3 + r.nextInt(4);
-        for (int i = 0; i < trunk; i++) {
-            setDeco(x, y + i, z, colors[0]);
-            if (i < 2) setDeco(x + 1, y + i, z, colors[1]);
-        }
-        int branches = 3 + r.nextInt(3);
-        for (int b = 0; b < branches; b++) {
-            double a = r.nextDouble() * Math.PI * 2;
-            branch(x + 0.5, y + trunk, z + 0.5, Math.cos(a) * 0.55, Math.sin(a) * 0.55, 5 + r.nextInt(6), 2, colors, r);
-        }
-    }
 
-    private void branch(double x, double y, double z, double dx, double dz, int length, int depth, Material[] colors, Random r) {
-        for (int i = 0; i < length; i++) {
-            x += dx;
-            y += 1;
-            z += dz;
-            dx += (r.nextDouble() - 0.5) * 0.25;
-            dz += (r.nextDouble() - 0.5) * 0.25;
-            setDeco((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z), colors[r.nextInt(colors.length)]);
-            setDeco((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z), colors[0]);
-        }
-        if (depth <= 0) {
-            setDeco((int) Math.floor(x), (int) Math.floor(y) + 1, (int) Math.floor(z), colors[1]);
-            return;
-        }
-        int subs = 2 + r.nextInt(2);
-        for (int s = 0; s < subs; s++) {
-            double turn = (r.nextDouble() - 0.5) * 1.6;
-            double ndx = dx * Math.cos(turn) - dz * Math.sin(turn), ndz = dx * Math.sin(turn) + dz * Math.cos(turn);
-            branch(x, y, z, ndx * 1.2, ndz * 1.2, Math.max(2, (int) (length * 0.65)), depth - 1, colors, r);
-        }
-    }
 
-    /** Tall swaying kelp stalk with blades. */
-    private void kelp(int x, int y, int z, Random r) {
-        int height = 16 + r.nextInt(18);
-        double phase = r.nextDouble() * 6;
+
+    /** A cherry tree: a leaning trunk, a broad pink crown and fallen petals (was a giant coral). */
+    private void coral(int x, int y, int z, Random r) { cherry(x, y, z, r); }
+
+    private void cherry(int x, int y, int z, Random r) {
+        Leaves pink = (Leaves) Material.CHERRY_LEAVES.createBlockData();
+        pink.setPersistent(true);
+        int height = 5 + r.nextInt(4);
+        double a = r.nextDouble() * Math.PI * 2;
+        int tx = x, tz = z;
         for (int i = 0; i < height; i++) {
-            int ox = (int) Math.round(Math.sin(i * 0.22 + phase) * 1.6);
-            int oz = (int) Math.round(Math.cos(i * 0.17 + phase) * 1.2);
-            setDeco(x + ox, y + i, z + oz, pick(x, y + i, z, Material.GREEN_CONCRETE, 50, Material.LIME_TERRACOTTA, 30, Material.GREEN_TERRACOTTA, 20));
-            if (i > 3 && i % 4 == 0) {
-                int dir = r.nextInt(4);
-                int bx = dir == 0 ? 1 : dir == 1 ? -1 : 0, bz = dir == 2 ? 1 : dir == 3 ? -1 : 0;
-                int len = 2 + r.nextInt(2);
-                for (int k = 1; k <= len; k++) setDeco(x + ox + bx * k, y + i + k, z + oz + bz * k, Material.LIME_CONCRETE);
+            double lean = i * 0.25;
+            tx = x + (int) Math.round(Math.cos(a) * lean);
+            tz = z + (int) Math.round(Math.sin(a) * lean);
+            setDeco(tx, y + i, tz, Material.CHERRY_LOG);
+        }
+        int cy = y + height;
+        double rad = 3.2 + r.nextDouble() * 1.4;
+        int R = (int) Math.ceil(rad);
+        for (int dx = -R - 1; dx <= R + 1; dx++) {
+            for (int dy = -2; dy <= R - 1; dy++) {
+                for (int dz = -R - 1; dz <= R + 1; dz++) {
+                    double d = Math.sqrt(dx * dx * 0.8 + dy * dy * 2.2 + dz * dz * 0.8)
+                            + 0.7 * noise.noise((tx + dx) / 2.0, (cy + dy) / 2.0, (tz + dz) / 2.0);
+                    if (d <= rad && world.getBlockAt(tx + dx, cy + dy, tz + dz).getType().isAir())
+                        dataDeco(tx + dx, cy + dy, tz + dz, pink);
+                }
             }
         }
+        for (int k = 0; k < 7; k++) {          // petals on the ground under the crown
+            int px = tx + r.nextInt(7) - 3, pz = tz + r.nextInt(7) - 3;
+            if (world.getBlockAt(px, y, pz).getType().isAir() && world.getBlockAt(px, y - 1, pz).getType().isSolid())
+                setDeco(px, y, pz, Material.PINK_PETALS);
+        }
+    }
+
+    /** A clump of bamboo with leafy tops (was a kelp stalk). */
+    private void kelp(int x, int y, int z, Random r) { bamboo(x, y, z, r); }
+
+    private void bamboo(int x, int y, int z, Random r) {
+        int stalks = 4 + r.nextInt(5);
+        for (int s = 0; s < stalks; s++) {
+            int bx = x + r.nextInt(5) - 2, bz = z + r.nextInt(5) - 2;
+            if (!world.getBlockAt(bx, y, bz).getType().isAir()) continue;
+            int h = 8 + r.nextInt(9);
+            for (int i = 0; i < h; i++) {
+                org.bukkit.block.data.type.Bamboo b = (org.bukkit.block.data.type.Bamboo) Material.BAMBOO.createBlockData();
+                b.setLeaves(i >= h - 2 ? org.bukkit.block.data.type.Bamboo.Leaves.LARGE
+                        : i >= h - 4 ? org.bukkit.block.data.type.Bamboo.Leaves.SMALL : org.bukkit.block.data.type.Bamboo.Leaves.NONE);
+                dataDeco(bx, y + i, bz, b);
+            }
+        }
+    }
+
+    /** A mountain pine: a straight trunk under tiers of spruce boughs (was a palm). */
+    private void palm(int x, int y, int z, Random r) { pine(x, y, z, r); }
+
+    private void pine(int x, int y, int z, Random r) {
+        Leaves needles = (Leaves) Material.SPRUCE_LEAVES.createBlockData();
+        needles.setPersistent(true);
+        int height = 7 + r.nextInt(6);
+        for (int i = 0; i < height; i++) setDeco(x, y + i, z, Material.SPRUCE_LOG);
+        int tiers = 3 + r.nextInt(2);
+        for (int t = 0; t < tiers; t++) {
+            int ty = y + height - 2 - t * 2;
+            int rad = 1 + t;
+            for (int dx = -rad; dx <= rad; dx++) for (int dz = -rad; dz <= rad; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) > rad + 1) continue;
+                if (dx == 0 && dz == 0) continue;
+                if (world.getBlockAt(x + dx, ty, z + dz).getType().isAir()) dataDeco(x + dx, ty, z + dz, needles);
+            }
+        }
+        dataDeco(x, y + height, z, needles);
+        dataDeco(x, y + height + 1, z, needles);
+    }
+
+    /** A floating spirit lantern: red glass round a glowing core, gold caps and a hanging cord (was a glass bubble). */
+    private void bubble(int cx, int cy, int cz, double radius) { lantern(cx, cy, cz, radius); }
+
+    private void lantern(int cx, int cy, int cz, double size) {
+        int h = size > 3.5 ? 3 : 2;
+        for (int dy = 0; dy < h; dy++) {
+            set(cx, cy + dy, cz, Material.SHROOMLIGHT);
+            for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) set(cx + o[0], cy + dy, cz + o[1], Material.RED_STAINED_GLASS);
+            for (int[] o : new int[][]{{1, 1}, {-1, 1}, {1, -1}, {-1, -1}}) set(cx + o[0], cy + dy, cz + o[1], Material.DARK_OAK_FENCE);
+        }
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            set(cx + dx, cy - 1, cz + dz, Material.WAXED_CUT_COPPER_SLAB);
+            set(cx + dx, cy + h, cz + dz, Material.WAXED_CUT_COPPER_SLAB);
+        }
+        set(cx, cy + h + 1, cz, Material.IRON_CHAIN);
+        set(cx, cy + h + 2, cz, Material.IRON_CHAIN);
+        set(cx, cy - 2, cz, Material.RED_WOOL);
+        set(cx, cy - 3, cz, Material.YELLOW_WOOL);
     }
 
     /** Lumpy half-buried ellipsoid: brain coral, mud rocks or sponge. */
@@ -942,7 +982,7 @@ public final class SpawnBuilder {
         }
     }
 
-    /** Tapered rock spire with sandstone ledges on top. */
+    /** A tapered karst peak with grassy ledges and a pine on top (was a sandstone reef spire). */
     private void spire(int cx, int cz, Random r) {
         double r0 = 3 + r.nextDouble() * 3;
         int height = 14 + r.nextInt(28);
@@ -957,53 +997,15 @@ public final class SpawnBuilder {
                     if (dist > rad) continue;
                     boolean cap = dy >= height - 1 || (dy % 7 == 6 && dist > rad - 1.2);
                     setDeco(cx + dx, y, cz + dz, cap
-                            ? pick(cx + dx, y, cz + dz, Material.SMOOTH_SANDSTONE, 55, Material.END_STONE, 25, Material.SANDSTONE, 20)
+                            ? pick(cx + dx, y, cz + dz, Material.GRASS_BLOCK, 55, Material.MOSS_BLOCK, 30, Material.CALCITE, 15)
                             : rock(cx + dx, y, cz + dz, false));
                 }
             }
         }
+        pine(cx, FLOOR + 2 + height, cz, r);
     }
 
-    /** Curved palm tree with drooping fronds. */
-    private void palm(int x, int y, int z, Random r) {
-        int height = 7 + r.nextInt(5);
-        double a = r.nextDouble() * Math.PI * 2;
-        int tx = x, tz = z;
-        for (int i = 0; i < height; i++) {
-            double bend = (double) i * i / (height * 3.0);
-            tx = x + (int) Math.round(Math.cos(a) * bend);
-            tz = z + (int) Math.round(Math.sin(a) * bend);
-            setDeco(tx, y + i, tz, Material.JUNGLE_LOG);
-        }
-        int top = y + height;
-        dataDeco(tx, top, tz, palmLeaves);
-        for (int f = 0; f < 7; f++) {
-            double fa = f * Math.PI * 2 / 7 + r.nextDouble() * 0.4;
-            for (int s = 1; s <= 4; s++) {
-                int fy = top - (s <= 2 ? 0 : s - 2);
-                dataDeco(tx + (int) Math.round(Math.cos(fa) * s), fy, tz + (int) Math.round(Math.sin(fa) * s), palmLeaves);
-            }
-        }
-        setDeco(tx + 1, top - 1, tz, Material.BROWN_TERRACOTTA);
-        setDeco(tx, top - 1, tz - 1, Material.BROWN_TERRACOTTA);
-    }
 
-    /** Hollow glass sphere floating above the canyon. */
-    private void bubble(int cx, int cy, int cz, double radius) {
-        int R = (int) Math.ceil(radius + 1);
-        for (int dx = -R; dx <= R; dx++) {
-            for (int dy = -R; dy <= R; dy++) {
-                for (int dz = -R; dz <= R; dz++) {
-                    double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (Math.abs(d - radius) < 0.5) {
-                        set(cx + dx, cy + dy, cz + dz, rnd(cx + dx, cy + dy, cz + dz) < 0.85
-                                ? Material.WHITE_STAINED_GLASS : Material.LIGHT_BLUE_STAINED_GLASS);
-                    }
-                }
-            }
-        }
-        set(cx - (int) (radius * 0.5), cy + (int) (radius * 0.5), cz, Material.WHITE_STAINED_GLASS);
-    }
 
     // ---- 14B: zone structures ----
 
