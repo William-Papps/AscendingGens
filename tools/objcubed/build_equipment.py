@@ -20,9 +20,11 @@ STAGE = ROOT / "build" / "objcubed-export"
 OVERLAY = "objcubed_75"
 
 # One export per piece (from the per-piece sub-models the build scripts write to build/objcubed-pieces): each armour
-# layer texture then carries only that piece's geometry instead of the whole set's.
-PIECES = ["helmet", "chestplate", "leggings", "boots"]
+# layer texture then carries only that piece's geometry instead of the whole set's. The helmet is not an obj^3 piece:
+# it becomes a vanilla item model worn on the head (item_model.py), which renders far cheaper.
+PIECES = ["chestplate", "leggings", "boots"]
 SET_NAMES = ["divine_ascendant_1"]
+SET_MODELS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1.bbmodel"}
 SETS = [{"bbmodel": f"build/objcubed-pieces/{n}_{p}.bbmodel", "name": n, "pieces": [p]} for n in SET_NAMES for p in PIECES]
 
 
@@ -72,8 +74,20 @@ def install_shaders():
     print(f"shader port installed as overlay {OVERLAY}")
 
 
+def install_helmets():
+    sys.path.insert(0, str(ROOT / "tools" / "objcubed"))
+    from item_model import export_item_model
+    for name in SET_NAMES:
+        stale = PACK / "assets" / "ascending" / "equipment" / f"{name}_helmet.json"
+        if stale.exists():
+            stale.unlink()
+        info = export_item_model(ROOT / SET_MODELS[name], "head", PACK, "ascending", f"{name}/helmet")
+        print(f"{name} helmet item model: {info['elements']} elements, {info['faces']} faces")
+
+
 if __name__ == "__main__":
     if "--no-export" not in sys.argv:
         export()
     install()
+    install_helmets()
     install_shaders()

@@ -100,8 +100,15 @@ def feather(group, base, length, width, rot, mat, key, mirror_into=None, name=No
 
 # ====================================================================== HELMET: diadem of spires, feather crests, halo
 add(head, (-4.55, 29.4, -4.85), (4.55, 30.6, -4.35), ELECTRUM, "band_fb", detail="groove", name="band_front", hide=("south",))
-add(head, (-4.55, 29.4, 4.35), (4.55, 30.6, 4.85), ELECTRUM, "band_fb", name="band_back", hide=("south",))
+add(head, (-4.55, 29.4, 4.35), (4.55, 30.6, 4.85), ELECTRUM, "band_fb", name="band_back", hide=("north",))
 add(head, (4.35, 29.4, -4.55), (4.85, 30.6, 4.55), ELECTRUM, "band_side", mirror_into=head, name="band_side")
+# skull cap and a flared, stepped nape guard: the crown sits on a closed helm, so no hair shows from behind
+add(head, (-4.4, 30.5, -4.4), (4.4, 32.55, 4.4), INDIGO, "skull_cap", trim=ELECTRUM, hide=("down",))
+add(head, (-0.5, 32.4, -4.3), (0.5, 33.2, 4.6), ELECTRUM, "cap_ridge", detail="groove")
+add(head, (-4.45, 24.6, 3.95), (4.45, 29.5, 4.6), OPAL, "nape", trim=ELECTRUM, detail="groove", hide=("north",))
+add(head, (-4.6, 23.6, 4.0), (4.6, 25.4, 5.0), OPAL, "nape_flare", rot=(-28, 0, 0), origin=(0, 25.4, 4.3),
+    trim=ELECTRUM)
+add(head, (3.95, 24.6, -1.5), (4.6, 29.5, 4.45), OPAL, "temple_guard", trim=ELECTRUM, mirror_into=head, hide=("west",))
 add(head, (-3.4, 27.4, -5.05), (3.4, 29.6, -4.45), OPAL, "brow", rot=(10, 0, 0), origin=(0, 29.6, -4.75),
     trim=ELECTRUM, detail="sheen")
 add(head, (-0.9, 27.9, -5.75), (0.9, 29.7, -5.0), CRYSTAL, "brow_gem", rot=(10, 0, 45), origin=(0, 28.8, -5.4),
@@ -124,28 +131,28 @@ for k, (ln, ry, rz) in enumerate([(5.6, 28, -18), (4.8, 38, -30), (4.0, 48, -42)
             name=f"crest_{k}")
 add(head, (4.4, 25.8, -3.6), (5.0, 29.4, 0.6), OPAL, "cheek", rot=(0, 8, -5), origin=(4.7, 29.4, -1.5),
     trim=ELECTRUM, mirror_into=head)
-# eclipse halo: 16 electrum segments, 4 crystal nodes, a dark eight-point disc
+# eclipse halo: 12 electrum segments (ends hidden: they overlap their neighbours), 4 crystal nodes
 HC, HR = (0.0, 30.6, 5.8), 6.4
-seg = 2 * math.pi * HR / 16 + 0.2
-for k in range(16):
-    a = 360.0 * k / 16
+seg = 2 * math.pi * HR / 12 + 0.35
+for k in range(12):
+    a = 360.0 * k / 12
     px, py = HC[0] + HR * math.cos(math.radians(a)), HC[1] + HR * math.sin(math.radians(a))
     add(head, (px - seg / 2, py - 0.4, HC[2] - 0.3), (px + seg / 2, py + 0.4, HC[2] + 0.3),
-        ELECTRUM, "halo_seg", rot=(0, 0, a + 90), origin=(px, py, HC[2]), name=f"halo_{k}")
-    if k % 4 == 0:
+        ELECTRUM, "halo_seg", rot=(0, 0, a + 90), origin=(px, py, HC[2]), name=f"halo_{k}", hide=("east", "west"))
+    if k % 3 == 0:
         add(head, (px - 0.7, py - 0.7, HC[2] - 0.5), (px + 0.7, py + 0.7, HC[2] + 0.5), CRYSTAL, "halo_node",
             rot=(0, 0, 45), origin=(px, py, HC[2]), detail="facet", emissive=True, name=f"halo_node_{k}")
-# a small eclipse star with a crystal heart, joined to the ring by eight fine spokes (the head stays visible)
+# a small eclipse star with a crystal heart, joined to the ring by four fine spokes (the head stays visible)
 for k, r in enumerate((0, 45)):
     add(head, (-1.9, 28.7, 6.0), (1.9, 32.5, 6.3), ECLIPSE, "eclipse", rot=(0, 0, r), origin=(0, 30.6, 6.15),
         name=f"eclipse_{k}")
 add(head, (-0.75, 29.85, 5.85), (0.75, 31.35, 6.45), CRYSTAL, "eclipse_heart", rot=(0, 0, 45), origin=(0, 30.6, 6.15),
     detail="facet", emissive=True, name="eclipse_heart")
-for k in range(8):
-    a = 360.0 * k / 8 + 22.5
+for k in range(4):
+    a = 90.0 * k + 45
     mx, my = HC[0] + 4.1 * math.cos(math.radians(a)), HC[1] + 4.1 * math.sin(math.radians(a))
     add(head, (mx - 2.0, my - 0.15, 6.05), (mx + 2.0, my + 0.15, 6.25), ELECTRUM, "halo_spoke",
-        rot=(0, 0, a), origin=(mx, my, 6.15), name=f"halo_spoke_{k}")
+        rot=(0, 0, a), origin=(mx, my, 6.15), name=f"halo_spoke_{k}", hide=("east", "west"))
 
 # ====================================================================== CHEST: sculpted cuirass, compass star, wings
 add(body, (-4.3, 12.6, -2.45), (4.3, 24.0, 2.45), INDIGO, "under_core", detail="stitch", hide=("up", "down"))
@@ -166,7 +173,7 @@ for k in range(8):
     a = 45.0 * k + 22.5
     px, py = SC[0] + 1.75 * math.cos(math.radians(a)), SC[1] + 1.75 * math.sin(math.radians(a))
     add(body, (px - 0.75, py - 0.3, SC[2] - 0.3), (px + 0.75, py + 0.3, SC[2] + 0.35), ELECTRUM, "star_ring",
-        rot=(0, 0, a + 90), origin=(px, py, SC[2]), name=f"star_ring_{k}")
+        rot=(0, 0, a + 90), origin=(px, py, SC[2]), name=f"star_ring_{k}", hide=("east", "west"))
 add(body, (-0.6, 16.6, -4.15), (0.6, 24.2, -3.55), ELECTRUM, "star_v", name="star_vertical")
 add(body, (-3.4, 19.8, -4.15), (3.4, 21.0, -3.55), ELECTRUM, "star_h", name="star_horizontal")
 for k, r in enumerate((45, -45)):
@@ -185,7 +192,7 @@ for k in range(8):
     a = 45.0 * k
     px, py = EC[0] + 2.3 * math.cos(math.radians(a)), EC[1] + 2.3 * math.sin(math.radians(a))
     add(body, (px - 0.95, py - 0.28, EC[2] - 0.2), (px + 0.95, py + 0.28, EC[2] + 0.3), ELECTRUM, "emblem_seg",
-        rot=(0, 0, a + 90), origin=(px, py, EC[2]), name=f"emblem_{k}")
+        rot=(0, 0, a + 90), origin=(px, py, EC[2]), name=f"emblem_{k}", hide=("east", "west"))
 for k, r in enumerate((0, 45)):
     add(body, (-1.55, 17.25, 3.15), (1.55, 20.35, 3.5), ECLIPSE, "emblem_disc", rot=(0, 0, r), origin=(0, 18.8, 3.32),
         name=f"emblem_disc_{k}")
@@ -262,7 +269,15 @@ add(r_foot, (4.25, 2.4, -1.5), (4.9, 3.5, -0.4), CRYSTAL, "ankle_gem", detail="f
 
 model.texture("divine_ascendant_1", atlas.image)
 out = os.path.join(HERE, "divine_ascendant_1.bbmodel")
+culled = model.cull_hidden()
 model.save(out)
+
+
+def face_count(g):
+    return sum(face_count(ch) if hasattr(ch, "children") else sum(1 for v in ch.faces.values() if v) for ch in g.children)
+
+
+print("culled", culled, "hidden faces; faces per part:", {g.name: face_count(g) for g in model.roots})
 # per-piece sub-models for export: each piece's armour layers then carry only that piece's geometry
 PIECES = {"helmet": ["head"], "chestplate": ["body", "right_arm", "left_arm"],
           "leggings": ["waist", "right_leg", "left_leg"], "boots": ["right_foot", "left_foot"]}

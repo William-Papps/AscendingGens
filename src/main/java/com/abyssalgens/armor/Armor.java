@@ -282,7 +282,14 @@ public final class Armor implements Listener {
         });
         if (custom(set) && set.renderer3d() && set.model().contains(":")) {
             // worn 3D armour (obj3): one equipment asset per piece, helmet included; the icon is a separate item model
+            // The helmet is a vanilla item model worn on the head (<model>/helmet, no equipment asset): it renders far
+            // cheaper than an obj3 head piece and doubles as a 3D inventory icon.
             String suffix = piece.name().toLowerCase(Locale.ROOT);
+            if (piece == Piece.HELMET) {
+                com.abyssalgens.util.CustomModels.setModel(item, set.model() + "/helmet");
+                item.setData(DataComponentTypes.EQUIPPABLE, io.papermc.paper.datacomponent.item.Equippable.equippable(piece.slot).build());
+                return item;
+            }
             String icon = set.icon() != null ? set.icon() + "/" + suffix : set.model() + "/" + suffix;
             com.abyssalgens.util.CustomModels.setModel(item, icon);
             item.setData(DataComponentTypes.EQUIPPABLE, io.papermc.paper.datacomponent.item.Equippable.equippable(piece.slot)

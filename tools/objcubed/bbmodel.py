@@ -56,6 +56,56 @@ class Cube:
     emissive: bool = False
 
 
+def _rot_matrix(rot):
+    """Blockbench cube rotation (degrees, Euler order ZYX: X applied first, then Y, then Z) as a 3x3 matrix."""
+    import math
+    rx, ry, rz = (math.radians(a) for a in rot)
+    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    X = ((1, 0, 0), (0, cx, -sx), (0, sx, cx))
+    Y = ((cy, 0, sy), (0, 1, 0), (-sy, 0, cy))
+    Z = ((cz, -sz, 0), (sz, cz, 0), (0, 0, 1))
+
+    def mul(a, b):
+        return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+    return mul(Z, mul(Y, X))
+
+
+def _to_world(p, origin, m):
+    d = [p[i] - origin[i] for i in range(3)]
+    return tuple(origin[i] + sum(m[i][k] * d[k] for k in range(3)) for i in range(3))
+
+
+def _inside(w, c, m, tol=0.01):
+    """Is the world point w strictly inside cube c (rotation matrix m)?"""
+    d = [w[i] - c.origin[i] for i in range(3)]
+    loc = [c.origin[i] + sum(m[k][i] * d[k] for k in range(3)) for i in range(3)]   # transpose = inverse
+    return all(min(c.frm[i], c.to[i]) - c.inflate + tol < loc[i] < max(c.frm[i], c.to[i]) + c.inflate - tol
+               for i in range(3))
+
+
+def _face_samples(c, face, n, eps):
+    lo = [min(a, b) - c.inflate for a, b in zip(c.frm, c.to)]
+    hi = [max(a, b) + c.inflate for a, b in zip(c.frm, c.to)]
+    axis, side = {"east": (0, 1), "west": (0, 0), "up": (1, 1), "down": (1, 0), "south": (2, 1), "north": (2, 0)}[face]
+    u, v = [i for i in range(3) if i != axis]
+    pts = []
+    for i in range(n):
+        for j in range(n):
+            p = [0.0, 0.0, 0.0]
+            p[axis] = hi[axis] + eps if side else lo[axis] - eps
+            p[u] = lo[u] + (hi[u] - lo[u]) * (i + 0.5) / n
+            p[v] = lo[v] + (hi[v] - lo[v]) * (j + 0.5) / n
+            pts.append(p)
+    # the corners matter too: a face poking out at one edge is visible
+    for cu in (lo[u] + 0.02, hi[u] - 0.02):
+        for cv in (lo[v] + 0.02, hi[v] - 0.02):
+            p = [0.0, 0.0, 0.0]
+            p[axis] = hi[axis] + eps if side else lo[axis] - eps
+            p[u], p[v] = cu, cv
+            pts.append(p)
+    return pts
+
+
 class BBModel:
     def __init__(self, name: str, tex_w: int = 64, tex_h: int = 64):
         self.name = name
@@ -85,6 +135,40 @@ class BBModel:
         c = Cube(name, tuple(frm), tuple(to), tuple(origin), tuple(rotation), faces, inflate, color, emissive=emissive)
         parent.children.append(c)
         return c
+
+    # ------------------------------------------------------------------ face culling
+    def cull_hidden(self, samples: int = 4, eps: float = 0.05) -> int:
+        """Removes faces buried inside other cubes of the same top-level group (they can never be seen).
+
+        Every exported face costs render time in obj^3 armour (each carrier box carries four faces per armour
+        layer), so faces against the body or under other plates are dropped. A face is hidden when a grid of
+        points just outside it all lie inside other cubes of its group; groups are separate because they move
+        apart in game. Returns the number of faces removed.
+        """
+        removed = 0
+        for root in self.roots:
+            if not isinstance(root, Group):
+                continue
+            cubes = []
+
+            def rec(n):
+                if isinstance(n, Group):
+                    for ch in n.children:
+                        rec(ch)
+                else:
+                    cubes.append(n)
+            rec(root)
+            frames = [(c, _rot_matrix(c.rotation)) for c in cubes]
+            for c, m in frames:
+                for f in FACES:
+                    if c.faces.get(f) is None:
+                        continue
+                    pts = _face_samples(c, f, samples, eps)
+                    world = [_to_world(p, c.origin, m) for p in pts]
+                    if all(any(o is not c and _inside(w, o, om) for o, om in frames) for w in world):
+                        c.faces[f] = None
+                        removed += 1
+        return removed
 
     # ------------------------------------------------------------------ output
     def _walk(self):
