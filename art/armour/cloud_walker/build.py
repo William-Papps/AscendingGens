@@ -18,8 +18,10 @@ from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noq
 
 CLOUD = Material("cloud", _c("FFFFFF"), _c("F7FAFF"), _c("E9F1FB"), _c("CDDBEE"), _c("9DB0CC"), kind="cloth")
 CLOUD_BLUE = Material("cloud_blue", _c("F4FAFF"), _c("DCEBFA"), _c("C2DAF2"), _c("9EBFE3"), _c("6F92BE"), kind="cloth")
-PALE = Material("pale_blue", _c("DCEEFF"), _c("B9DBF7"), _c("98C5EE"), _c("75A6D6"), _c("4C77A6"), accent=_c("F0F8FF"), kind="lacquer")
+PALE = Material("pale_blue", _c("DCEEFF"), _c("B9DBF7"), _c("98C5EE"), _c("75A6D6"), _c("4C77A6"), accent=_c("F0F8FF"), kind="cloth")
 SILVER = Material("silver", _c("FFFFFF"), _c("E4ECF3"), _c("C4D1DC"), _c("97A8B6"), _c("637483"), accent=_c("98C5EE"), kind="metal")
+# the dark layer: storm-sky navy under the pale robe (value structure: navy, pale blue, white clouds, silver)
+STORM = Material("storm_robe", _c("8AA2D2"), _c("5670A8"), _c("3A5084"), _c("263864"), _c("141E40"), accent=_c("DCEEFF"), kind="cloth")
 SKY = Material("sky_gem", _c("FFFFFF"), _c("DDF5FF"), _c("A8E2FF"), _c("6FC2F2"), _c("3E8FCB"), kind="glow")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
@@ -39,11 +41,16 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, PALE, "robe")
-    add(B, (-0.7, 16.8, -2.75), (0.7, 24.7, -2.45), CLOUD, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the pale robe opens down the front onto a storm-navy under-robe, edged in silver
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), STORM, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.7, 16.8, -2.85), (0.7, 24.7, -2.6), CLOUD, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.7))
     for k, (x, z) in enumerate(((-2.6, -2.6), (2.6, -2.6), (0, 2.6))):
         s.cloud(B, (x, 23.8, z), 2.8 * min(grow, 1.25), CLOUD, "collar_cloud", alt=CLOUD_BLUE, name=f"collar_cloud_{k}",
                 parts=3)
-    s.disc(B, (0, 19.0, -2.95), 1.2, 0.35, SILVER, "heart_mount", steps=3, detail="cloud")
+    s.roundel(B, (0, 19.0, -2.95), 1.35, 0.35, SILVER, "heart_mount")
     s.gem(B, (0, 19.0, -3.25), 0.95, SKY, "heart_gem")
     if tier == 4:
         for k, (x, y, sz) in enumerate(((-2.2, 20.6, 3.6), (2.0, 21.2, 3.4), (0.0, 17.4, 4.0), (-2.6, 14.6, 3.0),
@@ -66,7 +73,13 @@ def build(tier):
         s.wrap(RA, ARM_R, 12.4, 15.2, 0.35, CLOUD, "cuff", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, SILVER, "belt", detail="engrave")
+    # knee-length robe flaps, pale over storm navy
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), PALE, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), STORM, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), PALE, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, SILVER, "belt", detail="engrave")
     add(W, (-4.2, 6.4, -2.75), (4.2, 12.2, -2.35), PALE, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         detail="cloud", hide=("south",))
     add(W, (-4.2, 6.4, 2.35), (4.2, 12.2, 2.75), PALE, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
@@ -76,7 +89,7 @@ def build(tier):
             s.cloud(W, (x, 10.6, z), 2.4, CLOUD, "skirt_cloud", alt=CLOUD_BLUE, name=f"skirt_cloud_{k}", parts=3)
 
     # ------------------------------------------------------------------ legs and feet: cloud boots
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, CLOUD_BLUE, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, STORM, "trousers", mirror_into=LL, hide=("up",))
     s.wrap(RF, LEG_R, 2.2, 5.0, 0.45, SILVER, "boot_shaft", detail="engrave", mirror_into=LF, hide=("down",))
     s.cloud(RF, (1.9, 1.0, -0.6), 4.4 * min(grow, 1.3), CLOUD, "foot_cloud", alt=CLOUD_BLUE, mirror_into=LF, flat=0.55)
     add(RF, (-0.6, -0.3, -2.6), (4.4, 0.4, 2.2), CLOUD_BLUE, "sole", mirror_into=LF)
