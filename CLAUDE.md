@@ -110,6 +110,11 @@ recommended redesign order). No long progress reports in between; keep the statu
   and the pre-launch compliance review. **Don't change monetisation config (ranks, Jade prices and sinks, store
   perks) without the owner's approval.**
 * **[`docs/VISUAL_OVERHAUL_BRIEF.md`](docs/VISUAL_OVERHAUL_BRIEF.md)** — entry point for the visual session.
+* **[`docs/SEASON_RESET.md`](docs/SEASON_RESET.md)** — the season reset (`/agadmin season ...`, `season-reset.yml`):
+  purchased entitlements are always kept; never run it on real data without the owner.
+
+**Status 2026-12-13:** technical development is paused; the visual session (Codex) has taken over the creative and
+visual overhaul. Technical sessions resume only when the owner asks.
 
 Working rules in short: continue through the phases without asking between ordinary milestones; ask only for real
 blockers, missing permissions, irreversible decisions or changes to the approved design. Commit and push meaningful

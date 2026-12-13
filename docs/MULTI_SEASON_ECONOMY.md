@@ -91,23 +91,13 @@ accrues offline.
 **Casual players** gain least (×2.5 at best) because most of their perks (AFK pads, Gen Slots) need hours they don't
 play; they still reach every perk in about 13 seasons.
 
-## 5. Season reset: decisions needed (owner)
+## 5. Season reset (implemented)
 
-The season reset itself doesn't exist yet (only `/agadmin season dryrun`). The model shows that the inherited
-`/wipe` rules don't match the intended business model:
-
-| Item | `/wipe` today | Intended model (needs approval) |
-|---|---|---|
-| Celestial Jade | kept | kept |
-| Rank (bought or Jade) | kept | kept |
-| AFK pad levels | kept | kept |
-| Jade pet slots, gamepasses (pet slot, ring slot, 9x hatch) | **wiped** | kept |
-| Milestone claims | **kept** (Jade only once ever) | reset each season (Jade every season, up to the cap) |
-| Collection Log claims | reset (profiles wiped) | reset |
-| `season-credits.season` | manual | raised by the reset |
-| Perk Tickets, perks, abilities, pets, rings, armour | wiped | wiped (season items) |
-
-When approved, the reset should be implemented as a separate, backed-up, two-step command (see `OPERATIONS.md`).
+The owner approved the intended carry-over, and the season reset now implements it (`SEASON_RESET.md`,
+`season-reset.yml`): Celestial Jade, ranks, gamepasses, bought pet slots and AFK pads are always kept; milestone and
+Collection Log claims reset, so the season's Jade allowance can be earned again; the rest of the seasonal
+progression resets. The inherited `/wipe` is unchanged and stays a per-player admin tool. The "intended" columns
+above are the model of this reset.
 
 ## 6. Limits of the model
 

@@ -151,14 +151,26 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
 * `ui-palette.yml`: all text colours remappable without code; `VISUAL_OVERHAUL_BRIEF.md` for the visual session.
 * Strike companion counter persisted in the profile.
 
+## Season reset (2026-12-13)
+
+* `/agadmin season plan | confirm <code> | status | resume | restore`: policy in `season-reset.yml` (purchased
+  entitlements always kept; milestones and Collection Log claims reset so the Jade allowance repeats), one backup zip
+  per reset (plugin data, Domain worlds, inventories), single-use confirmation codes, a journal that survives a crash
+  (`resume`), restore before worlds load, results file for Domain Top rewards. Owner-review defaults are listed in
+  `SEASON_RESET.md` §1. Tested on the dev server (e2e `seasonprep`, `seasoncheck`, `seasonrestored`) and in unit
+  tests; the dev data was put back afterwards.
+
 ## Continue from here
 
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the
 visual workflow and [`DEPLOYMENT.md`](DEPLOYMENT.md) for running a real server. Technical follow-ups:
 
 1. Owner decisions listed in `TECHNICAL_READINESS_REPORT.md` §10 (`/sell`, season targets,
-   constellation/artefact thresholds), the season reset spec (`MULTI_SEASON_ECONOMY.md` §5) and the compliance
+   constellation/artefact thresholds), the season reset's review items (`SEASON_RESET.md` §1) and the compliance
    findings (`MINECRAFT_COMPLIANCE.md` §2), then act on them.
+
+**Technical development is paused (2026-12-13):** the visual session (Codex) takes over the creative and visual
+overhaul from `VISUAL_OVERHAUL_BRIEF.md`.
 2. Visual redesign of the 26 generated template animations (specification section 14).
 2. Playtest on a real map (mine/farm/lake regions) and with two clients (witness blessings, Domain teams).
 3. **Done (2026-12-13):** every name players see is cultivation-themed (ranks, currencies, tools, armour, pets,

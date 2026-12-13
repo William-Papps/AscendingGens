@@ -1,0 +1,58 @@
+# =========================================================
+#           ASCENDINGGENS - Season reset policy
+# What a season reset (/agadmin season ...) keeps and what it resets, system by system. The owner's model
+# (docs/MULTI_SEASON_ECONOMY.md): every season starts from zero, but Celestial Jade and everything bought with
+# money or Jade stays, so dedicated free players build permanent benefits over many seasons.
+#
+#   action: keep | reset
+#   permanent: true = a purchased entitlement. It is ALWAYS kept: setting it to reset is refused (logged).
+#   review: true = the default is a proposal the owner should confirm (docs/SEASON_RESET.md lists them).
+#
+# The reset backs up everything first, needs a dry run and a confirmation code, and can't run twice for the same
+# season. Change this file only between seasons.
+# =========================================================
+version: 1
+
+systems:
+  # ---- purchased entitlements (always kept) ----
+  celestial-jade:     {action: keep,  permanent: true, note: "Celestial Jade balance"}
+  store-rank:         {action: keep,  permanent: true, note: "Disciple ... Emperor (bought or Jade); 1-week crate ranks expire by themselves"}
+  gamepasses:         {action: keep,  permanent: true, note: "Extra Pet Slot, Extra Ring Slot, 9x Egg Hatch"}
+  pet-slots:          {action: keep,  permanent: true, note: "pet slots bought with Jade"}
+  afk-pads:           {action: keep,  permanent: true, note: "AFK pad levels bought with Jade"}
+
+  # ---- kept by default ----
+  cosmetics:          {action: keep,  note: "cosmetic sets, skins and auction listings"}
+  settings:           {action: keep,  note: "toggles and preferences"}
+  abilities:          {action: keep,  review: true, note: "tool abilities won from Monthly Crates (keys cost Jade)"}
+  tool-perks:         {action: keep,  review: true, note: "the rolled tool perk, unused Perk Tickets and Save Perks (bought with Jade)"}
+  technique-mastery:  {action: keep,  review: true, note: "technique evolution stages: visual only, the long-term veteran goal"}
+  kit-claims:         {action: keep,  note: "rank kit cooldowns (resetting would allow a second claim)"}
+  global-boosters:    {action: keep,  note: "server-wide boosters still running (bought with Jade)"}
+
+  # ---- seasonal progression (reset) ----
+  currencies:         {action: reset, note: "Spirit Stones, Qi, Spirit Pearls, Soul Shards back to the starting balances"}
+  prestige:           {action: reset, note: "prestige, levels, Insight, Prestige Points and the Prestige Shop"}
+  enchants:           {action: reset, note: "enchant levels and enchant prestige"}
+  tools:              {action: reset, note: "tool levels, tool skins and stages, Tool Ascends"}
+  domains:            {action: reset, note: "Domains (worlds, generators, upgrades, team membership, player warps, mutations)"}
+  generators:         {action: reset, note: "Gen Slots and Generator Overclock"}
+  pets:               {action: reset, note: "pets, the pet index, pet upgrades (bought pet slots stay)"}
+  armor:              {action: reset, note: "armor sets and levels"}
+  rings:              {action: reset, note: "rings and ring progress (the ring slot pass stays)"}
+  crate-items:        {action: reset, review: true, note: "unopened crate keys and stored potions/boosters (some keys were bought with Jade)"}
+  milestones:         {action: reset, note: "milestone claims: the season's Celestial Jade allowance can be earned again"}
+  stats:              {action: reset, note: "blocks mined, crops, fish, Spirit Stones spent (season leaderboards)"}
+  starter:            {action: reset, note: "starter generators are given again on the first join of the season"}
+  momentum:           {action: reset, note: "Momentum meters"}
+  runes:              {action: reset, review: true, note: "runes, rune levels, energy and stored rolls"}
+  dao:                {action: reset, review: true, note: "Dao Mastery levels"}
+  essence:            {action: reset, note: "Spirit Essence"}
+  mutations:          {action: reset, note: "generator mutations (their Domains are reset)"}
+  bloodlines:         {action: reset, review: true, note: "bloodlines owned and their levels"}
+  companions:         {action: reset, review: true, note: "Spirit Companions owned and their levels"}
+  artefacts:          {action: reset, review: true, note: "Divine Artefacts owned and their levels"}
+  constellations:     {action: reset, note: "star points and constellation stars"}
+  collection-log:     {action: reset, note: "Collection Log claims: its Celestial Jade and rewards can be earned again"}
+  vault-contents:     {action: reset, review: true, note: "items in Player Vaults (the number of vaults is a rank perk and stays)"}
+  inventories:        {action: reset, review: true, note: "inventory, armour slots and ender chest, cleared on each player's first join of the new season"}

@@ -688,6 +688,98 @@ public final class PlayerData {
         ringsForged = 0;
         dirty = true;
     }
+    /**
+     * Season reset (com.ascendinggens.season): resets the systems in {@code reset} (season-reset.yml names) and keeps
+     * everything else. Celestial Jade, the store rank, gamepasses, bought pet slots and AFK pad levels are never
+     * touched here. {@code inventorySeason} > 0 marks the inventory to be cleared on the next join.
+     */
+    public void seasonReset(java.util.Set<String> reset, Map<Currency, Double> starting, int genSlots, int inventorySeason) {
+        if (reset.contains("currencies")) {
+            for (Currency c : Currency.values()) if (c != Currency.CREDITS) balances.put(c, starting.getOrDefault(c, 0.0));
+        }
+        if (reset.contains("prestige")) {
+            xp = 0;
+            prestigeReady = false;
+            prestige = 0;
+            level = 0;
+            prestigePoints = 0;
+            prestigeShop.clear();
+            selected.clear();           // ore / crop / zone selections follow the unlocks
+            adminMultis.clear();
+        }
+        if (reset.contains("enchants")) {
+            enchants.clear();
+            enchantPrestige.clear();
+        }
+        if (reset.contains("tools")) {
+            mode = ToolMode.PICKAXE;
+            toolLevels.clear();
+            toolSkins.clear();
+            toolStages.clear();
+            toolAscends = 0;
+        }
+        if (reset.contains("generators")) {
+            genSlotsUsed = 0;
+            genSlotsMax = genSlots;
+            genOverclock = 0;
+        }
+        if (reset.contains("pets")) {
+            pets.clear();
+            equippedPets.clear();
+            discovered.clear();
+            autoDelete.clear();
+            petUpgrades.clear();
+            selectedEgg = null;
+            petMultiCache = Double.NaN;
+        }
+        if (reset.contains("armor")) {
+            armorSet = 0;
+            java.util.Arrays.fill(armorLevels, 0);
+        }
+        if (reset.contains("rings")) {
+            rings.clear();
+            equippedRings.clear();
+            ringZone = 0;
+            ringsFound = 0;
+            ringFinder = 0;
+            ringsForged = 0;
+        }
+        if (reset.contains("crate-items")) {
+            keys.clear();
+            potions.clear();
+            backpack.clear();
+            pausedPotions.clear();
+        }
+        if (reset.contains("abilities")) {
+            abilities.clear();
+            equippedAbility.clear();
+        }
+        if (reset.contains("tool-perks")) {
+            perkRolls = 0;
+            perkTotalRolls = 0;
+            perkPity = 0;
+            perkSaves = 0;
+            savedPerk = null;
+            equippedPerks.clear();
+            pendingPerks.clear();
+        }
+        if (reset.contains("milestones")) milestones.clear();
+        if (reset.contains("stats")) {
+            blocksMined = 0;
+            cropsHarvested = 0;
+            fishCaught = 0;
+            moneySpent = 0;
+        }
+        if (reset.contains("starter")) starterGiven = false;
+        if (reset.contains("inventories") && inventorySeason > 0) pendingInventoryReset = inventorySeason;
+        dirty = true;
+    }
+
+    /** Season whose inventory reset is still to be done on this player's next join (0 = none). */
+    private int pendingInventoryReset;
+    public int pendingInventoryReset() { return pendingInventoryReset; }
+    public void pendingInventoryReset(int season) { pendingInventoryReset = Math.max(0, season); dirty = true; }
+
     public boolean hasGamepass(String id) { return gamepasses.contains(id); }
     public void addGamepass(String id) { if (gamepasses.add(id)) dirty = true; }
     public void removeGamepass(String id) { if (gamepasses.remove(id)) dirty = true; }

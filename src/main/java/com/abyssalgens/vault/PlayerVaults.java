@@ -171,6 +171,21 @@ public final class PlayerVaults implements Listener {
         if (event.getPlayer() instanceof Player p) p.playSound(p.getLocation(), Sound.BLOCK_ENDER_CHEST_CLOSE, 0.6f, 1.2f);
     }
 
+    /** Season reset: empties every vault of this player (open copies are cleared too). Returns the items removed. */
+    public int clear(UUID owner) {
+        int removed = 0;
+        for (int n : used(owner)) removed += n;
+        for (var it = open.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (!e.getKey().startsWith(owner + "#")) continue;
+            e.getValue().inventory.clear();
+            it.remove();
+        }
+        File f = file(owner);
+        if (f.exists() && !f.delete()) plugin.getLogger().warning("Could not delete vault file " + f);
+        return removed;
+    }
+
     /** Saves every open vault (plugin shutdown). */
     public void saveAll() {
         for (Vault v : open.values()) save(v);

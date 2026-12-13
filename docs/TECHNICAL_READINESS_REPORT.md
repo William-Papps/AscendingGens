@@ -320,7 +320,10 @@ Feature discovery:
    keeps the file complete. Particle colours stay in the FX configs.
 10. Not automated: auction-house trades, shared building on a team Domain.
 11. **Done:** the strike companion's counter is kept in the profile (survives relogs and restarts).
-12. **Multi-season economy and compliance:** see `MULTI_SEASON_ECONOMY.md` (free players own every permanent perk
+12. **Done: season reset** (`SEASON_RESET.md`): backup, dry run with a one-time code, journal, resume and restore,
+    tested on the dev server. Owner-review defaults (abilities, tool perks, technique mastery, crate items, runes, Dao,
+    bloodlines, companions, artefacts, vault contents, inventories) are listed there.
+13. **Multi-season economy and compliance:** see `MULTI_SEASON_ECONOMY.md` (free players own every permanent perk
     after 7 seasons at regular hours, 13 casual) and `MINECRAFT_COMPLIANCE.md` (paid gameplay advantages and paid
     random rewards need an owner decision before launch). `/jade history` added.
 

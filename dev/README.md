@@ -71,12 +71,19 @@ the console and `run/server/plugins/AscendingGensDevTools/e2e.log`.
 ```powershell
 py dev\devenv.py e2e loop       # new player -> Domain -> generators -> mining -> techniques -> farming -> fishing ->
                                 # prestige -> realms -> runes -> Dao -> companions -> mutations -> artefacts ->
-                                # collection log -> snapshot (24 steps)
+                                # collection log -> snapshot (28 steps)
 py dev\devenv.py e2e verify     # state equals the snapshot (run after a relog or a restart)
 py dev\devenv.py e2e crashprep  # buys a rune upgrade and records it ...
 py dev\devenv.py kill           # ... hard-kills the DEV server (only the paper.jar process on the dev port) ...
 py dev\devenv.py e2e crashcheck # ... and after a restart checks the upgrade and its cost survived together
+py dev\devenv.py e2e seasonprep # season reset test: purchases + progression + items on the test player, then
+                                # rcon "agadmin season plan" / "agadmin season confirm <code>", rejoin, and:
+py dev\devenv.py e2e seasoncheck    # purchases kept, seasonal state reset, items cleared, milestones pay again
+py dev\devenv.py e2e seasonrestored # after "agadmin season restore latest" + restart: everything is back
 ```
+
+Season reset tests change the dev data: copy `run/server/plugins/AscendingGens`, the `island_*` folders and
+`spawn/playerdata` aside first (or restore the reset's own backup afterwards). See `docs/SEASON_RESET.md`.
 
 Exit code 0 when every step passed. The loop resets the test player to a new profile first (dev data only).
 

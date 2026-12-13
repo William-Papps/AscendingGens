@@ -44,7 +44,7 @@ public final class AdminCommand implements TabExecutor {
     public boolean onCommand(CommandSender s, Command c, String label, String[] a) {
         if (!s.hasPermission("abyssalgens.admin")) { Text.send(plugin, s, "<red>No permission."); return true; }
         if (a.length == 0) {
-            Text.send(plugin, s, "<gray>/agadmin inspect|modifiers|runes|domain <player> · economy · techniques · perf · validate · backup · season dryrun · reset <player> <system|all> · restore <player>");
+            Text.send(plugin, s, "<gray>/agadmin inspect|modifiers|runes|domain <player> · economy · techniques · perf · validate · backup · season plan|confirm|status|resume|restore · reset <player> <system|all> · restore <player>");
             return true;
         }
         audit(s, a);
@@ -57,7 +57,7 @@ public final class AdminCommand implements TabExecutor {
             case "perf" -> perf(s);
             case "validate" -> validate(s);
             case "backup" -> backupAll(s);
-            case "season" -> season(s, a.length > 1 ? a[1] : "");
+            case "season" -> season(s, a);
             case "stats" -> Text.send(plugin, s, "<gray>Online: <white>" + Bukkit.getOnlinePlayers().size() + "<gray> · FX: <white>"
                     + (plugin.fx() == null ? "off" : plugin.fx().stats()));
             case "inspect" -> inspect(s, player(a));
@@ -313,22 +313,27 @@ public final class AdminCommand implements TabExecutor {
     }
 
     /**
-     * Season reset, DRY RUN ONLY: reports what a reset would touch. Nothing is changed and there is deliberately no
-     * "execute": which progression carries over between seasons is an owner decision (docs/OPERATIONS.md).
+     * /agadmin season plan|dryrun · confirm <code> · status · resume · restore <backup|latest|cancel>
+     * (com.ascendinggens.season.bukkit.SeasonReset; docs/SEASON_RESET.md).
      */
-    private void season(CommandSender s, String mode) {
-        if (!mode.equalsIgnoreCase("dryrun")) {
-            Text.send(plugin, s, "<red>Only <white>/agadmin season dryrun</white> exists: a season reset needs the owner's decision on what carries over.");
-            return;
+    private void season(CommandSender s, String[] a) {
+        var seasons = plugin.seasons();
+        String mode = a.length > 1 ? a[1].toLowerCase(java.util.Locale.ROOT) : "";
+        switch (mode) {
+            case "plan", "dryrun" -> seasons.plan(s);
+            case "confirm" -> {
+                if (a.length < 3) { Text.send(plugin, s, "<red>Usage: /agadmin season confirm <code> (from /agadmin season plan)"); return; }
+                seasons.confirm(s, a[2]);
+            }
+            case "status" -> seasons.status(s);
+            case "resume" -> seasons.resume(s);
+            case "restore" -> {
+                if (a.length < 3) { Text.send(plugin, s, "<red>Usage: /agadmin season restore <backup.zip|latest|cancel>"); return; }
+                seasons.restore(s, a[2]);
+            }
+            default -> Text.send(plugin, s, "<gray>/agadmin season <white>plan</white> (dry run + code) · <white>confirm <code></white> · "
+                    + "<white>status</white> · <white>resume</white> · <white>restore <backup|latest|cancel></white>");
         }
-        File root = plugin.getDataFolder();
-        int players = count(new File(root, "players")), profiles = count(new File(root, "profiles"));
-        Text.send(plugin, s, "<gold>Season reset (dry run): <gray>nothing was changed.");
-        Text.send(plugin, s, "<gray>  would reset " + players + " player data files (prestige, currencies, enchants, tools ...), "
-                + profiles + " AscendingGens profiles (runes, Dao, essence, collections, stars, mutations, technique mastery, claims) and "
-                + plugin.islands().islands().size() + " Domains (generators, Domain worlds).");
-        Text.send(plugin, s, "<gray>  would keep: ranks and Celestial Jade (store purchases), cosmetics. Undecided (owner): carry-over of collections or titles.");
-        Text.send(plugin, s, "<gray>  before a real reset: /agadmin backup, stop the server, copy the Domain world folders.");
     }
 
     private static int count(File dir) {
@@ -341,7 +346,7 @@ public final class AdminCommand implements TabExecutor {
         if (a.length == 1) return SUBS.stream().filter(x -> x.startsWith(a[0].toLowerCase())).toList();
         if (a.length == 3 && a[0].equalsIgnoreCase("modifiers")) return List.of("money", "tokens", "pearls", "xp", "shards", "generator_value",
                 "proc_chance", "mining", "farming", "fishing", "afk_rewards", "rune_luck", "rune_energy", "mutation_chance", "mirror_chance", "essence_find");
-        if (a.length == 2 && a[0].equalsIgnoreCase("season")) return List.of("dryrun");
+        if (a.length == 2 && a[0].equalsIgnoreCase("season")) return List.of("plan", "confirm", "status", "resume", "restore");
         if (a.length == 2) return Bukkit.getOnlinePlayers().stream().map(p -> p.getName()).toList();
         if (a.length == 3 && a[0].equalsIgnoreCase("reset")) return SYSTEMS;
         return List.of();

@@ -31,6 +31,8 @@ public final class PlayerListener implements Listener {
         Player player = event.getPlayer();
         PlayerData data = plugin.data().getOrLoad(player.getUniqueId(), player.getName());
         data.name(player.getName());
+        // season reset: the first join of a new season clears the inventory before the starter items are given
+        if (plugin.seasons() != null) plugin.seasons().onJoin(player, data);
         // 24E: EssentialsX gives new players a "tools" kit of stone tools. Take them away on the first join
         // (twice, in case the kit comes late). The Omnitool is never touched.
         if (!player.hasPlayedBefore()) {

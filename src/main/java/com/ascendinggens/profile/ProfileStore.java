@@ -128,6 +128,25 @@ public final class ProfileStore {
         if (bak.exists() && !bak.delete()) log.warning("Could not delete " + bak);
     }
 
+    /**
+     * Season reset: clears these component sections for one player (online or not) and writes the profile. The
+     * last-good copy (.bak) is replaced by the new file too, so a later fallback can't bring the old season back.
+     * Returns false if the profile couldn't be written.
+     */
+    public boolean resetComponents(UUID id, java.util.Set<String> keys) {
+        Map<String, Object> states = loaded.computeIfAbsent(id, this::readAll);
+        for (String k : keys) states.remove(k);
+        dirty.put(id, true);
+        if (!save(id)) return false;
+        File f = file(id), bak = new File(dir, id + ".yml.bak");
+        try {
+            if (f.exists()) Files.copy(f.toPath(), bak.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            log.warning("Could not refresh " + bak.getName() + ": " + e.getMessage());
+        }
+        return true;
+    }
+
     // ------------------------------------------------------------------ io
 
     File file(UUID id) { return new File(dir, id + ".yml"); }

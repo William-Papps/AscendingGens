@@ -20,7 +20,7 @@ Every use is appended to `plugins/AscendingGens/logs/admin.log`: time, sender, c
 | `/agadmin backup` | Before risky changes: zips `players/`, `profiles/`, `islands/` and the configs to `backups/data-<time>.zip`. Domain worlds are not included. |
 | `/agadmin reset <player> <system\|all>` | Clears one system (or all of them) for a player. A backup goes to `profiles/backups/` first. Note: resetting `collection` lets the player claim the milestones again (a refund). |
 | `/agadmin restore <player>` | Restores the last good profile copy (`.yml.bak`). The player must be offline; the current file is backed up first. |
-| `/agadmin season dryrun` | Lists what a season reset would touch. **Nothing is changed**, and there is deliberately no execute command (see below). |
+| `/agadmin season plan · confirm <code> · status · resume · restore` | The season reset: dry run with a one-time code, run, journal and recovery (`SEASON_RESET.md`). |
 | `/agadmin stats` | Online count and FX runtime. |
 
 Other staff tools: `/wipe` (now also resets the AscendingGens profile, backed up first), `/prestige give|take|set`,
@@ -60,27 +60,16 @@ Other staff tools: `/wipe` (now also resets the AscendingGens profile, backed up
 ## Season Credits
 
 Fixed rewards (milestones, Collection Log, any Credits prize in a crate or kit) give at most `season-credits.cap`
-(3,000) Credits per player per season. When a new season starts, raise `season-credits.season` in `config.yml` by
-one and run `/abyss reload`: everyone's allowance starts again. Credit Finder enchants, GG waves, webstore packs, `/pay`
+(3,000) Credits per player per season. The season reset advances the season number, so everyone's allowance
+starts again (before the first reset, `config.yml season-credits.season` is used). Credit Finder enchants, GG waves, webstore packs, `/pay`
 and refunds are never capped. Domain Top Credits at the end of a season are given by hand (`credits give`).
 
 ## Seasons
 
-There is no season reset command on purpose. Before one exists the owner has to decide what carries over:
-- titles;
-- the Collection Log;
-- cosmetics;
-- Credits and ranks, which are always kept.
-
-`/agadmin season dryrun` shows the scope today:
-- every player data file (prestige, currencies, enchants, tools);
-- every AscendingGens profile;
-- every Domain and its world.
-
-When it is decided:
-1. Implement the reset as a separate, backed-up, two-step command.
-2. Test it on the dev server (`py dev\devenv.py`).
-3. Run `/agadmin backup` and copy the worlds before using it live.
+`/agadmin season plan` (dry run and a one-time code), `confirm <code>`, `status`, `resume`, `restore <zip|latest|cancel>`.
+What carries over is in `season-reset.yml`; the full procedure, recovery and test record are in
+[`SEASON_RESET.md`](SEASON_RESET.md). Every reset writes its own backup zip first and can be undone with
+`/agadmin season restore latest` plus a restart. `/wipe` is still the per-player admin wipe, not a season reset.
 
 ## Logs
 

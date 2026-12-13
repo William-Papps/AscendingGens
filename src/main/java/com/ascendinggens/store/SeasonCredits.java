@@ -21,7 +21,11 @@ public final class SeasonCredits {
         return Math.max(0, Math.min(amount, cap - Math.max(0, earned)));
     }
 
-    public static int season(AbyssalGens plugin) { return plugin.getConfig().getInt("season-credits.season", 1); }
+    /** The current season: the season reset's counter (season-state.yml); config.yml season-credits.season before it exists. */
+    public static int season(AbyssalGens plugin) {
+        if (plugin.seasons() != null) return plugin.seasons().current();
+        return plugin.getConfig().getInt("season-credits.season", 1);
+    }
 
     public static long cap(AbyssalGens plugin) { return plugin.getConfig().getLong("season-credits.cap", 3000); }
 

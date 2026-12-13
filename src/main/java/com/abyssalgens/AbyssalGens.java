@@ -126,12 +126,15 @@ public final class AbyssalGens extends JavaPlugin {
     private com.ascendinggens.constellation.Constellations constellations;
     private com.ascendinggens.collect.bukkit.CollectionLog collectionLog;
     private com.ascendinggens.store.JadeLedger jadeLedger;
+    private com.ascendinggens.season.bukkit.SeasonReset seasons;
     private final java.util.List<com.ascendinggens.devtools.DevProfiles.Hook> devProfileHooks = new java.util.ArrayList<>();
 
     @Override
     public void onLoad() {
         // AscendingGens rebrand: the plugin used to be called AbyssalGens, so its data lived in plugins/AbyssalGens.
         com.ascendinggens.brand.LegacyDataFolder.migrate(getDataFolder(), getLogger());
+        // season reset: a restore scheduled with /agadmin season restore runs here, before any world is loaded
+        com.ascendinggens.season.bukkit.SeasonReset.performPendingRestore(this);
     }
 
     @Override
@@ -477,6 +480,9 @@ public final class AbyssalGens extends JavaPlugin {
         // Celestial Jade ledger (/jade history): every Jade change, for players and staff (compliance)
         jadeLedger = new com.ascendinggens.store.JadeLedger(this);
         jadeLedger.start();
+        // season reset (/agadmin season plan | confirm | status | resume | restore), docs/SEASON_RESET.md
+        seasons = new com.ascendinggens.season.bukkit.SeasonReset(this);
+        seasons.start();
         register("agadmin", new com.ascendinggens.devtools.AdminCommand(this));
         // AscendingGens: developer profiles (/showroom profile apply early|mid|end|reset)
         devProfiles = new com.ascendinggens.devtools.DevProfiles(this);
@@ -641,6 +647,7 @@ public final class AbyssalGens extends JavaPlugin {
     public com.ascendinggens.constellation.Constellations constellations() { return constellations; }
     public com.ascendinggens.collect.bukkit.CollectionLog collectionLog() { return collectionLog; }
     public com.ascendinggens.store.JadeLedger jadeLedger() { return jadeLedger; }
+    public com.ascendinggens.season.bukkit.SeasonReset seasons() { return seasons; }
     private com.abyssalgens.store.GgWave ggWave;
     /** The GG wave after a store purchase (null before enable). */
     public com.abyssalgens.store.GgWave ggWave() { return ggWave; }

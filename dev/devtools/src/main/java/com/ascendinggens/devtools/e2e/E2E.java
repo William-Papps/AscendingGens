@@ -85,7 +85,10 @@ public final class E2E {
             case "load" -> load();
             case "genload" -> genLoad();
             case "crashcheck" -> crashCheck();
-            default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck | multi | load");
+            case "seasonprep" -> seasonPrep();
+            case "seasoncheck" -> seasonCheck();
+            case "seasonrestored" -> seasonRestored();
+            default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck | multi | load | seasonprep | seasoncheck | seasonrestored");
         }
         out("E2E START " + suite + " " + LocalDateTime.now() + " player " + p.getName() + " steps " + steps.size());
         new Object() {
@@ -793,6 +796,134 @@ public final class E2E {
                 label, Bukkit.getOnlinePlayers().size(), loadAps, avg, ms[(int) (ms.length * 0.95)], ms[ms.length - 1],
                 Bukkit.getServer().getTPS()[0], (rt.totalMemory() - rt.freeMemory()) >> 20, rt.maxMemory() >> 20,
                 samples.stream().map(x -> String.format(java.util.Locale.ROOT, "%.1f", x)).toList()));
+    }
+
+    // ------------------------------------------------------------------ season reset (docs/SEASON_RESET.md)
+
+    private File seasonFile() { return new File(host.getDataFolder(), "e2e-season.yml"); }
+
+    private static final String TEST_ITEM = "SEASON-TEST";
+
+    /** Gives the player purchases (kept) and seasonal progression (reset), then records what to expect. */
+    private void seasonPrep() {
+        UUID id = p.getUniqueId();
+        step("season prep: purchases, progression, items", () -> {
+            PlayerData d = d();
+            d.set(Currency.CREDITS, 5000);
+            d.rank("emperor");
+            d.addGamepass("ring_slot");
+            d.petSlotsBought(2);
+            d.afkLevel(ToolMode.PICKAXE, 4);
+            d.addAbility("dragon_fury");
+            d.perkRolls(9);
+            d.prestige(777);
+            d.set(Currency.MONEY, 1e15);
+            d.enchant("token_greed", 50);
+            d.keys("rare", 3);
+            d.claimMilestone("v2_mining", 0);
+            d.starterGiven(true);
+            ag.profiles().edit(id, com.ascendinggens.collect.bukkit.CollectionLog.CLAIMED, c -> c.add(5));
+            ag.profiles().edit(id, com.ascendinggens.technique.bukkit.Techniques.MASTERY, m -> m.put("qi_gathering", 150L));
+            ag.essence().add(id, 50);
+            org.bukkit.inventory.ItemStack paper = new org.bukkit.inventory.ItemStack(Material.PAPER);
+            var meta = paper.getItemMeta();
+            meta.displayName(net.kyori.adventure.text.Component.text(TEST_ITEM));
+            paper.setItemMeta(meta);
+            p.getInventory().setItem(35, paper.clone());      // fixed slots: a full inventory can't swallow the test
+            p.getEnderChest().setItem(26, paper.clone());
+            // a vault with one item (written like PlayerVaults does)
+            File vault = new File(ag.getDataFolder(), "vaults/" + id + ".yml");
+            YamlConfiguration vy = new YamlConfiguration();
+            vy.set("vault-1.0", java.util.Base64.getEncoder().encodeToString(paper.serializeAsBytes()));
+            try { vault.getParentFile().mkdirs(); vy.save(vault); } catch (IOException e) { throw new RuntimeException(e); }
+            ag.data().save(d);
+            ag.profiles().save(id);
+            p.saveData();
+            Island own = ag.islands().island(id);
+            YamlConfiguration y = new YamlConfiguration();
+            y.set("season", ag.seasons().current());
+            y.set("jade", d.get(Currency.CREDITS));
+            y.set("prestige", d.prestige());
+            y.set("island-world", own == null ? "" : own.worldName());
+            try { y.save(seasonFile()); } catch (IOException e) { throw new RuntimeException(e); }
+        }, 20, () -> {
+            if (!isTestItem(p.getInventory().getItem(35)) || !isTestItem(p.getEnderChest().getItem(26))) return "test items not placed";
+            return seasonFile().exists() ? null : "expectations not written";
+        });
+    }
+
+    /** After /agadmin season confirm and a rejoin: purchases kept, progression reset, items cleared. */
+    private void seasonCheck() {
+        UUID id = p.getUniqueId();
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(seasonFile());
+        step("season check: season advanced", null, 40, () ->
+                ag.seasons().current() == y.getInt("season") + 1 ? null : "season " + ag.seasons().current() + " (was " + y.getInt("season") + ")");
+        step("season check: purchases kept", null, 1, () -> {
+            PlayerData d = d();
+            List<String> bad = new ArrayList<>();
+            if (Math.abs(d.get(Currency.CREDITS) - y.getDouble("jade")) > 0.5) bad.add("jade " + y.getDouble("jade") + " -> " + d.get(Currency.CREDITS));
+            if (!"emperor".equals(d.rank())) bad.add("rank " + d.rank());
+            if (!d.hasGamepass("ring_slot")) bad.add("gamepass lost");
+            if (d.petSlotsBought() != 2) bad.add("pet slots " + d.petSlotsBought());
+            if (d.afkLevel(ToolMode.PICKAXE) != 4) bad.add("afk " + d.afkLevel(ToolMode.PICKAXE));
+            if (!d.hasAbility("dragon_fury")) bad.add("ability lost");
+            if (d.perkRolls() != 9) bad.add("perk tickets " + d.perkRolls());
+            if (ag.techniques().mastery(id, "qi_gathering") < 150) bad.add("technique mastery " + ag.techniques().mastery(id, "qi_gathering"));
+            return bad.isEmpty() ? null : String.join(", ", bad);
+        });
+        step("season check: seasonal progression reset", null, 1, () -> {
+            PlayerData d = d();
+            List<String> bad = new ArrayList<>();
+            if (d.prestige() != 0) bad.add("prestige " + d.prestige());
+            if (d.enchant("token_greed") != 0) bad.add("enchant " + d.enchant("token_greed"));
+            if (d.keys("rare") != 0) bad.add("keys " + d.keys("rare"));
+            if (d.milestoneClaimed("v2_mining", 0)) bad.add("milestone still claimed");
+            if (!ag.profiles().state(id, com.ascendinggens.collect.bukkit.CollectionLog.CLAIMED).isEmpty()) bad.add("collection claims kept");
+            if (ag.essence().amount(id) != 0) bad.add("essence " + ag.essence().amount(id));
+            String world = y.getString("island-world", "");
+            if (!world.isEmpty() && new File(Bukkit.getWorldContainer(), world).exists()) bad.add("Domain world still there");
+            if (new File(ag.getDataFolder(), "vaults/" + id + ".yml").exists()) bad.add("vault not emptied");
+            return bad.isEmpty() ? null : String.join(", ", bad);
+        });
+        step("season check: inventory and ender chest cleared on join", null, 1, () -> {
+            for (var it : p.getInventory().getContents()) if (isTestItem(it)) return "test item still in the inventory";
+            for (var it : p.getEnderChest().getContents()) if (isTestItem(it)) return "test item still in the ender chest";
+            return d().pendingInventoryReset() == 0 ? null : "inventory reset still pending";
+        });
+        step("season check: milestones pay Jade again", () -> {
+            v.put("jade0", cur(Currency.CREDITS));
+            d().prestige(5);
+            ag.milestones().claimAll(p, d(), ag.milestones().category("prestige"));
+        }, 10, () -> gt("Celestial Jade from the P5 milestone", v.get("jade0"), cur(Currency.CREDITS)));
+        step("season check: results and backup written", null, 1, () -> {
+            File results = new File(ag.getDataFolder(), "seasons/season-" + y.getInt("season") + "-results.txt");
+            File[] zips = new File(ag.getDataFolder(), "backups").listFiles((dd, n) -> n.startsWith("season-" + y.getInt("season") + "-to-"));
+            if (!results.exists()) return "no results file";
+            return zips != null && zips.length > 0 ? null : "no season backup zip";
+        });
+    }
+
+    /** After /agadmin season restore + restart: the pre-reset state is back. */
+    private void seasonRestored() {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(seasonFile());
+        step("season restored: state is back", null, 40, () -> {
+            List<String> bad = new ArrayList<>();
+            if (ag.seasons().current() != y.getInt("season")) bad.add("season " + ag.seasons().current());
+            if (d().prestige() < y.getInt("prestige")) bad.add("prestige " + d().prestige());   // may grow by auto-prestige
+            if (Math.abs(d().get(Currency.CREDITS) - y.getDouble("jade")) > 0.5) bad.add("jade " + d().get(Currency.CREDITS));
+            if (!d().milestoneClaimed("v2_mining", 0)) bad.add("milestone claim not back");
+            String world = y.getString("island-world", "");
+            if (!world.isEmpty() && !new File(Bukkit.getWorldContainer(), world).exists()) bad.add("Domain world not back");
+            if (!new File(ag.getDataFolder(), "vaults/" + p.getUniqueId() + ".yml").exists()) bad.add("vault not back");
+            if (!isTestItem(p.getInventory().getItem(35))) bad.add("inventory item not back");
+            if (!isTestItem(p.getEnderChest().getItem(26))) bad.add("ender chest item not back");
+            return bad.isEmpty() ? null : String.join(", ", bad);
+        });
+    }
+
+    private static boolean isTestItem(org.bukkit.inventory.ItemStack it) {
+        return it != null && it.getType() == Material.PAPER && it.hasItemMeta() && it.getItemMeta().hasDisplayName()
+                && TEST_ITEM.equals(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(it.getItemMeta().displayName()));
     }
 
     private void verify() {

@@ -108,6 +108,38 @@ public final class DataManager {
         }
     }
 
+    /** Season reset / backups: saves every player in memory and waits until every queued write is on disk. */
+    public void flushAll() {
+        for (PlayerData data : List.copyOf(cache.values())) save(data);
+        if (io.isShutdown()) return;
+        try {
+            io.submit(() -> { }).get(60, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception e) {
+            plugin.getLogger().warning("Waiting for player data writes failed: " + e);
+        }
+    }
+
+    /** Every player who has a data file (uuid from the file name). */
+    public List<UUID> knownPlayers() {
+        List<UUID> out = new ArrayList<>();
+        File[] files = folder.listFiles((d, n) -> n.endsWith(".yml"));
+        if (files == null) return out;
+        for (File f : files) {
+            try {
+                out.add(UUID.fromString(f.getName().substring(0, f.getName().length() - 4)));
+            } catch (IllegalArgumentException ignored) { }
+        }
+        return out;
+    }
+
+    /** The saved name of a player, or the uuid. */
+    public String savedName(UUID id) {
+        PlayerData d = cache.get(id);
+        if (d != null) return d.name();
+        File f = fileFor(id);
+        return f.exists() ? YamlConfiguration.loadConfiguration(f).getString("name", id.toString()) : id.toString();
+    }
+
     public void startAutosave() {
         long minutes = Math.max(1, plugin.getConfig().getLong("autosave-minutes", 5));
         long ticks = minutes * 60 * 20;
@@ -229,6 +261,7 @@ public final class DataManager {
         data.toolAscends(yaml.getInt("omnitool.ascends", 0));     // 27B
         data.economyVersion(yaml.getInt("economy.version", 0));        // economy overhaul
         data.seasonCredits(yaml.getInt("season-credits.season", 0), yaml.getLong("season-credits.earned", 0)); // 2026-12-13
+        data.pendingInventoryReset(yaml.getInt("season-reset.inventory", 0));   // season reset: clear on next join
         data.genOverclock(yaml.getInt("generators.overclock", 0));
         data.toolTaken(yaml.getBoolean("omnitool.taken", false)); // 29D
         data.stats(yaml.getLong("stats.blocks-mined"), yaml.getLong("stats.crops-harvested"), yaml.getLong("stats.fish-caught"));
@@ -410,6 +443,7 @@ public final class DataManager {
         yaml.set("economy.version", data.economyVersion());   // economy overhaul
         yaml.set("season-credits.season", data.creditSeason() == 0 ? null : data.creditSeason());
         yaml.set("season-credits.earned", data.creditSeason() == 0 ? null : data.seasonCreditsRaw());
+        yaml.set("season-reset.inventory", data.pendingInventoryReset() == 0 ? null : data.pendingInventoryReset());
         yaml.set("generators.overclock", data.genOverclock());
         yaml.set("stats.blocks-mined", data.blocksMined());
         yaml.set("stats.crops-harvested", data.cropsHarvested());

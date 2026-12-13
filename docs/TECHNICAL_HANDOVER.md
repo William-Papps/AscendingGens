@@ -165,7 +165,9 @@ relog or restart, `bots <n>` with `e2e multi` / `e2e load` (see `dev/README.md`)
   internal world names `island_*` (not visible to players).
 
 Text colours can be remapped without code in `ui-palette.yml`; the entry point for the visual session is
-[`VISUAL_OVERHAUL_BRIEF.md`](VISUAL_OVERHAUL_BRIEF.md).
+[`VISUAL_OVERHAUL_BRIEF.md`](VISUAL_OVERHAUL_BRIEF.md). The season reset (`SEASON_RESET.md`) clears inventories,
+vaults and Domains between seasons; art tied to those (Domain builds, items) is seasonal, art tied to ranks,
+gamepasses, cosmetics and technique evolution is permanent.
 
 ## 11. Recommended redesign order
 
