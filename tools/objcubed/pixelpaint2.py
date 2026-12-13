@@ -207,6 +207,22 @@ def _detail(a, rect, m, detail):
                     c = S
                 _put(a, x + i, y + j, c)
         _put(a, x + (1 if w > 2 else 0), y + (1 if h > 2 else 0), R)
+    elif detail == "stars" and m.accent:
+        # a night sky: sparse single stars on a fixed lattice, one four-point star on larger faces
+        sd = _seed(m, rect)
+        for j in range(1, h - 1):
+            for i in range(w):
+                if (i * 7 + j * 11 + sd) % 23 == 0:
+                    _put(a, x + i, y + j, m.accent)
+        if w >= 6 and h >= 6:
+            cx, cy = x + 2 + sd % (w - 4), y + 2 + (sd // 7) % (h - 4)
+            for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                _put(a, cx + dx, cy + dy, m.accent if (dx, dy) != (0, 0) else R)
+    elif detail == "beads":
+        # a strand of pearls: alternating lit bead and shadowed gap down the strand
+        for j in range(h):
+            for i in range(w):
+                _put(a, x + i, y + j, (R if i == 0 else L) if j % 2 == 0 else S)
     elif detail == "hem" and h >= 4 and m.accent:
         for i in range(w):
             _put(a, x + i, y + h - 2, m.accent)
@@ -223,7 +239,7 @@ def paint_face2(a, rect, m, face, trim=None, detail=None):
     if trim is not None and side:
         _trim(a, rect, trim)
     if detail and (side or detail == "facet"):
-        if detail in ("panel", "rivets", "scroll", "plates", "seal", "slits", "facet", "hem"):
+        if detail in ("panel", "rivets", "scroll", "plates", "seal", "slits", "facet", "hem", "stars", "beads"):
             _detail(a, rect, m, detail)
         else:
             a._detail(rect, m, detail)
