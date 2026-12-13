@@ -34,6 +34,12 @@ public final class Architecture {
             Material.WARPED_PLANKS, Material.WHITE_TERRACOTTA, Material.STRIPPED_DARK_OAK_WOOD,
             Material.DARK_OAK_TRAPDOOR, Material.GOLD_BLOCK, Material.DARK_OAK_STAIRS);
 
+    /** Dark-tiled secondary buildings (sect halls, towers): deepslate tiles, blackstone ridges, red columns. */
+    public static final Palette SECT = new Palette(Material.DEEPSLATE_TILES, Material.POLISHED_DEEPSLATE,
+            Material.POLISHED_BLACKSTONE_BRICKS, Material.STRIPPED_MANGROVE_LOG, Material.STRIPPED_MANGROVE_WOOD,
+            Material.WARPED_PLANKS, Material.WHITE_TERRACOTTA, Material.STRIPPED_DARK_OAK_WOOD,
+            Material.DARK_OAK_TRAPDOOR, Material.GOLD_BLOCK, Material.DARK_OAK_STAIRS);
+
     private final Placer p;
 
     public Architecture(Placer placer) {
@@ -57,7 +63,9 @@ public final class Architecture {
                 int front = frontPlusZ ? z1 : z0;
                 int mid = (x0 + x1) / 2;
                 boolean gap = z == front && Math.abs(x - mid) <= gapHalf;
-                if (!gap) p.set(x, y0 + h, z, (x + z) % 4 == 0 ? Material.POLISHED_DIORITE : Material.DIORITE_WALL);
+                // a balustrade: posts every four blocks with a low rail between them (not crenellations)
+                boolean post = Math.floorMod(x - x0, 4) == 0 && (z == z0 || z == z1) || Math.floorMod(z - z0, 4) == 0 && (x == x0 || x == x1);
+                if (!gap) p.set(x, y0 + h, z, post ? Material.DIORITE_WALL : Material.DIORITE_SLAB);
             }
         }
     }
@@ -153,6 +161,72 @@ public final class Architecture {
         }
     }
 
+    /**
+     * A tiered tower (楼阁): `storeys` square storeys shrinking by one block each, every storey with an eave skirt, and
+     * a pyramidal hip roof on top. Returns the y of the top storey's floor (for a bell or a lamp inside it).
+     */
+    public int tower(int cx, int cz, int y, int half, int storeys, Palette pal) {
+        int floor = y;
+        for (int k = 0; k < storeys; k++) {
+            int h = half - k;
+            int roofY = hall(cx - h, cz - h, cx + h, cz + h, floor, 4, 2 * h, 0, true, pal);
+            if (k < storeys - 1) {
+                int top = eave(cx, cz, roofY, h + 2, h + 2, 2, pal);
+                floor = top - 1;
+            } else {
+                roof(cx, cz, roofY, h + 2, h + 2, 0, pal);
+                return floor + 1;
+            }
+        }
+        return floor + 1;
+    }
+
+    /**
+     * A paifang (牌坊): a ceremonial gateway over a path, two columns on plinths, a double lintel with a gold name
+     * plaque and a small hip-and-gable roof with flying corners. spansX: the gate spans x (the path runs along z);
+     * otherwise it spans z (the path runs along x), built through an axis-swapped placer.
+     */
+    public void paifang(int cx, int cz, boolean spansX, int y, int span, int height, Palette pal) {
+        Architecture a = spansX ? this : swapped(cx, cz);
+        Placer q = a.p;
+        for (int s = -1; s <= 1; s += 2) {
+            int x = cx + s * span;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) q.set(x + dx, y, cz + dz, Material.CHISELED_STONE_BRICKS);
+            for (int k = 1; k <= height; k++) q.set(x, y + k, cz, pal.column());
+            q.set(x, y + 1, cz - 1, Material.STONE_BRICK_STAIRS);
+            q.set(x, y + 1, cz + 1, Material.STONE_BRICK_STAIRS);
+        }
+        for (int x = cx - span - 1; x <= cx + span + 1; x++) {
+            q.set(x, y + height - 2, cz, pal.beam());
+            q.set(x, y + height, cz, pal.beam());
+            q.set(x, y + height + 1, cz, pal.beamPaint());
+        }
+        for (int x = cx - 1; x <= cx + 1; x++) q.set(x, y + height - 1, cz, pal.trim());          // the name plaque
+        a.roof(cx, cz, y + height + 2, span + 2, 1, span - 1, pal);
+    }
+
+    /** This builder seen through a placer that swaps x and z about (cx, cz), turning stair facings to match. */
+    private Architecture swapped(int cx, int cz) {
+        Placer base = p;
+        return new Architecture(new Placer() {
+            public void set(int x, int y, int z, Material m) { base.set(cx + (z - cz), y, cz + (x - cx), m); }
+
+            public void data(int x, int y, int z, BlockData d) {
+                if (d instanceof org.bukkit.block.data.Directional dir) {
+                    BlockFace f = dir.getFacing();
+                    dir.setFacing(switch (f) {
+                        case NORTH -> BlockFace.WEST;
+                        case SOUTH -> BlockFace.EAST;
+                        case EAST -> BlockFace.SOUTH;
+                        case WEST -> BlockFace.NORTH;
+                        default -> f;
+                    });
+                }
+                base.data(cx + (z - cz), y, cz + (x - cx), d);
+            }
+        });
+    }
+
     // ---------------------------------------------------------------- roofs
 
     /**
@@ -203,6 +277,12 @@ public final class Architecture {
         if (layers > 0) return y;
         // ridge with ornaments
         int rx = Math.max(ridgeHalf, hx - insetZ[insetZ.length - 1]);
+        if (rx <= 1) {             // a pyramidal roof: a finial instead of a ridge
+            p.set(cx, y, cz, pal.ridge());
+            p.set(cx, y + 1, cz, pal.trim());
+            p.set(cx, y + 2, cz, Material.END_ROD);
+            return y;
+        }
         for (int dx = -rx; dx <= rx; dx++) p.set(cx + dx, y, cz, pal.ridge());
         for (int s = -1; s <= 1; s += 2) {
             p.set(cx + s * rx, y + 1, cz, pal.ridge());
@@ -227,7 +307,7 @@ public final class Architecture {
             p.set(x, y + 2, z, pal.eave());
             p.set(x + sx, y + 2, z + sz, pal.eave());                 // flying tip, out on the diagonal
             p.set(x + sx, y + 1, z + sz, pal.eave());
-            p.set(x + 2 * sx, y + 3, z + 2 * sz, pal.trim());         // gold tip ornament
+            p.set(x + sx, y + 3, z + sz, pal.trim());                 // gold tip ornament, sitting on the flying tip
         }
     }
 

@@ -202,14 +202,39 @@ public final class SpawnBuilder {
         return 108 + 8 * noise.noise(Math.cos(a) * 1.3 + 50, Math.sin(a) * 1.3 + 50);
     }
 
-    /** Top Y of the cliff at this column, or MIN_VALUE if there's no cliff here. Terraced every 3 blocks. */
+    /**
+     * The valley's backdrop (docs/BUILDING_STANDARDS.md: layered peaks, not a uniform wall): a low ridge rising from
+     * the rim, and distinct karst peaks standing behind it at different depths and heights. The tallest frame the
+     * Hall of Ascension (south) and stand behind the Mine pad (north). Each peak: angle (degrees, atan2(z, x), so
+     * south = 90), distance beyond the rim, height, base radius.
+     */
+    private static final double[][] PEAKS = {
+            {58, 12, 90, 14}, {122, 12, 86, 14}, {90, 36, 104, 17}, {74, 26, 70, 12}, {106, 26, 74, 12},
+            {18, 16, 64, 13}, {162, 16, 60, 13}, {-18, 14, 56, 12}, {198, 14, 62, 12},
+            {-58, 18, 76, 14}, {-122, 18, 72, 14}, {-90, 32, 92, 16}, {35, 30, 52, 12}, {145, 30, 56, 12}};
+
+    /** Top Y of the cliff at this column, or MIN_VALUE if there's no cliff here. Stepped every 2 blocks. */
     private int wallTop(int x, int z) {
-        double t = Math.sqrt((double) x * x + (double) z * z) - bowlRadius(x, z);
+        double d = Math.sqrt((double) x * x + (double) z * z);
+        double t = d - bowlRadius(x, z);
         if (t <= 0 || t > 48) return Integer.MIN_VALUE;
-        double h = 4 + t * 2.4 + 7 * noise.noise(x / 10.0, z / 10.0, 3);
-        double cap = 62 + 22 * noise.noise(x / 40.0 + 7, z / 40.0 + 7);
-        int q = (int) (Math.floor(Math.min(h, cap) / 3) * 3);
-        if (noise.noise(x / 5.0, z / 5.0, 11) > 0.35) q++;
+        // the ridge: a gentle first slope, then a varied crest about 24-38 blocks up
+        double h = Math.min(5 + t * 1.5 + 6 * noise.noise(x / 12.0, z / 12.0, 3),
+                30 + 8 * noise.noise(x / 38.0 + 7, z / 38.0 + 7));
+        for (double[] pk : PEAKS) {
+            double a = Math.toRadians(pk[0]), rr = 112 + pk[1];
+            double px = Math.cos(a) * rr, pz = Math.sin(a) * rr;
+            double dist = Math.hypot(x - px, z - pz);
+            double ang = Math.atan2(z - pz, x - px);
+            double radius = pk[3] * (1 + 0.28 * noise.noise(Math.cos(ang) * 1.6 + pk[0], Math.sin(ang) * 1.6));
+            if (dist >= radius) continue;
+            // karst: steep sides (the outer 45% of the radius), a high rounded top
+            double frac = Math.min(1, (1 - dist / radius) / 0.45);
+            double ph = pk[2] * (0.35 + 0.65 * Math.sqrt(frac)) * (frac < 1 ? frac : 1) + 4 * noise.noise(x / 6.0, z / 6.0, 17);
+            h = Math.max(h, ph);
+        }
+        int q = (int) (Math.floor(h / 2) * 2);
+        if (noise.noise(x / 5.0, z / 5.0, 11) > 0.4) q++;
         return FLOOR + Math.max(1, q);
     }
 
@@ -218,13 +243,18 @@ public final class SpawnBuilder {
     }
 
     private void buildWall(int x, int z, int top) {
-        boolean sandCap = noise.noise(x / 7.0, z / 7.0, 5) > -0.2;      // (AscendingGens: a grassy cap, not sand)
+        // grass only where the rock is nearly flat (a ledge or a peak top); a steep face shows bare strata
+        int steep = 0;
+        for (int[] o : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int n = wallTop(x + o[0], z + o[1]);
+            if (n != Integer.MIN_VALUE) steep = Math.max(steep, n - top);
+        }
+        boolean sandCap = steep <= 1 && noise.noise(x / 7.0, z / 7.0, 5) > -0.5;
         boolean moss = mossy(x, z);
         for (int y = 94; y <= top; y++) {
             Material m;
             if (y == top) {
-                m = moss && rnd(x, y, z) < 0.6 ? Material.MOSS_BLOCK
-                        : sandCap ? pick(x, y, z, Material.GRASS_BLOCK, 55, Material.MOSS_BLOCK, 25, Material.PODZOL, 12, Material.CALCITE, 8)
+                m = sandCap ? (moss || noise.noise(x / 8.0, z / 8.0, 29) > 0.45 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK)
                         : rock(x, y, z, moss);
             } else if (y == top - 1 && sandCap && rnd(x, y, z) < 0.4) {
                 m = Material.DIRT;
@@ -237,12 +267,17 @@ public final class SpawnBuilder {
 
     private Material rock(int x, int y, int z, boolean moss) {
         if (moss) {
-            return pick(x, y, z, Material.STONE, 25, Material.MOSSY_COBBLESTONE, 20, Material.ANDESITE, 15,
-                    Material.TUFF, 12, Material.MOSSY_STONE_BRICKS, 12, Material.COBBLESTONE, 10, Material.MOSS_BLOCK, 6);
+            return pick(x, y, z, Material.STONE, 45, Material.MOSSY_COBBLESTONE, 25, Material.ANDESITE, 20, Material.MOSS_BLOCK, 10);
         }
-        return pick(x, y, z, Material.STONE, 28, Material.ANDESITE, 18, Material.TUFF, 14, Material.STONE_BRICKS, 12,
-                Material.CRACKED_STONE_BRICKS, 6, Material.COBBLESTONE, 6, Material.POLISHED_ANDESITE, 6,
-                Material.COBBLED_DEEPSLATE, 6, Material.DIORITE, 4);
+        // strata: bands about four blocks tall that wander a little, so a cliff reads as layered rock
+        int band = Math.floorMod((y + (int) Math.round(4 * noise.noise(x / 23.0, z / 23.0, 41))) / 4, 4);
+        return switch (band) {
+            // one dominant rock per band with one partner, so strata read as layers rather than speckle
+            case 0 -> pick(x, y, z, Material.STONE, 80, Material.ANDESITE, 20);
+            case 1 -> pick(x, y, z, Material.ANDESITE, 75, Material.TUFF, 25);
+            case 2 -> pick(x, y, z, Material.STONE, 70, Material.CALCITE, 30);
+            default -> pick(x, y, z, Material.TUFF, 60, Material.STONE, 40);
+        };
     }
 
     // ---- the bowl floor ----
@@ -254,30 +289,66 @@ public final class SpawnBuilder {
         if (plaza(x, z)) return;
         if (portalPad(x, z)) return;
         if (pedestal(x, z)) return;
+        if (paved(x, z)) return;
 
-        // AscendingGens: a mountain valley meadow with worn gravel and earth patches (was sand with mud)
-        boolean worn = noise.noise(x / 14.0, z / 14.0, 21) > 0.38;
+        // AscendingGens: a mountain valley meadow; worn earth only along the ways, so the grass reads calm
+        boolean worn = false;     // paths meet the grass with a crisp border; no scattered earth patches
         set(x, FLOOR, z, worn
                 ? pick(x, FLOOR, z, Material.COARSE_DIRT, 45, Material.GRAVEL, 25, Material.ROOTED_DIRT, 15, Material.PACKED_MUD, 15)
-                : pick(x, FLOOR, z, Material.GRASS_BLOCK, 62, Material.MOSS_BLOCK, 18, Material.PODZOL, 12, Material.COARSE_DIRT, 8));
+                : noise.noise(x / 9.0, z / 9.0, 23) > 0.55 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
         // low grassy mounds with flowers away from paths and features
         if (!reserved(x, z) && d < r - 3) {
             double mound = noise.noise(x / 18.0, z / 18.0, 31);
-            if (mound > 0.5) set(x, FLOOR + 1, z, Material.MOSS_BLOCK);
-            if (mound > 0.68) set(x, FLOOR + 2, z, Material.GRASS_BLOCK);
-            else if (!worn && rnd(x, FLOOR + 1, z) < 0.05) set(x, FLOOR + (mound > 0.5 ? 2 : 1), z,
+            // (no raised mounds: they read as boxy bumps at player height)
+            if (!worn && rnd(x, FLOOR + 1, z) < 0.05) set(x, FLOOR + 1, z,
                     pick(x, FLOOR + 3, z, Material.SHORT_GRASS, 60, Material.PINK_PETALS, 15, Material.LILY_OF_THE_VALLEY, 10,
                             Material.AZURE_BLUET, 10, Material.FERN, 5));
         }
+    }
+
+    /** Distance to the nearest way (the processional way, the three pad paths and the portal court ring). */
+    private static double wayDistance(int x, int z) {
+        double best = Double.MAX_VALUE;
+        if (z >= 10 && z <= 50) best = Math.min(best, Math.max(0, Math.abs(x) - 3));          // processional way
+        if (Math.abs(x) >= 10 && Math.abs(x) <= 38) best = Math.min(best, Math.max(0, Math.abs(z) - 2));   // east, west
+        if (z <= -10 && z >= -58) best = Math.min(best, Math.max(0, Math.abs(x) - 2));        // north
+        double court = Math.hypot(x - PORTAL_X, z - PORTAL_Z);
+        best = Math.min(best, Math.max(0, Math.max(7.5 - court, court - 10.0)));
+        return best;
+    }
+
+    /** Paves the ways: stone brick bodies with polished andesite borders and gravel shoulders. */
+    private boolean paved(int x, int z) {
+        double court = Math.hypot(x - PORTAL_X, z - PORTAL_Z);
+        boolean inCourt = court < 10.5;
+        boolean ring = court >= 7.5 && court <= 10.0;
+        boolean way = !inCourt && z >= 10 && z <= 50 && Math.abs(x) <= 3;
+        boolean side = (Math.abs(x) >= 10 && Math.abs(x) <= 38 && Math.abs(z) <= 2) || (z <= -10 && z >= -58 && Math.abs(x) <= 2);
+        if (ring || way || side) {
+            boolean border = ring ? (court > 9.4 || court < 8.1) : way ? Math.abs(x) == 3 : (Math.abs(x) >= 10 ? Math.abs(z) == 2 : Math.abs(x) == 2);
+            Material m = border ? Material.POLISHED_ANDESITE
+                    : (way && x == 0 && Math.floorMod(z, 6) == 0) ? Material.CHISELED_STONE_BRICKS
+                    : pick(x, FLOOR, z, Material.STONE_BRICKS, 55, Material.MOSSY_STONE_BRICKS, 18,
+                    Material.CRACKED_STONE_BRICKS, 12, Material.POLISHED_ANDESITE, 15);
+            set(x, FLOOR, z, m);
+            return true;
+        }
+        if (inCourt && court < 7.5) {                                   // the gate garden inside the ring
+            set(x, FLOOR, z, court < 3.5 ? Material.POLISHED_ANDESITE : Material.MOSS_BLOCK);
+            if (court >= 4.5 && court < 7.0 && rnd(x, FLOOR + 1, z) < 0.35)
+                set(x, FLOOR + 1, z, pick(x, FLOOR + 1, z, Material.PINK_PETALS, 40, Material.SHORT_GRASS, 30, Material.LILY_OF_THE_VALLEY, 30));
+            return true;
+        }
+        return false;
     }
 
     /** 14B: 5x5 pads at spawn: standing on one warps you to the Mine / Farm / Lake (see Warps). */
     private boolean warpPad(int x, int z) {
         int[][] pads = {{MINE_PAD_X, MINE_PAD_Z}, {FARM_PAD_X, FARM_PAD_Z}, {LAKE_PAD_X, LAKE_PAD_Z}};
         Material[][] mats = {
-                {Material.LODESTONE, Material.POLISHED_DEEPSLATE, Material.CYAN_CONCRETE},
-                {Material.HAY_BLOCK, Material.MOSS_BLOCK, Material.LIME_CONCRETE},
-                {Material.SEA_LANTERN, Material.PRISMARINE_BRICKS, Material.BLUE_CONCRETE}};
+                {Material.LODESTONE, Material.POLISHED_DEEPSLATE, Material.POLISHED_ANDESITE},
+                {Material.HAY_BLOCK, Material.MOSS_BLOCK, Material.POLISHED_ANDESITE},
+                {Material.SEA_LANTERN, Material.PRISMARINE_BRICKS, Material.POLISHED_ANDESITE}};
         for (int i = 0; i < pads.length; i++) {
             int dx = x - pads[i][0], dz = z - pads[i][1];
             if (Math.abs(dx) > 2 || Math.abs(dz) > 2) continue;
@@ -588,48 +659,35 @@ public final class SpawnBuilder {
     }
 
     /** The sect hall: a raised stone terrace with steps, red-pillared white walls and a double-eaved tiled roof. */
+    /**
+     * The sect hall north-east of the plaza, a secondary building to the Hall of Ascension: a terrace with a stair, a
+     * five-bay hall and a dark-tiled hip-and-gable roof (darker and lower than the landmark, so the hierarchy reads).
+     */
     private void sectHall(int cx, int cz) {
-        int hx = 7, hz = 5, wall = 6;
-        for (int dx = -hx - 4; dx <= hx + 4; dx++) for (int dz = -hz - 4; dz <= hz + 4; dz++) {
-            for (int y = FLOOR + 1; y <= FLOOR + 22; y++) set(cx + dx, y, cz + dz, Material.AIR);
-            boolean terrace = Math.abs(dx) <= hx + 2 && Math.abs(dz) <= hz + 2;
-            set(cx + dx, FLOOR, cz + dz, terrace ? Material.STONE_BRICKS : Material.GRASS_BLOCK);
-            if (terrace) {
-                set(cx + dx, FLOOR + 1, cz + dz, Material.STONE_BRICKS);
-                set(cx + dx, FLOOR + 2, cz + dz, Math.abs(dx) == hx + 2 || Math.abs(dz) == hz + 2
-                        ? Material.POLISHED_ANDESITE : Material.SMOOTH_STONE);
-            }
+        com.ascendinggens.world.Architecture a = architecture();
+        int f = FLOOR;
+        for (int x = cx - 13; x <= cx + 13; x++) for (int z = cz - 11; z <= cz + 11; z++)
+            for (int y = f + 1; y <= f + 26; y++) set(x, y, z, Material.AIR);
+        a.terrace(cx - 12, cz - 10, cx + 12, cz + 10, f + 1, 2, 4, true);
+        a.stairs(cx, 3, f + 1, cz + 12, 2, -1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        var pal = com.ascendinggens.world.Architecture.SECT;
+        int roofY = a.hall(cx - 9, cz - 6, cx + 9, cz + 6, f + 2, 7, 4, 1, true, pal);
+        a.roof(cx, cz, roofY, 12, 9, 5, pal);
+        for (int x = cx - 1; x <= cx + 1; x++) set(x, f + 11, cz + 7, Material.GOLD_BLOCK);       // name board
+        set(cx, f + 3, cz - 3, Material.POLISHED_BLACKSTONE_BRICKS);                           // the altar
+        set(cx, f + 4, cz - 3, Material.CANDLE);
+        for (int s = -1; s <= 1; s += 2) {
+            set(cx + s * 4, roofY - 1, cz + 8, Material.IRON_CHAIN);
+            set(cx + s * 4, roofY - 2, cz + 8, Material.LANTERN);
         }
-        for (int dx = -2; dx <= 2; dx++) {                       // steps down to the plaza side (south, +z)
-            set(cx + dx, FLOOR + 2, cz + hz + 3, Material.STONE_BRICK_SLAB);
-            set(cx + dx, FLOOR + 1, cz + hz + 3, Material.STONE_BRICKS);
-            set(cx + dx, FLOOR + 1, cz + hz + 4, Material.STONE_BRICK_SLAB);
-        }
-        int fl = FLOOR + 2;
-        for (int dx = -hx; dx <= hx; dx++) for (int dz = -hz; dz <= hz; dz++) {
-            boolean ex = Math.abs(dx) == hx, ez = Math.abs(dz) == hz;
-            if (!ex && !ez) { set(cx + dx, fl, cz + dz, Material.DARK_OAK_PLANKS); continue; }
-            for (int y = 1; y <= wall; y++) {
-                boolean door = dz == hz && Math.abs(dx) <= 1 && y <= 4;
-                if (door) continue;
-                boolean pillar = (ex && ez) || (ez && Math.abs(dx) % 3 == 1) || (ex && Math.abs(dz) % 3 == 1);
-                Material m = y == wall ? Material.STRIPPED_DARK_OAK_LOG : pillar ? Material.STRIPPED_MANGROVE_LOG
-                        : (y >= 3 && y <= 4) ? Material.SPRUCE_TRAPDOOR : Material.WHITE_TERRACOTTA;
-                set(cx + dx, fl + y, cz + dz, m);
-            }
-        }
-        // the name board over the door and lanterns either side
-        for (int dx = -2; dx <= 2; dx++) set(cx + dx, fl + 5, cz + hz + 1, Material.GOLD_BLOCK);
-        set(cx - 3, fl + 3, cz + hz + 1, Material.LANTERN);
-        set(cx + 3, fl + 3, cz + hz + 1, Material.LANTERN);
-        // inside: an altar with incense
-        set(cx, fl + 1, cz - hz + 2, Material.POLISHED_BLACKSTONE_BRICKS);
-        set(cx, fl + 2, cz - hz + 2, Material.CANDLE);
-        hipRoof(cx, cz, fl + wall + 1, hx + 2, hz + 2, Material.DEEPSLATE_TILES);   // lower eaves
-        for (int dx = -hx + 2; dx <= hx - 2; dx++) for (int dz = -hz + 2; dz <= hz - 2; dz++)
-            for (int y = fl + wall + 2; y <= fl + wall + 4; y++)
-                if (Math.abs(dx) == hx - 2 || Math.abs(dz) == hz - 2) set(cx + dx, y, cz + dz, Material.STRIPPED_MANGROVE_LOG);
-        hipRoof(cx, cz, fl + wall + 5, hx, hz - 1, Material.DEEPSLATE_TILES);       // upper eaves
+    }
+
+    private com.ascendinggens.world.Architecture architecture() {
+        return new com.ascendinggens.world.Architecture(new com.ascendinggens.world.Architecture.Placer() {
+            public void set(int x, int y, int z, Material m) { SpawnBuilder.this.set(x, y, z, m); }
+
+            public void data(int x, int y, int z, BlockData d) { SpawnBuilder.this.data(x, y, z, d); }
+        });
     }
 
     /**
@@ -679,32 +737,96 @@ public final class SpawnBuilder {
         }
     }
 
+    /** Two waterfalls in the southern peaks either side of the Hall: rim positions (x, z) where they meet the valley. */
+    private static final int[][] WATERFALLS = {{58, 92}, {-56, 94}};
+
+    /**
+     * A jade moon gate (月门) standing over the domain portal pad, so stepping through the circle takes you home:
+     * an ivory inner rim, a dark jade ring, a pale jade outer rim, a gold keystone and stone footings.
+     */
+    private void moonGate(int cx, int cz) {
+        int base = FLOOR + 1;
+        double cy = base + 3.6;
+        for (int x = -6; x <= 6; x++) for (int y = base; y <= base + 9; y++) {
+            double d = Math.hypot(x, y + 0.5 - cy);
+            if (d < 3.9 || d > 5.3) continue;
+            Material m = d < 4.3 ? Material.POLISHED_DIORITE : d < 4.9 ? Material.DARK_PRISMARINE : Material.PRISMARINE_BRICKS;
+            for (int z = cz - 1; z <= cz; z++) set(cx + x, y, z, m);
+        }
+        set(cx, (int) Math.round(cy + 4.7), cz - 1, Material.GOLD_BLOCK);
+        set(cx, (int) Math.round(cy + 4.7), cz, Material.GOLD_BLOCK);
+        set(cx, (int) Math.round(cy + 5.6), cz - 1, Material.LANTERN);
+        for (int s = -1; s <= 1; s += 2) for (int x = 4; x <= 6; x++) for (int z = cz - 2; z <= cz + 1; z++) {
+            set(cx + s * x, base, z, Material.CHISELED_STONE_BRICKS);
+        }
+    }
+
+    /** A stone lantern (石灯籠): a plinth, a post, a lit firebox and a cap. */
+    private void stoneLantern(int x, int z) {
+        int y = FLOOR + 1;
+        set(x, y, z, Material.STONE_BRICK_WALL);
+        set(x, y + 1, z, Material.STONE_BRICK_WALL);
+        set(x, y + 2, z, Material.LANTERN);
+        set(x, y + 3, z, Material.STONE_BRICK_SLAB);
+    }
+
+    /**
+     * A waterfall: a gorge cut into the peak at the rim, a sheet of water down its back wall and a pool at its foot
+     * with a mossy rim, lily pads and splash rocks.
+     */
+    private void waterfall(int wx, int wz) {
+        double a = Math.atan2(wz, wx);
+        double ox = Math.cos(a), oz = Math.sin(a), tx = -oz, tz = ox;     // outwards and along the rim
+        // the gorge: three columns wide, cut from the rim into the peak; water on its back wall
+        // a five-wide sheet of water from about 46 blocks up, in a gorge lined with moss
+        int crest = FLOOR + 46;
+        for (int depth = 0; depth <= 5; depth++) for (int w = -3; w <= 3; w++) {
+            int x = (int) Math.round(wx + ox * depth + tx * w), z = (int) Math.round(wz + oz * depth + tz * w);
+            int top = wallTop(x, z);
+            if (top == Integer.MIN_VALUE) top = FLOOR + 30;
+            boolean lining = Math.abs(w) == 3;
+            for (int y = FLOOR + 1; y <= Math.min(top, crest + 2); y++) {
+                if (lining) {
+                    if (rnd(x, y, z) < 0.55) set(x, y, z, Material.MOSS_BLOCK);
+                } else if (depth >= 4) {
+                    set(x, y, z, y <= crest ? Material.WATER : rock(x, y, z, true));
+                } else {
+                    set(x, y, z, Material.AIR);
+                }
+            }
+            if (!lining) {
+                set(x, FLOOR, z, Material.WATER);
+                set(x, FLOOR - 1, z, Material.STONE);
+            }
+        }
+        // the pool at its foot
+        int px = (int) Math.round(wx - ox * 4), pz = (int) Math.round(wz - oz * 4);
+        for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+            double r = Math.hypot(dx, dz) + 0.6 * noise.noise((px + dx) / 3.0, (pz + dz) / 3.0, 7);
+            int x = px + dx, z = pz + dz;
+            if (r < 4.2) {
+                set(x, FLOOR - 2, z, Material.CLAY);
+                set(x, FLOOR - 1, z, Material.WATER);
+                set(x, FLOOR, z, Material.WATER);
+                set(x, FLOOR + 1, z, Material.AIR);
+                if (rnd(x, FLOOR + 1, z) < 0.12 && r > 2) set(x, FLOOR + 1, z, Material.LILY_PAD);
+            } else if (r < 5.6) {
+                set(x, FLOOR, z, pick(x, FLOOR, z, Material.MOSSY_COBBLESTONE, 35, Material.ANDESITE, 30, Material.MOSS_BLOCK, 35));
+                if (rnd(x, FLOOR + 1, z) < 0.25) set(x, FLOOR + 1, z, pick(x, FLOOR + 1, z, Material.MOSSY_COBBLESTONE, 40,
+                        Material.FERN, 30, Material.ANDESITE, 30));
+            }
+        }
+    }
+
     /** A bell tower: a stone base, an open red-pillared belfry with a bronze bell, and a tiled roof. */
     private void bellTower(int cx, int cz) {
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
-            for (int y = FLOOR + 1; y <= FLOOR + 22; y++) set(cx + dx, y, cz + dz, Material.AIR);
-            set(cx + dx, FLOOR, cz + dz, Math.abs(dx) <= 3 && Math.abs(dz) <= 3 ? Material.STONE_BRICKS : Material.GRASS_BLOCK);
-        }
-        for (int y = 1; y <= 8; y++) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
-            if (Math.abs(dx) != 2 && Math.abs(dz) != 2) continue;
-            boolean door = dz == 2 && dx == 0 && y <= 2;
-            set(cx + dx, FLOOR + y, cz + dz, door ? Material.AIR
-                    : pick(cx + dx, FLOOR + y, cz + dz, Material.STONE_BRICKS, 70, Material.MOSSY_STONE_BRICKS, 20, Material.CRACKED_STONE_BRICKS, 10));
-        }
-        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) set(cx + dx, FLOOR + 9, cz + dz, Material.SPRUCE_PLANKS);
-        for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2)
-            for (int y = 10; y <= 13; y++) set(cx + sx * 2, FLOOR + y, cz + sz * 2, Material.STRIPPED_MANGROVE_LOG);
-        for (int d = -1; d <= 1; d++) {
-            set(cx + d, FLOOR + 10, cz - 2, Material.SPRUCE_FENCE);
-            set(cx + d, FLOOR + 10, cz + 2, Material.SPRUCE_FENCE);
-            set(cx - 2, FLOOR + 10, cz + d, Material.SPRUCE_FENCE);
-            set(cx + 2, FLOOR + 10, cz + d, Material.SPRUCE_FENCE);
-        }
-        set(cx, FLOOR + 13, cz, Material.DARK_OAK_PLANKS);
-        org.bukkit.block.data.type.Bell bell = (org.bukkit.block.data.type.Bell) Material.BELL.createBlockData();
-        bell.setAttachment(org.bukkit.block.data.type.Bell.Attachment.CEILING);
-        data(cx, FLOOR + 12, cz, bell);
-        hipRoof(cx, cz, FLOOR + 14, 4, 4, Material.DEEPSLATE_TILES);
+        com.ascendinggens.world.Architecture a = architecture();
+        for (int x = cx - 7; x <= cx + 7; x++) for (int z = cz - 7; z <= cz + 7; z++)
+            for (int y = FLOOR + 1; y <= FLOOR + 36; y++) set(x, y, z, Material.AIR);
+        a.terrace(cx - 6, cz - 6, cx + 6, cz + 6, FLOOR + 1, 2, 2, true);
+        a.stairs(cx, 1, FLOOR + 1, cz + 8, 2, -1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        int top = a.tower(cx, cz, FLOOR + 2, 4, 3, com.ascendinggens.world.Architecture.SECT);
+        set(cx, top, cz, Material.BELL);
     }
 
     /** A roofed pavilion on the water at the end of the dock: four red posts, railings, a tiled roof, a lantern. */
@@ -758,13 +880,16 @@ public final class SpawnBuilder {
         if (r > 10.3) return false;
         int ax = Math.abs(x), az = Math.abs(z);
         Material m;
-        if (r < 1.6) m = Material.SEA_LANTERN;
-        else if (r < 3.6) m = (x == 0 || z == 0) ? Material.POLISHED_DIORITE : Material.PRISMARINE_BRICKS;
-        else if (r < 5.2) m = (x == 0 || z == 0 || ax == az) ? Material.DARK_PRISMARINE : Material.PRISMARINE;
-        else if (r < 6.2) m = Material.CALCITE;
-        else if (r < 8.2) m = Math.floorMod(x + z, 2) == 0 ? Material.PRISMARINE_BRICKS : Material.DARK_PRISMARINE;
-        else if (r < 9.2) m = Material.POLISHED_DIORITE;
-        else m = Material.DARK_PRISMARINE;
+        // a calm stone court: a glowing heart, an ivory disc, a jade ring, stone flags with eight compass spokes,
+        // a second jade ring and a polished border (was a teal-and-white checkerboard)
+        boolean spoke = x == 0 || z == 0 || ax == az;
+        if (r < 1.6) m = Material.PEARLESCENT_FROGLIGHT;
+        else if (r < 3.0) m = Material.POLISHED_DIORITE;
+        else if (r < 3.9) m = Material.DARK_PRISMARINE;
+        else if (r < 8.5) m = spoke ? Material.POLISHED_ANDESITE
+                : pick(x, FLOOR, z, Material.STONE_BRICKS, 70, Material.MOSSY_STONE_BRICKS, 15, Material.CRACKED_STONE_BRICKS, 15);
+        else if (r < 9.3) m = Material.DARK_PRISMARINE;
+        else m = Material.POLISHED_ANDESITE;
         set(x, FLOOR, z, m);
         // four stone lanterns on the diagonals
         if (ax == 6 && az == 6) {
@@ -780,9 +905,9 @@ public final class SpawnBuilder {
         int dx = x - PORTAL_X, dz = z - PORTAL_Z;
         if (Math.abs(dx) > 2 || Math.abs(dz) > 2) return false;
         Material m;
-        if (dx == 0 && dz == 0) m = Material.CRYING_OBSIDIAN;
-        else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) m = Material.PURPUR_BLOCK;
-        else m = Material.PURPLE_CONCRETE;
+        if (dx == 0 && dz == 0) m = Material.VERDANT_FROGLIGHT;         // a jade moon-gate threshold
+        else if (Math.abs(dx) <= 1 && Math.abs(dz) <= 1) m = Material.PRISMARINE_BRICKS;
+        else m = Material.POLISHED_DIORITE;
         set(x, FLOOR, z, m);
         return true;
     }
@@ -807,9 +932,11 @@ public final class SpawnBuilder {
         if (inLakeZone(x, z)) return Math.hypot(x - LX, z - LZ) < lakeEdge(x, z) + 8
                 || Math.hypot(x - LPX, z - LPZ) < 12 || (Math.abs(x - LPX) <= 3 && z > LPZ);
         if (x * x + z * z < 14 * 14) return true;
-        if (Math.abs(x - HALL_X) <= 12 && Math.abs(z - HALL_Z) <= 10) return true;      // the sect hall
+        if (wayDistance(x, z) <= 3) return true;                                         // ways and the portal court
+        for (int[] w : WATERFALLS) if (Math.hypot(x - w[0], z - w[1]) < 9) return true;   // waterfall pools
+        if (Math.abs(x - HALL_X) <= 13 && Math.abs(z - HALL_Z) <= 13) return true;      // the sect hall and its stair
         if (Math.abs(x) <= 36 && z >= 42 && z <= 104) return true;                       // the Hall of Ascension
-        if (Math.abs(x - TOWER_X) <= 6 && Math.abs(z - TOWER_Z) <= 6) return true;     // the bell tower
+        if (Math.abs(x - TOWER_X) <= 8 && Math.abs(z - TOWER_Z) <= 9) return true;     // the bell tower and its stair
         if (Math.abs(x - PORTAL_X) <= 6 && z >= PORTAL_Z - 6 && z <= PORTAL_Z + 7) return true;
         if (Math.abs(x - MINE_PAD_X) <= 6 && Math.abs(z - MINE_PAD_Z) <= 6) return true;
         if (Math.abs(x - FARM_PAD_X) <= 6 && Math.abs(z - FARM_PAD_Z) <= 6) return true;
@@ -835,18 +962,33 @@ public final class SpawnBuilder {
         // the pavilion at the end of the lake dock
         jobs.add(() -> pavilion(LX, DOCK_Z1));
 
-        // portal spires first (fixed positions)
-        jobs.add(() -> portalSpire(PORTAL_X - 4, PORTAL_Z + 1, 8, new Random(1)));
-        jobs.add(() -> portalSpire(PORTAL_X + 3, PORTAL_Z + 1, 6, new Random(2)));
+        // the domain portal is a jade moon gate over its pad; lanterns ring its court and line the processional way
+        jobs.add(() -> moonGate(PORTAL_X, PORTAL_Z));
+        for (int k = 0; k < 8; k++) {
+            double a = Math.toRadians(22.5 + 45 * k);
+            int lx = PORTAL_X + (int) Math.round(Math.cos(a) * 11.5), lz = PORTAL_Z + (int) Math.round(Math.sin(a) * 11.5);
+            jobs.add(() -> stoneLantern(lx, lz));
+        }
+        for (int z : new int[]{12, 17, 43, 47}) for (int sx = -1; sx <= 1; sx += 2) {
+            int lx = sx * 5;
+            jobs.add(() -> stoneLantern(lx, z));
+        }
+        for (int[] c : new int[][]{{-12, 14}, {12, 15}, {-13, 46}, {12, 45}}) {
+            jobs.add(() -> cherry(c[0], FLOOR + 1, c[1], new Random(c[0] * 131L + c[1])));
+        }
+        for (int[] w : WATERFALLS) jobs.add(() -> waterfall(w[0], w[1]));
+        // paifang gateways over the paths to the Mine (north), the Farm (east) and the Lake (west): wayfinding
+        jobs.add(() -> architecture().paifang(0, -40, true, FLOOR, 4, 7, com.ascendinggens.world.Architecture.CELESTIAL));
+        jobs.add(() -> architecture().paifang(26, 0, false, FLOOR, 4, 7, com.ascendinggens.world.Architecture.CELESTIAL));
+        jobs.add(() -> architecture().paifang(-26, 0, false, FLOOR, 4, 7, com.ascendinggens.world.Architecture.CELESTIAL));
 
         // on the bowl floor
         floorJobs(rng, used, 9, 22, (x, z, r) -> spire(x, z, r));
         floorJobs(rng, used, 14, 12, (x, z, r) -> cherry(x, FLOOR + 1, z, r));
         floorJobs(rng, used, 10, 9, (x, z, r) -> bamboo(x, FLOOR + 1, z, r));
-        floorJobs(rng, used, 14, 9, (x, z, r) -> blob(x, FLOOR, z, 2.5 + r.nextDouble() * 2, 2 + r.nextDouble() * 1.5, r,
-                Material.CALCITE, 35, Material.DIORITE, 25, Material.POLISHED_DIORITE, 15, Material.WHITE_CONCRETE_POWDER, 15, Material.SMOOTH_QUARTZ, 10));
-        floorJobs(rng, used, 8, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble() * 1.5, 1.8 + r.nextDouble(), r,
-                Material.PACKED_MUD, 50, Material.MUD_BRICKS, 25, Material.BROWN_TERRACOTTA, 25));
+        // mossy boulders half sunk in the meadow (were white calcite heaps and mud blobs)
+        floorJobs(rng, used, 9, 12, (x, z, r) -> blob(x, FLOOR - 1, z, 1.6 + r.nextDouble() * 1.4, 1.4 + r.nextDouble(), r,
+                Material.ANDESITE, 35, Material.MOSSY_COBBLESTONE, 30, Material.STONE, 20, Material.MOSS_BLOCK, 15));
         floorJobs(rng, used, 6, 9, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble(), 1.5 + r.nextDouble(), r,
                 Material.FLOWERING_AZALEA_LEAVES, 45, Material.AZALEA_LEAVES, 35, Material.MOSS_BLOCK, 20));
         floorJobs(rng, used, 6, 10, (x, z, r) -> pine(x, FLOOR + 1, z, r));
