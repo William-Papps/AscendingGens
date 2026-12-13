@@ -20,7 +20,7 @@ Where things are:
 | Runes | Odds verified statistically (2M rolls × 4 luck levels). The menu shows the real chance at your luck. Bulk rolls are fast. | `RuneMathTest`, `DESIGN_REVIEW.md` |
 | Playable dev world | Mine, farm, fishing pond, AFK pads, Domains and warps, built reproducibly with one command. | `dev/README.md` |
 | End-to-end tests | **28-step gameplay loop: 28/28 pass** through the real paths, plus verify after a relog and after a restart, and a hard-kill crash test. | §3 |
-| Multiplayer | **8/8 pass** with 3 bots and the client; rare-discovery broadcasts reach other players. | §4 |
+| Multiplayer | **11/11 pass** with 3 bots and the client (including Domain teams and witness blessings); rare-discovery broadcasts reach other players. | §4 |
 | Exploit audit | 6 confirmed problems fixed, with regression tests where the logic is pure; no menu item extraction found. | §5 |
 | Performance | Measured with 10, 25 and 50 real connections; JFR profile; generator scaling. The generator tick spike is fixed (36 ms → 1.65 ms at 1,000 stacks). | §6 |
 | Persistence | Relog, clean restart and hard kill tested. A cross-store purchase is now saved together. | §3, §7 |
@@ -184,9 +184,10 @@ by earlier scripted screenshots), trading through the auction house.
 | All players mine at once (simultaneous enchant activations) | PASS |
 | Disconnect right after a purchase: cost and upgrade both on disk | PASS |
 | Rare-discovery broadcast reaches the other players | PASS (bot chat log: "DevTester discovered a Legendary Qi Rune!") |
+| Domain teams: `/is invite` → `/is accept` → the member can enter the shared Domain | PASS |
+| Tribulation witnesses: a player next to someone's tribulation receives the blessing share | PASS (blessing group on the witness's money) |
 
-Not tested: auction-house trades between two players, Domain teams (invites, shared building), witness blessings
-at a tribulation.
+Not tested: auction-house trades between two players, shared building on a team Domain.
 
 ## 5. Exploit and security audit
 
@@ -277,8 +278,8 @@ Feature discovery:
 
 ## 9. What was not verified in-game
 
-- Natural generator mutations (hours); natural artefact drops (rare); natural tribulation blessing witnesses.
-- Auction-house trading; Domain teams.
+- Natural generator mutations (hours); natural artefact drops (rare).
+- Auction-house trading; shared building on a team Domain.
 - 100+ players (memory on the dev machine).
 - The final art. All visuals are placeholders behind asset IDs.
 
@@ -301,7 +302,7 @@ Feature discovery:
    models. They're functional previews for the visual redesign.
 9. **Colours are literal hex values throughout the code;** `Brand` holds the palette but nothing uses it. A recolour
    must search for hex values.
-10. Not automated: auction-house trades, Domain teams, witness blessings.
+10. Not automated: auction-house trades, shared building on a team Domain.
 11. Low: the strike counter resets on relog; the inherited vault crash duplication; an admin `collection` reset
     refunds claims.
 

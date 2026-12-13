@@ -531,7 +531,11 @@ public final class E2E {
     private PlayerData data(Player who) { return ag.data().get(who.getUniqueId()); }
 
     private void multi() {
-        step("multi: other players are online", null, 5, () -> others().isEmpty() ? "no other players (start dev/bots/bots.js)" : null);
+        step("multi: other players are online", null, 5, () -> others().size() < 3 ? "needs 3 other players (py dev/devenv.py bots 3)" : null);
+        stepUntil("multi: this player has a Domain", () -> {
+            if (ag.islands().islandOf(p.getUniqueId()) == null) p.performCommand("is create E2E");
+        }, 600, () -> { Island is = ag.islands().islandOf(p.getUniqueId()); return is != null && !ag.islands().isBusy(is); },
+                () -> ag.islands().islandOf(p.getUniqueId()) != null ? null : "no Domain after 30 s");
 
         step("isolation: resetting another player leaves this one alone", () -> {
             v.put("me_tokens", cur(Currency.TOKENS));
@@ -563,7 +567,7 @@ public final class E2E {
         });
 
         step("domains: another player can't enter this player's Domain", () -> {
-            Player o = others().get(0);
+            Player o = others().get(1);
             Island is = ag.islands().islandOf(p.getUniqueId());
             if (is == null) return;
             World w = Bukkit.getWorld(is.worldName());
@@ -573,7 +577,7 @@ public final class E2E {
         }, 60, () -> {
             Island is = ag.islands().islandOf(p.getUniqueId());
             if (is == null) return "SKIP this player has no Domain";
-            Player o = others().get(0);
+            Player o = others().get(1);
             return o.getWorld().getName().equals(is.worldName()) ? o.getName() + " got into the Domain" : null;
         });
 
@@ -638,6 +642,36 @@ public final class E2E {
             List<String> none = new ArrayList<>();
             for (Player who : Bukkit.getOnlinePlayers()) if (data(who).get(Currency.TOKENS) <= v.getOrDefault("sim_t_" + who.getName(), 0.0)) none.add(who.getName());
             return none.isEmpty() ? null : "no Tokens for " + none;
+        });
+
+        step("teams: an invited player joins this player's Domain and can enter it", () -> {
+            Player o = others().get(0);
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                p.performCommand("is invite " + o.getName());
+                Bukkit.getScheduler().runTaskLater(host, () -> o.performCommand("is accept " + p.getName()), 10L);
+                Bukkit.getScheduler().runTaskLater(host, () -> o.performCommand("is home"), 30L);
+            }, 200L);
+        }, 360, () -> {
+            Player o = others().get(0);
+            Island mine = ag.islands().islandOf(p.getUniqueId());
+            if (mine == null) return "this player has no Domain";
+            if (!mine.isMember(o.getUniqueId())) return o.getName() + " is not a member after accepting";
+            return o.getWorld().getName().equals(mine.worldName()) ? null : o.getName() + " could not enter the shared Domain (" + o.getWorld().getName() + ")";
+        });
+
+        step("witnesses: a player next to a tribulation receives a share of the blessing", () -> {
+            Player o = others().get(0);
+            go(regionTop("mine"));
+            Bukkit.getScheduler().runTaskLater(host, () -> {
+                com.abyssalgens.util.Teleports.send(ag, o, p.getLocation().clone().add(3, 0, 0));
+                console("prestige set " + p.getName() + " 999");
+            }, 40L);
+            Bukkit.getScheduler().runTaskLater(host, () -> console("prestige set " + p.getName() + " 1000"), 80L);  // enters Core Formation
+        }, 400, () -> {
+            Player o = others().get(0);
+            var ev = ag.multipliers().engine().evaluate(data(o), "money", com.ascendinggens.modifier.Activity.ANY, 1, System.currentTimeMillis());
+            Double f = ev.groupFactors().get("blessing");
+            return f != null && f > 1 ? null : o.getName() + " has no witness blessing (groups " + ev.groupFactors() + ")";
         });
 
         step("disconnect right after a purchase: cost and upgrade are both on disk", () -> {

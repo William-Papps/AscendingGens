@@ -87,7 +87,8 @@ connect to the local dev server and just stay online: the server-side harness dr
 
 ```powershell
 py dev\devenv.py bots 9          # whitelists Bot01..Bot09 and starts them (events: run\bots.log); `bots stop` ends them
-py dev\devenv.py e2e multi       # isolation, permissions, Domain privacy, /pay, concurrent purchases, disconnects
+py dev\devenv.py e2e multi       # needs 3 bots: isolation, permissions, Domain privacy, /pay, concurrent purchases,
+                                 # simultaneous mining, Domain teams, witness blessings, disconnects (11 checks)
 py dev\devenv.py e2e load 60 8   # every online player mines 8 actions/s for 60 s; prints tick times and heap
 py dev\devenv.py e2e genload 1000  # 1,000 generator stacks on the test player's Domain; tick time with the owner away
 ```
