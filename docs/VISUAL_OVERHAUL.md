@@ -129,5 +129,10 @@ pond selector tiles (stone with crystal veins, crops with their produce, catches
 ring, locked turns grey with a padlock). Interface chrome drawn for the textured menu backgrounds (slot frames,
 roulette lights, pity meter, tier pips, placement numbers) waits for the interface redesign.
 
+**Breakthrough (2026-12-14).** `fx.breakthrough.pillar` (a gold light column banded with rune rings) and
+`fx.breakthrough.seal` (a jade-and-gold formation seal) are 3D; `BreakthroughFx` draws them as item displays when
+they have models (the seal tipped flat, the pillar standing on the ground) and keeps the block-display look
+otherwise. Checked in game (`/showroom realm breakthrough <realm>`).
+
 Next on the creative roadmap: vouchers, currency icons, technique and menu icons,
 the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

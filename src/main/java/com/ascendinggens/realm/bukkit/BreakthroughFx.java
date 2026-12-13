@@ -48,11 +48,17 @@ public final class BreakthroughFx {
                 .at(Stage.ANTICIPATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_BEACON_POWER_SELECT, fx.origin(), 1f, 0.6f);
-                    BlockDisplay seal = fx.spawn(fx.origin().add(0, 0.02, 0), BlockDisplay.class, e -> {
-                        e.setBlock(Assets.get().material("fx.breakthrough.seal").createBlockData());
-                        e.setBrightness(new Display.Brightness(15, 15));
-                        e.setTransformation(flat(0.01f, 0));
-                    });
+                    Display seal = modelled("fx.breakthrough.seal")
+                            ? fx.spawn(fx.origin().add(0, 0.04, 0), ItemDisplay.class, e -> {
+                                e.setItemStack(Assets.get().item("fx.breakthrough.seal"));
+                                e.setBrightness(new Display.Brightness(15, 15));
+                                e.setTransformation(flat(e, 0.01f, 0));
+                            })
+                            : fx.spawn(fx.origin().add(0, 0.02, 0), BlockDisplay.class, e -> {
+                                e.setBlock(Assets.get().material("fx.breakthrough.seal").createBlockData());
+                                e.setBrightness(new Display.Brightness(15, 15));
+                                e.setTransformation(flat(e, 0.01f, 0));
+                            });
                     if (seal != null) fx.group("seal").add(seal);
                 })
                 .during(Stage.ANTICIPATION, 0, 29, 2, Quality.MINIMAL, (ctx, t) -> {
@@ -69,12 +75,18 @@ public final class BreakthroughFx {
                 .at(Stage.MANIFESTATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_AMETHYST_BLOCK_RESONATE, fx.origin(), 1f, 0.7f);
-                    for (Entity e : fx.group("seal")) move((Display) e, 20, flat(3f, (float) Math.PI));
-                    BlockDisplay pillar = fx.spawn(fx.origin(), BlockDisplay.class, e -> {
-                        e.setBlock(Assets.get().material("fx.breakthrough.pillar").createBlockData());
-                        e.setBrightness(new Display.Brightness(15, 15));
-                        e.setTransformation(column(0.05f, 0.01f));
-                    });
+                    for (Entity e : fx.group("seal")) move((Display) e, 20, flat(e, 3f, (float) Math.PI));
+                    Display pillar = modelled("fx.breakthrough.pillar")
+                            ? fx.spawn(fx.origin(), ItemDisplay.class, e -> {
+                                e.setItemStack(Assets.get().item("fx.breakthrough.pillar"));
+                                e.setBrightness(new Display.Brightness(15, 15));
+                                e.setTransformation(column(e, 0.05f, 0.01f));
+                            })
+                            : fx.spawn(fx.origin(), BlockDisplay.class, e -> {
+                                e.setBlock(Assets.get().material("fx.breakthrough.pillar").createBlockData());
+                                e.setBrightness(new Display.Brightness(15, 15));
+                                e.setTransformation(column(e, 0.05f, 0.01f));
+                            });
                     if (pillar != null) fx.group("pillar").add(pillar);
                     ItemDisplay emblem = fx.spawn(fx.origin().add(0, 1.2, 0), ItemDisplay.class, e -> {
                         e.setItemStack(Assets.get().item(realm.emblemAsset()));
@@ -85,7 +97,7 @@ public final class BreakthroughFx {
                     if (emblem != null) fx.group("emblem").add(emblem);
                 })
                 .at(Stage.MANIFESTATION, 2, (ctx, t) -> {
-                    for (Entity e : w(ctx).group("pillar")) move((Display) e, 18, column(0.6f, 6f));
+                    for (Entity e : w(ctx).group("pillar")) move((Display) e, 18, column(e, 0.6f, 6f));
                     for (Entity e : w(ctx).group("emblem")) move((Display) e, 22, scale(0.9f, 1.5f));
                 })
                 .during(Stage.MANIFESTATION, 4, 29, 3, Quality.REDUCED, (ctx, t) -> {
@@ -122,8 +134,8 @@ public final class BreakthroughFx {
                 // ---------------------------------------------------------------- aftermath
                 .at(Stage.AFTERMATH, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    for (Entity e : fx.group("pillar")) move((Display) e, 18, column(0.02f, 7f));
-                    for (Entity e : fx.group("seal")) move((Display) e, 22, flat(0.01f, (float) Math.PI * 2));
+                    for (Entity e : fx.group("pillar")) move((Display) e, 18, column(e, 0.02f, 7f));
+                    for (Entity e : fx.group("seal")) move((Display) e, 22, flat(e, 0.01f, (float) Math.PI * 2));
                     for (Entity e : fx.group("emblem")) move((Display) e, 24, scale(0.01f, 3.2f));
                 })
                 .during(Stage.AFTERMATH, 0, 20, 5, Quality.REDUCED, (ctx, t) ->
@@ -139,6 +151,31 @@ public final class BreakthroughFx {
         } catch (NumberFormatException e) {
             return Color.WHITE;
         }
+    }
+
+    /** True when the asset has a 3D model in the pack (then it is drawn as an item display, else as a block). */
+    private static boolean modelled(String id) {
+        var a = Assets.get();
+        var item = a == null ? null : a.catalog().item(id);
+        return item != null && item.hasModel();
+    }
+
+    /** The seal lying flat, width blocks across, turned by yaw (an item model faces +z: tipped onto its back). */
+    private static Transformation flat(Entity e, float width, float yaw) {
+        if (e instanceof ItemDisplay) {
+            Quaternionf rot = new Quaternionf().rotateY(yaw).rotateX((float) (-Math.PI / 2));
+            float s = width * 1.08f;
+            return new Transformation(new Vector3f(), rot, new Vector3f(s, s, s), new Quaternionf());
+        }
+        return flat(width, yaw);
+    }
+
+    /** The pillar standing on the entity's position (an item model is centred: raised by half its height). */
+    private static Transformation column(Entity e, float width, float height) {
+        if (e instanceof ItemDisplay)
+            return new Transformation(new Vector3f(0, height / 2, 0), new AxisAngle4f(), new Vector3f(width, height, width),
+                    new AxisAngle4f());
+        return column(width, height);
     }
 
     /** A thin disc (width x width, 0.05 tall) centred on the entity, turned by yaw radians. */

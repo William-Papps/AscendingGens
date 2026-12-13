@@ -679,6 +679,48 @@ CATS["formation"] = formation
 CATS["fish"] = rarity_fish
 
 
+# ====================================================================== breakthrough pillar and seal
+def breakthrough():
+    import forge
+
+    def pillar(t):
+        S = Sub(t)
+        core = glow("bt_core", "FFF6D8")
+        S.box((0, 0, 0), (6.0, 16.0, 6.0), core, "bt_beam", rot=(0, 45, 0), emissive=True)
+        S.box((0, 0, 0), (9.0, 16.0, 3.0), glow("bt_sheath", "FFE7A0"), "bt_sheath", emissive=True)
+        S.box((0, 0, 0), (3.0, 16.0, 9.0), glow("bt_sheath", "FFE7A0"), "bt_sheath2", emissive=True)
+        for k, y in enumerate((-6.0, -2.0, 2.0, 6.0)):
+            for j in range(8):
+                a = 45 * j + 22.5 * (k % 2)
+                x, z = 5.6 * math.sin(math.radians(a)), 5.6 * math.cos(math.radians(a))
+                S.box((x, y, z), (2.0, 0.3, 0.6), GLOW, "bt_rune", rot=(0, a + 90, 0), emissive=True,
+                      name=f"bt_rune_{k}_{j}")
+        return t.pulse([core, GLOW], 0.4)
+
+    def seal(t):
+        S = Sub(t)
+        jade = glow("bt_seal_jade", "5EE6B0")
+        S.disc(S.tool, (0, 0, -0.4), 7.2, 0.6, tone("bt_seal_stone", "3FAE8A", accent="FFFFFF"), "bt_disc", steps=3,
+               detail="engrave")
+        S.crescent(S.tool, (0, 0, 0), 7.4, 0.7, 0.5, GOLD, "bt_outer", start=0, end=360, segs=16)
+        S.crescent(S.tool, (0, 0, 0), 5.0, 0.4, 0.4, jade, "bt_mid", start=0, end=360, segs=14, emissive=True)
+        for k in range(8):
+            a = 45 * k
+            x, y = 6.2 * math.cos(math.radians(a)), 6.2 * math.sin(math.radians(a))
+            S.box((x, y, 0.1), (0.6, 1.8, 0.4), GLOW, "bt_glyph", rot=(0, 0, a), emissive=True, name=f"bt_glyph_{k}")
+        for k in range(8):
+            S.box((0, 2.2, 0.2), (1.6, 3.6, 0.4), glow("bt_petal", "FFD6EA"), "bt_petal", rot=(0, 0, 45 * k),
+                  origin=(0, 0, 0.2), emissive=True, name=f"bt_petal_{k}")
+        S.gem(S.tool, (0, 0, 0.6), 2.0, GLOW, "bt_heart", rot=(0, 0, 45))
+        return t.pulse([jade, GLOW], 0.4)
+    forge.build("fx.breakthrough.pillar", "fx", pillar, size=128)
+    forge.build("fx.breakthrough.seal", "fx", seal, size=128)
+    forge.write_registry()
+
+
+CATS["breakthrough"] = breakthrough
+
+
 if __name__ == "__main__":
     for c in (sys.argv[1:] or list(CATS)):
         CATS[c]()
