@@ -40,6 +40,12 @@ public final class Architecture {
             Material.WARPED_PLANKS, Material.WHITE_TERRACOTTA, Material.STRIPPED_DARK_OAK_WOOD,
             Material.DARK_OAK_TRAPDOOR, Material.GOLD_BLOCK, Material.DARK_OAK_STAIRS);
 
+    /** Mountain sanctuaries (the Mine): patina-copper tiles, dark timber, calcite walls, spruce brackets. */
+    public static final Palette MOUNTAIN = new Palette(Material.WAXED_OXIDIZED_CUT_COPPER, Material.WAXED_WEATHERED_CUT_COPPER,
+            Material.POLISHED_BLACKSTONE_BRICKS, Material.STRIPPED_DARK_OAK_LOG, Material.STRIPPED_SPRUCE_WOOD,
+            Material.WAXED_OXIDIZED_COPPER, Material.CALCITE, Material.STONE_BRICKS, Material.SPRUCE_TRAPDOOR,
+            Material.GOLD_BLOCK, Material.SPRUCE_STAIRS);
+
     private final Placer p;
 
     public Architecture(Placer placer) {

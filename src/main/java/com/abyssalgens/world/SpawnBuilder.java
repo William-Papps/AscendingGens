@@ -414,28 +414,55 @@ public final class SpawnBuilder {
 
         double d = caveDistance(x, z);
         if (d > 1) {
-            // cave wall, terraced, with ore veins
+            // the sanctuary's wall: a steep rise, a walkable ledge eight blocks up (deep on the north side, where the
+            // Mine Temple stands), then the ridge and distinct peaks (docs/BUILDING_STANDARDS.md: layered, not a ring)
             double t = (d - 1) * 85;
-            double h = 5 + t * 2.2 + 6 * noise.noise(x / 9.0, z / 9.0, 63);
-            int top = FLOOR + Math.max(2, (int) Math.min(h, 72 + 10 * noise.noise(x / 30.0, z / 30.0, 65)));
+            int ledgeEnd = z < MZ - 60 ? 24 : 9;
+            double h;
+            if (t < 2.5) h = t * 3.2;
+            else if (t < ledgeEnd) h = MINE_LEDGE;
+            else h = Math.min(MINE_LEDGE + (t - ledgeEnd) * 2.8 + 5 * noise.noise(x / 9.0, z / 9.0, 63),
+                    34 + 8 * noise.noise(x / 30.0, z / 30.0, 65));
+            for (int[] pk : MINE_PEAKS) {
+                double dist = Math.hypot(x - pk[0], z - pk[1]);
+                double ang = Math.atan2(z - pk[1], x - pk[0]);
+                double radius = pk[3] * (1 + 0.25 * noise.noise(Math.cos(ang) * 1.5 + pk[0], Math.sin(ang) * 1.5));
+                if (dist >= radius) continue;
+                double frac = Math.min(1, (1 - dist / radius) / 0.45);
+                h = Math.max(h, pk[2] * (0.35 + 0.65 * Math.sqrt(frac)) * frac + 3 * noise.noise(x / 6.0, z / 6.0, 17));
+            }
+            boolean ledge = t >= 2.5 && t < ledgeEnd && h <= MINE_LEDGE + 0.01;
+            if (ledge) {
+                for (int y = FLOOR; y < FLOOR + MINE_LEDGE; y++) set(x, y, z, rock(x, y, z, false));
+                boolean edge = t < 3.5;
+                set(x, FLOOR + MINE_LEDGE, z, edge ? Material.POLISHED_ANDESITE
+                        : noise.noise(x / 8.0, z / 8.0, 71) > 0.4 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
+                if (edge) set(x, FLOOR + MINE_LEDGE + 1, z, Math.floorMod(x + z, 4) == 0 ? Material.DIORITE_WALL : Material.DIORITE_SLAB);
+                return;
+            }
+            int top = FLOOR + Math.max(2, (int) h);
             for (int y = FLOOR; y <= top; y++) {
                 double v = rnd(x, y, z);
                 Material m = v < 0.025 ? pick(x, y + 7, z, Material.COAL_ORE, 30, Material.IRON_ORE, 25, Material.COPPER_ORE, 20,
                         Material.GOLD_ORE, 10, Material.LAPIS_ORE, 8, Material.DIAMOND_ORE, 4, Material.EMERALD_ORE, 3)
                         : y > top - 2 && noise.noise(x / 6.0, z / 6.0, 67) > 0.2 ? Material.MOSS_BLOCK
-                        : y < FLOOR + 20 ? deepRock(x, y, z) : rock(x, y, z, true);
+                        : rock(x, y, z, false);
                 set(x, y, z, m);
             }
             return;
         }
-        // cave floor
+        // the sanctuary garden around the field: grass with moss drifts and fern clumps (was grey rubble)
         boolean moss = noise.noise(x / 11.0, z / 11.0, 69) > 0.35;
-        set(x, FLOOR, z, moss ? pick(x, FLOOR, z, Material.MOSS_BLOCK, 70, Material.MOSSY_COBBLESTONE, 30)
-                : pick(x, FLOOR, z, Material.GRAVEL, 25, Material.STONE, 20, Material.TUFF, 20, Material.COBBLESTONE, 15,
-                Material.ANDESITE, 10, Material.COBBLED_DEEPSLATE, 10));
-        if (moss && rnd(x, FLOOR + 1, z) < 0.12) set(x, FLOOR + 1, z, Material.MOSS_CARPET);
-        else if (!moss && rnd(x, FLOOR + 1, z) < 0.015) set(x, FLOOR + 1, z, Material.POINTED_DRIPSTONE);
+        set(x, FLOOR, z, moss ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
+        if (rnd(x, FLOOR + 1, z) < 0.07) set(x, FLOOR + 1, z, moss ? Material.FERN : Material.SHORT_GRASS);
     }
+
+    /** The Mine sanctuary's ledge height and its peaks (x, z, height, base radius). */
+    private static final int MINE_LEDGE = 8;
+    private static final int[][] MINE_PEAKS = {
+            {MX - 42, MZ - 100, 92, 13}, {MX + 38, MZ - 102, 88, 13}, {MX, MZ - 106, 100, 12},
+            {MX + 104, MZ - 34, 72, 11}, {MX + 104, MZ + 38, 66, 11}, {MX - 104, MZ - 38, 70, 11},
+            {MX - 104, MZ + 34, 64, 11}, {MX - 78, MZ + 92, 58, 12}, {MX + 78, MZ + 92, 60, 12}};
 
     private Material deepRock(int x, int y, int z) {
         return pick(x, y, z, Material.DEEPSLATE, 40, Material.TUFF, 20, Material.COBBLED_DEEPSLATE, 15,
@@ -445,17 +472,19 @@ public final class SpawnBuilder {
     /** Deepslate walkway around the pit with a minecart track and timber posts with lanterns. */
     private void mineRim(int x, int z, int k) {
         Material m;
-        if (k == 1 || k == RIM) m = Material.POLISHED_DEEPSLATE;
-        else if (k == 3) m = Material.STONE_BRICKS;
-        else m = pick(x, FLOOR, z, Material.DEEPSLATE_TILES, 55, Material.DEEPSLATE_BRICKS, 30, Material.CRACKED_DEEPSLATE_TILES, 15);
+        // a stone walkway around the field: polished edges, a chiselled centre line (was a mine-cart track)
+        if (k == 1 || k == RIM) m = Material.POLISHED_ANDESITE;
+        else if (k == 3) m = Material.CHISELED_STONE_BRICKS;
+        else m = pick(x, FLOOR, z, Material.STONE_BRICKS, 60, Material.MOSSY_STONE_BRICKS, 20, Material.CRACKED_STONE_BRICKS, 20);
         set(x, FLOOR, z, m);
         boolean corner = Math.max(PIT_X1 - x, x - PIT_X2) > 0 && Math.max(PIT_Z1 - z, z - PIT_Z2) > 0;
-        if (k == 3 && !corner && !(Math.abs(x - MX) <= 6 && z > PIT_Z2)) set(x, FLOOR + 1, z, Material.RAIL);
-        // timber posts every 8 blocks along the outer edge, a lantern on top
-        if (k == RIM && !corner && Math.floorMod((z > PIT_Z2 || z < PIT_Z1) ? x - MX : z - MZ, 8) == 0
-                && !(Math.abs(x - MX) <= 6 && z > PIT_Z2)) {
-            for (int y = FLOOR + 1; y <= FLOOR + 3; y++) set(x, y, z, Material.STRIPPED_SPRUCE_LOG);
-            set(x, FLOOR + 4, z, Material.LANTERN);
+        // stone lanterns every 12 blocks along the outer edge (were timber posts)
+        if (k == RIM && !corner && Math.floorMod((z > PIT_Z2 || z < PIT_Z1) ? x - MX : z - MZ, 12) == 0
+                && !(Math.abs(x - MX) <= 8 && z > PIT_Z2)) {
+            set(x, FLOOR + 1, z, Material.STONE_BRICK_WALL);
+            set(x, FLOOR + 2, z, Material.STONE_BRICK_WALL);
+            set(x, FLOOR + 3, z, Material.LANTERN);
+            set(x, FLOOR + 4, z, Material.STONE_BRICK_SLAB);
         }
     }
 
@@ -464,14 +493,15 @@ public final class SpawnBuilder {
         if (pedestal(x, z)) return;
         int dx = Math.abs(x - MX), dz = z - (PIT_Z2 + RIM + 1);
         Material m;
-        if (dx == 6 || dz == 9) m = Material.POLISHED_BLACKSTONE;
-        else if (dx == 0 && dz % 3 == 1) m = Material.SEA_LANTERN;
-        else if (dx == 0) m = Material.CHISELED_POLISHED_BLACKSTONE;
-        else m = Material.POLISHED_BLACKSTONE_BRICKS;
+        // a stone forecourt with a jade line down its centre (was black blackstone with sea lanterns)
+        if (dx == 6 || dz == 9) m = Material.POLISHED_ANDESITE;
+        else if (dx == 0 && dz % 3 == 1) m = Material.VERDANT_FROGLIGHT;
+        else if (dx == 0) m = Material.DARK_PRISMARINE;
+        else m = pick(x, FLOOR, z, Material.STONE_BRICKS, 70, Material.MOSSY_STONE_BRICKS, 15, Material.CRACKED_STONE_BRICKS, 15);
         set(x, FLOOR, z, m);
         if ((dx == 6) && (dz == 0 || dz == 9)) {
-            set(x, FLOOR + 1, z, Material.POLISHED_BLACKSTONE_WALL);
-            set(x, FLOOR + 2, z, Material.SOUL_LANTERN);
+            set(x, FLOOR + 1, z, Material.STONE_BRICK_WALL);
+            set(x, FLOOR + 2, z, Material.LANTERN);
         }
     }
 
@@ -772,6 +802,43 @@ public final class SpawnBuilder {
         }
     }
 
+    /**
+     * The Mine Temple on the north terrace, facing the arrival platform across the field: a stair cut into the rise,
+     * a terrace, a seven-bay hall with an eave skirt, an upper storey and a patina-copper hip-and-gable roof.
+     */
+    private void mineTemple() {
+        var a = architecture();
+        var pal = com.ascendinggens.world.Architecture.MOUNTAIN;
+        int ly = FLOOR + MINE_LEDGE, front = MZ - 83;
+        for (int x = MX - 5; x <= MX + 5; x++) for (int z = front - 1; z <= MZ - 70; z++)
+            for (int y = FLOOR + 1; y <= ly + 12; y++) set(x, y, z, Material.AIR);
+        a.stairs(MX, 3, FLOOR + 1, MZ - 74, MINE_LEDGE, -1, Material.STONE_BRICK_STAIRS, Material.STONE_BRICKS);
+        for (int x = MX - 16; x <= MX + 16; x++) for (int z = MZ - 104; z <= front; z++)
+            for (int y = ly + 1; y <= ly + 34; y++) set(x, y, z, Material.AIR);
+        a.terrace(MX - 15, MZ - 101, MX + 15, front, ly, 2, 4, true);
+        int roofY = a.hall(MX - 13, MZ - 97, MX + 13, MZ - 87, ly + 1, 8, 4, 1, true, pal);
+        int skirt = a.eave(MX, MZ - 92, roofY, 17, 9, 3, pal);
+        int upper = a.hall(MX - 9, MZ - 95, MX + 9, MZ - 89, skirt - 1, 5, 4, 1, true, pal);
+        a.roof(MX, MZ - 92, upper, 13, 7, 6, pal);
+        for (int x = MX - 2; x <= MX + 2; x++) set(x, ly + 9, MZ - 86, Material.GOLD_BLOCK);
+        for (int sx = -1; sx <= 1; sx += 2) {
+            set(MX + sx * 6, roofY - 1, MZ - 85, Material.IRON_CHAIN);
+            set(MX + sx * 6, roofY - 2, MZ - 85, Material.LANTERN);
+        }
+    }
+
+    /** A crystal outcrop: amethyst columns of different heights capped with clusters, calcite at the foot. */
+    private void crystals(int x, int z, Random r) {
+        int n = 3 + r.nextInt(3);
+        for (int k = 0; k < n; k++) {
+            int dx = k == 0 ? 0 : r.nextInt(5) - 2, dz = k == 0 ? 0 : r.nextInt(5) - 2;
+            int h = k == 0 ? 4 + r.nextInt(3) : 1 + r.nextInt(3);
+            set(x + dx, FLOOR, z + dz, Material.CALCITE);
+            for (int y = 1; y <= h; y++) set(x + dx, FLOOR + y, z + dz, y == h && k > 0 ? Material.BUDDING_AMETHYST : Material.AMETHYST_BLOCK);
+            set(x + dx, FLOOR + h + 1, z + dz, Material.AMETHYST_CLUSTER);
+        }
+    }
+
     /** A stone lantern (石灯籠): a plinth, a post, a lit firebox and a cap. */
     private void stoneLantern(int x, int z) {
         int y = FLOOR + 1;
@@ -1033,10 +1100,14 @@ public final class SpawnBuilder {
 
         // ---- 14B: Mine zone: rock spires and amethyst geodes on the cave floor ----
         List<int[]> mineUsed = new ArrayList<>();
-        zoneJobs(rng, mineUsed, 12, 14, this::mineDecoSpot, (x, z, r) -> spire(x, z, r));
-        zoneJobs(rng, mineUsed, 10, 10, this::mineDecoSpot, (x, z, r) -> blob(x, FLOOR, z, 2 + r.nextDouble() * 1.5, 2 + r.nextDouble(), r,
-                Material.AMETHYST_BLOCK, 55, Material.CALCITE, 25, Material.SMOOTH_BASALT, 20));
-        zoneJobs(rng, mineUsed, 14, 8, this::mineDecoSpot, (x, z, r) -> lampPost(x, z, true));
+        jobs.add(this::mineTemple);
+        for (int[] t : new int[][]{{MX + 98, MZ - 6}, {MX - 98, MZ + 6}}) {
+            jobs.add(() -> architecture().tower(t[0], t[1], FLOOR + MINE_LEDGE, 2, 3, com.ascendinggens.world.Architecture.MOUNTAIN));
+        }
+        jobs.add(() -> architecture().paifang(MX, PIT_Z2 + 3, true, FLOOR, 7, 8, com.ascendinggens.world.Architecture.MOUNTAIN));
+        zoneJobs(rng, mineUsed, 8, 16, this::mineDecoSpot, (x, z, r) -> spire(x, z, r));
+        zoneJobs(rng, mineUsed, 12, 10, this::mineDecoSpot, (x, z, r) -> crystals(x, z, r));
+        zoneJobs(rng, mineUsed, 10, 12, this::mineDecoSpot, (x, z, r) -> stoneLantern(x, z));
 
         // ---- 14B: Farm zone: barn, windmill, trees, hay and lantern posts ----
         jobs.add(() -> barn(FX, FZ - 124));
