@@ -164,7 +164,7 @@ improvement, Ready for owner review, Blocked. Nothing is "approved" until the ow
 | 1 | Mid-game armour: Jade Talisman I–IV (painter v2, rebuilt) | Ready for owner review | `visual-review/armour/jade_talisman-*.jpg` | waist area busy; vambraces plain |
 | 2 | Endgame armour: Divine Ascendant I–IV (divine emperor) | Ready for owner review | `visual-review/armour/divine_ascendant-*.jpg` | crown board reads heavy from the side |
 | 3 | Matching tools: Jade pickaxe, hoe and rod I–V (`art/tools/hero_jade.py`) | Ready for owner review | `visual-review/tools/jade*.jpg` | axe/shovel/sword not in the catalogue (tools.yml has pickaxe, hoe, rod) |
-| 4 | Professional generator | Needs improvement | — | the 75 generator models predate painter v2 |
+| 4 | Generators: all 75 tiers rebuilt as v2 shrines (plinth, recessed block-coloured core, socketed emblems, pillars, eave lid) | Ready for owner review | `visual-review/assets/generators*.jpg` | dropped-item names (`generators.yml` drop-names) still clutter dense fields: owner decision; the per-cycle particle is the inherited BUBBLE_POP (`generators.yml`) |
 | 5 | Animated companion | Needs improvement | — | companions predate painter v2; no limb animation yet |
 | 6 | Dragon's Descent | Technically implemented | `visual-review/assets/technique_tour.jpg` | dragon model predates painter v2 |
 | 7 | Clean Minecraft-native menus | Visually reviewed | `visual-review/ui/native-menus-*.jpg` | the selector menu wasn't reviewed in game (the dev command didn't open it) |

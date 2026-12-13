@@ -9,6 +9,7 @@ texture: colours only, no pixels copied), corner pillars and a top platform whos
 overlays (`mutation.<key>.overlay`) wrap a mutated stack. Registers the IDs (gen.tier.<n>, mutation.<key>.overlay) in
 assets.yml with their models and documents them in docs/ASSET_SPECIFICATION.md.
 """
+import dataclasses
 import math
 import os
 import pathlib
@@ -138,8 +139,8 @@ def tiers():
 def ornament(t, kind, dm, glow, y0):
     add = t.add
     if kind == "pile":
-        for k, (r, h) in enumerate(((5.0, 1.0), (3.8, 1.0), (2.4, 1.0), (1.2, 0.9))):
-            t.disc(t.tool, (0, y0 + 0.5 + k * 0.95, 0), r, h, dm, f"pile{k}", steps=2, facing="y")
+        for k, (r, h) in enumerate(((4.4, 1.0), (3.4, 1.0), (2.2, 1.0), (1.1, 0.9))):
+            t.roundel(t.tool, (0, y0 + 0.5 + k * 0.95, 0), r, h, dm, f"pile{k}", facing="y")
     elif kind == "plant":
         for k, (x, z, h, a) in enumerate(((0, 0, 6.0, 0), (-2.2, 1.0, 4.4, 14), (2.0, -1.2, 4.8, -12), (0.8, 2.2, 3.6, -20))):
             add(t.tool, (x - 0.5, y0, z - 0.5), (x + 0.5, y0 + h, z + 0.5), dm, f"stalk{k % 2}", rot=(a * 0.5, 0, a),
@@ -196,34 +197,50 @@ def ornament(t, kind, dm, glow, y0):
         add(t.tool, (-3.0, y0, -0.8), (3.0, y0 + 7.0, 0.8), dm, "tablet", detail="script", trim=forge.GOLD)
 
 
+FRAME_KIND = ["wood", "jade", "metal", "jade", "metal"]     # painter v2 kind of each page's frame
+
+
 def generator(level, name, block, drop):
+    """A small shrine that still reads as its block at a glance (the core keeps the block's colours): a stepped
+    plinth, a recessed core with a panel and a socketed emblem on every face, corner pillars with capitals, and a
+    two-tier eave lid with lifted corners holding what the generator produces. Painter v2 materials."""
     page = min(4, (level - 1) // 15)
-    body = Material(f"gen_body_{level}", *(_c(h) for h in texture_palette(block_names(block))))
+    body = Material(f"gen_body_{level}", *(_c(h) for h in texture_palette(block_names(block))), kind="stone")
     dm = Material(f"gen_drop_{level}", *(_c(h) for h in texture_palette(drop_names(drop))))
-    frame, glow = PAGE_FRAME[page], PAGE_GLOW[page]
+    frame = dataclasses.replace(PAGE_FRAME[page], kind=FRAME_KIND[page])
+    gold = dataclasses.replace(forge.GOLD, kind="metal")
+    glow = PAGE_GLOW[page]
+    trim = gold if page >= 2 else frame
 
     def fn(t):
         add = t.add
-        add(t.tool, (-8.15, -8.15, -8.15), (8.15, 8.15, 8.15), body, "body", detail="engrave" if page >= 1 else None,
-            hide=("down",))
-        # corner pillars
-        for k, (x, z) in enumerate(((-7.6, -7.6), (7.6, -7.6), (-7.6, 7.6), (7.6, 7.6))):
-            add(t.tool, (x - 1.0, -8.4, z - 1.0), (x + 1.0, 8.6, z + 1.0), frame, "pillar",
-                detail="groove" if page == 0 else "engrave", name=f"pillar_{k}")
-            if glow is not None:
-                t.gem(t.tool, (x, 9.4, z), 1.2, glow, "pillar_gem", name=f"pillar_gem_{k}")
-        # platform and base band
-        add(t.tool, (-7.0, 8.15, -7.0), (7.0, 9.0, 7.0), frame, "platform", trim=forge.GOLD if page >= 2 else None)
-        add(t.tool, (-8.5, -8.3, -8.5), (8.5, -6.8, 8.5), frame, "base_band", hide=("down",))
-        if page >= 3:
-            add(t.tool, (-8.4, 1.0, -8.4), (8.4, 1.8, 8.4), frame, "mid_band", hide=("up", "down"))
+        # stepped plinth
+        add(t.tool, (-8.3, -8.3, -8.3), (8.3, -6.6, 8.3), frame, "plinth", hide=("down",))
+        add(t.tool, (-7.6, -6.7, -7.6), (7.6, -6.0, 7.6), trim, "plinth_step", hide=("down",))
+        # the recessed core in the block's own colours, a panel on each face
+        add(t.tool, (-6.6, -6.1, -6.6), (6.6, 5.0, 6.6), body, "core", detail="panel", hide=("up", "down"))
+        # an emblem on every face: a socket ring with a gem (glowing from the gold page on)
+        for k, (c, facing) in enumerate((((0, -0.6, -6.75), "z"), ((0, -0.6, 6.75), "z"), ((6.75, -0.6, 0), "x"),
+                                         ((-6.75, -0.6, 0), "x"))):
+            t.roundel(t.tool, c, 2.3, 0.5, trim, "emblem", facing=facing, name=f"emblem_{k}")
+            gem = glow if glow is not None else dm
+            off = {"z": (0, 0, -0.3 if c[2] < 0 else 0.3), "x": (0.3 if c[0] > 0 else -0.3, 0, 0)}[facing]
+            t.gem(t.tool, tuple(a + b for a, b in zip(c, off)), 1.6, gem, "emblem_gem", name=f"emblem_gem_{k}",
+                  rot=(0, 0, 45) if facing == "z" else (45, 0, 0), emissive=glow is not None)
+        # corner pillars with capitals
+        for k, (x, z) in enumerate(((-7.0, -7.0), (7.0, -7.0), (-7.0, 7.0), (7.0, 7.0))):
+            add(t.tool, (x - 1.2, -6.1, z - 1.2), (x + 1.2, 5.0, z + 1.2), frame, "pillar", name=f"pillar_{k}")
+            add(t.tool, (x - 1.5, 4.2, z - 1.5), (x + 1.5, 5.2, z + 1.5), trim, "capital", name=f"capital_{k}")
+        # two-tier eave lid with lifted corners
+        add(t.tool, (-8.7, 5.1, -8.7), (8.7, 6.2, 8.7), frame, "eave")
+        for k, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+            add(t.tool, (sx * 8.7 - 1.2, 5.6, sz * 8.7 - 1.2), (sx * 8.7 + 1.2, 6.9, sz * 8.7 + 1.2), trim,
+                "eave_corner", name=f"eave_corner_{k}")
+        add(t.tool, (-6.4, 6.1, -6.4), (6.4, 7.1, 6.4), trim, "lid")
+        add(t.tool, (-4.6, 7.0, -4.6), (4.6, 7.8, 4.6), frame, "dais")
         if page == 4:
-            for k in range(8):
-                a = 45 * k
-                px, pz = 6.8 * math.sin(math.radians(a)), 6.8 * math.cos(math.radians(a))
-                add(t.tool, (px - 1.4, 15.2, pz - 0.2), (px + 1.4, 15.7, pz + 0.2), forge.GOLD, "halo",
-                    rot=(0, a + 90, 0), origin=(px, 15.45, pz), name=f"halo_{k}")
-        ornament(t, ORNAMENT.get(drop.lower().rstrip("_"), "orb"), dm, glow, 9.0)
+            t.crescent(t.tool, (0, 14.5, 0), 6.0, 0.45, 0.35, gold, "halo", start=0, end=360, segs=12, facing="z")
+        ornament(t, ORNAMENT.get(drop.lower().rstrip("_"), "orb"), dm, glow, 7.8)
         if glow is not None:
             return t.pulse([glow] + ([dm] if ORNAMENT.get(drop.lower(), "orb") in ("crystal", "orb") else []), 0.35)
     return fn

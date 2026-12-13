@@ -1082,7 +1082,12 @@ public final class IslandManager {
             d.setShadowed(true);
             d.setDefaultBackground(false);
             d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
-            d.setViewRange(0.35f);
+            // AscendingGens: labels show only near the player and a little smaller, so a dense generator field doesn't
+            // turn into a wall of overlapping text (docs/UI_DESIGN_STANDARDS.md, config ui.generator-label-*)
+            d.setViewRange((float) plugin.getConfig().getDouble("ui.generator-label-range", 0.12));
+            float sc = (float) plugin.getConfig().getDouble("ui.generator-label-scale", 0.8);
+            d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(),
+                    new org.joml.Vector3f(sc, sc, sc), new org.joml.Quaternionf()));
         });
     }
 
