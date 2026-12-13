@@ -87,6 +87,11 @@ def install_helmets():
         info = export_item_model(ROOT / SET_MODELS[name], "head", PACK, "ascending", f"{name}/helmet",
                                  animation=str(ROOT / anim) if anim else None)
         print(f"{name} helmet item model: {info['elements']} elements, {info['faces']} faces")
+        # inventory icons for the obj3 pieces: the same geometry as small 3D item models (GUI only)
+        for piece, groups, centre in (("chestplate", ["body", "right_arm", "left_arm"], (0, 18, 0)),
+                                      ("leggings", ["waist", "right_leg", "left_leg"], (0, 10, 0)),
+                                      ("boots", ["right_foot", "left_foot"], (0, 3, 0))):
+            export_item_model(ROOT / SET_MODELS[name], groups, PACK, "ascending", f"{name}/{piece}", centre=centre)
 
 
 if __name__ == "__main__":

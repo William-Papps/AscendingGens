@@ -32,16 +32,18 @@ def _collect(node, by_uuid, out):
             _collect(ch, by_uuid, out)
 
 
-def export_item_model(bbmodel: str, group: str, pack: pathlib.Path, ns: str, path: str, centre=HEAD_CENTRE,
+def export_item_model(bbmodel: str, group, pack: pathlib.Path, ns: str, path: str, centre=HEAD_CENTRE,
                       animation: str | None = None, frametime: int = 2) -> dict:
     """animation: optional vertical strip of square frames (same UV layout as the model texture) to animate the
     texture with a .mcmeta (glints, pulsing gems); the model keeps its geometry."""
     d = json.loads(pathlib.Path(bbmodel).read_text(encoding="utf-8"))
     by_uuid = {e["uuid"]: e for e in d["elements"]}
     names = {g["uuid"]: g["name"] for g in d["groups"]}
-    root = next(n for n in d["outliner"] if isinstance(n, dict) and names.get(n["uuid"]) == group)
+    groups = [group] if isinstance(group, str) else list(group)
     cubes = []
-    _collect(root, by_uuid, cubes)
+    for g in groups:   # several bones (e.g. body + arms for a chestplate icon) export together in their rest pose
+        root = next(n for n in d["outliner"] if isinstance(n, dict) and names.get(n["uuid"]) == g)
+        _collect(root, by_uuid, cubes)
 
     tex = d["textures"][0]
     img = Image.open(io.BytesIO(base64.b64decode(tex["source"].split(",", 1)[1]))).convert("RGBA")
@@ -87,7 +89,7 @@ def export_item_model(bbmodel: str, group: str, pack: pathlib.Path, ns: str, pat
         "gui_light": "front",
         "display": {
             "head": {"scale": [HEAD_SCALE] * 3},
-            "gui": {"rotation": [20, 155, 0], "translation": [0, 0, 0], "scale": [gui] * 3},
+            "gui": {"rotation": [20, 205, 0], "translation": [0, 0, 0], "scale": [gui] * 3},
             "ground": {"scale": [0.35] * 3},
             "fixed": {"rotation": [0, 180, 0], "scale": [gui] * 3},
         },
