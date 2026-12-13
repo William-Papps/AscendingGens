@@ -172,9 +172,14 @@ public final class Architecture {
      * a pyramidal hip roof on top. Returns the y of the top storey's floor (for a bell or a lamp inside it).
      */
     public int tower(int cx, int cz, int y, int half, int storeys, Palette pal) {
+        return tower(cx, cz, y, half, storeys, 1, pal);
+    }
+
+    /** A tower whose storeys narrow by one block every `shrinkEvery` storeys (2 for a tall pagoda). */
+    public int tower(int cx, int cz, int y, int half, int storeys, int shrinkEvery, Palette pal) {
         int floor = y;
         for (int k = 0; k < storeys; k++) {
-            int h = half - k;
+            int h = Math.max(1, half - k / shrinkEvery);
             int roofY = hall(cx - h, cz - h, cx + h, cz + h, floor, 4, 2 * h, 0, true, pal);
             if (k < storeys - 1) {
                 int top = eave(cx, cz, roofY, h + 2, h + 2, 2, pal);

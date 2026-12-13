@@ -630,18 +630,16 @@ public final class SpawnBuilder {
         double pr = Math.hypot(x - LPX, z - LPZ);
         if (pr <= 7.3) { lakePlaza(x, z, pr); return; }
 
-        if (r < 5.5) {
-            // little sand island in the middle with a lantern
-            set(x, FLOOR, z, r < 2 ? Material.GRASS_BLOCK : Material.SAND);
-            if (x == LX && z == LZ) {
-                set(x, FLOOR + 1, z, Material.SPRUCE_FENCE);
-                set(x, FLOOR + 2, z, Material.SPRUCE_FENCE);
-                set(x, FLOOR + 3, z, Material.LANTERN);
-            }
+        if (r < ISLAND_R + 1.5 * noise.noise(x / 5.0, z / 5.0, 87)) {
+            // the island: a rocky shore rising to a grassy top where the pagoda stands
+            boolean top = r < ISLAND_R - 2.5;
+            set(x, FLOOR, z, top ? Material.STONE_BRICKS : pick(x, FLOOR, z, Material.ANDESITE, 40, Material.MOSSY_COBBLESTONE, 30, Material.STONE, 30));
+            set(x, FLOOR + 1, z, top ? (noise.noise(x / 4.0, z / 4.0, 89) > 0.3 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK)
+                    : rnd(x, FLOOR + 1, z) < 0.4 ? Material.MOSSY_COBBLESTONE : Material.AIR);
             return;
         }
         if (r < edge) {
-            double fromShore = edge - r, fromIsland = r - 5.5;
+            double fromShore = edge - r, fromIsland = r - ISLAND_R;
             int depth = (int) Math.min(7, 1 + Math.min(fromShore, fromIsland) / 3);
             int bottom = FLOOR - depth;
             set(x, bottom, z, pick(x, bottom, z, Material.SAND, 55, Material.GRAVEL, 20, Material.CLAY, 15, Material.MUD, 10));
@@ -663,27 +661,38 @@ public final class SpawnBuilder {
             return;
         }
         if (r < edge + 7) {
-            // sandy beach with sugar cane at the water's edge
-            set(x, FLOOR - 1, z, Material.SANDSTONE);
-            set(x, FLOOR, z, pick(x, FLOOR, z, Material.SAND, 80, Material.SMOOTH_SANDSTONE, 12, Material.GRAVEL, 8));
-            if (r < edge + 1.4 && rnd(x, FLOOR + 1, z) < 0.10) {
+            // a natural shore: grass down to the water, rock outcrops in clusters, reeds at the edge (was a sand ring)
+            boolean rocks = noise.noise(x / 6.0, z / 6.0, 91) > 0.35;
+            set(x, FLOOR - 1, z, Material.DIRT);
+            set(x, FLOOR, z, rocks ? pick(x, FLOOR, z, Material.ANDESITE, 45, Material.MOSSY_COBBLESTONE, 35, Material.STONE, 20)
+                    : noise.noise(x / 5.0, z / 5.0, 93) > 0.4 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
+            if (rocks && rnd(x, FLOOR + 1, z) < 0.35) set(x, FLOOR + 1, z, pick(x, FLOOR + 1, z, Material.MOSSY_COBBLESTONE, 50, Material.ANDESITE, 50));
+            else if (r < edge + 1.6 && rnd(x, FLOOR + 1, z) < 0.22) {
                 int h = 1 + (int) (rnd(x, FLOOR + 2, z) * 3);
                 for (int y = 1; y <= h; y++) set(x, FLOOR + y, z, Material.SUGAR_CANE);
-            }
+            } else if (rnd(x, FLOOR + 1, z) < 0.08) set(x, FLOOR + 1, z, Material.FERN);
             return;
         }
-        double hill = r - 92 - 6 * noise.noise(x / 22.0, z / 22.0, 81);
-        if (hill > 0) {
-            int top = FLOOR + (int) Math.min(40, hill * 1.15 + 3 * noise.noise(x / 8.0, z / 8.0, 83));
+        // hills all round; on the far (north) shore they rise straight behind the water as cliffs, with peaks
+        double hill = r - (z < LZ - 20 ? 62 : 92) - 6 * noise.noise(x / 22.0, z / 22.0, 81);
+        double peak = 0;
+        for (int[] pk : LAKE_PEAKS) {
+            double dist = Math.hypot(x - pk[0], z - pk[1]);
+            if (dist < pk[3]) peak = Math.max(peak, pk[2] * Math.min(1, (1 - dist / pk[3]) / 0.45));
+        }
+        if (hill > 0 || peak > 0) {
+            int top = FLOOR + (int) Math.max(peak, Math.min(z < LZ - 20 ? 46 : 40, hill * (z < LZ - 20 ? 1.6 : 1.15)
+                    + 3 * noise.noise(x / 8.0, z / 8.0, 83)));
+            boolean steep = peak > 0 || z < LZ - 20;
             for (int y = FLOOR; y <= top; y++) {
-                set(x, y, z, y == top ? Material.GRASS_BLOCK : y > top - 3 ? Material.DIRT
-                        : pick(x, y, z, Material.STONE, 60, Material.ANDESITE, 25, Material.MOSSY_COBBLESTONE, 15));
+                set(x, y, z, y == top ? (steep && top - FLOOR > 30 ? rock(x, y, z, false) : Material.GRASS_BLOCK)
+                        : y > top - 3 && !steep ? Material.DIRT : rock(x, y, z, false));
             }
             if (top > FLOOR) meadowPlant(x, top + 1, z);
             return;
         }
         // meadow around the beach
-        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 85) > 0.55 ? Material.PODZOL : Material.GRASS_BLOCK);
+        set(x, FLOOR, z, noise.noise(x / 9.0, z / 9.0, 85) > 0.55 ? Material.MOSS_BLOCK : Material.GRASS_BLOCK);
         if (Math.abs(x - LPX) <= 1 && z > LPZ) set(x, FLOOR, z, Material.DIRT_PATH);
         else meadowPlant(x, FLOOR + 1, z);
     }
@@ -827,6 +836,65 @@ public final class SpawnBuilder {
         }
     }
 
+    /** The lake's island (radius) and the peaks behind its far shore (x, z, height, radius). */
+    private static final double ISLAND_R = 9.5;
+    private static final int[][] LAKE_PEAKS = {{LX - 34, LZ - 92, 78, 16}, {LX + 30, LZ - 96, 86, 16}, {LX + 2, LZ - 104, 94, 15}};
+
+    /**
+     * The lake's landmarks: a two-storey water pavilion at the end of the dock, a zig-zag stone bridge (九曲桥) from it
+     * to the island, a five-storey jade pagoda on the island and a waterfall pouring into the lake from the far cliffs.
+     */
+    private void lakeLandmarks() {
+        var a = architecture();
+        var pal = com.ascendinggens.world.Architecture.CELESTIAL;
+        // the water pavilion
+        for (int x = LX - 6; x <= LX + 6; x++) for (int z = DOCK_Z1 - 6; z <= DOCK_Z1 + 6; z++)
+            for (int y = FLOOR + 1; y <= FLOOR + 22; y++) set(x, y, z, Material.AIR);
+        for (int x = LX - 4; x <= LX + 4; x++) for (int z = DOCK_Z1 - 4; z <= DOCK_Z1 + 4; z++) {
+            set(x, FLOOR - 1, z, Material.STONE_BRICKS);
+            set(x, FLOOR, z, Material.POLISHED_ANDESITE);
+        }
+        a.tower(LX, DOCK_Z1, FLOOR, 3, 2, pal);
+        // the zig-zag bridge to the island: three-wide stone decks with diorite rails, turning every few blocks
+        int[][] legs = {{0, DOCK_Z1 - 5, DOCK_Z1 - 9}, {4, DOCK_Z1 - 9, DOCK_Z1 - 14}, {-4, DOCK_Z1 - 14, DOCK_Z1 - 19},
+                {0, DOCK_Z1 - 19, LZ + (int) ISLAND_R - 1}};
+        for (int[] leg : legs) for (int z = leg[1]; z >= leg[2]; z--) for (int dx = -2; dx <= 2; dx++) {
+            int x = LX + leg[0] + dx;
+            set(x, FLOOR - 1, z, Material.STONE_BRICKS);
+            set(x, FLOOR, z, Math.abs(dx) == 2 ? Material.POLISHED_ANDESITE : Material.STONE_BRICKS);
+            if (Math.abs(dx) == 2) set(x, FLOOR + 1, z, Math.floorMod(z, 3) == 0 ? Material.DIORITE_WALL : Material.DIORITE_SLAB);
+        }
+        for (int k = 0; k < legs.length - 1; k++) {     // the turns: open the rail where two legs meet
+            int z = legs[k][2], x0 = Math.min(legs[k][0], legs[k + 1][0]) - 1, x1 = Math.max(legs[k][0], legs[k + 1][0]) + 1;
+            for (int x = LX + x0; x <= LX + x1; x++) for (int dz = -2; dz <= 2; dz++) {
+                set(x, FLOOR, z + dz, Material.STONE_BRICKS);
+                set(x, FLOOR + 1, z + dz, Material.AIR);
+            }
+        }
+        // the island pagoda
+        a.tower(LX, LZ, FLOOR + 1, 4, 5, 2, pal);
+        // the waterfall from the far cliffs and its stream into the lake
+        int wz = LZ - 66;
+        // the fall follows the real cliff: everything stays inside the rock (nothing hangs in the air), and the water
+        // starts two blocks below the cliff top above the gorge
+        int crest = FLOOR + 1;
+        for (int y = FLOOR + 60; y > FLOOR; y--) if (world.getBlockAt(LX + 11, y, wz - 6).getType().isSolid()) { crest = y - 2; break; }
+        for (int x = LX + 8; x <= LX + 14; x++) {
+            boolean lining = x == LX + 8 || x == LX + 14;
+            for (int z = wz - 6; z <= wz; z++) for (int y = FLOOR + 1; y <= crest + 2; y++) {
+                if (!world.getBlockAt(x, y, z).getType().isSolid()) continue;
+                if (lining) { if (rnd(x, y, z) < 0.5) set(x, y, z, Material.MOSS_BLOCK); continue; }
+                set(x, y, z, z <= wz - 5 && y <= crest ? Material.WATER : Material.AIR);
+            }
+            for (int z = wz - 6; z <= LZ - (int) lakeEdge(LX + 11, LZ - 60) + 2; z++) {
+                if (lining) continue;
+                set(x, FLOOR - 1, z, Material.CLAY);
+                set(x, FLOOR, z, Material.WATER);
+                for (int y = FLOOR + 1; y <= FLOOR + 3; y++) if (z > wz) set(x, y, z, Material.AIR);
+            }
+        }
+    }
+
     /** A crystal outcrop: amethyst columns of different heights capped with clusters, calcite at the foot. */
     private void crystals(int x, int z, Random r) {
         int n = 3 + r.nextInt(3);
@@ -938,18 +1006,17 @@ public final class SpawnBuilder {
         if (pedestal(x, z)) return;
         int ax = Math.abs(x - LPX), az = Math.abs(z - LPZ);
         Material m;
+        // the spawn's stone language: a glowing heart, an ivory disc, a jade ring, stone flags, a polished border
+        boolean spoke = ax == 0 || az == 0 || ax == az;
         if (r < 1.6) m = Material.PEARLESCENT_FROGLIGHT;
-        else if (r < 3.6) m = (ax == 0 || az == 0) ? Material.DARK_PRISMARINE : Material.PRISMARINE_BRICKS;
-        else if (r < 5.4) m = Math.floorMod(x + z, 2) == 0 ? Material.SPRUCE_PLANKS : Material.STRIPPED_SPRUCE_WOOD;
-        else if (r < 6.4) m = Material.DARK_PRISMARINE;
-        else m = Material.PRISMARINE_BRICKS;
-        // the Pet Egg's spot (west side)
-        if (Math.abs(x - (LPX - 5)) <= 1 && Math.abs(z - LPZ) <= 1) m = (x == LPX - 5 && z == LPZ) ? Material.SEA_LANTERN : Material.PURPUR_BLOCK;
+        else if (r < 2.8) m = Material.POLISHED_DIORITE;
+        else if (r < 3.6) m = Material.DARK_PRISMARINE;
+        else if (r < 6.3) m = spoke ? Material.POLISHED_ANDESITE : pick(x, FLOOR, z, Material.STONE_BRICKS, 75, Material.MOSSY_STONE_BRICKS, 25);
+        else m = Material.POLISHED_ANDESITE;
+        // the Pet Egg's dais (west side)
+        if (Math.abs(x - (LPX - 5)) <= 1 && Math.abs(z - LPZ) <= 1) m = (x == LPX - 5 && z == LPZ) ? Material.CHISELED_STONE_BRICKS : Material.POLISHED_DIORITE;
         set(x, FLOOR, z, m);
-        if (ax == 5 && az == 5) {
-            set(x, FLOOR + 1, z, Material.PRISMARINE_WALL);
-            set(x, FLOOR + 2, z, Material.SEA_LANTERN);
-        }
+        if (ax == 5 && az == 5) stoneLantern(x, z);
     }
 
     /** Prismarine mosaic plaza (radius 10) around the spawn point. */
@@ -1038,7 +1105,7 @@ public final class SpawnBuilder {
         jobs.add(() -> bellTower(TOWER_X, TOWER_Z));
 
         // the pavilion at the end of the lake dock
-        jobs.add(() -> pavilion(LX, DOCK_Z1));
+        jobs.add(this::lakeLandmarks);
 
         // the domain portal is a jade moon gate over its pad; lanterns ring its court and line the processional way
         jobs.add(() -> moonGate(PORTAL_X, PORTAL_Z));

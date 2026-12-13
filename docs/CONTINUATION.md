@@ -34,7 +34,8 @@ limb segments, a tail fan).
 ## Next (in order)
 
 1. Spawn recomposition: done (processional way, moon gate, towers, paifang gates, peaks, waterfalls). Review views:
-   scratchpad script spawn_views.py (copy kept in docs/CONTINUATION.md history); next zone: the Mine surroundings.
+   `py dev/world_views.py <prefix> spawn|mine|lake`. Mine and Lake recomposed too; next zone: the Farm
+   (`farmZone` in SpawnBuilder; keep the flat field and its regrowth), then domains, AFK, crates, leaderboards.
 2. Second-pass refinement of the two armour benchmarks (waist clutter, plain vambraces, side views).
 3. Premium rune interface (purpose-built layout).
 4. Armour families in progression order at the new standard (each with its own silhouette and palette).

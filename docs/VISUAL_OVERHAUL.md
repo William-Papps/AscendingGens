@@ -171,6 +171,10 @@ improvement, Ready for owner review, Blocked. Nothing is "approved" until the ow
 | 8 | Premium rune interface | Placeholder | — | needs a purpose-built layout |
 | 9 | Architectural landmark: Hall of Ascension complex and the recomposed spawn valley (processional way, jade moon gate, drum and bell towers, paifang gateways, karst peaks, waterfalls, sect hall and pagoda belfry rebuilt) | Ready for owner review | `visual-review/world/spawn-*.jpg` | the Mine, Farm and Lake zones are not yet recomposed; the moon gate ring is blocky at its size |
 
+World zones recomposed (2026-12-14, Ready for owner review): the spawn valley (above), the Mine sanctuary (ledge,
+peaks, Mine Temple, towers, paifang; `visual-review/world/mine-*.jpg`) and the Lake (island pagoda, water pavilion,
+zig-zag bridge, natural shore, far cliffs with a waterfall; `visual-review/world/lake-*.jpg`). Next zone: the Farm.
+
 ### Continuation order
 
 1. Stage A remainder: a v2 generator benchmark, a companion with animated parts, Dragon's Descent with a v2 dragon,
