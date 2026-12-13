@@ -115,23 +115,36 @@ def draw():
     return im
 
 
-def write(im):
+# every signature background: (file, code point, assets.yml id). One font holds them all.
+GLYPHS = [("runes", "E100", "gui.runes.background"), ("constellations", "E101", "gui.constellations.background")]
+
+
+def write(im, name="runes"):
     out = PACK / "textures" / "font" / "gui"
     out.mkdir(parents=True, exist_ok=True)
-    im.save(out / "runes.png")
+    im.save(out / f"{name}.png")
+    write_font()
+
+
+def write_font():
+    out = PACK / "textures" / "font" / "gui"
     font = PACK / "font"
     font.mkdir(parents=True, exist_ok=True)
     adv = {}
     for k in range(8):
         adv[chr(0xF801 + k)] = -(1 << k)
         adv[chr(0xF811 + k)] = 1 << k
-    providers = [{"type": "space", "advances": adv},
-                 {"type": "bitmap", "file": "ascending:font/gui/runes.png", "ascent": 13, "height": H, "chars": [""]}]
-    (font / "ui.json").write_text(json.dumps({"providers": providers}, ensure_ascii=True, indent=1), encoding="utf-8")
+    providers = [{"type": "space", "advances": adv}]
     y = ASSETS_YML.read_text(encoding="utf-8")
-    y = re.sub(r'(  gui\.runes\.background: )\{[^}]*\}', r'\1{font: "ascending:ui", char: "E100", width: 176, top: 0}', y)
+    for name, cp, aid in GLYPHS:
+        if not (out / f"{name}.png").exists():
+            continue
+        providers.append({"type": "bitmap", "file": f"ascending:font/gui/{name}.png", "ascent": 13, "height": H,
+                          "chars": [chr(int(cp, 16))]})
+        y = re.sub(r"(  " + re.escape(aid) + r": )\{[^}]*\}",
+                   lambda m: m.group(1) + '{font: "ascending:ui", char: "' + cp + '", width: 176, top: 0}', y)
+    (font / "ui.json").write_text(json.dumps({"providers": providers}, ensure_ascii=True, indent=1), encoding="utf-8")
     ASSETS_YML.write_text(y, encoding="utf-8")
-
 
 if __name__ == "__main__":
     img = draw()

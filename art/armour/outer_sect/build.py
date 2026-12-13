@@ -25,6 +25,7 @@ SPIRIT = Material("spirit_stone", _c("F0FDFF"), _c("BFF0FF"), _c("84DAF5"), _c("
 LEATHER = Material("dark_leather", _c("7D6A5C"), _c("5F4F44"), _c("4A3C33"), _c("352A24"), _c("201915"),
                    accent=_c("8C7868"), kind="lacquer")
 TASSEL = Material("sky_tassel", _c("D2ECFF"), _c("A5D3F5"), _c("7DB9E6"), _c("5A96C6"), _c("3A6B96"), kind="cloth")
+UNDER = Material("sect_navy", _c("8CA0CE"), _c("5A6FA4"), _c("3E5284"), _c("2A3A64"), _c("161F40"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -48,18 +49,23 @@ def build(tier):
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, WHITE, "robe")
     add(B, (-0.7, 16.8, -2.75), (0.7, 24.7, -2.45), SKY, "lapel", rot=(0, 0, -28), origin=(0, 20.8, -2.6))
+    # the robe opens down the front onto the under-robe, edged in silver
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     # four-petal cloud collar: rounded petals on the chest, back and shoulders
     for name, frm, to, rot, origin in (
             ("collar_front", (-2.6, 21.0, -3.0), (2.6, 24.4, -2.4), (-12, 0, 0), (0, 24.4, -2.7)),
             ("collar_back", (-2.6, 21.0, 2.4), (2.6, 24.4, 3.0), (12, 0, 0), (0, 24.4, 2.7))):
         add(B, frm, to, SKY, name, rot=rot, origin=origin, trim=SILVER, detail="cloud")
-    s.disc(B, (0, 19.0, -2.95), 1.2 + 0.15 * (tier >= 3), 0.35, SILVER, "emblem", steps=3, detail="cloud")
+    s.roundel(B, (0, 19.0, -2.95), 1.2 + 0.15 * (tier >= 3), 0.35, SILVER, "emblem")
     if tier == 4:
         s.gem(B, (0, 19.0, -3.25), 0.8, SPIRIT, "emblem_stone")
     if tier >= 3:
         add(B, (-4.5, 14.2, -3.0), (4.5, 22.0, -2.45), SILVER, "breastplate", detail="engrave", hide=("south",))
         add(B, (-2.0, 15.0, -3.2), (2.0, 17.4, -2.9), SKY, "breast_inlay", detail="cloud")
-        s.disc(B, (0, 19.0, -3.2), 1.35, 0.35, SILVER, "emblem_raised", steps=3, detail="cloud")
+        s.roundel(B, (0, 19.0, -3.2), 1.35, 0.35, SILVER, "emblem_raised")
     if tier == 4:
         add(B, (-4.3, 13.8, 2.6), (4.3, 23.8, 3.3), SKY, "half_cape", rot=(7, 0, 0), origin=(0, 23.8, 2.95),
             detail="cloud", trim=SILVER, hide=("north",))
@@ -83,7 +89,12 @@ def build(tier):
         s.wrap(RA, ARM_R, 12.4, 15.2, 0.3, WHITE, "cuff", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist: sword belt and scabbard
-    s.wrap(W, BODY, 12.0, 13.2, 0.55, LEATHER, "belt", detail="stitch")
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), WHITE, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), UNDER, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), WHITE, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
+    s.wrap(W, BODY, 12.0, 13.2, 0.6, LEATHER, "belt", detail="stitch")
     add(W, (-0.8, 11.95, -3.1), (0.8, 13.25, -2.7), SILVER, "belt_plate", detail="engrave")
     # scabbard hanging diagonally at the left hip, hilt forward
     add(W, (-5.1, 4.0, -0.5), (-4.3, 12.6, 0.5), LEATHER, "scabbard", rot=(-28, 0, 0), origin=(-4.7, 12.0, 0),
@@ -105,7 +116,7 @@ def build(tier):
             detail="engrave", trim=SKY, mirror_into=W)
 
     # ------------------------------------------------------------------ legs
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, WHITE, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     add(RL, (3.95, 4.4, -0.4), (4.25, 11.8, 0.4), SKY, "trouser_stripe", mirror_into=LL)
     if tier >= 3:
         add(RL, (-0.2, 4.8, -2.95), (4.0, 7.9, -2.3), SILVER, "knee_guard", detail="cloud", mirror_into=LL,

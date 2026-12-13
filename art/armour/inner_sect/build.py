@@ -22,6 +22,7 @@ CRYSTAL = Material("crystal", _c("FFFFFF"), _c("E2F1FF"), _c("A9D4FF"), _c("71AC
 LEATHER = Material("dark_leather", _c("5C5560"), _c("454049"), _c("343038"), _c("252228"), _c("161418"),
                    accent=_c("6C6670"), kind="lacquer")
 TASSEL = Material("tassel", _c("CFE4FF"), _c("9CC2F0"), _c("6E9CDB"), _c("4C77B5"), _c("2F4F86"), kind="cloth")
+UNDER = Material("inner_ivory", _c("FFFDF4"), _c("F2EBD8"), _c("E0D6BC"), _c("BCB096"), _c("8A806C"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -54,6 +55,11 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, BLUE, "robe")
+    # the robe opens down the front onto the under-robe, edged in silver
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), SILVER, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     for k, (y0, w) in enumerate(((22.6, 4.9), (21.2, 4.2), (19.9, 3.2))):
         add(B, (-w, y0, -3.0 - 0.15 * k), (w, y0 + 2.3, -2.4), SILVER, f"cloud_collar{k}", rot=(-10, 0, 0),
             origin=(0, y0 + 2.3, -2.7), detail="cloud", hide=("south",), name=f"cloud_collar_{k}")
@@ -61,7 +67,7 @@ def build(tier):
         detail="cloud", hide=("north",))
     if tier >= 3:
         add(B, (-4.5, 13.4, -3.0), (4.5, 19.8, -2.45), SILVER, "breastplate", detail="engrave", hide=("south",))
-    s.disc(B, (0, 17.4, -3.15), 1.3, 0.4, SILVER, "seal_mount", steps=3, detail="cloud")
+    s.roundel(B, (0, 17.4, -3.15), 1.3, 0.4, SILVER, "seal_mount")
     s.gem(B, (0, 17.4, -3.45), 1.0, CRYSTAL, "seal_crystal")
     if tier == 4:
         sword(s, B, 34, 3.2, "sword_a")
@@ -90,7 +96,12 @@ def build(tier):
         s.gem(RA, (8.6, 14.0, 0), 0.7, CRYSTAL, "bracer_crystal", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist
-    s.wrap(W, BODY, 12.0, 13.3, 0.55, SILVER, "belt", detail="engrave")
+    add(W, (-3.6, 4.6, -2.7), (3.6, 12.3, -2.4), BLUE, "robe_front", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-1.3, 4.6, -2.8), (1.3, 12.3, -2.55), UNDER, "robe_front_inner", rot=(-5, 0, 0), origin=(0, 12.3, -2.55),
+        hide=("south",))
+    add(W, (-3.6, 4.4, 2.4), (3.6, 12.3, 2.7), BLUE, "robe_back", rot=(6, 0, 0), origin=(0, 12.3, 2.55), hide=("north",))
+    s.wrap(W, BODY, 12.0, 13.3, 0.6, SILVER, "belt", detail="engrave")
     s.gem(W, (0, 12.65, -3.05), 0.75, CRYSTAL, "belt_crystal")
     add(W, (-4.2, 6.0, -2.75), (4.2, 12.2, -2.35), BLUE, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         hide=("south",), detail="cloud")

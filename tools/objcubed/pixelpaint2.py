@@ -104,8 +104,7 @@ def _fill_top(a, rect, m, face):
         for i in range(w):
             if face == "up":
                 c = L
-                if m.kind == "cloth":
-                    c = B if (i + j) % 6 else L
+                # cloth tops stay plain (a dot pattern here read as little squares on every shoulder)
                 if (j == 0 or i == 0) and w > 2 and h > 2 and m.kind in ("metal", "jade", "lacquer", "paper", "glow"):
                     c = R
                 elif (j == h - 1 or i == w - 1) and w > 2 and h > 2:

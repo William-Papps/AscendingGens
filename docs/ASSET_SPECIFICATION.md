@@ -224,7 +224,7 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 | `ui.runes.upgrade.bulk` | Rune Bulk upgrade | item icon | BUNDLE | delivered |
 | `ui.runes.upgrade.speed` | Rune Speed upgrade | item icon | SUGAR | delivered |
 | `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | delivered |
-| `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | not delivered |
+| `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | prototype: `art/ui/rune_gui.py` (font ascending:ui E100) |
 | `gui.rune_family.background` | Rune family collection background (4 rows) | glyph 176×186 | none | not delivered |
 
 ## 7. Dao Mastery
@@ -375,7 +375,7 @@ close). Previews: `/showroom interface constellations`, `/showroom profile apply
 | `ui.constellations.next` | The next star you can light | item icon | LIGHT_GRAY_STAINED_GLASS_PANE | delivered |
 | `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | delivered |
 | `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | delivered |
-| `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | not delivered |
+| `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | prototype: `art/ui/constellation_gui.py` (font ascending:ui E101) |
 
 ## 12. Evolving techniques
 
