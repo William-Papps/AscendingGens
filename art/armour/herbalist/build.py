@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
 LINEN = Material("linen", _c("FBF7EC"), _c("EEE6D2"), _c("DDD2B8"), _c("BBAE90"), _c("8E8266"), accent=_c("C9BC9C"), kind="cloth")
-MOSS = Material("moss", _c("B6CC8A"), _c("93AD69"), _c("778F51"), _c("5C7040"), _c("3B4828"), accent=_c("A6BD7C"), kind="stone")
+MOSS = Material("moss", _c("B6CC8A"), _c("93AD69"), _c("778F51"), _c("5C7040"), _c("3B4828"), accent=_c("A6BD7C"), kind="cloth")
 BARK = Material("bark", _c("B08A64"), _c("8E6A48"), _c("704F33"), _c("543925"), _c("352315"), accent=_c("9C7A55"), kind="wood")
 LEAF = Material("herb_leaf", _c("B4E58F"), _c("86C95E"), _c("62A83E"), _c("47842B"), _c("2B5419"), kind="cloth")
 ROPE = Material("rope", _c("E8D3A0"), _c("CFB57C"), _c("B39860"), _c("8C7446"), _c("5C4A2B"), kind="cloth")
@@ -64,7 +64,12 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, LINEN, "robe")
-    add(B, (-0.6, 17.0, -2.75), (0.6, 24.6, -2.45), BARK, "lapel", rot=(0, 0, -25), origin=(0, 20.8, -2.6))
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), MOSS, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), BARK, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
+    add(B, (-0.6, 17.0, -2.85), (0.6, 24.6, -2.45), BARK, "lapel", rot=(0, 0, -25), origin=(0, 20.8, -2.6))
     if tier >= 2:
         for side in (-1, 1):
             add(B, (0.9 if side > 0 else -4.55, 13.0, -2.95), (4.55 if side > 0 else -0.9, 23.9, -2.5), MOSS,
@@ -107,7 +112,7 @@ def build(tier):
             detail="groove", mirror_into=LA)
 
     # ------------------------------------------------------------------ waist: rope sash, pouches, vial, gourd
-    s.wrap(W, BODY, 12.0, 13.2, 0.55, ROPE, "sash", detail="weave")
+    s.wrap(W, BODY, 12.0, 13.2, 0.6, ROPE, "sash", detail="weave")
     add(W, (-4.4, 9.8, -3.25), (-2.4, 12.2, -2.6), BARK, "pouch", detail="stitch")
     add(W, (-4.5, 11.7, -3.35), (-2.3, 12.4, -2.5), BARK, "pouch_flap")
     s.cylinder(W, (-1.6, 11.0, -3.05), 0.45, 1.8, CLAY, "vial", axis="y")
@@ -121,6 +126,9 @@ def build(tier):
         add(W, (-4.85, 10.0, 0.4), (-4.45, 12.0, 0.8), BARK, "pestle", rot=(0, 0, 18), origin=(-4.65, 10.0, 0.6))
     # robe skirt
     add(W, (-4.2, 6.0, -2.75), (4.2, 12.1, -2.35), LINEN, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.1, -2.55),
+        hide=("south",))
+    # the under-robe continues down the skirt
+    add(W, (-1.2, 6.2, -2.92), (1.2, 12.1, -2.76), MOSS, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.1, -2.55),
         hide=("south",))
     add(W, (-4.2, 6.0, 2.35), (4.2, 12.1, 2.75), LINEN, "skirt_back", rot=(5, 0, 0), origin=(0, 12.1, 2.55),
         hide=("north",))

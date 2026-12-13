@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools", "objcubed"))
 from setkit import SetBuilder, Material, _c, HEAD, BODY, ARM_R, LEG_R      # noqa: E402
 
-SLATE = Material("slate", _c("A9B8CC"), _c("8597B0"), _c("6C7F99"), _c("55657D"), _c("39465A"), accent=_c("C6D2E2"), kind="stone")
+SLATE = Material("slate", _c("A9B8CC"), _c("8597B0"), _c("6C7F99"), _c("55657D"), _c("39465A"), accent=_c("C6D2E2"), kind="cloth")
 WHITE = Material("white", _c("FFFFFF"), _c("F1F3F5"), _c("E0E4E9"), _c("C3C9D1"), _c("979FAB"), accent=_c("A9B8CC"), kind="cloth")
 WOOD = Material("wood", _c("E9C895"), _c("D4AC72"), _c("B98F56"), _c("94703F"), _c("634A27"), accent=_c("8A6538"), kind="wood")
 LACQUER = Material("lacquer", _c("C2614D"), _c("A24A3A"), _c("83382C"), _c("622820"), _c("3E1813"), accent=_c("D9A85E"), kind="lacquer")
@@ -45,6 +45,11 @@ def build(tier):
 
     # ------------------------------------------------------------------ body: cross-collar robe
     s.wrap(B, BODY, 12.3, 24.1, 0.35, SLATE, "robe")
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), WHITE, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), CLOTH, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     add(B, (-0.75, 16.5, -2.8), (0.75, 24.7, -2.5), WHITE, "lapel_r", rot=(0, 0, -30), origin=(0, 20.6, -2.65))
     add(B, (-0.75, 20.9, -2.87), (0.75, 24.7, -2.57), WHITE, "lapel_l", rot=(0, 0, 30), origin=(0, 22.8, -2.72))
     if tier >= 2:
@@ -56,7 +61,7 @@ def build(tier):
         add(B, (-0.55, 11.0, 2.7), (0.55, 26.0, 2.95), CLOTH, "satchel_strap_back", rot=(0, 0, 36),
             origin=(0, 18.5, 2.8))
     if tier == 4:
-        s.disc(B, (1.9, 20.6, -2.95), 1.05, 0.35, BRONZE, "badge", steps=3, detail="cloud")
+        s.roundel(B, (1.9, 20.6, -2.95), 1.05, 0.35, BRONZE, "badge")
         add(B, (1.55, 20.25, -3.2), (2.25, 20.95, -3.05), LACQUER, "badge_seal")
         # wooden practice sword across the back
         add(B, (-0.45, 10.5, 3.05), (0.45, 26.5, 3.55), WOOD, "sword_blade", rot=(0, 0, 38), origin=(0, 18.5, 3.3),
@@ -85,7 +90,7 @@ def build(tier):
                         detail="groove", edge=BRONZE if tier == 4 else None, mirror_into=LA, name=f"shoulder_{k}")
 
     # ------------------------------------------------------------------ waist: white sash
-    s.wrap(W, BODY, 11.7, 13.6, 0.55, WHITE, "sash", detail="stitch")
+    s.wrap(W, BODY, 11.7, 13.6, 0.6, WHITE, "sash", detail="stitch")
     if tier >= 2:
         add(W, (-3.9, 11.3, -3.15), (-2.5, 13.6, -2.6), WHITE, "sash_knot", rot=(0, 0, 20), origin=(-3.2, 12.4, -2.9))
         for k, rz in enumerate((4, -9)):
@@ -95,6 +100,9 @@ def build(tier):
         add(W, (-5.3, 12.4, 0.9), (-3.9, 12.9, 2.3), BRONZE, "scroll_cap")
     # robe skirt panels front and back
     add(W, (-4.2, 6.6, -2.8), (4.2, 12.2, -2.4), SLATE, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.6),
+        hide=("south",))
+    # the under-robe continues down the skirt
+    add(W, (-1.2, 6.8, -2.97), (1.2, 12.2, -2.81), WHITE, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.2, -2.6),
         hide=("south",))
     add(W, (-4.2, 6.6, 2.4), (4.2, 12.2, 2.8), SLATE, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.6),
         hide=("north",))

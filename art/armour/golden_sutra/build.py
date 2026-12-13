@@ -22,6 +22,7 @@ SAFFRON = Material("saffron", _c("FFD58A"), _c("F7B653"), _c("E59A30"), _c("BD77
 SCROLL = Material("scroll", _c("FFFDF2"), _c("F6EED8"), _c("E9DCBC"), _c("CDBB92"), _c("9C8A64"), accent=_c("A58D62"), kind="paper")
 INK = Material("ink", _c("6A6070"), _c("4D4552"), _c("37313B"), _c("26222A"), _c("151217"), kind="cloth")
 SEAL = Material("gold_glow", _c("FFFFF0"), _c("FFF1B8"), _c("FFDC6E"), _c("F0B53A"), _c("B8801C"), kind="glow")
+UNDER = Material("sutra_maroon", _c("C46A5C"), _c("98443A"), _c("76302A"), _c("56201E"), _c("341210"), kind="cloth")
 ROMAN = {1: "I", 2: "II", 3: "III", 4: "IV"}
 
 
@@ -69,11 +70,16 @@ def build(tier):
 
     # ------------------------------------------------------------------ body
     s.wrap(B, BODY, 12.3, 24.1, 0.3, SAFFRON, "robe")
+    # the robe opens down the front onto the under-robe, edged in metal
+    add(B, (-1.4, 12.3, -2.66), (1.4, 24.1, -2.56), UNDER, "under_robe", hide=("south",))
+    for sx in (-1, 1):
+        add(B, (sx * 1.4 - 0.3, 12.3, -2.75), (sx * 1.4 + 0.3, 24.1, -2.55), GOLD, "robe_edge",
+            name=f"robe_edge_{sx:+d}", hide=("south",))
     add(B, (-0.95, 10.4, -3.0), (0.95, 27.2, -2.55), SCROLL, "scroll_band", rot=(0, 0, 33), origin=(0, 18.8, -2.8),
         detail="script")
     add(B, (-0.95, 10.4, 2.55), (0.95, 27.2, 3.0), SCROLL, "scroll_band_back", rot=(0, 0, -33), origin=(0, 18.8, 2.8),
         detail="script")
-    s.disc(B, (-1.6, 20.6, -3.2), 1.3, 0.4, GOLD, "seal_mount", steps=3, detail="cloud")
+    s.roundel(B, (-1.6, 20.6, -3.2), 1.3, 0.4, GOLD, "seal_mount")
     s.gem(B, (-1.6, 20.6, -3.5), 0.95, SEAL, "seal")
     if tier >= 2:
         wheel(s, B, (0, 18.6, 4.0), 3.2 if tier == 2 else 3.8, "dharma_wheel")
@@ -98,6 +104,9 @@ def build(tier):
     s.wrap(W, BODY, 12.0, 13.3, 0.6, GOLD, "belt", detail="engrave")
     add(W, (-4.2, 6.0, -2.75), (4.2, 12.2, -2.35), SAFFRON, "skirt_front", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
         hide=("south",))
+    # the under-robe continues down the skirt
+    add(W, (-1.2, 6.2, -2.92), (1.2, 12.2, -2.76), UNDER, "skirt_panel", rot=(-5, 0, 0), origin=(0, 12.2, -2.55),
+        hide=("south",))
     add(W, (-4.2, 6.0, 2.35), (4.2, 12.2, 2.75), SAFFRON, "skirt_back", rot=(5, 0, 0), origin=(0, 12.2, 2.55),
         hide=("north",))
     if tier >= 2:
@@ -109,7 +118,7 @@ def build(tier):
             s.cylinder(W, (x, 2.6, -3.0), 0.45, 2.2, GOLD, "banner_rod", axis="x", name=f"banner_rod_{x:+.0f}")
 
     # ------------------------------------------------------------------ legs and feet
-    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, SAFFRON, "trousers", mirror_into=LL, hide=("up",))
+    s.wrap(RL, LEG_R, 4.3, 12.0, 0.3, UNDER, "trousers", mirror_into=LL, hide=("up",))
     if tier >= 2:
         add(RL, (-0.25, 4.4, -2.95), (4.05, 9.6, -2.3), SCROLL, "greave", detail="script", trim=GOLD, mirror_into=LL,
             hide=("south",))

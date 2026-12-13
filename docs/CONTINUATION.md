@@ -38,10 +38,10 @@ limb segments, a tail fan).
    (`farmZone` in SpawnBuilder; keep the flat field and its regrowth), then domains, AFK, crates, leaderboards.
 2. Armour design passes (all 120 sets are on painter v2; overview `visual-review/armour/all-families-tier4.jpg`).
    Redesigned by hand so far: Jade Talisman, Divine Ascendant, Wanderer, Crimson Dragon, Moon Lotus, Cloud Walker,
-   Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Starfall (robe layer). `tools/objcubed/layer_robe.py` applies
+   Outer Sect, Inner Sect, Sunfire Crane, Plum Blossom, Starfall, Apprentice, Herbalist, Golden Sutra (robe layer). `tools/objcubed/layer_robe.py` applies
    the robe recipe (contrasting under-robe with metal edges, robe flaps, roundels, under-robe trousers); always look
-   at the result: a family with its own skirt needs the flaps removed (Sunfire Crane). Next: Apprentice, Herbalist,
-   Golden Sutra, then helms (Sunfire Crane's box helm, Outer Sect's cap) and the rest. Other rules: pauldron
+   at the result (it puts a centre panel on a family's own skirt instead of flaps). Next: the helms (Sunfire
+   Crane's box helm, Outer Sect's cap), then the remaining families. Other rules: pauldron
    flanges, organised plates, one identity silhouette per family, robes painted as cloth (not lacquer).
 3. Signature interfaces: runes and constellations done (art/ui/rune_gui.py, art/ui/constellation_gui.py; one font
    ascending:ui, add a row to GLYPHS in rune_gui.py per screen, plugin rebuild needed since assets.yml is in the jar).
