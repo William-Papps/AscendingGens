@@ -32,7 +32,10 @@ def _collect(node, by_uuid, out):
             _collect(ch, by_uuid, out)
 
 
-def export_item_model(bbmodel: str, group: str, pack: pathlib.Path, ns: str, path: str, centre=HEAD_CENTRE) -> dict:
+def export_item_model(bbmodel: str, group: str, pack: pathlib.Path, ns: str, path: str, centre=HEAD_CENTRE,
+                      animation: str | None = None, frametime: int = 2) -> dict:
+    """animation: optional vertical strip of square frames (same UV layout as the model texture) to animate the
+    texture with a .mcmeta (glints, pulsing gems); the model keeps its geometry."""
     d = json.loads(pathlib.Path(bbmodel).read_text(encoding="utf-8"))
     by_uuid = {e["uuid"]: e for e in d["elements"]}
     names = {g["uuid"]: g["name"] for g in d["groups"]}
@@ -94,7 +97,18 @@ def export_item_model(bbmodel: str, group: str, pack: pathlib.Path, ns: str, pat
     (base / "models" / "item" / path).parent.mkdir(parents=True, exist_ok=True)
     (base / "models" / "item" / f"{path}.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
     (base / "textures" / "item" / path).parent.mkdir(parents=True, exist_ok=True)
-    img.save(base / "textures" / "item" / f"{path}.png")
+    tex_file = base / "textures" / "item" / f"{path}.png"
+    meta_file = tex_file.with_suffix(".png.mcmeta")
+    if animation:
+        strip = Image.open(animation).convert("RGBA")
+        if strip.width != img.width or strip.height % strip.width:
+            raise ValueError(f"{animation}: expected a strip of {img.width}px square frames")
+        strip.save(tex_file)
+        meta_file.write_text(json.dumps({"animation": {"frametime": frametime, "interpolate": True}}), encoding="utf-8")
+    else:
+        img.save(tex_file)
+        if meta_file.exists():
+            meta_file.unlink()
     (base / "items" / path).parent.mkdir(parents=True, exist_ok=True)
     (base / "items" / f"{path}.json").write_text(
         json.dumps({"model": {"type": "minecraft:model", "model": f"{ns}:item/{path}"}}), encoding="utf-8")

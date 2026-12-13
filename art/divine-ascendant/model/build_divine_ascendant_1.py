@@ -29,6 +29,7 @@ ECLIPSE = Material("eclipse", _c("9DAAFF"), _c("2C2749"), _c("1B1731"), _c("130F
 atlas = Atlas(128, 128)
 model = BBModel("divine_ascendant_1", 128, 128)
 TEX = 0  # the atlas is the model's only texture (added at the end, after painting)
+KEYS = {}  # texture key -> (face rects, material): the animation frames repaint these
 
 
 def add(group, frm, to, mat, key, rot=(0, 0, 0), origin=None, trim=None, detail=None, emissive=False,
@@ -38,6 +39,7 @@ def add(group, frm, to, mat, key, rot=(0, 0, 0), origin=None, trim=None, detail=
     size = tuple(b - a for a, b in zip(frm, to))
     faces = tuple(f for f in ("north", "east", "south", "west", "up", "down") if f not in hide)
     rects = atlas.cube_uv(size, key=key, faces=faces)
+    KEYS[key] = (rects, mat)
     if not getattr(add, "_painted", set()).__contains__(key):
         atlas.paint(rects, mat, trim=trim, detail=detail)
         add._painted = getattr(add, "_painted", set()) | {key}
@@ -138,7 +140,8 @@ for k in range(12):
     a = 360.0 * k / 12
     px, py = HC[0] + HR * math.cos(math.radians(a)), HC[1] + HR * math.sin(math.radians(a))
     add(head, (px - seg / 2, py - 0.4, HC[2] - 0.3), (px + seg / 2, py + 0.4, HC[2] + 0.3),
-        ELECTRUM, "halo_seg", rot=(0, 0, a + 90), origin=(px, py, HC[2]), name=f"halo_{k}", hide=("east", "west"))
+        ELECTRUM, f"halo_seg{k}", rot=(0, 0, a + 90), origin=(px, py, HC[2]), name=f"halo_{k}", hide=("east", "west"),
+        emissive=True)
     if k % 3 == 0:
         add(head, (px - 0.7, py - 0.7, HC[2] - 0.5), (px + 0.7, py + 0.7, HC[2] + 0.5), CRYSTAL, "halo_node",
             rot=(0, 0, 45), origin=(px, py, HC[2]), detail="facet", emissive=True, name=f"halo_node_{k}")
@@ -286,4 +289,40 @@ os.makedirs(stage, exist_ok=True)
 for piece, groups in PIECES.items():
     model.save_subset(os.path.join(stage, f"divine_ascendant_1_{piece}.bbmodel"), groups)
 atlas.save(os.path.join(HERE, "divine_ascendant_1_atlas.png"))
+
+# ---------------------------------------------------------------------- animation (helmet texture, .mcmeta)
+# A glint runs around the halo (it reads as the ring turning) and every crystal breathes with light. Texture
+# animation is free at render time; it plays on the helmet item model. 12 frames x 2 ticks = a 1.2 s cycle.
+from PIL import Image  # noqa: E402
+
+FRAMES = 12
+
+
+def tint(rect, toward, amount):
+    x, y, w, h = rect
+    px = frame.load()
+    for j in range(y, y + h):
+        for i in range(x, x + w):
+            c = px[i, j]
+            px[i, j] = tuple(round(c[k] + (toward[k] - c[k]) * amount) for k in range(3)) + (c[3],)
+
+
+strip = Image.new("RGBA", (128, 128 * FRAMES))
+for f in range(FRAMES):
+    frame = atlas.image.copy()
+    for k in range(12):
+        d = (f - k) % 12                      # glint at segment f, a fading trail behind it; the rest of the ring
+        amount = {0: 1.0, 1: 0.7, 2: 0.4}.get(d, 0.0)     # sits a step deeper so the glint reads
+        for rect in KEYS[f"halo_seg{k}"][0].values():
+            if amount:
+                tint(rect, (255, 255, 255), amount)
+            else:
+                tint(rect, (169, 139, 77), 0.35)
+    pulse = 0.5 - 0.5 * math.cos(2 * math.pi * f / FRAMES)   # 0 -> 1 -> 0
+    for key, (rects, mat) in KEYS.items():
+        if mat is CRYSTAL:
+            for rect in rects.values():
+                tint(rect, (255, 255, 255), 0.45 * pulse)
+    strip.paste(frame, (0, 128 * f))
+strip.save(os.path.join(HERE, "divine_ascendant_1_helmet_anim.png"))
 print(out, model.stats())

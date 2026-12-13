@@ -25,6 +25,8 @@ OVERLAY = "objcubed_75"
 PIECES = ["chestplate", "leggings", "boots"]
 SET_NAMES = ["divine_ascendant_1"]
 SET_MODELS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1.bbmodel"}
+# optional animated helmet texture strips (written by the set's build script), played with a .mcmeta
+HELMET_ANIMATIONS = {"divine_ascendant_1": "art/divine-ascendant/model/divine_ascendant_1_helmet_anim.png"}
 SETS = [{"bbmodel": f"build/objcubed-pieces/{n}_{p}.bbmodel", "name": n, "pieces": [p]} for n in SET_NAMES for p in PIECES]
 
 
@@ -81,7 +83,9 @@ def install_helmets():
         stale = PACK / "assets" / "ascending" / "equipment" / f"{name}_helmet.json"
         if stale.exists():
             stale.unlink()
-        info = export_item_model(ROOT / SET_MODELS[name], "head", PACK, "ascending", f"{name}/helmet")
+        anim = HELMET_ANIMATIONS.get(name)
+        info = export_item_model(ROOT / SET_MODELS[name], "head", PACK, "ascending", f"{name}/helmet",
+                                 animation=str(ROOT / anim) if anim else None)
         print(f"{name} helmet item model: {info['elements']} elements, {info['faces']} faces")
 
 
