@@ -68,6 +68,19 @@ and in-game lineups ([ARMOUR_CATALOGUE.md](ARMOUR_CATALOGUE.md)).
 **Tool catalogue complete (2026-12-14).** All 420 tool looks (28 themes x pickaxe, hoe, rod x 5 tiers) and the four
 /shop building tools are original 3D item models with editable Blockbench sources (`art/tools/`), staged per tier,
 animated from the spiritual themes on, checked in the inventory, first and third person and on the ground
-([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)). Next on the creative roadmap: generators and mutations, spirit companions,
-pets and eggs, runes, artefacts, vouchers, currency icons, the remaining inherited art, enchant and breakthrough
-animations, sound, interfaces and the world.
+([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)).
+
+**Asset forge (2026-12-14).** `art/assets/forge.py` builds registry assets as small 3D item models with editable
+Blockbench sources and fills their `model` in `assets.yml`: runes (48), realm emblems (10), mutation icons (7),
+constellations (7), Dao (6), bloodlines (6) and divine artefacts (7). Review sheets: `docs/visual-review/assets/`
+(`py tools/objcubed/asset_sheet.py <category> <columns>`).
+
+**3D generators (2026-12-14).** `art/assets/generators.py` builds a model for each of the 75 generator tiers
+(`gen.tier.<n>`: a shrine in the block's colours, framed by page in wood, jade, gold, crystal or celestial gold, with a
+sculpted ornament for its drop) and an overlay for each mutation (`mutation.<key>.overlay`). `IslandManager`
+shows them as item displays over each stack (the vanilla block stays for interaction; config
+`resource-pack.generator-models`, default true; off without the pack). No generator values changed. Checked in game
+on a Domain (`/agdev genrow <player> <firstTier> <count> [mutation] [perRow]` lays out a review grid).
+
+Next on the creative roadmap: spirit companions, pets and eggs, vouchers, currency icons, technique and menu icons,
+the remaining inherited art, enchant and breakthrough animations, sound, interfaces and the world.

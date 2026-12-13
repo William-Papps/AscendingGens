@@ -13,6 +13,12 @@ public final class GenStack {
     TextDisplay hologram;
     /** AscendingGens: the mutation's coloured name for the hologram (display only, set by Mutations). */
     public String mutation;
+    /** AscendingGens: the current mutation's key (null when not mutated), for its overlay model. */
+    public String mutationKey;
+    /** AscendingGens 3D generators: the tier's model and the mutation overlay (item displays, not saved). */
+    org.bukkit.entity.ItemDisplay model, overlay;
+    int modelTier = -1;
+    String overlayKey;
 
     public GenStack(int x, int y, int z, int tier, int amount) {
         this.x = x;

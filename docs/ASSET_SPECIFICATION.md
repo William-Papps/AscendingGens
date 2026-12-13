@@ -505,3 +505,92 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 | `tool.builder.axe` | /shop building axe | item model | NETHERITE_AXE | delivered (`ascending:tools/builder_axe`) |
 | `tool.builder.shovel` | /shop building shovel | item model | NETHERITE_SHOVEL | delivered (`ascending:tools/builder_shovel`) |
 | `tool.builder.hoe` | /shop building hoe | item model | NETHERITE_HOE | delivered (`ascending:tools/builder_hoe`) |
+
+## 17. 3D generators (2026-12-14)
+
+`IslandManager.updateGenModel` shows each stack's `gen.tier.<level>` model as an item display enclosing its block (the block stays for interaction) and a mutated stack's `mutation.<key>.overlay`; config `resource-pack.generator-models` (default true). Built by `art/assets/generators.py`.
+
+| ID | Purpose | Kind | Placeholder | Status |
+|---|---|---|---|---|
+| `gen.tier.1` | Sandstone Generator: 3D generator (tier 1) | item model (item display) | SANDSTONE | delivered |
+| `gen.tier.2` | Clay Generator: 3D generator (tier 2) | item model (item display) | CLAY | delivered |
+| `gen.tier.3` | Mud Generator: 3D generator (tier 3) | item model (item display) | MUD_BRICKS | delivered |
+| `gen.tier.4` | Tea Leaf Generator: 3D generator (tier 4) | item model (item display) | DRIED_KELP_BLOCK | delivered |
+| `gen.tier.5` | Spirit Moss Generator: 3D generator (tier 5) | item model (item display) | MOSS_BLOCK | delivered |
+| `gen.tier.6` | Bamboo Generator: 3D generator (tier 6) | item model (item display) | BAMBOO_BLOCK | delivered |
+| `gen.tier.7` | Willow Branch Generator: 3D generator (tier 7) | item model (item display) | STRIPPED_OAK_WOOD | delivered |
+| `gen.tier.8` | Beast Bone Generator: 3D generator (tier 8) | item model (item display) | BONE_BLOCK | delivered |
+| `gen.tier.9` | Pebble Generator: 3D generator (tier 9) | item model (item display) | COBBLESTONE | delivered |
+| `gen.tier.10` | Carp Pond Generator: 3D generator (tier 10) | item model (item display) | CYAN_TERRACOTTA | delivered |
+| `gen.tier.11` | Koi Generator: 3D generator (tier 11) | item model (item display) | ORANGE_TERRACOTTA | delivered |
+| `gen.tier.12` | Turtle Generator: 3D generator (tier 12) | item model (item display) | LIME_TERRACOTTA | delivered |
+| `gen.tier.13` | Pufferfish Generator: 3D generator (tier 13) | item model (item display) | YELLOW_TERRACOTTA | delivered |
+| `gen.tier.14` | Salmon Generator: 3D generator (tier 14) | item model (item display) | RED_TERRACOTTA | delivered |
+| `gen.tier.15` | Calligraphy Ink Generator: 3D generator (tier 15) | item model (item display) | BLACK_CONCRETE | delivered |
+| `gen.tier.16` | Azure Jade Generator: 3D generator (tier 16) | item model (item display) | PRISMARINE | delivered |
+| `gen.tier.17` | Azure Jade Brick Generator: 3D generator (tier 17) | item model (item display) | PRISMARINE_BRICKS | delivered |
+| `gen.tier.18` | Ink Jade Generator: 3D generator (tier 18) | item model (item display) | DARK_PRISMARINE | delivered |
+| `gen.tier.19` | Lapis Generator: 3D generator (tier 19) | item model (item display) | LAPIS_BLOCK | delivered |
+| `gen.tier.20` | Moonstone Generator: 3D generator (tier 20) | item model (item display) | SEA_LANTERN | delivered |
+| `gen.tier.21` | Glacier Generator: 3D generator (tier 21) | item model (item display) | PACKED_ICE | delivered |
+| `gen.tier.22` | Blue Ice Generator: 3D generator (tier 22) | item model (item display) | BLUE_ICE | delivered |
+| `gen.tier.23` | Copper Generator: 3D generator (tier 23) | item model (item display) | WAXED_COPPER_BLOCK | delivered |
+| `gen.tier.24` | Exposed Copper Generator: 3D generator (tier 24) | item model (item display) | WAXED_EXPOSED_COPPER | delivered |
+| `gen.tier.25` | Weathered Copper Generator: 3D generator (tier 25) | item model (item display) | WAXED_WEATHERED_COPPER | delivered |
+| `gen.tier.26` | Oxidized Copper Generator: 3D generator (tier 26) | item model (item display) | WAXED_OXIDIZED_COPPER | delivered |
+| `gen.tier.27` | Iron Generator: 3D generator (tier 27) | item model (item display) | IRON_BLOCK | delivered |
+| `gen.tier.28` | Gold Generator: 3D generator (tier 28) | item model (item display) | GOLD_BLOCK | delivered |
+| `gen.tier.29` | Redstone Generator: 3D generator (tier 29) | item model (item display) | REDSTONE_BLOCK | delivered |
+| `gen.tier.30` | Quartz Generator: 3D generator (tier 30) | item model (item display) | QUARTZ_BLOCK | delivered |
+| `gen.tier.31` | Pine Pavilion Generator: 3D generator (tier 31) | item model (item display) | SPRUCE_PLANKS | delivered |
+| `gen.tier.32` | Elder's Study Generator: 3D generator (tier 32) | item model (item display) | DARK_OAK_PLANKS | delivered |
+| `gen.tier.33` | Pill Furnace Generator: 3D generator (tier 33) | item model (item display) | POLISHED_BLACKSTONE_BRICKS | delivered |
+| `gen.tier.34` | Emerald Generator: 3D generator (tier 34) | item model (item display) | EMERALD_BLOCK | delivered |
+| `gen.tier.35` | Diamond Generator: 3D generator (tier 35) | item model (item display) | DIAMOND_BLOCK | delivered |
+| `gen.tier.36` | Amethyst Generator: 3D generator (tier 36) | item model (item display) | AMETHYST_BLOCK | delivered |
+| `gen.tier.37` | Obsidian Generator: 3D generator (tier 37) | item model (item display) | OBSIDIAN | delivered |
+| `gen.tier.38` | Crying Obsidian Generator: 3D generator (tier 38) | item model (item display) | CRYING_OBSIDIAN | delivered |
+| `gen.tier.39` | Netherite Generator: 3D generator (tier 39) | item model (item display) | NETHERITE_BLOCK | delivered |
+| `gen.tier.40` | Gilded Generator: 3D generator (tier 40) | item model (item display) | GILDED_BLACKSTONE | delivered |
+| `gen.tier.41` | Cloud Spiral Generator: 3D generator (tier 41) | item model (item display) | LIGHT_BLUE_GLAZED_TERRACOTTA | delivered |
+| `gen.tier.42` | Thunder Halberd Generator: 3D generator (tier 42) | item model (item display) | CYAN_GLAZED_TERRACOTTA | delivered |
+| `gen.tier.43` | Purpur Generator: 3D generator (tier 43) | item model (item display) | PURPUR_BLOCK | delivered |
+| `gen.tier.44` | End Stone Generator: 3D generator (tier 44) | item model (item display) | END_STONE_BRICKS | delivered |
+| `gen.tier.45` | Qi Conduit Generator: 3D generator (tier 45) | item model (item display) | BLUE_GLAZED_TERRACOTTA | delivered |
+| `gen.tier.46` | Mountain Slate Generator: 3D generator (tier 46) | item model (item display) | DEEPSLATE_TILES | delivered |
+| `gen.tier.47` | Sculk Generator: 3D generator (tier 47) | item model (item display) | SCULK | delivered |
+| `gen.tier.48` | Sculk Catalyst Generator: 3D generator (tier 48) | item model (item display) | SCULK_CATALYST | delivered |
+| `gen.tier.49` | Reinforced Generator: 3D generator (tier 49) | item model (item display) | REINFORCED_DEEPSLATE | delivered |
+| `gen.tier.50` | Ochre Froglight Generator: 3D generator (tier 50) | item model (item display) | OCHRE_FROGLIGHT | delivered |
+| `gen.tier.51` | Verdant Froglight Generator: 3D generator (tier 51) | item model (item display) | VERDANT_FROGLIGHT | delivered |
+| `gen.tier.52` | Pearlescent Froglight Generator: 3D generator (tier 52) | item model (item display) | PEARLESCENT_FROGLIGHT | delivered |
+| `gen.tier.53` | Magma Generator: 3D generator (tier 53) | item model (item display) | MAGMA_BLOCK | delivered |
+| `gen.tier.54` | Shroomlight Generator: 3D generator (tier 54) | item model (item display) | SHROOMLIGHT | delivered |
+| `gen.tier.55` | Crimson Generator: 3D generator (tier 55) | item model (item display) | CRIMSON_HYPHAE | delivered |
+| `gen.tier.56` | Warped Generator: 3D generator (tier 56) | item model (item display) | WARPED_HYPHAE | delivered |
+| `gen.tier.57` | Basalt Generator: 3D generator (tier 57) | item model (item display) | SMOOTH_BASALT | delivered |
+| `gen.tier.58` | Calcite Generator: 3D generator (tier 58) | item model (item display) | CALCITE | delivered |
+| `gen.tier.59` | Tuff Generator: 3D generator (tier 59) | item model (item display) | TUFF_BRICKS | delivered |
+| `gen.tier.60` | Budding Amethyst Generator: 3D generator (tier 60) | item model (item display) | BUDDING_AMETHYST | delivered |
+| `gen.tier.61` | Rebirth Altar Generator: 3D generator (tier 61) | item model (item display) | RESPAWN_ANCHOR | delivered |
+| `gen.tier.62` | Lodestone Generator: 3D generator (tier 62) | item model (item display) | LODESTONE | delivered |
+| `gen.tier.63` | Dragon's Breath Generator: 3D generator (tier 63) | item model (item display) | PURPUR_PILLAR | delivered |
+| `gen.tier.64` | Sky Pillar Generator: 3D generator (tier 64) | item model (item display) | CHISELED_QUARTZ_BLOCK | delivered |
+| `gen.tier.65` | Undying Generator: 3D generator (tier 65) | item model (item display) | CHISELED_DEEPSLATE | delivered |
+| `gen.tier.66` | Nether Star Generator: 3D generator (tier 66) | item model (item display) | CHISELED_TUFF_BRICKS | delivered |
+| `gen.tier.67` | Golden Apple Generator: 3D generator (tier 67) | item model (item display) | HONEYCOMB_BLOCK | delivered |
+| `gen.tier.68` | Heavy Core Generator: 3D generator (tier 68) | item model (item display) | WAXED_CHISELED_COPPER | delivered |
+| `gen.tier.69` | Creaking Generator: 3D generator (tier 69) | item model (item display) | CREAKING_HEART | delivered |
+| `gen.tier.70` | Mace Generator: 3D generator (tier 70) | item model (item display) | RAW_GOLD_BLOCK | delivered |
+| `gen.tier.71` | Experience Generator: 3D generator (tier 71) | item model (item display) | DEEPSLATE_EMERALD_ORE | delivered |
+| `gen.tier.72` | Ancient Generator: 3D generator (tier 72) | item model (item display) | ANCIENT_DEBRIS | delivered |
+| `gen.tier.73` | Dragon Egg Generator: 3D generator (tier 73) | item model (item display) | BEDROCK | delivered |
+| `gen.tier.74` | Echo Generator: 3D generator (tier 74) | item model (item display) | SCULK_SHRIEKER | delivered |
+| `gen.tier.75` | Dao Heart Generator: 3D generator (tier 75) | item model (item display) | BEACON | delivered |
+| `mutation.golden.overlay` | Golden mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.spiritbound.overlay` | Spiritbound mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.celestial.overlay` | Celestial mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.corrupted.overlay` | Corrupted mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.voidborn.overlay` | Voidborn mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.immortal.overlay` | Immortal mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |
+| `mutation.primordial.overlay` | Primordial mutation overlay around a mutated generator | item model (item display) | GLASS | delivered |

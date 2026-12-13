@@ -41,14 +41,14 @@ def G(name, *h):
     return M(name, *h)
 
 
-def build(asset_id, category, fn, animation=None, frames=0):
+def build(asset_id, category, fn, animation=None, frames=0, size=64, display=None):
     name = asset_id.replace(".", "_")
-    t = ToolBuilder(name, os.path.join(HERE, category), kind="icon", size=64)
+    t = ToolBuilder(name, os.path.join(HERE, category), kind="icon", size=size)
     anim = fn(t)
     if anim:
         animation, frames = anim
     path = "asset/" + asset_id.replace(".", "/")
-    t.finish(PACK, "ascending", path, animation=animation, frames=frames)
+    t.finish(PACK, "ascending", path, animation=animation, frames=frames, display=display)
     DONE[asset_id] = f"ascending:{path}"
 
 

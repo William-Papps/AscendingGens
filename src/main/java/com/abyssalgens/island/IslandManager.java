@@ -1057,6 +1057,8 @@ public final class IslandManager {
                 } else if (s.hologram == null || !s.hologram.isValid()) {
                     s.hologram = spawnText(world, s.x(), s.y(), s.z(), hologramText(s));
                 }
+                if (loaded) updateGenModel(world, s);
+                else { s.model = null; s.overlay = null; s.modelTier = -1; s.overlayKey = null; }
             }
         }
     }
@@ -1104,6 +1106,63 @@ public final class IslandManager {
     private void removeHologram(GenStack s) {
         if (s.hologram != null) s.hologram.remove();
         s.hologram = null;
+        removeGenModel(s);
+    }
+
+    // =================================================================== AscendingGens 3D generators
+    // Each stack shows its tier's 3D model (asset gen.tier.<level>) as an item display enclosing the block, and a
+    // mutated stack its mutation's overlay (asset mutation.<key>.overlay). Not saved: rebuilt with the hologram.
+
+    private void updateGenModel(World world, GenStack s) {
+        com.ascendinggens.assets.Assets assets = com.ascendinggens.assets.Assets.get();
+        boolean on = assets != null && plugin.models().packOn() && plugin.getConfig().getBoolean("resource-pack.generator-models", true);
+        GenTier tier = settings.tier(s.tier());
+        String id = "gen.tier." + tier.level();
+        if (!on || !hasModel(assets, id)) { removeGenModel(s); return; }
+        if (s.model == null || !s.model.isValid() || s.modelTier != tier.level()) {
+            if (s.model != null) s.model.remove();
+            s.model = spawnModel(world, s, assets.item(id));
+            s.modelTier = tier.level();
+        }
+        String ov = s.mutationKey == null ? null : "mutation." + s.mutationKey + ".overlay";
+        if (ov == null || !hasModel(assets, ov)) {
+            if (s.overlay != null) s.overlay.remove();
+            s.overlay = null;
+            s.overlayKey = null;
+        } else if (s.overlay == null || !s.overlay.isValid() || !ov.equals(s.overlayKey)) {
+            if (s.overlay != null) s.overlay.remove();
+            s.overlay = spawnModel(world, s, assets.item(ov));
+            s.overlayKey = ov;
+        }
+    }
+
+    private static boolean hasModel(com.ascendinggens.assets.Assets assets, String id) {
+        var a = assets.catalog().item(id);
+        return a != null && a.hasModel();
+    }
+
+    private org.bukkit.entity.ItemDisplay spawnModel(World world, GenStack s, org.bukkit.inventory.ItemStack item) {
+        // anchored just above the block (an entity inside a solid block is lit at level 0, i.e. black) and moved
+        // down onto the block by its transformation
+        Location loc = new Location(world, s.x() + 0.5, s.y() + 1.02, s.z() + 0.5);
+        return world.spawn(loc, org.bukkit.entity.ItemDisplay.class, d -> {
+            d.setPersistent(false);
+            d.setItemStack(item);
+            d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0, -0.52f, 0),
+                    new org.joml.Quaternionf(), new org.joml.Vector3f(1, 1, 1), new org.joml.Quaternionf()));
+            d.setItemDisplayTransform(org.bukkit.entity.ItemDisplay.ItemDisplayTransform.NONE);
+            d.setViewRange(0.6f);
+            d.setBrightness(null);
+        });
+    }
+
+    private void removeGenModel(GenStack s) {
+        if (s.model != null) s.model.remove();
+        if (s.overlay != null) s.overlay.remove();
+        s.model = null;
+        s.overlay = null;
+        s.modelTier = -1;
+        s.overlayKey = null;
     }
 
     private void removeHolograms(Island island) {

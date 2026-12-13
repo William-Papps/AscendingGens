@@ -137,6 +137,7 @@ public final class Mutations {
     private void label(GenStack s, MutationCore.Mutation cur, double mult) {
         String label = cur == null ? null : "<" + cur.color() + ">" + cur.name()
                 + (mult < cur.multiplier() - 1e-9 ? " <gray>x" + Format.compact(mult) : "");
+        s.mutationKey = cur == null ? null : cur.key();
         if (java.util.Objects.equals(label, s.mutation)) return;
         s.mutation = label;
         plugin.islands().refreshHologram(s);

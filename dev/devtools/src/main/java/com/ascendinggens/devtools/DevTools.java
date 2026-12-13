@@ -108,6 +108,26 @@ public final class DevTools extends JavaPlugin {
                 }
                 sender.sendMessage(sb.toString());
             }
+            case "genrow" -> {
+                // /agdev genrow <player> <firstTier> <count> [mutation|-] [perRow]: a review grid of generator stacks
+                // on the player's own Domain, 2 blocks apart, starting 3 blocks east of the player
+                var ag = (com.abyssalgens.AbyssalGens) Bukkit.getPluginManager().getPlugin("AscendingGens");
+                var is = ag.islands().islandOfWorld(p.getWorld());
+                if (is == null || args.length < 4) { sender.sendMessage("usage: /agdev genrow <player> <firstTier> <count> [mutation|-] [perRow] (on a Domain)"); return true; }
+                int first = Integer.parseInt(args[2]), count = Integer.parseInt(args[3]);
+                String mut = args.length > 4 && !args[4].equals("-") ? args[4] : null;
+                int per = args.length > 5 ? Integer.parseInt(args[5]) : 10;
+                var base = p.getLocation().getBlock().getRelative(3, 0, 0);
+                int placed = 0;
+                for (int i = 0; i < count; i++) {
+                    var tier = ag.islands().settings().tier(first + i);
+                    var b = base.getRelative((i % per) * 2, 0, (i / per) * 2);
+                    b.getRelative(0, -1, 0).setType(org.bukkit.Material.SMOOTH_STONE, false);
+                    var stack = ag.islands().placeGen(is, b, tier, 1);
+                    if (stack != null) { stack.mutationKey = mut; placed++; }
+                }
+                sender.sendMessage("placed " + placed + " generator stacks");
+            }
             case "clear" -> {
                 int n = 0;
                 for (var e : p.getNearbyEntities(32, 32, 32)) {
