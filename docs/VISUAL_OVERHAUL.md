@@ -51,8 +51,11 @@ first client review. The installed client displayed the changed light intensity
 and all four inventory models. See [the art source](../art/divine-ascendant/README.md)
 and [Minecraft evidence](visual-review/divine-ascendant/).
 
-The wearable geometry pass tested an actual player with a 14-part Divine torso
-shell and a passenger-based anchor. The downward first-person view is obstructed
-with the rig enabled. See [ARMOUR_RENDERING.md](ARMOUR_RENDERING.md) for the
-comparison, captured limitations and production gates. The Jade pickaxe now has
-a separate sculpted prototype. The hoe and rod still use the original relief.
+**3D armour pipeline (2026-12-14).** Divine Ascendant I is now real worn 3D geometry: an original, editable
+Blockbench model (`art/divine-ascendant/model/`, ~210 cubes, most rotated) with a crowned, closed helm, a spoked
+eclipse halo, arc-plate pauldrons, a sculpted cuirass with a crystal compass star, wing feathers and lotus tassets.
+Body pieces render through obj³ core shaders (free, MIT, ported to 1.21.11), the helmet as a vanilla item model with
+an animated halo glint and crystal pulse. Validated in game from all angles, in motion and in multiplayer; measured
+at ~0.23 ms per visible wearer. Pipeline, measurements and open issues (shader-less clients):
+[ARMOUR_RENDERING.md](ARMOUR_RENDERING.md). The display-entity torso rig is superseded. The remaining sets follow
+the same pipeline. The Jade pickaxe has a separate sculpted prototype; the hoe and rod still use the original relief.
