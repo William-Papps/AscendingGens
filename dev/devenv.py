@@ -418,7 +418,7 @@ def _press(hwnd: int, vk: int, scan: int) -> None:
 
 def cmd_key(args: list[str]) -> None:
     """Send a key to the dev client without focusing it: f1 (hide HUD), f2 (screenshot), esc, e (inventory)."""
-    keys = {"f1": (0x70, 0x3B), "f2": (0x71, 0x3C), "f3": (0x72, 0x3D), "f5": (0x74, 0x3F), "esc": (0x1B, 0x01), "e": (0x45, 0x12)}
+    keys = {"f1": (0x70, 0x3B), "f2": (0x71, 0x3C), "f3": (0x72, 0x3D), "f5": (0x74, 0x3F), "esc": (0x1B, 0x01), "e": (0x45, 0x12), "grave": (0xC0, 0x29)}
     hwnd = _client_window()
     for k in args:
         if k.lower() == "reload":

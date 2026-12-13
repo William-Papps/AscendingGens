@@ -140,12 +140,24 @@ def phoenix(t, s):
         t.add(t.tool, (-0.2, 3.2, 2.8), (0.2, 5.2 + 0.4 * s, 3.4), plume if k % 2 else tip, "crest" + str(k % 2),
               rot=(a, 0, 0), origin=(0, 3.4, 3.1), emissive=s >= 2, name=f"crest_{k}")
     nf = 3 + s
-    for k in range(nf):               # wings: feathers fanning up and out
+    part = PART[0]
+    for k in range(nf if part != "body" else 0):     # wings: feathers fanning up and out
         length = 3.4 + 0.9 * k + 0.4 * s
         spread = 18 + (110 - 18) * k / max(1, nf - 1)
-        t.add(t.tool, (1.2, 0.2, -0.6 + 0.25 * k), (1.2 + length, 1.0, 0.6 + 0.25 * k), plume if k % 2 == 0 else body,
-              "wing" + str(k % 2), rot=(0, 18, spread * 0.45), origin=(1.2, 0.6, 0.0), emissive=s >= 2 and k % 2 == 0,
-              mirror_into=t.tool, name=f"wing_{k}")
+        frm, to, rot, org = (1.2, 0.2, -0.6 + 0.25 * k), (1.2 + length, 1.0, 0.6 + 0.25 * k), (0, 18, spread * 0.45), \
+            (1.2, 0.6, 0.0)
+        mat, glow = (plume if k % 2 == 0 else body), (s >= 2 and k % 2 == 0)
+        if part is None:
+            t.add(t.tool, frm, to, mat, "wing" + str(k % 2), rot=rot, origin=org, emissive=glow, mirror_into=t.tool,
+                  name=f"wing_{k}")
+        else:   # an animated wing part: its root (the shoulder) at the model origin, so it flaps about the root
+            f2, t2 = [a - b for a, b in zip(frm, org)], [a - b for a, b in zip(to, org)]
+            if part == "wing_l":
+                f2[0], t2[0], rot = -t2[0], -f2[0], (rot[0], -rot[1], -rot[2])
+            t.add(t.tool, tuple(f2), tuple(t2), mat, "wing" + str(k % 2), rot=rot, origin=(0, 0, 0), emissive=glow,
+                  name=f"wing_{k}")
+    if part in ("wing_r", "wing_l"):
+        return t.flicker([plume], 0.45) if s >= 2 else None
     nt = 3 + s                        # tail plumes
     for k in range(nt):
         a = -25 + 50 * k / max(1, nt - 1)
@@ -162,6 +174,45 @@ def phoenix(t, s):
     if s >= 2:
         return t.flicker([plume], 0.45)
     return t.pulse([EYE], 0.3)
+
+
+PART = [None]     # None: the whole creature; "body", "wing_r", "wing_l": the animated follower's parts
+WING_ROOT = (1.2, 0.6, 0.0)     # where the wing parts attach to the body (model units, +x = the creature's left side)
+ANIMATED = {"phoenix": ("body", "wing_r", "wing_l")}
+
+
+def parted(fn, s, part):
+    def build(t):
+        PART[0] = part
+        try:
+            return fn(t, s)
+        finally:
+            PART[0] = None
+    return build
+
+
+def register_parts():
+    """companion.<key>.s<n>.<part> IDs (animated follower parts) in assets.yml and the specification."""
+    yml = forge.ASSETS_YML.read_text(encoding="utf-8")
+    spec_p = forge.ROOT / "docs" / "ASSET_SPECIFICATION.md"
+    spec = spec_p.read_text(encoding="utf-8")
+    rows = []
+    for key, parts in ANIMATED.items():
+        for s in range(5):
+            anchor = next(l for l in yml.splitlines() if l.startswith(f"  companion.{key}.s{s}:"))
+            add = [f'  companion.{key}.s{s}.{p}: {{placeholder: FEATHER, model: ""}}' for p in parts
+                   if f"  companion.{key}.s{s}.{p}:" not in yml]
+            if add:
+                yml = yml.replace(anchor + "\n", anchor + "\n" + "\n".join(add) + "\n", 1)
+            for p in parts:
+                if f"| `companion.{key}.s{s}.{p}` |" not in spec:
+                    rows.append(f"| `companion.{key}.s{s}.{p}` | {key.replace('_', ' ').title()} follower part "
+                                f"({p.replace('_', ' ')}, stage {s}); wings pivot at the model origin | item model "
+                                f"(animated item display) | delivered |")
+    forge.ASSETS_YML.write_text(yml, encoding="utf-8")
+    if rows:
+        spec = spec.rstrip() + "\n" + "\n".join(rows) + "\n"
+        spec_p.write_text(spec, encoding="utf-8")
 
 
 # ====================================================================== Celestial Fox (1, 2, 3, 5, 9 tails)
@@ -441,5 +492,9 @@ if __name__ == "__main__":
         for s in range(5):
             forge.build(f"companion.{key}.s{s}", "companions", staged(fn, s), size=128)
         forge.build(f"companion.{key}", "companions", staged(fn, 2), size=128)
+        for part in ANIMATED.get(key, ()):
+            for s in range(5):
+                forge.build(f"companion.{key}.s{s}.{part}", "companion_parts", parted(fn, s, part), size=128)
         print(key, "done")
+    register_parts()
     forge.write_registry()

@@ -1413,7 +1413,7 @@ public final class SpawnBuilder {
         label(key, FX + 0.5, FLOOR + 6, FZ + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Farm for <#B388FF>Insight<newline><dark_gray>/warps to leave");
         label(key, LAKE_PAD_X + 0.5, FLOOR + 4.5, LAKE_PAD_Z + 0.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Step on the pad, or type <white>/lake");
         label(key, LPX + 0.5, FLOOR + 7, LPZ - 3.5, "<gradient:#5EE6B0:#3D5AFE><bold>🎣 THE LAKE</bold></gradient><newline><gray>Fish for <#C77DFF>Spirit Pearls<newline><gray>Hatch pets at the <#D500F9>Dragon Egg<newline><dark_gray>/warps to leave");
-        label(key, 0.5, FLOOR + 5, 0.5, "<gradient:#7DF0C4:#2FBF8A:#F2C14E><bold>ASCENDING GENS</bold></gradient>");
+        // (no plaza label: from the arrival point it floated across the Hall of Ascension; the sky logo carries the name)
         skyLogo(key);
     }
 

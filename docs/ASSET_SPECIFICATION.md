@@ -657,3 +657,18 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 | `ui.click` | ui click | sound (ogg) | delivered |
 | `ui.open` | ui open | sound (ogg) | delivered |
 | `reward.jackpot` | reward jackpot | sound (ogg) | delivered |
+| `companion.phoenix.s0.body` | Phoenix follower part (body, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s0.wing_r` | Phoenix follower part (wing r, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s0.wing_l` | Phoenix follower part (wing l, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s1.body` | Phoenix follower part (body, stage 1); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s1.wing_r` | Phoenix follower part (wing r, stage 1); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s1.wing_l` | Phoenix follower part (wing l, stage 1); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s2.body` | Phoenix follower part (body, stage 2); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s2.wing_r` | Phoenix follower part (wing r, stage 2); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s2.wing_l` | Phoenix follower part (wing l, stage 2); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s3.body` | Phoenix follower part (body, stage 3); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s3.wing_r` | Phoenix follower part (wing r, stage 3); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s3.wing_l` | Phoenix follower part (wing l, stage 3); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s4.body` | Phoenix follower part (body, stage 4); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s4.wing_r` | Phoenix follower part (wing r, stage 4); wings pivot at the model origin | item model (animated item display) | delivered |
+| `companion.phoenix.s4.wing_l` | Phoenix follower part (wing l, stage 4); wings pivot at the model origin | item model (animated item display) | delivered |

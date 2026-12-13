@@ -40,6 +40,11 @@ public final class Companions extends CollectionSystem implements Listener {
 
     private final Map<UUID, ItemDisplay> followers = new HashMap<>();
     private final Map<UUID, String> followerKey = new HashMap<>();
+    /** Animated parts (the phoenix's wings) riding with a follower, and the follower's scale. */
+    private final Map<UUID, ItemDisplay[]> wings = new HashMap<>();
+    private final Map<UUID, Float> followerScale = new HashMap<>();
+    /** Where wing parts attach to the body, in blocks at scale 1 (model units / 16): art/assets/companions.py WING_ROOT. */
+    private static final float WING_X = 1.2f / 16f, WING_Y = 0.6f / 16f;
     /** The strike companion's action counter, kept in the profile so a relog or restart doesn't reset it. */
     static final com.ascendinggens.profile.ProfileComponent<int[]> STRIKES = new com.ascendinggens.profile.ProfileComponent<>() {
         @Override public String key() { return "companion-strikes"; }
@@ -84,6 +89,7 @@ public final class Companions extends CollectionSystem implements Listener {
 
     public void shutdown() {
         for (ItemDisplay d : followers.values()) if (d.isValid()) d.remove();
+        for (ItemDisplay[] w : wings.values()) for (ItemDisplay d : w) if (d != null && d.isValid()) d.remove();
         followers.clear();
     }
 
@@ -212,9 +218,12 @@ public final class Companions extends CollectionSystem implements Listener {
                 despawn(id);
                 int stage = CollectionCore.stageIndex(config, st.level.getOrDefault(key, 1));
                 float scale = 0.5f + 0.12f * stage;
+                String bodyId = "companion." + key + ".s" + stage + ".body";
+                boolean animated = Assets.get().catalog().item(bodyId) != null
+                        && Assets.get().catalog().item("companion." + key + ".s" + stage + ".wing_r") != null;
                 f = p.getWorld().spawn(to, ItemDisplay.class, e -> {
                     e.setPersistent(false);
-                    e.setItemStack(model(key, stage));
+                    e.setItemStack(animated ? Assets.get().item(bodyId) : model(key, stage));
                     e.setBillboard(Display.Billboard.FIXED);
                     // models face +z (towards the viewer in menus); an item display turns its item 180 degrees, so
                     // turn it back to face the way the player looks
@@ -224,9 +233,49 @@ public final class Companions extends CollectionSystem implements Listener {
                 });
                 followers.put(id, f);
                 followerKey.put(id, key);
+                followerScale.put(id, scale);
+                if (animated) {
+                    ItemDisplay[] w = new ItemDisplay[2];
+                    for (int side = 0; side < 2; side++) {
+                        String part = "companion." + key + ".s" + stage + (side == 0 ? ".wing_r" : ".wing_l");
+                        w[side] = p.getWorld().spawn(to, ItemDisplay.class, e -> {
+                            e.setPersistent(false);
+                            e.setItemStack(Assets.get().item(part));
+                            e.setBillboard(Display.Billboard.FIXED);
+                            e.setTeleportDuration(2);
+                        });
+                    }
+                    wings.put(id, w);
+                    flap(id, w, scale);
+                }
                 continue;
             }
             f.teleport(to);
+            ItemDisplay[] w = wings.get(id);
+            if (w != null) {
+                for (ItemDisplay part : w) if (part.isValid()) part.teleport(to);
+                flap(id, w, followerScale.getOrDefault(id, 0.5f));
+            }
+        }
+    }
+
+    /**
+     * Wing beat: each wing turns about its root (the model origin) by a smooth sine, mirrored left and right; the
+     * display interpolates between updates. Transformation = translate(L * S * root) * L * S * rotZ(beat).
+     */
+    private void flap(UUID id, ItemDisplay[] w, float scale) {
+        double t = System.currentTimeMillis() / 1000.0 + (id.getLeastSignificantBits() & 0xFF) / 64.0;
+        float beat = (float) Math.toRadians(10 + 24 * Math.sin(t * 2 * Math.PI / 1.1));
+        Quaternionf facing = new Quaternionf().rotateY((float) Math.PI);
+        for (int side = 0; side < 2; side++) {
+            if (w[side] == null || !w[side].isValid()) continue;
+            float sx = side == 0 ? 1f : -1f;
+            Vector3f root = new Vector3f(sx * WING_X * scale, WING_Y * scale, 0f);
+            facing.transform(root);
+            w[side].setInterpolationDelay(0);
+            w[side].setInterpolationDuration(2);
+            w[side].setTransformation(new Transformation(root, new Quaternionf(facing),
+                    new Vector3f(scale, scale, scale), new Quaternionf().rotateZ(sx * beat)));
         }
     }
 
@@ -245,7 +294,10 @@ public final class Companions extends CollectionSystem implements Listener {
     private void despawn(UUID id) {
         ItemDisplay f = followers.remove(id);
         followerKey.remove(id);
+        followerScale.remove(id);
         if (f != null && f.isValid()) f.remove();
+        ItemDisplay[] w = wings.remove(id);
+        if (w != null) for (ItemDisplay d : w) if (d != null && d.isValid()) d.remove();
     }
 
     @EventHandler
