@@ -20,6 +20,10 @@ from setkit import Material, _c       # noqa: E402
 from toolkit import ToolBuilder       # noqa: E402
 
 PACK = ROOT / "resourcepack" / "pack"
+sys.path.insert(0, HERE)
+import hero_jade      # noqa: E402
+
+HERO = {"jade": hero_jade}
 
 
 def M(name, *hexes, accent=None):
@@ -419,6 +423,10 @@ def crown_motif(t, th, name, at):
 def build(th, kind, tier):
     name = f"{th['key']}_{kind}_{tier}"
     t = ToolBuilder(name, os.path.join(HERE, th["key"]), kind=kind)
+    if th["key"] in HERO:      # hand-designed collections (painter v2) replace the generic recipe
+        anim = HERO[th["key"]].build(t, kind, tier)
+        return t.finish(PACK, "ascending", f"tools/{name}", animation=anim[0] if anim else None,
+                        frames=anim[1] if anim else 0, cast_hide=("line",))
     handle(t, th, tier, kind)
     if kind == "rod":
         rod(t, th, tier)
