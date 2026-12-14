@@ -6,6 +6,12 @@ first course above the ground) and shares the hall's palette so the whole sect r
              the floor is flush with the ground so a warp pad keeps its height        ~21 tall   (pads)
   wing_hall  five-bay side hall (配殿): podium 2 high 39x27, eave columns x ±4 ±10 ±15 at z ±9 (veranda all
              round), hall wall x ±10 z ±5 with lattice bays, hip-and-gable roof 39x27    ~25 tall
+  pagoda     square pagoda (楼阁式塔): podium 2 high, first storey 6 high on a w0 line, each upper storey one
+             block narrower with a 3-high lattice band; a ring eave over every storey (pitch 8), a tent roof and
+             a tiered spire; five tiers on w0=7 stand about 58 tall, 23 across at the lowest eave
+  round_hall round triple-eaved hall (三重檐圆攒尖, after the Hall of Prayer for Good Harvests): three round marble
+             tiers (radius 26, 22, 18, 2 high each), a drum of 12 columns at radius 11, three conical eaves
+             (radius 17, 14, 12) and a gold finial                                   ~42 tall
   wall       precinct wall: stone plinth, ivory plaster 3 high, jade tile coping; moon_gate = round doorway
   tower      battered stone base 11x11x7, timber upper storey, ring eave + tent roof   ~27 tall   (bell / drum)
   paifang    four-pillar, three-roof gateway 25 wide, centre opening 7              ~15 tall   (thresholds)
@@ -17,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from wf.arch import flight, mix, rail_rect, sides, tier_rect  # noqa: E402
-from wf.roof import Roof  # noqa: E402
+from wf.roof import Roof, family  # noqa: E402
 import hall as H  # noqa: E402
 
 STONE = [("stone_bricks", 60), ("andesite", 20), ("polished_andesite", 12), ("mossy_stone_bricks", 8)]
@@ -250,3 +256,192 @@ def paifang(f) -> None:
         r = f.frame(sx * 9, 0, 0)
         Roof(a=5, b=3, profile=[0, 0, 1, 2, 4], kind="hip", lift=3, lift_run=3, flare=1, bulge=0, ridge_crest=False,
              light=True, style=H.STYLE_LIGHT).build(r, 9)
+
+
+def pagoda(f, tiers: int = 5, w0: int = 7) -> None:
+    P = 2
+    a0 = w0 + 6
+    tier_rect(f, -a0, -a0, a0, a0, 0, P, H.MARBLE, H.CAP, H.PLINTH)
+    rail_rect(f, -a0, -a0, a0, a0, P, H.POST, H.RAIL, H.POSTCAP, 4,
+              [("n", -3, 3), ("s", -3, 3), ("e", -3, 3), ("w", -3, 3)])
+    for s, half, dist in sides(f, a0, a0):
+        flight(s, -2, 2, -dist, P, P, H.STEP, "calcite")
+    for x in range(-a0 + 1, a0):
+        for z in range(-a0 + 1, a0):
+            f.set(x, P - 1, z, mix(x, 0, z, H.FLOOR))
+    y = P
+    for k in range(tiers):
+        w = w0 - k
+        first, last = k == 0, k == tiers - 1
+        col_top = y + (5 if first else 3)
+        cols = {-w, w} | ({-2, 2} if w >= 5 else set())
+        for side, (s, half, dist) in enumerate(sides(f, w, w)):
+            for x in cols:
+                if first:
+                    H.column(s, x, -dist, y, col_top)
+                else:
+                    for yy in range(y, col_top + 1):
+                        s.set(x, yy, -dist, H.COLUMN)
+            for x in range(-w + 1, w):
+                if x in cols:
+                    continue
+                for yy in range(y, col_top + 1):
+                    rel = yy - y
+                    if first and abs(x) <= 1 and rel <= 3:
+                        continue                              # a doorway on every side of the ground storey
+                    if rel == 0 or yy == col_top:
+                        s.set(x, yy, -dist + 1, H.BEAM)
+                        if rel == 0 and first:
+                            s.set(x, yy, -dist, "mangrove_trapdoor[facing=north,open=true,half=bottom]")
+                    else:
+                        s.set(x, yy, -dist + 1, H.PAPER)
+                        s.set(x, yy, -dist, f"{H.LATTICE}[facing=north,open=true,half=bottom]")
+            H.bracket_band(s, half, dist, col_top + 1, cols, tiers=2)
+        roof_y = col_top + 3
+        a = w + 4
+        if last:
+            r = Roof(a=a, b=a, profile=[0, 0, 1, 2, 4, 6, 9, 12, 16], kind="tent", lift=4, lift_run=5, flare=1, bulge=0,
+                     light=True, style=H.STYLE_LIGHT)
+            r.build(f, roof_y)
+            top = roof_y + r.height() // 2
+            for i, b in enumerate(["polished_blackstone_bricks", "polished_blackstone_brick_wall", "gold_block",
+                                   "polished_blackstone_brick_wall", "gold_block", "polished_blackstone_brick_wall",
+                                   "gold_block", "lightning_rod"]):
+                f.set(0, top + i, 0, b)
+        else:
+            Roof(a=a, b=a, profile=[0, 0, 1, 2, 3, 5], kind="hip", ring=4, lift=4, lift_run=5, flare=1, bulge=0,
+                 light=True, style=H.STYLE_LIGHT).build(f, roof_y)
+            nw = w - 1
+            for x in range(-nw, nw + 1):                     # the floor of the next storey closes the shaft
+                for z in range(-nw, nw + 1):
+                    f.set(x, roof_y + 1, z, "mangrove_planks")
+                    if max(abs(x), abs(z)) == nw:
+                        f.set(x, roof_y, z, H.BEAM)
+            for s, half, dist in sides(f, nw, nw):
+                for x in range(-nw - 1, nw + 2):
+                    s.set(x, roof_y + 2, -dist - 1, "polished_blackstone_brick_slab[type=bottom]")
+        for sx in (-1, 1):                                    # a lantern under every eave corner
+            for sz in (-1, 1):
+                x, z = sx * (a - 1), sz * (a - 1)
+                for yy in range(roof_y - 1, roof_y + 5):
+                    if f.get(x, yy, z):
+                        if not f.get(x, yy - 1, z):
+                            f.set(x, yy - 1, z, "lantern[hanging=true]")
+                        break
+        y = roof_y + 2
+    f.set(0, P + 4, 0, "iron_chain")
+    f.set(0, P + 3, 0, "lantern[hanging=true]")
+
+
+def _cone(f, y: int, r_out: float, r_in: float, rise_half: int, power: float = 1.5, ribs: int = 24) -> None:
+    """A conical tiled eave: surface height (half blocks) rises from the eave at r_out to r_in."""
+    import math
+    tile, rib = family("dark_prismarine"), family("waxed_oxidized_cut_copper")
+    soff = family("mangrove_planks")
+    n = int(r_out) + 2
+    span = max(1e-6, r_out - r_in)
+    for x in range(-n, n + 1):
+        for z in range(-n, n + 1):
+            r = math.hypot(x, z)
+            if r > r_out + 0.3 or r < r_in - 1.2:
+                continue
+            d = min(span, max(0.0, r_out - r))
+            h = int(round(rise_half * (d / span) ** power))
+            ang = math.atan2(z, x)
+            arc = (ang % (math.tau / ribs)) * max(r, 1.0)
+            is_rib = arc < 0.75 and d > 0.5
+            fam = rib if is_rib else tile
+            top = h + 2 + (1 if is_rib else 0)
+            lo = max(0, h - 2) if d > 1.2 else h
+            Roof._halves(f, x, y, z, lo, top, fam, None)
+            if 0.9 < d <= 2.2:
+                Roof._halves(f, x, y, z, lo - 1, lo, soff, None, soft=True)
+
+
+def round_hall(f) -> None:
+    import math
+    # the round terrace (圜丘式台基)
+    for k, R in enumerate((26, 22, 18)):
+        y0 = k * 2
+        for x in range(-R - 1, R + 2):
+            for z in range(-R - 1, R + 2):
+                r = math.hypot(x, z)
+                if r <= R + 0.3:
+                    edge = r > R - 0.9
+                    f.set(x, y0, z, H.PLINTH if (edge and k == 0) else mix(x, y0, z, H.MARBLE))
+                    f.set(x, y0 + 1, z, H.CAP)
+                    axis = min(abs(x), abs(z)) <= 3
+                    if edge and not axis:
+                        a = math.atan2(z, x)
+                        post = (a % (math.tau / 28)) * R < 1.0
+                        f.set(x, y0 + 2, z, H.POST if post else H.RAIL)
+                        if post:
+                            f.set(x, y0 + 3, z, H.POSTCAP)
+        for s, half, dist in sides(f, R, R):                    # a flight on each axis
+            for x in range(-3, 4):
+                st = H.WAY if abs(x) <= 1 else H.STEP
+                s.set(x, y0 + 1, -R - 1, f"{st}[facing=south]")
+                s.set(x, y0, -R - 1, "calcite")
+                s.set(x, y0, -R - 2, f"{st}[facing=south]")
+    F = 6
+    for x in range(-17, 18):
+        for z in range(-17, 18):
+            r = math.hypot(x, z)
+            if r <= 17.3:
+                ring = int(round(r))
+                f.set(x, F - 1, z, "dark_prismarine" if ring in (4, 9) else "smooth_quartz" if ring <= 1 else
+                      "polished_andesite" if ring in (5, 10, 17) else mix(x, 0, z, H.FLOOR))
+    # the drum: 12 columns at radius 11 with lattice between, a doorway on each axis
+    for x in range(-12, 13):
+        for z in range(-12, 13):
+            r = math.hypot(x, z)
+            if not (10.2 < r <= 11.4):
+                continue
+            a = math.atan2(z, x)
+            col = (((a + math.tau / 24) % (math.tau / 12)) - math.tau / 24)
+            is_col = abs(col) * r < 0.7
+            door = min(abs(x), abs(z)) <= 1
+            for y in range(F, F + 8):
+                rel = y - F
+                if is_col and not door:
+                    f.set(x, y, z, H.COLBASE if rel == 0 else H.COLUMN)
+                elif door and rel <= 4:
+                    continue
+                elif rel == 0 or rel >= 6:
+                    f.set(x, y, z, H.BEAM if rel != 7 else H.PAINT)
+                elif rel == 5:
+                    f.set(x, y, z, H.GOLD)
+                else:
+                    f.set(x, y, z, H.PAPER)
+    for x in range(-13, 14):                                    # bracket ring under the first eave
+        for z in range(-13, 14):
+            r = math.hypot(x, z)
+            if 11.4 < r <= 12.6:
+                f.set(x, F + 7, z, f"{H.GOLD}_slab[type=top]")
+                f.set(x, F + 6, z, f"{H.PAINT}_slab[type=top]") if False else None
+    _cone(f, F + 8, 17, 10.5, 7)
+    # second drum and eave, third drum and the cone
+    for (r0, r1, y0, y1) in ((8.6, 9.8, F + 8, F + 15), (6.4, 7.6, F + 15, F + 22)):
+        for x in range(-11, 12):
+            for z in range(-11, 12):
+                r = math.hypot(x, z)
+                if r0 < r <= r1:
+                    for y in range(y0, y1):
+                        top = y1 - 1 - y
+                        f.set(x, y, z, H.PAINT if top == 0 else H.GOLD if top == 1 else H.BEAM if top >= 4 else H.PAPER
+                              if (int(math.atan2(z, x) * 12 / math.pi) % 2) else H.BEAM)
+                elif r1 < r <= r1 + 1.1:
+                    f.set(x, y1 - 1, z, f"{H.GOLD}_slab[type=top]")
+    _cone(f, F + 15, 14, 8.2, 6)
+    _cone(f, F + 22, 12, 0.0, 22, power=1.7)
+    for i, b in enumerate(["gold_block", "gold_block", "polished_blackstone_brick_wall", "gold_block", "lightning_rod"]):
+        f.set(0, F + 22 + 12 + i, 0, b)
+    for x in range(-9, 10):                                     # ceiling and lights
+        for z in range(-9, 10):
+            if math.hypot(x, z) <= 10.2:
+                f.set(x, F + 8, z, H.PAINT if (x % 4 == 0 or z % 4 == 0) else "mangrove_planks")
+    for x, z in ((5, 5), (-5, 5), (5, -5), (-5, -5)):
+        H.column(f, x, z, F, F + 7)
+        f.set(x, F + 5, z, H.GOLD)
+    f.set(0, F + 7, 0, "iron_chain")
+    f.set(0, F + 6, 0, "lantern[hanging=true]")

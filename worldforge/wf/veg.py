@@ -222,3 +222,43 @@ def great_lantern(c, x: int, y: int, z: int, r: int = 3) -> None:
     c.set(x, y - r - 5, z, "red_wool")
     c.set(x, y - r - 6, z, "red_wool")
     c.set(x, y - r - 7, z, "mangrove_fence")
+
+
+def crystal(c, x: int, y: int, z: int, h: int, r: float = 2.0, lean=(0.0, 0.0), block: str = "amethyst_block") -> None:
+    """One spirit crystal: a tapering four-sided shard along a leaning axis, with a cluster on its tip."""
+    import math
+    cx = cz = 0
+    for t in range(h + 1):
+        rad = r * (1 - t / (h + 1)) ** 0.7 + 0.15
+        cx, cz = int(round(x + lean[0] * t)), int(round(z + lean[1] * t))
+        n = int(math.ceil(rad))
+        for dx in range(-n, n + 1):
+            for dz in range(-n, n + 1):
+                if abs(dx) + abs(dz) <= rad * 1.3 and max(abs(dx), abs(dz)) <= rad:
+                    c.set(cx + dx, y + t, cz + dz, block)
+    c.soft(cx, y + h + 1, cz, "amethyst_cluster[facing=up]")
+
+
+def crystal_cluster(c, x: int, y: int, z: int, h: int = 14, seed: int = 0) -> None:
+    """A formation of spirit crystals growing from a geode base: one tall shard, four to six lesser ones leaning
+    outward, a calcite and basalt collar, hidden light so the formation glows."""
+    import math
+    rng = random.Random(seed)
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            d = math.hypot(dx, dz) + rng.uniform(-0.6, 0.6)
+            if d <= 4:
+                c.set(x + dx, y - 1, z + dz, "smooth_basalt" if d > 2.6 else "calcite")
+                if 2.2 < d <= 3.4 and rng.random() < 0.45:
+                    c.soft(x + dx, y, z + dz, rng.choice(["smooth_basalt", "calcite", "amethyst_block"]))
+    a0 = rng.uniform(0, math.tau)
+    crystal(c, x, y, z, h, r=max(1.6, h / 7), lean=(math.cos(a0) * 0.08, math.sin(a0) * 0.08))
+    n = rng.randint(4, 6)
+    for k in range(n):
+        a = a0 + math.tau * k / n + rng.uniform(-0.3, 0.3)
+        hh = int(h * rng.uniform(0.3, 0.62))
+        d = rng.uniform(1.5, 2.8)
+        crystal(c, int(round(x + math.cos(a) * d)), y, int(round(z + math.sin(a) * d)), hh, r=max(1.0, hh / 6),
+                lean=(math.cos(a) * rng.uniform(0.25, 0.5), math.sin(a) * rng.uniform(0.25, 0.5)))
+    for dx, dz in ((3, 0), (-3, 0), (0, 3), (0, -3)):
+        c.soft(x + dx, y + 2, z + dz, "light[level=13]")

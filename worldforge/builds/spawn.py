@@ -26,6 +26,7 @@ from wf.blocks import bid  # noqa: E402
 from wf.canvas import Canvas  # noqa: E402
 from wf.terrain import Grid, peak, smoothstep, terrace  # noqa: E402
 import hall  # noqa: E402
+import kit  # noqa: E402
 import parts  # noqa: E402
 
 FLOOR = 100
@@ -389,6 +390,7 @@ def build() -> Canvas:
     trees(c, g, top, mask, flat, edge)
     ground_cover(c, g, top, mask, noise)
     lanterns(c)
+    kit.contain(c, g, top, mask, edge)
     return c
 
 
