@@ -186,9 +186,7 @@ class Roof:
                 x, z = sx * (self.a + self.flare), sz * (self.b + self.flare)
                 c = cols.get((x, z))
                 if c:
-                    top = c[1]
-                    self._halves(f, x, y, z, top, top + 1, family(st.accent) if blocks.exists(st.accent + "_slab")
-                                 else family(st.hip or st.ridge), None)
+                    f.set(x, y + (c[1] + 1) // 2, z, st.accent)
 
     def _gables(self, f, y) -> None:
         st = self.style
@@ -203,6 +201,11 @@ class Roof:
                     continue
                 self._halves(f, x, y, z, skirt - 2, under - 2, wall, None)
                 self._halves(f, x, y, z, max(skirt - 2, under - 4), under, trim, None, soft=True)
+            apex = self._p(self.b) - 2
+            if apex - skirt >= 8:                                       # a gold emblem hung in the gable
+                ey = y + (skirt + apex) // 4
+                for dz, dy in ((0, 0), (0, 1), (-1, 0), (1, 0), (0, -1)):
+                    f.set(x + sx, ey + dy, dz, st.accent if (dz, dy) == (0, 0) else st.gable_trim)
             # the bargeboard: one course under the verge, on the outer edge of the upper roof
             xv = sx * (gx + self.gable_overhang)
             for z in range(-self.b + 1, self.b):
