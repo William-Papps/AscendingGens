@@ -50,7 +50,7 @@ public final class ConfigUpgrade {
             if (!has) {
                 int at = -1;
                 for (int i = 0; i < lines.size(); i++) if (lines.get(i).contains("<pearls>")) at = i + 1;
-                String line = "<#FF5C8A>â– <gray>Soul Shards: <#FF5C8A><shards>";
+                String line = "<#FF5C8A>❖ <gray>Soul Shards: <#FF5C8A><shards>";
                 if (lines.size() < 15) { // the sidebar holds 15 lines at most
                     if (at < 0) lines.add(line); else lines.add(at, line);
                     config.set("scoreboard.lines", lines);
@@ -69,7 +69,7 @@ public final class ConfigUpgrade {
         if (version < 9) {
             java.util.List<String> lines = new java.util.ArrayList<>(config.getStringList("scoreboard.lines"));
             if (lines.stream().noneMatch(l -> l.contains("<istop_place>") || l.contains("<istop_trophies>"))) {
-                String line = "<dark_gray>â–ª <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>ðŸ† <istop_trophies>";
+                String line = "<dark_gray>▪ <gray>Is Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>";
                 int multi = -1;
                 for (int i = 0; i < lines.size(); i++) if (lines.get(i).contains("<money_multi>")) multi = i;
                 int blank = -1;

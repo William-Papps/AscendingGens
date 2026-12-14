@@ -46,13 +46,13 @@ public final class ArmorSetsMenu extends Menu {
             boolean done = index < current.index() || (index == current.index() && allMaxed);
             boolean now = index == current.index() && !allMaxed;
             List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>Set " + (index + 1) + "/" + sets.size() + " Â· " + pretty(s.material()));
+            lore.add("<dark_gray>Set " + (index + 1) + "/" + sets.size() + " · " + pretty(s.material()));
             lore.add("");
-            if (done) lore.add("<green>âœ” Completed");
+            if (done) lore.add("<green>✔ Completed");
             else if (now) {
                 int got = armor.levels(data) - index * perSet;
-                lore.add("<yellow>â–¶ Your current set <dark_gray>(" + got + "/" + perSet + " levels)");
-            } else lore.add("<red>ðŸ”’ Locked <dark_gray>(max the set before it)");
+                lore.add("<yellow>▶ Your current set <dark_gray>(" + got + "/" + perSet + " levels)");
+            } else lore.add("<red>🔒 Locked <dark_gray>(max the set before it)");
             lore.add("");
             lore.add("<gray>Maxing this set gives:");
             for (Reward r : Armor.REWARDS) {
@@ -61,10 +61,10 @@ public final class ArmorSetsMenu extends Menu {
             double setCost = 0;
             for (int l = index * perSet; l < (index + 1) * perSet; l++) setCost += armor.cost(l);
             lore.add("");
-            lore.add("<gray>Whole set costs: <#FF5C8A>â– " + Format.compact(setCost));
+            lore.add("<gray>Whole set costs: <#FF5C8A>❖ " + Format.compact(setCost));
             ItemStack item = armor.piece(s, Armor.Piece.HELMET);
             item.editMeta(meta -> {
-                meta.displayName(Text.item((done ? "<green>âœ” " : now ? "<yellow>â–¶ " : "<dark_gray>") + s.styled()));
+                meta.displayName(Text.item((done ? "<green>✔ " : now ? "<yellow>▶ " : "<dark_gray>") + s.styled()));
                 List<net.kyori.adventure.text.Component> lines = new ArrayList<>();
                 for (String l : lore) lines.add(Text.item(l));
                 meta.lore(lines);
@@ -73,12 +73,12 @@ public final class ArmorSetsMenu extends Menu {
             set(SLOTS[i], item);
         }
 
-        if (page > 0) set(45, Items.icon(Material.ARROW, "<yellow>â—€ Previous page", List.of("<gray>Page " + page + "/" + pages)), e -> {
+        if (page > 0) set(45, Items.icon(Material.ARROW, "<yellow>◀ Previous page", List.of("<gray>Page " + page + "/" + pages)), e -> {
             click();
             page--;
             redraw();
         });
-        if (page < pages - 1) set(53, Items.icon(Material.ARROW, "<yellow>Next page â–¶", List.of("<gray>Page " + (page + 2) + "/" + pages)), e -> {
+        if (page < pages - 1) set(53, Items.icon(Material.ARROW, "<yellow>Next page ▶", List.of("<gray>Page " + (page + 2) + "/" + pages)), e -> {
             click();
             page++;
             redraw();

@@ -75,6 +75,11 @@ public final class DevTools extends JavaPlugin {
                 e2e.start();
                 sender.sendMessage("e2e " + suite + " started for " + p.getName() + " (see plugins/AscendingGensDevTools/e2e.log)");
             }
+            case "menucrawl" -> {
+                String name = args.length > 2 ? args[2] : "run";
+                new com.ascendinggens.devtools.e2e.MenuCrawl(this, p, name).start();
+                sender.sendMessage("menucrawl " + name + " started for " + p.getName() + " (plugins/AscendingGensDevTools/menucrawl-" + name + ".txt)");
+            }
             case "sudo" -> {
                 String cmd = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
                 if (cmd.startsWith("/")) cmd = cmd.substring(1);

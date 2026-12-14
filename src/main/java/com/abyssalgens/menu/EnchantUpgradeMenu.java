@@ -138,7 +138,8 @@ public final class EnchantUpgradeMenu extends Menu {
         Enchant e = enchant;
         if (!EnchantPrestige.eligible(e)) return;
         int p = data.enchantPrestige(e.id());
-        String currency = e.reward().tag() + e.reward().displayName();
+        // a multi-catch enchant (Double Hook) has no reward of its own: its prestige strengthens the extra catches
+        String currency = e.reward() == null ? "<white>its effect" : e.reward().tag() + e.reward().displayName();
         List<String> lore = new ArrayList<>();
         lore.add(LINE);
         lore.add("<gray>Prestige this enchant up to <white>" + EnchantPrestige.MAX + "<gray> times.");
@@ -197,7 +198,7 @@ public final class EnchantUpgradeMenu extends Menu {
         data.enchantPrestige(e.id(), p + 1);
         viewer.playSound(viewer.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.4f);
         Text.send(plugin, viewer, "<#FFD54F>★ <white>" + e.name() + " <gray>is now <#FFD54F>Prestige " + (p + 1)
-                + " <gray>(+" + Format.full(Math.round((p + 1) * EnchantPrestige.PER_PRESTIGE * 100)) + "% " + e.reward().displayName()
+                + " <gray>(+" + Format.full(Math.round((p + 1) * EnchantPrestige.PER_PRESTIGE * 100)) + "% " + (e.reward() == null ? "power" : e.reward().displayName())
                 + ")<gray>. Level it back up! <dark_gray>(-⛃" + Format.compact(cost) + ")");
         plugin.tools().refresh(viewer);
         redraw();

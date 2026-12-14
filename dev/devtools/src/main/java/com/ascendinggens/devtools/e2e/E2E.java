@@ -90,6 +90,12 @@ public final class E2E {
             case "seasonrestored" -> seasonRestored();
             default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck | multi | load | seasonprep | seasoncheck | seasonrestored");
         }
+        // Creative skips the gameplay loops by design (staff can build): a test player left in Creative by screenshot
+        // or art work would make mining and farming look broken, so every suite plays in Survival
+        if (p.getGameMode() != org.bukkit.GameMode.SURVIVAL) {
+            out("NOTE test player was in " + p.getGameMode() + ", switched to SURVIVAL");
+            p.setGameMode(org.bukkit.GameMode.SURVIVAL);
+        }
         out("E2E START " + suite + " " + LocalDateTime.now() + " player " + p.getName() + " steps " + steps.size());
         new Object() {
             int i = -1, waited;
@@ -303,7 +309,9 @@ public final class E2E {
 
         // ---- fishing (a real hook, auto-fishing does the catching)
         step("fishing: cast into the pond", () -> {
-            Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir());
+            Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir()
+                    && bl.getRelative(0, -2, 0).getType() == Material.WATER);   // open water at least 3 deep: a hook cast
+                                                                                    // straight down can sink onto a 1-deep ledge
             if (water == null) throw new IllegalStateException("no open water in the pond region");
             p.setAllowFlight(true);
             go(water.getLocation().add(0.5, 3, 0.5).setDirection(new org.bukkit.util.Vector(0, -1, 0)));
@@ -400,11 +408,13 @@ public final class E2E {
                 ag.multipliers().invalidate(d());
                 v.put("money_factor0", ag.multipliers().stat(d(), "money"));
                 String r = a.activateLotus(p);
-                if (r != null) v.put("lotus_fail", 1.0);
+                // the Lotus cooldown (15 min) lives in memory: a second loop run soon after the first finds it resting
+                if (r != null) v.put(r.contains("rests") ? "lotus_resting" : "lotus_fail", 1.0);
                 ag.multipliers().invalidate(d());
             }, 10L);
         }, 30, () -> {
             if (v.containsKey("lotus_fail")) return "Lotus activation refused";
+            if (v.containsKey("lotus_resting")) return "SKIP the Lotus is resting from an earlier run (in-memory cooldown); restart or wait 15 min";
             return gt("money factor", v.get("money_factor0"), ag.multipliers().stat(d(), "money"));
         });
 
@@ -422,7 +432,9 @@ public final class E2E {
             Bukkit.getScheduler().runTaskLater(host, () -> breakAround("farm", 60, ag.gameplay().farmBase), 30L);
         }, 360, () -> gt("farming Insight", v.get("xp_i0"), d().xp() + d().level() * 1e12 + d().prestige() * 1e15));
         step("interaction enchants: fish with Rune Attunement, Still Water, Siren's Charm", () -> {
-            Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir());
+            Block water = find("pond", bl -> bl.getType() == Material.WATER && bl.getRelative(0, 1, 0).getType().isAir()
+                    && bl.getRelative(0, -2, 0).getType() == Material.WATER);   // open water at least 3 deep: a hook cast
+                                                                                    // straight down can sink onto a 1-deep ledge
             p.setAllowFlight(true);
             go(water.getLocation().add(0.5, 3, 0.5).setDirection(new org.bukkit.util.Vector(0, -1, 0)));
             v.put("pearls_i0", cur(Currency.PEARLS));
@@ -934,8 +946,9 @@ public final class E2E {
             List<String> bad = new ArrayList<>();
             snapshot().forEach((k, val) -> {
                 double want = y.getDouble(k);
-                // currencies may grow (generators run while online); everything else must be equal
-                boolean ok = k.equals("tokens") ? val >= want * 0.999 : Math.abs(val - want) <= Math.max(1e-6, Math.abs(want) * 1e-9);
+                // currencies and Dao XP may grow (generators and their auto-sales run while online and feed the Daos of
+                // Creation and Fortune); everything else must be equal
+                boolean ok = k.equals("tokens") || k.equals("dao_xp") ? val >= want * 0.999 : Math.abs(val - want) <= Math.max(1e-6, Math.abs(want) * 1e-9);
                 if (!ok) bad.add(k + " " + want + " -> " + val);
             });
             return bad.isEmpty() ? null : String.join(", ", bad);
