@@ -44,7 +44,9 @@ PONDS = [(-58, 112, 11), (60, 114, 10)]                  # (x, z, radius): the t
 # (x, z, radius, height) of the rock buttress a fall drops from, and the unit direction it falls toward
 FALLS = [(-56, 138, 17, 58, (-0.08, -1.0)), (58, 138, 15, 42, (0.08, -1.0))]
 STREAMS = [[(-66, 106), (-92, 92), (-118, 96), (-146, 104)], [(68, 108), (96, 96), (122, 100), (150, 108)]]
-TOWERS = [(-62, 50), (62, 50)]
+TOWERS = [(-46, -27), (46, -27)]                        # bell and drum tower just inside the gate
+WINGS = [(-64, 36, 1), (64, 36, 3)]                        # (x, z, turns): the side halls face the axis
+PRECINCT = (-84, -44, 84, 72)                            # the walled inner court (x1, z1, x2, z2)
 PADS = {"mine": (0, -60), "farm": (40, 0), "lake": (-40, 0)}
 
 
@@ -89,8 +91,8 @@ def landform(g: Grid):
     flat = np.maximum(flat, rect_mask(g, -9, -70, 9, 60, 8))                         # the axis
     flat = np.maximum(flat, rect_mask(g, -50, -7, 50, 7, 8))                         # cross path to the pads
     flat = np.maximum(flat, rect_mask(g, -46, 40, 46, 126, 10))                      # forecourt and hall site
-    for tx, tz in TOWERS:
-        flat = np.maximum(flat, rect_mask(g, tx - 8, tz - 8, tx + 8, tz + 8, 6))
+    x1, z1, x2, z2 = PRECINCT
+    flat = np.maximum(flat, rect_mask(g, x1 - 3, z1 - 3, x2 + 3, z2 + 3, 8))         # the walled precinct
     for px, pz, pr in PONDS:
         flat = np.maximum(flat, 1.0 - smoothstep((g.dist(px, pz) - pr - 3) / 8))
     top = top * (1 - flat) + FLOOR * flat
@@ -105,7 +107,7 @@ def landform(g: Grid):
 
 def paving(c, g: Grid, flat) -> None:
     PAVE = [("stone_bricks", 62), ("andesite", 16), ("cracked_stone_bricks", 10), ("mossy_stone_bricks", 12)]
-    for x in range(-52, 53):
+    for x in range(-84, 85):
         for z in range(-72, 62):
             r = math.hypot(x, z)
             b = None
@@ -116,6 +118,8 @@ def paving(c, g: Grid, flat) -> None:
             elif abs(x) <= 4 and -68 <= z <= 60:
                 b = "polished_andesite" if abs(x) == 4 else "polished_diorite" if abs(x) <= 1 else mix(x, 0, z, PAVE)
             elif abs(z) <= 3 and abs(x) <= 46:
+                b = "polished_andesite" if abs(z) == 3 else mix(x, 0, z, PAVE)
+            elif abs(z) <= 3 and abs(x) <= 83:
                 b = "polished_andesite" if abs(z) == 3 else mix(x, 0, z, PAVE)
             elif 46 <= z <= 60 and abs(x) <= 36:
                 b = "polished_andesite" if (abs(x) == 36 or z == 46) else mix(x, 0, z, PAVE)
@@ -161,8 +165,8 @@ def trees(c, g: Grid, top, mask, flat, edge) -> None:
     # the two great blossom trees that frame the hall, and their smaller kin around the court
     veg.blossom_tree(c, -36, FLOOR + 1, 40, height=34, spread=17, pad=10, seed=1, lean=math.radians(200))
     veg.blossom_tree(c, 37, FLOOR + 1, 42, height=38, spread=18, pad=11, seed=2, lean=math.radians(-20))
-    for k, (x, z, h) in enumerate([(-24, -26, 18), (26, -24, 20), (-58, 22, 22), (60, 20, 19), (-22, 20, 15),
-                                   (23, 18, 14), (-70, -40, 24), (76, -30, 22), (-84, 70, 26), (88, 66, 24)]):
+    for k, (x, z, h) in enumerate([(-22, -24, 15), (23, -22, 16), (-70, -24, 20), (72, -26, 19), (-22, 20, 15),
+                                   (23, 18, 14), (-100, -30, 24), (102, -24, 22), (-100, 76, 26), (102, 70, 24)]):
         veg.blossom_tree(c, x, ground(x, z) + 1, z, height=h, spread=h * 0.5, pad=h * 0.3, seed=10 + k, trunk=1.5)
     # conifers on the mountain ledges and the rim
     rng = random.Random(5)
@@ -312,8 +316,23 @@ def structures(c) -> None:
     parts.paifang(c.frame(0, FLOOR + 1, -44))
     for name, (x, z) in PADS.items():
         parts.pavilion(c.frame(x, FLOOR + 1, z, {"mine": 0, "farm": 3, "lake": 1}[name]), pad="verdant_froglight")
-    parts.tower(c.frame(TOWERS[0][0], FLOOR + 1, TOWERS[0][1], 1), bell=True)
-    parts.tower(c.frame(TOWERS[1][0], FLOOR + 1, TOWERS[1][1], 3), bell=False)
+    x1, z1, x2, z2 = PRECINCT
+    y = FLOOR + 1
+    # the precinct wall: north side either side of the gateway, east and west sides, south side up to the podium
+    parts.wall(c.frame(0, y, z1), x1, -13)
+    parts.wall(c.frame(0, y, z1), 13, x2)
+    parts.wall(c.frame(0, y, z2), x1, -39)
+    parts.wall(c.frame(0, y, z2), 39, x2)
+    parts.wall(c.frame(x1, y, 0, 1), z1, z2)
+    parts.wall(c.frame(x2, y, 0, 1), z1, z2)
+    parts.moon_gate(c.frame(x1, y, 0, 1), 0)                 # the cross axis ends in a round gate on each side
+    parts.moon_gate(c.frame(x2, y, 0, 1), 0)
+    parts.moon_gate(c.frame(0, y, z2), -58)                  # to the pools and the falls
+    parts.moon_gate(c.frame(0, y, z2), 58)
+    for wx, wz, turns in WINGS:
+        parts.wing_hall(c.frame(wx, y, wz, turns))
+    parts.tower(c.frame(TOWERS[0][0], FLOOR + 1, TOWERS[0][1], 2), bell=True)
+    parts.tower(c.frame(TOWERS[1][0], FLOOR + 1, TOWERS[1][1], 2), bell=False)
     for z in range(-36, 58, 8):
         if abs(z) < 18 or abs(z - 30) < 7:
             continue
@@ -339,7 +358,13 @@ def structures(c) -> None:
         c.set(x, FLOOR + 3, z, "amethyst_cluster[facing=up]")
 
 
+GREAT_LANTERNS = [(-17, 128, -22, 3), (17, 126, -20, 3), (-24, 133, 16, 3), (25, 136, 14, 3), (-62, 130, -4, 2),
+                  (64, 132, 2, 2), (-44, 140, 66, 3), (46, 143, 64, 3), (0, 150, -62, 3)]
+
+
 def lanterns(c) -> None:
+    for x, y, z, r in GREAT_LANTERNS:
+        veg.great_lantern(c, x, y, z, r)
     rng = random.Random(9)
     for k in range(70):
         a, r = rng.uniform(0, math.tau), rng.uniform(8, 70)

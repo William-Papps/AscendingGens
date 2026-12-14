@@ -59,22 +59,26 @@ foreground, middle ground and background within about 160 blocks of where player
 
 | Island | Landmark | State |
 |---|---|---|
-| Spawn (0,0) | Hall of Ascension, three storeys, on a marble podium, karst massif and two falls behind | benchmark, round 4 |
+| Spawn (0,0) | Hall of Ascension, three storeys, on a marble podium, karst massif and two falls behind | benchmark, round 10 |
 | Mine (600,0) | mountain sanctuary around the pit | not started |
 | Farm (-600,0) | terraced gardens around the round field | not started |
 | Lake (0,-600) | spirit lake, waterfront hall, bridges | not started |
 | Domains | plugin-generated plots (`islands.yml`), needs a no-gameplay-change approach | not started |
 
-## Benchmark review (round 4, `docs/visual-review/world-v2/`)
+## Benchmark review (round 10, `docs/visual-review/world-v2/`)
 
-Works: the arrival view (hall framed by the two great blossom trees), the hall's three roof tiers and bracket bands,
-pillar peaks with flat pines, mossy strata, falls into pools, the floating underside.
-Still weak: the pad pavilions are too simple; tower bases are plain; no interior in the hall yet; blossom crowns
-are flat from above; far overview not yet checked against the references; no containment/barriers yet.
+The spawn is now a walled sect precinct: gateway (paifang) with bell and drum towers inside it, the round arrival
+court, pad pavilions on the cross axis ending in moon gates, two side halls, the forecourt, and the Hall of Ascension
+(with a nave, dais and gilded screen inside) on its marble podium; behind it pillar peaks, two falls into pools seen
+through the south moon gates, great lanterns over the court.
+Works: arrival view, forecourt view of the hall, the peaks and falls, the aerial composition, the interior.
+Still weak: small roofs (pavilion, paifang) are coarse close up; tower base is plain; blossom crowns are flat from
+above; the lawn inside the precinct is empty between the buildings; no containment/barriers yet; the rim of the
+island and the outer gardens have had no design pass.
 
 ## Next steps
 
-1. Secondary buildings: richer pad pavilions (double eave, twelve columns), tower bases, hall interior.
+1. Spawn polish: small roofs, precinct gardens, island rim, barriers.
 2. Compare against the reference sheets again, fix the biggest gap, repeat.
 3. Mine, farm and lake islands with the same kit (constants above), AFK pads, plazas.
 4. Integration in a **copy** of the dev server: new region files, entities restored by the plugin

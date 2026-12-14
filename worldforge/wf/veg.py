@@ -192,3 +192,33 @@ def sky_lantern(c, x: int, y: int, z: int, big: bool = False) -> None:
     c.soft(x, y + 4, z, "gold_block")
     c.soft(x, y - 2, z, "iron_chain")
     c.soft(x, y - 3, z, "red_candle[candles=3,lit=false]") if False else c.soft(x, y - 3, z, "mangrove_fence")
+
+
+def great_lantern(c, x: int, y: int, z: int, r: int = 3) -> None:
+    """A great festival lantern: a glowing paper globe with gold hoops, dark caps and a red tassel. y = centre."""
+    import math
+    for dx in range(-r, r + 1):
+        for dy in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                d = math.sqrt(dx * dx + (dy * 1.12) ** 2 + dz * dz)
+                if d > r + 0.3:
+                    continue
+                shell = d > r - 0.9
+                if not shell:
+                    c.soft(x + dx, y + dy, z + dz, "shroomlight")
+                elif dy == 0 or (abs(dx) == abs(dz) and r >= 3):
+                    c.soft(x + dx, y + dy, z + dz, "gold_block" if dy == 0 else "bamboo_mosaic")
+                else:
+                    c.soft(x + dx, y + dy, z + dz, "ochre_froglight")
+    for dx in range(-1, 2):
+        for dz in range(-1, 2):
+            c.set(x + dx, y + r, z + dz, "mangrove_planks")
+            c.set(x + dx, y - r, z + dz, "mangrove_planks")
+    c.set(x, y + r + 1, z, "gold_block")
+    c.set(x, y + r + 2, z, "iron_chain")
+    c.set(x, y - r - 1, z, "gold_block")
+    for k in range(2, 5):
+        c.set(x, y - r - k, z, "mangrove_fence")
+    c.set(x, y - r - 5, z, "red_wool")
+    c.set(x, y - r - 6, z, "red_wool")
+    c.set(x, y - r - 7, z, "mangrove_fence")

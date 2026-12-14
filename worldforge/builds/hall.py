@@ -47,6 +47,9 @@ FLOOR = [("polished_andesite", 55), ("smooth_stone", 45)]
 STYLE = RoofStyle(tile="dark_prismarine", rib="waxed_oxidized_cut_copper", soffit="mangrove_planks",
                   ridge="polished_blackstone_bricks", gable="calcite", gable_trim="mangrove_planks",
                   accent="gold_block")
+STYLE_LIGHT = RoofStyle(tile="dark_prismarine", rib="waxed_oxidized_cut_copper", soffit="mangrove_planks", soffit_depth=1,
+                        ridge="polished_blackstone_bricks", gable="calcite", gable_trim="mangrove_planks",
+                        accent="gold_block")
 
 
 def _col_xs(half: int, lines: list[int]) -> set[int]:
@@ -244,6 +247,71 @@ def details(f) -> None:
         f.set(x, F + 9, -22, "blue_terracotta" if abs(x) < 2 else "gold_block")
 
 
+def interior(f) -> None:
+    """The nave: two rows of great columns lead from the door to a two-step dais and a gilded screen under a
+    coffered jade ceiling 16 above the floor."""
+    for x in range(-20, 21):
+        for z in range(-8, 9):
+            edge = abs(x) == 20 or abs(z) == 8
+            f.set(x, F - 1, z, "polished_blackstone" if edge else mix(x, 0, z, FLOOR))
+            cof = "mangrove_planks" if (x % 4 == 0 or z % 4 == 0) else GOLD if (x % 4 == 2 and z % 4 == 2) else PAINT
+            f.set(x, F + 16, z, cof)
+    for z in range(-8, 3):
+        for x in range(-1, 2):
+            f.set(x, F - 1, z, "dark_prismarine")
+        for x in (-2, 2):
+            f.set(x, F - 1, z, "polished_blackstone")
+    for cx in (-13, -5, 5, 13):
+        for cz in (-4, 4):
+            column(f, cx, cz, F, F + 13)
+            f.set(cx, F + 14, cz, GOLD)
+            f.set(cx, F + 15, cz, PAINT)
+        for z in range(-7, 8):                               # tie beams across the nave
+            if abs(z) != 4:
+                f.set(cx, F + 15, z, BEAM)
+        for sz in (-3, 3):
+            f.set(cx, F + 14, sz, f"{BEAM_STAIR}[facing={'north' if sz < 0 else 'south'},half=top]")
+        for y in (F + 14, F + 13, F + 12):
+            f.set(cx, y, 0, "iron_chain")
+        f.set(cx, F + 11, 0, "lantern[hanging=true]")
+    for x in range(-19, 20):                                 # the purlins over the column rows
+        for cz in (-4, 4):
+            if x not in (-13, -5, 5, 13):
+                f.set(x, F + 15, cz, BEAM)
+    # the dais
+    for x in range(-10, 11):
+        f.set(x, F, 2, f"{STEP}[facing=south]")
+        for z in range(3, 8):
+            f.set(x, F, z, "smooth_quartz")
+    for x in range(-6, 7):
+        f.set(x, F + 1, 4, f"{STEP}[facing=south]")
+        for z in range(5, 8):
+            f.set(x, F + 1, z, "smooth_quartz")
+    for x in range(-1, 2):
+        f.set(x, F, 2, f"{WAY}[facing=south]")
+        f.set(x, F + 1, 4, f"{WAY}[facing=south]")
+        f.set(x, F, 3, "dark_prismarine")
+    # the gilded screen behind the seat of the sect master
+    for x in range(-5, 6):
+        for y in range(F + 2, F + 10):
+            frame = abs(x) == 5 or y in (F + 2, F + 9)
+            r = abs(x) + abs(y - (F + 5.5))
+            f.set(x, y, 7, "dark_prismarine" if frame else "gold_block" if r <= 1.5 else PAINT if r <= 2.5 else GOLD)
+        f.set(x, F + 10, 7, f"{PAINT_STAIR}[facing=south,half=bottom]" if abs(x) < 5 else "gold_block")
+    for x in (-4, 4):                                        # incense stands
+        f.set(x, F + 2, 5, "polished_blackstone_wall")
+        f.set(x, F + 3, 5, "candle[candles=3,lit=true]")
+    for x in range(-1, 2):                                   # the seat: jade and amethyst, the only purple in the hall
+        f.set(x, F + 2, 6, "dark_prismarine_stairs[facing=south]" if x == 0 else "dark_prismarine")
+    for x in (-2, 2):
+        f.set(x, F + 2, 6, "amethyst_block")
+        f.set(x, F + 3, 6, "amethyst_cluster[facing=up]")
+    for x in (-17, -9, 9, 17):                               # side lanterns along the walls
+        for z in (-7, 7):
+            f.set(x, F, z, "polished_blackstone_wall")
+            f.set(x, F + 1, z, "lantern[hanging=false]")
+
+
 def build(f) -> None:
     podium(f)
     storey1(f)
@@ -251,6 +319,7 @@ def build(f) -> None:
     portico(f)
     storey2(f)
     storey3(f)
+    interior(f)
     details(f)
 
 

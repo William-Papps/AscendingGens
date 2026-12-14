@@ -64,6 +64,7 @@ class Roof:
     gable_inset: int = 6        # xieshan: distance from the end eave to the gable wall
     gable_overhang: int = 1     # how far the upper roof projects past the gable wall
     ring: int | None = None     # only the outer `ring` blocks of the roof (a lower eave around a storey)
+    light: bool = False         # small roofs: hips are a raised rib instead of a ridge wall, low ridge, no horn tips
     style: RoofStyle = field(default_factory=RoofStyle)
 
     # ---------------------------------------------------------------- geometry
@@ -142,7 +143,7 @@ class Roof:
                 if c:
                     lo, top, facing, d, tag = c
                     along = x if facing in ("north", "south") else z
-                    is_rib = st.rib is not None and along % st.rib_period == 0 and tag == ""
+                    is_rib = st.rib is not None and along % st.rib_period == 0 and tag == "" and not self.light
                     bump = 1 if is_rib else 0
                     cols[(x, z)] = (lo + bump, top + bump, facing, d, tag, is_rib)
         for (x, z), (lo, top, facing, d, tag, is_rib) in cols.items():
@@ -150,7 +151,7 @@ class Roof:
             if fascia and d <= 0 and tag != "horn":
                 fam = fascia
             if tag == "horn":
-                fam = hipf
+                fam = tile if self.light else hipf
             # watertight: reach down to the lowest neighbouring surface
             nmin = top
             for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
@@ -169,7 +170,10 @@ class Roof:
             elif d < 0:
                 self._halves(f, x, y, z, base - 1, base, soff, None, soft=True)
             if tag == "hip":
-                self._halves(f, x, y, z, top, top + 2, hipf, None)
+                if self.light:
+                    self._halves(f, x, y, z, top, top + 1, rib, None)
+                else:
+                    self._halves(f, x, y, z, top, top + 2, hipf, None)
         self._horn_tips(f, y, cols)
         if self.kind == "xieshan":
             self._gables(f, y)
@@ -178,7 +182,7 @@ class Roof:
 
     def _horn_tips(self, f, y, cols) -> None:
         """The last block of each corner horn carries an accent finial."""
-        if self.flare <= 0 or self.kind == "gable":
+        if self.flare <= 0 or self.kind == "gable" or self.light:
             return
         st = self.style
         for sx in (-1, 1):
@@ -231,6 +235,12 @@ class Roof:
             # a tent roof: a stacked finial on the apex
             for k, b in enumerate([rf["full"], rf.get("wall", rf["full"]), st.accent, "lightning_rod"]):
                 f.set(0, y + top // 2 + k, 0, b)
+            return
+        if self.light:                                      # a low ridge with a small upturn at each end
+            for x in range(-half, half + 1):
+                self._halves(f, x, y, 0, top - 1, top + 1, rf, None)
+            for sx in (-1, 1):
+                self._halves(f, sx * half, y, 0, top + 1, top + 2, rf, None)
             return
         for x in range(-half, half + 1):
             self._halves(f, x, y, 0, top - 1, top + 2, rf, None)
