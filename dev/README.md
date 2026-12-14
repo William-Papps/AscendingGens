@@ -146,3 +146,10 @@ server packs for the dev server entry, so the pack loads without a prompt.
 * **DevTools plugin** (`dev/devtools`): `/agdev sudo|click|close|title|clear`, console/RCON only. It is a separate jar
   and must never be installed on a live server.
 * `run\` is gitignored.
+
+## World replacement tools
+
+* `py dev/worldlab.py ...` — isolated Paper server without the gameplay plugin (ports 25590/25591) for looking at
+  worlds written by `worldforge/` (see `docs/world/WORLD_REPLACEMENT.md`).
+* `py dev/sectserver.py setup|server|join|e2e ...` — a full copy of the dev server with the replacement world
+  (`run/server-sect`, ports 25582/25583). `run/server` is never changed by it.

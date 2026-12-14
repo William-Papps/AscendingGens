@@ -4,10 +4,11 @@ Short and current. The full status table is in [VISUAL_OVERHAUL.md](VISUAL_OVERH
 overhaul"); the standards are [MODELLING_STANDARDS.md](MODELLING_STANDARDS.md), [UI_DESIGN_STANDARDS.md](UI_DESIGN_STANDARDS.md)
 and [BUILDING_STANDARDS.md](BUILDING_STANDARDS.md).
 
-## World replacement (2026-12-15, in progress)
+## World replacement (2026-12-15, ready for owner review, not promoted)
 
 Resume from [world/WORLD_REPLACEMENT.md](world/WORLD_REPLACEMENT.md): offline world toolkit (`worldforge/`), isolated
-world lab (`dev/worldlab.py`), benchmark spawn island. The live dev world is untouched; nothing is promoted.
+world lab (`dev/worldlab.py`), four islands, integration copy (`dev/sectserver.py`, `run/server-sect`). The dev
+world in `run/server` is untouched; nothing is promoted.
 
 ## Gameplay regression audit (2026-12-14)
 
