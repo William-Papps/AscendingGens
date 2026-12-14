@@ -259,6 +259,9 @@ Paper (the last 100 ticks); the heap limit is 3 GB.
   Two causes. Each Domain was processed in a single tick, and auto-sell re-evaluated the owner's full sale
   multiplier for every stack. Production is now queued at most 300 stacks per tick across all Domains, and the
   price is worked out once per Domain per cycle.
+- **3D generator models (visual overhaul, measured 2026-12-14):** 1,076 stacks with the owner present: 6.2 ms mean
+  tick with the models, 4.4 ms without (about 1.7 µs per stack per tick, one more tracked display entity per stack);
+  owner away 1.5 ms. `resource-pack.generator-models: false` turns them off. See `REGRESSION_AUDIT_2026-12-14.md`.
 - **Estimate (not measured):** 100 players at this rate is roughly 22–25 ms mean tick by linear extrapolation. It
   was not run, because the dev machine's free memory (about 2 GB next to the owner's own Minecraft client and
   servers) doesn't leave room for 100 bots safely.

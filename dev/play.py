@@ -10,7 +10,9 @@
 
 The dev client's options bind attack to J and use to K (`py dev/play.py bind`): a click posted to an unfocused game
 window only re-grabs the mouse, while posted keys go straight to the key mappings. Menu clicks are posted mouse
-messages: an open screen takes them whether or not the window has focus. Only the dev client (run/client) is touched.
+messages: an open screen takes them only while the client window is not minimised (a minimised fullscreen client
+still renders and takes keys, but not menu clicks: use /agdev click there). `py dev/play.py unbind` restores the
+mouse bindings. Only the dev client (run/client) is touched.
 """
 import ctypes
 import sys
@@ -119,12 +121,23 @@ def bind():
     print("attack -> J, use -> K (takes effect when the dev client starts)")
 
 
+def unbind():
+    opts = devenv.ROOT / "run" / "client" / "options.txt"
+    text = opts.read_text(encoding="utf-8")
+    text = text.replace("key_key.attack:key.keyboard.j", "key_key.attack:key.mouse.left")
+    text = text.replace("key_key.use:key.keyboard.k", "key_key.use:key.mouse.right")
+    opts.write_text(text, encoding="utf-8")
+    print("attack -> left mouse, use -> right mouse (takes effect when the dev client starts: py dev/rejoin.py)")
+
+
 def main(a):
     if not a:
         raise SystemExit(__doc__)
     cmd = a[0]
     if cmd == "bind":
         return bind()
+    if cmd == "unbind":
+        return unbind()
     h = hwnd()
     if cmd == "key":
         for k in a[1:]:

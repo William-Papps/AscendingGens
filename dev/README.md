@@ -88,6 +88,22 @@ Season reset tests change the dev data: copy `run/server/plugins/AscendingGens`,
 
 Exit code 0 when every step passed. The loop resets the test player to a new profile first (dev data only).
 
+## Menu crawl and client input (regression checks)
+
+```powershell
+py dev\devenv.py rcon "agdev menucrawl DevTester run1"   # opens all 47 player menus, clicks every button once
+```
+
+Writes `run/server/plugins/AscendingGensDevTools/menucrawl-<name>.txt`: each menu's buttons, where each click led and
+any server error (`PROBLEMS n` at the end). Diff two runs (for example two builds from the same data backup) to see
+a GUI regression. Clicks are real: purchases happen (dev data only).
+
+`py dev\play.py` sends real input to the dev client without focusing it: `key 1 e esc`, `attack 10`, `use`,
+`hold w 1.5` (walk), `slot <i>` / `inv <i>` (menu clicks; not while the fullscreen client is minimised). Run
+`py dev\play.py bind` once (attack on J, use on K, then `py dev\rejoin.py`); `unbind` restores the mouse.
+`py dev\devenv.py look` teleports in the spawn world: on a Domain add the world, `look x y z yaw pitch minecraft:island_<id>`.
+See [docs/REGRESSION_AUDIT_2026-12-14.md](../docs/REGRESSION_AUDIT_2026-12-14.md).
+
 ## Bots, multiplayer and load tests
 
 `dev/bots` holds dev-only Mineflayer bots (`npm install` there once; Mineflayer 4.39 supports 1.21.11). They only

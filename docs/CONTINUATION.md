@@ -4,6 +4,13 @@ Short and current. The full status table is in [VISUAL_OVERHAUL.md](VISUAL_OVERH
 overhaul"); the standards are [MODELLING_STANDARDS.md](MODELLING_STANDARDS.md), [UI_DESIGN_STANDARDS.md](UI_DESIGN_STANDARDS.md)
 and [BUILDING_STANDARDS.md](BUILDING_STANDARDS.md).
 
+## Gameplay regression audit (2026-12-14)
+
+Done: [REGRESSION_AUDIT_2026-12-14.md](REGRESSION_AUDIT_2026-12-14.md). Fixed: the Double Hook upgrade menu,
+Pet Egg and NPC pile-ups, tags from before the AbyssalGens rename (`LegacyKeys`), doubled spawn labels, garbled
+armour-menu symbols. Before visual work, keep the test player in Survival (Creative skips mining and farming). After any
+plugin change, rerun `e2e loop` and `agdev menucrawl` (expect `PROBLEMS 0`).
+
 ## Owner direction (2026-12-14)
 
 Commercial (BuiltByBit / MCModels) quality. Quality over quantity: a few exceptional assets beat many mediocre ones.
