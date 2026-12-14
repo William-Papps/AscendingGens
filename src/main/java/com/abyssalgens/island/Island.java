@@ -28,6 +28,8 @@ public final class Island {
     int x0, z0;
     /** True until an old island's blocks have been copied from the shared world. */
     boolean needsMove;
+    /** Version of the sanctuary scenery laid around the plot (0 = none yet). See DomainScenery. */
+    int scenery;
 
     // home (absolute coordinates in the island's world)
     double homeX, homeY, homeZ;

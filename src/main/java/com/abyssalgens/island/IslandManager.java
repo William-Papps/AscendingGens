@@ -113,6 +113,7 @@ public final class IslandManager {
     public World loadWorld(Island island) {
         World world = world(island);
         if (world != null) return world;
+        layScenery(island);
         WorldCreator creator = new WorldCreator(island.worldName)
                 .generator(new VoidGenerator())
                 .generateStructures(false);
@@ -129,6 +130,32 @@ public final class IslandManager {
         island.lastUsed = System.currentTimeMillis();
         return world;
     }
+
+    /**
+     * AscendingGens: lays the sanctuary scenery under a Domain world that is about to be loaded (new Domains, and
+     * once for each older one). Only files of a world that is not loaded are touched, the plot's chunks are carried
+     * over byte for byte, and a failure leaves the Domain as it was (it is tried again at the next load).
+     */
+    private void layScenery(Island island) {
+        if (!settings.scenery || island.scenery >= com.ascendinggens.domain.DomainScenery.VERSION || island.needsMove) return;
+        if (island.worldName == null || !com.ascendinggens.domain.DomainScenery.fits(settings.chunks, settings.height, island.x0, island.z0)) return;
+        Long unloaded = unloadedAt.get(island.worldName);
+        if (unloaded != null && System.currentTimeMillis() - unloaded < 30_000L) return; // let its last save settle
+        File dir = new File(Bukkit.getWorldContainer(), island.worldName);
+        int plotMin = island.x0 >> 4, plotMax = plotMin + settings.chunks - 1;
+        try {
+            com.ascendinggens.domain.DomainScenery.install(dir.toPath(),
+                    name -> plugin.getResource(com.ascendinggens.domain.DomainScenery.RESOURCE_DIR + name), plotMin, plotMax);
+            island.scenery = com.ascendinggens.domain.DomainScenery.VERSION;
+            island.markDirty();
+        } catch (IOException | RuntimeException e) {
+            plugin.getLogger().log(Level.WARNING, "Could not lay the scenery around " + island.ownerName()
+                    + "'s domain (" + island.worldName + "); the domain itself is unchanged.", e);
+        }
+    }
+
+    /** When each Domain world was last unloaded in this run (its files are left alone for a moment after). */
+    private final Map<String, Long> unloadedAt = new HashMap<>();
 
     /** The old shared world (only loaded while old islands are being moved out of it). */
     private World legacyWorld() {
@@ -944,6 +971,7 @@ public final class IslandManager {
             }
             if (now - island.lastUsed < after) continue;
             removeHolograms(island);
+            unloadedAt.put(island.worldName, now);
             Bukkit.unloadWorld(world, true);
         }
     }
@@ -1275,6 +1303,7 @@ public final class IslandManager {
             island.z0 = y.getInt("plot.z");
             island.needsMove = y.getBoolean("needs-move", false);
         }
+        island.scenery = y.getInt("scenery", 0);
         island.homeX = y.getDouble("home.x");
         island.homeY = y.getDouble("home.y");
         island.homeZ = y.getDouble("home.z");
@@ -1343,6 +1372,7 @@ public final class IslandManager {
         y.set("plot.x", island.x0);
         y.set("plot.z", island.z0);
         if (island.needsMove) y.set("needs-move", true);
+        if (island.scenery > 0) y.set("scenery", island.scenery);
         y.set("home.x", island.homeX);
         y.set("home.y", island.homeY);
         y.set("home.z", island.homeZ);

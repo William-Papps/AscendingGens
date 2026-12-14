@@ -24,6 +24,10 @@ plot:
   rim: DARK_PRISMARINE       # edge of the top layer (the visible border)
   corners: SEA_LANTERN
   world-border: true         # personal world border around the island you're on
+  # The sanctuary around the plot (mountains, a fall, a pagoda, a gate): scenery only, outside the plot and its
+  # world border. Laid under a Domain's world when it is next loaded; the plot's own chunks are never touched.
+  # Needs chunks: 5 and height: 100. About 0.7 MB of disk per Domain. false = plain floating plots as before.
+  scenery: true
 
 collector:
   # Generator drops have to fall into this hopper to be collected. Move it from its menu.

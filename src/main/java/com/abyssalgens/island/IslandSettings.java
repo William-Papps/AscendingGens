@@ -30,6 +30,8 @@ public final class IslandSettings {
     public List<Material> layers = List.of();
     public Material rim, corners, collectorBlock;
     public boolean worldBorder, autosellDefault;
+    /** Lay the sanctuary scenery around each Domain plot (outside the plot only). */
+    public boolean scenery;
     public String collectorHologram;
     public int nameMin, nameMax;
 
@@ -86,6 +88,7 @@ public final class IslandSettings {
         rim = block(y.getString("plot.rim"), layers.get(0));
         corners = block(y.getString("plot.corners"), rim);
         worldBorder = y.getBoolean("plot.world-border", true);
+        scenery = y.getBoolean("plot.scenery", true);
         if ("CONDUIT".equalsIgnoreCase(y.getString("collector.block"))) {
             // Phase 4B: the collector is a hopper that drops have to fall into.
             y.set("collector.block", "HOPPER");
