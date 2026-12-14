@@ -141,6 +141,8 @@ public final class AbyssalGens extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         ConfigUpgrade.run(this);
+        // first, so every other handler sees tags written before the AbyssalGens -> AscendingGens rename under the new name
+        getServer().getPluginManager().registerEvents(new com.ascendinggens.brand.LegacyKeys(this), this);
 
         dataManager = new DataManager(this);
         rankProvider = RankProvider.create(this);
@@ -304,6 +306,7 @@ public final class AbyssalGens extends JavaPlugin {
         pm.registerEvents(islands.drops(), this);
         pm.registerEvents(new SelectorNpcs(this), this);
         pm.registerEvents(new SpawnProtection(this), this);
+        pm.registerEvents(new com.abyssalgens.world.SpawnLabels(this), this);
         pm.registerEvents(new com.abyssalgens.world.SafeJoin(this), this); // 24F
         pm.registerEvents(new IslandPortal(this), this);
         pm.registerEvents(new com.abyssalgens.world.FlightKeeper(this), this); // 29B

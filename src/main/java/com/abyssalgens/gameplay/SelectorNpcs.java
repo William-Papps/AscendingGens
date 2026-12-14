@@ -31,6 +31,27 @@ public final class SelectorNpcs implements Listener {
     public SelectorNpcs(AbyssalGens plugin) {
         this.plugin = plugin;
         key = new NamespacedKey(plugin, "selector_npc");
+        // NPCs in chunks that were already loaded when the plugin started
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (World w : Bukkit.getWorlds()) for (Villager v : w.getEntitiesByClass(Villager.class)) if (stale(plugin, v)) v.remove();
+        });
+    }
+
+    /**
+     * Placing an NPC removes the old one only where its chunk's entities are loaded; a chunk's entities load a moment
+     * after the chunk, so a rebuild could leave the old NPC standing in the new one (a stack of name tags). The NPC
+     * placed last is remembered (config selector-npcs.&lt;type&gt;) and any other NPC of that type is removed when it loads.
+     */
+    private static boolean stale(AbyssalGens plugin, Entity e) {
+        String type = typeOf(e);
+        if (type == null) return false;
+        String keep = plugin.getConfig().getString("selector-npcs." + type);
+        return keep != null && !keep.equals(e.getUniqueId().toString());
+    }
+
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        for (Entity e : event.getEntities()) if (stale(plugin, e)) Bukkit.getScheduler().runTask(plugin, e::remove);
     }
 
     /** The NPC types, in the order of SpawnBuilder.PEDESTALS. 25B: "rings" is the Ring Zones NPC in the Mine. */
@@ -78,7 +99,7 @@ public final class SelectorNpcs implements Listener {
             loc.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
         }
         loc.setPitch(0);
-        return loc.getWorld().spawn(loc, Villager.class, v -> {
+        Villager placed = loc.getWorld().spawn(loc, Villager.class, v -> {
             v.setAI(false);
             v.setInvulnerable(true);
             v.setSilent(true);
@@ -111,6 +132,13 @@ public final class SelectorNpcs implements Listener {
             v.setVillagerLevel(5);
             v.getPersistentDataContainer().set(key, PersistentDataType.STRING, type);
         });
+        plugin.getConfig().set("selector-npcs." + type, placed.getUniqueId().toString());
+        plugin.saveConfig();
+        // the old NPC's entities may have loaded while this one was spawned (before it was remembered): sweep again
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            for (World w : Bukkit.getWorlds()) for (Villager v : w.getEntitiesByClass(Villager.class)) if (stale(plugin, v)) v.remove();
+        });
+        return placed;
     }
 
     private static String typeOf(Entity entity) {

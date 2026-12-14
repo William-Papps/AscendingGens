@@ -60,6 +60,12 @@ public final class PetEggs implements Listener {
     private final NamespacedKey key;
     private final File file;
     private final List<ItemDisplay> spinning = new ArrayList<>();
+    /**
+     * The entities of the egg spawned now. Egg entities are persistent, and a chunk's entities load a moment after the
+     * chunk: at startup removeAll() can miss the last run's egg, which then loaded beside the new one (one more egg on
+     * every restart). Any tagged egg entity that isn't one of these is a leftover and is removed when it loads.
+     */
+    private final java.util.Set<java.util.UUID> current = new java.util.HashSet<>();
     private BukkitTask spinTask;
     private float angle;
     /** Where the podium stands now (set by spawnAll). */
@@ -93,6 +99,7 @@ public final class PetEggs implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             clearStrays(podium);
             clearOldEggs();
+            clearStaleEggs();
         }, 60L);
     }
 
@@ -231,6 +238,7 @@ public final class PetEggs implements Listener {
     /** Removes every tagged egg entity, including the old 12-egg row and any eggs moved elsewhere before. */
     private void removeAll() {
         spinning.clear();
+        current.clear();
         World world = spawnWorld();
         if (world != null) {
             for (int x = ROW_X; x <= ROW_END_X + 16; x += 16) world.getChunkAt(x >> 4, ROW_Z >> 4).load();
@@ -264,6 +272,25 @@ public final class PetEggs implements Listener {
         if (at == null || at.getWorld() != event.getWorld()) return;
         if (event.getChunk().getX() != at.getBlockX() >> 4 || event.getChunk().getZ() != at.getBlockZ() >> 4) return;
         Bukkit.getScheduler().runTask(plugin, () -> clearStrays(at));
+    }
+
+    /** Leftover egg entities from an earlier run (see {@link #current}), wherever their chunk loads. */
+    @EventHandler
+    public void onStaleEggLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        if (current.isEmpty()) return;
+        for (Entity e : event.getEntities()) {
+            if (isEgg(e) && !current.contains(e.getUniqueId())) Bukkit.getScheduler().runTask(plugin, e::remove);
+        }
+    }
+
+    /** Removes every tagged egg entity in loaded chunks that isn't part of the egg spawned now. */
+    private void clearStaleEggs() {
+        if (current.isEmpty()) return;
+        for (World w : Bukkit.getWorlds()) {
+            for (Entity e : w.getEntities()) {
+                if (isEgg(e) && !current.contains(e.getUniqueId())) e.remove();
+            }
+        }
     }
 
     /** 21C: old egg holograms from earlier versions, wherever their chunk loads. */
@@ -366,6 +393,7 @@ public final class PetEggs implements Listener {
 
     private void tag(Entity e) {
         e.getPersistentDataContainer().set(key, PersistentDataType.STRING, PATH);
+        current.add(e.getUniqueId());
     }
 
     private boolean isEgg(Entity e) {

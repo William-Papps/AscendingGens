@@ -1724,6 +1724,10 @@ public final class SpawnBuilder {
         for (TextDisplay old : world.getEntitiesByClass(TextDisplay.class)) {
             if (old.getPersistentDataContainer().has(key, PersistentDataType.BYTE)) old.remove();
         }
+        // stamp this build's labels: an older label whose entities load later is removed then (SpawnLabels)
+        labelBuild = System.currentTimeMillis();
+        plugin.getConfig().set(SpawnLabels.CONFIG, labelBuild);
+        plugin.saveConfig();
         label(key, PORTAL_X + 0.5, FLOOR + 4.5, PORTAL_Z + 0.5, "<gradient:#B388FF:#7C4DFF><bold>DOMAIN PORTAL</bold></gradient><newline><gray>Step on the pad to go to your domain");
         label(key, MINE_PAD_X + 0.5, FLOOR + 4.5, MINE_PAD_Z + 0.5, "<gradient:#7DF0C4:#F2C14E><bold>⛏ THE MINE</bold></gradient><newline><gray>Step on the pad, or type <white>/mine");
         label(key, FARM_PAD_X + 0.5, FLOOR + 4.5, FARM_PAD_Z + 0.5, "<gradient:#3DDC84:#2FBF8A><bold>🌾 THE FARM</bold></gradient><newline><gray>Step on the pad, or type <white>/farm");
@@ -1762,8 +1766,12 @@ public final class SpawnBuilder {
             d.setPersistent(true);
             d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(1.6f, 1.6f, 1.6f), new AxisAngle4f()));
             d.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
+            d.getPersistentDataContainer().set(SpawnLabels.buildKey(plugin), PersistentDataType.LONG, labelBuild);
         });
     }
+
+    /** The stamp of the labels placed by this build (see SpawnLabels). */
+    private long labelBuild;
 
     // ================================================================== helpers
 
