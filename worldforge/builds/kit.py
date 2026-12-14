@@ -208,26 +208,38 @@ def sky_lanterns(c, cx: int, cz: int, count: int, seed: int, r0: float = 8, r1: 
 
 
 # ------------------------------------------------------------------ containment
-def contain(c, g: Grid, top, mask, edge, inner: float = 2.0, ceiling: int = CEILING) -> None:
+def _erode(m: np.ndarray, times: int) -> np.ndarray:
+    for _ in range(times):
+        r = m.copy()
+        r[0, :] = r[-1, :] = r[:, 0] = r[:, -1] = False
+        for dz in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dz or dx:
+                    r[1:-1, 1:-1] &= m[1 + dz:m.shape[0] - 1 + dz, 1 + dx:m.shape[1] - 1 + dx]
+        m = r
+    return m
+
+
+def contain(c, g: Grid, top, mask, edge=None, inner: int = 2, ceiling: int = CEILING) -> None:
     """Invisible walls just inside the island's rim (nobody can walk off a floating island) and the barrier
-    ceiling the old world had. Only air becomes barrier."""
-    T = np.floor(top).astype(int)
-    B = bid("barrier")
-    oz, ox = g.z0 - c.z0, g.x0 - c.x0
-    for zi in range(g.sz):
-        for xi in range(g.sx):
-            if not mask[zi, xi]:
-                continue
-            x, z = g.x0 + xi, g.z0 + zi
-            if inner <= edge[zi, xi] < inner + 2.2:
-                col = c.a[:, zi + oz, xi + ox]
-                lo = max(0, int(T[zi, xi]) - 6 - c.y0)
-                hi = min(c.sy, ceiling + 1 - c.y0)
-                seg = col[lo:hi]
-                seg[seg == 0] = B
-            elif edge[zi, xi] >= inner + 2.2 and ceiling - c.y0 < c.sy:
-                if c.a[ceiling - c.y0, zi + oz, xi + ox] == 0:
-                    c.a[ceiling - c.y0, zi + oz, xi + ox] = B
+    ceiling the old world had. The rim is measured on the finished blocks (where there is ground under foot),
+    not on the planned outline, so streams, carved rims and thin edges cannot leave a gap. Air becomes barrier,
+    water becomes waterlogged barrier. `builds/check.py` proves the ring is closed."""
+    B, BW, WATER = bid("barrier"), bid("barrier[waterlogged=true]"), bid("water")
+    lo_g, hi_g = FLOOR - 30 - c.y0, FLOOR - c.y0
+    slab = c.a[lo_g:hi_g]
+    wet = np.isin(slab, [bid(f"water[level={k}]") for k in range(16)])
+    ground = ((slab != 0) & ~wet).any(axis=0)
+    ring = _erode(ground, inner) & ~_erode(ground, inner + 2)
+    inside = _erode(ground, inner + 2)
+    lo, hi = FLOOR - 12 - c.y0, min(c.sy, ceiling + 1 - c.y0)
+    for zi, xi in zip(*np.nonzero(ring)):
+        seg = c.a[lo:hi, zi, xi]
+        seg[seg == 0] = B
+        seg[seg == WATER] = BW                          # a stream through the ring: still water, but no way out
+    if ceiling - c.y0 < c.sy:
+        lid = c.a[ceiling - c.y0]
+        lid[inside & (lid == 0)] = B
 
 
 # ------------------------------------------------------------------ fixed functional pieces

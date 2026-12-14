@@ -1,4 +1,4 @@
-"""Builds the whole replacement world (the four sect islands) and writes its region files in one pass.
+"""Builds the whole replacement world (the five sect islands) and writes its region files in one pass.
 
     py worldforge/builds/world.py <world folder>        e.g. run/worldlab/sect  (writes <folder>/region)
 
@@ -18,11 +18,12 @@ import farm  # noqa: E402
 import lake  # noqa: E402
 import mine  # noqa: E402
 import spawn  # noqa: E402
+import treasure  # noqa: E402
 
 
 def build_all(log=print) -> list:
     out = []
-    for name, mod in (("spawn", spawn), ("mine", mine), ("farm", farm), ("lake", lake)):
+    for name, mod in (("spawn", spawn), ("mine", mine), ("farm", farm), ("lake", lake), ("treasure", treasure)):
         t0 = time.time()
         c = mod.build()
         connect.fix(c)

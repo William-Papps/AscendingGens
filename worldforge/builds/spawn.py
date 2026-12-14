@@ -296,20 +296,99 @@ def water(c, g: Grid, top) -> None:
         (x1, z1), (x2, z2) = path[-2], path[-1]
         n = math.hypot(x2 - x1, z2 - z1)
         ux, uz = (x2 - x1) / n, (z2 - z1) / n
-        k = 0
-        while c.get(int(round(x2 + ux * k)), FLOOR - 3, int(round(z2 + uz * k))) != 0 and k < 40:
-            for w in (-1, 0, 1):
-                x, z = int(round(x2 + ux * k - uz * w)), int(round(z2 + uz * k + ux * w))
-                for y in range(FLOOR, FLOOR + 14):
-                    c.set(x, y, z, 0)
-                c.set(x, FLOOR - 1, z, W)
+        k = 0                                   # walk the last reach until the ground ends: the lip is there
+        while c.get(int(round(x1 + ux * k)), FLOOR - 3, int(round(z1 + uz * k))) != 0 and k < 80:
             k += 1
-        for w in (-1, 0, 1):
-            x, z = int(round(x2 + ux * k - uz * w)), int(round(z2 + uz * k + ux * w))
-            c.set(x, FLOOR - 1, z, "water[level=1]")
-            for y in range(c.y0, FLOOR - 1):
-                if c.get(x, y, z) == 0:
-                    c.set(x, y, z, "water[level=8]")
+        for kk in (k, k + 1):
+            for w in (-1, 0, 1):
+                x, z = int(round(x1 + ux * kk - uz * w)), int(round(z1 + uz * kk + ux * w))
+                if c.get(x, FLOOR - 2, z) != 0 or c.get(x, FLOOR - 1, z) == W:
+                    continue
+                c.set(x, FLOOR - 1, z, "water[level=1]")
+                for y in range(c.y0, FLOOR - 1):
+                    if c.get(x, y, z) == 0:
+                        c.set(x, y, z, "water[level=8]")
+
+
+LAWN = None
+
+
+def gardens(c) -> None:
+    """The precinct's four quarters: stone paths to every building, hedged flower beds beside the tower paths and a
+    lotus pond in each inner quarter. Only lawn is touched, so nothing built is overwritten."""
+    global LAWN
+    from wf.blocks import bid, name_of
+    lawn = {bid("grass_block"), bid("moss_block"), bid("podzol"), bid("coarse_dirt"), bid("dirt")}
+    PAVE = [("stone_bricks", 62), ("andesite", 16), ("cracked_stone_bricks", 10), ("mossy_stone_bricks", 12)]
+
+    def free(x, z):
+        return c.get(x, FLOOR, z) in lawn and c.get(x, FLOOR + 1, z) == 0
+
+    def path(x1, z1, x2, z2):
+        for x in range(min(x1, x2), max(x1, x2) + 1):
+            for z in range(min(z1, z2), max(z1, z2) + 1):
+                if free(x, z):
+                    edge_ = (x in (x1, x2)) if abs(x2 - x1) < abs(z2 - z1) else (z in (z1, z2))
+                    c.set(x, FLOOR, z, "polished_andesite" if edge_ else mix(x, 0, z, PAVE))
+
+    def bed(x1, z1, x2, z2, flowers):
+        cx, cz = (x1 + x2) // 2, (z1 + z2) // 2
+        if not all(free(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1)):
+            return
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                rim = x in (x1, x2) or z in (z1, z2)
+                if rim:
+                    corner = x in (x1, x2) and z in (z1, z2)
+                    c.set(x, FLOOR + 1, z, "flowering_azalea_leaves[persistent=true]" if corner else
+                          "azalea_leaves[persistent=true]")
+                elif (x, z) == (cx, cz):
+                    c.set(x, FLOOR + 1, z, "polished_andesite")
+                    c.set(x, FLOOR + 2, z, "stone_brick_wall")
+                    c.set(x, FLOOR + 3, z, "lantern[hanging=false]")
+                elif max(abs(x - cx), abs(z - cz)) == 1:
+                    c.set(x, FLOOR, z, "moss_block")
+                else:
+                    c.set(x, FLOOR, z, "grass_block")
+                    c.set(x, FLOOR + 1, z, flowers[(x * 7 + z * 13) % len(flowers)])
+
+    def pond(cx, cz, a, b):
+        for x in range(cx - a - 2, cx + a + 3):
+            for z in range(cz - b - 2, cz + b + 3):
+                d = math.hypot((x - cx) / a, (z - cz) / b)
+                if d > 1.25 or not free(x, z):
+                    continue
+                if d <= 1.0:
+                    c.set(x, FLOOR - 1, z, "sea_lantern" if (x, z) == (cx, cz) else
+                          mix(x, 0, z, [("dark_prismarine", 60), ("prismarine_bricks", 25), ("moss_block", 15)]))
+                    c.set(x, FLOOR, z, "water")
+                    if (x * 31 + z * 17) % 9 == 0 and d < 0.85:
+                        c.set(x, FLOOR + 1, z, "lily_pad")
+                else:
+                    c.set(x, FLOOR, z, "polished_diorite" if d <= 1.12 else "polished_andesite")
+        for dx, dz in ((-a - 2, 0), (a + 2, 0)):                   # a scholar's rock at each end
+            x, z = cx + dx, cz + dz
+            if c.get(x, FLOOR + 1, z) == 0:
+                c.set(x, FLOOR + 1, z, "mossy_cobblestone")
+                c.set(x, FLOOR + 2, z, "mossy_cobblestone_wall")
+
+    for sx in (-1, 1):
+        path(sx * 45, -19, sx * 47, -4)                             # cross axis to the bell / drum tower
+        path(sx * 5, 35, sx * 51, 37)                               # main axis to the side hall
+        path(sx * 57, 63, sx * 59, 71)                              # forecourt corner to the moon gate
+        path(sx * 37, 53, sx * 59, 55)
+        path(sx * 57, 53, sx * 59, 63)
+        tulips = ["pink_tulip", "white_tulip", "allium", "pink_tulip", "azure_bluet"]
+        for bx in (31, 51):
+            x1, x2 = sorted((sx * bx, sx * (bx + 10)))
+            bed(x1, -16, x2, -8, tulips)
+        pond(sx * 26, -32, 8, 5)
+        pond(sx * 26, 27, 7, 4)
+        bed(*sorted((sx * 12, sx * 20)), 8, 14, ["allium", "lilac[half=lower]"][:1] + ["azure_bluet", "white_tulip"])[:0] if False else None
+    for sx in (-1, 1):
+        x1, x2 = sorted((sx * 10, sx * 18))
+        bed(x1, 9, x2, 15, ["azure_bluet", "white_tulip", "allium"])
+        bed(x1, -15, x2, -9, ["azure_bluet", "white_tulip", "allium"])
 
 
 def structures(c) -> None:
@@ -386,6 +465,7 @@ def build() -> Canvas:
     paving(c, g, flat)
     hall.build(c.frame(HALL[0], FLOOR + 1, HALL[1]))
     structures(c)
+    gardens(c)
     water(c, g, top)
     trees(c, g, top, mask, flat, edge)
     ground_cover(c, g, top, mask, noise)
