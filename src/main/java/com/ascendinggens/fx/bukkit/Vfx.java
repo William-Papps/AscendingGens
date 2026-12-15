@@ -262,5 +262,89 @@ public final class Vfx {
         return (age, m) -> m.translate(x, y, z).scale(size);
     }
 
+    /** The {@code rotateY} angle (radians) that turns a flat sprite's forward (-Z) onto a horizontal direction. */
+    public static float yaw(org.bukkit.util.Vector dir) {
+        return (float) Math.atan2(-dir.getX(), -dir.getZ());
+    }
+
+    /**
+     * A mote that leaves {@code from}, hangs a beat and is then drawn into {@code to} faster and faster on a bowed arc,
+     * shrinking as it arrives (rewards flying to the cultivator). {@code bow}: sideways bulge in blocks (sign = side),
+     * {@code lift}: upward bulge.
+     */
+    public static Actor flyTo(WorldFx fx, String asset, Location from, Location to, Quality tier, int life, float size, float bow, float lift) {
+        float dx = (float) (to.getX() - from.getX()), dy = (float) (to.getY() - from.getY()), dz = (float) (to.getZ() - from.getZ());
+        float hl = (float) Math.hypot(dx, dz);
+        float sx = hl < 1e-4f ? 1 : -dz / hl, sz = hl < 1e-4f ? 0 : dx / hl;
+        Curve travel = Curve.from(0).to(life * 0.28, 0.16, Ease.OUT_QUAD).to(life, 1, Ease.IN_CUBIC).build();
+        return fx.sprite(asset, from, tier, Display.Billboard.CENTER, life, 1, (age, m) -> {
+            float u = travel.f(age), arc = (float) Math.sin(Math.PI * u);
+            m.translate(dx * u + sx * bow * arc, dy * u + lift * arc, dz * u + sz * bow * arc).scale(Math.max(0.001f, size * (1 - 0.55f * u * u)));
+        });
+    }
+
+    /** Something that springs up to its size, holds and dissolves, facing the camera (icons, glints, puffs). */
+    public static Actor pop(WorldFx fx, String asset, Location at, Quality tier, float size, int life) {
+        Curve c = Curve.from(size * 0.15).to(Math.min(4, life * 0.4), size, Ease.OUT_BACK).build();
+        Actor a = fx.sprite(asset, at, tier, Display.Billboard.CENTER, life, 1, (age, m) -> m.scale(Math.max(0.001f, c.f(age))));
+        return dissolve(a, asset, life, Math.max(3, life / 3));
+    }
+
+    /**
+     * A ribbon of energy stretched from one point to another (chains, tethers, arcs between things). Ribbon sprites
+     * are one block long along X and a quarter block high. Keep the slope under ~45 degrees.
+     */
+    public static Actor link(WorldFx fx, String asset, Location a, Location b, Quality tier, float width, int life) {
+        float dx = (float) (b.getX() - a.getX()), dy = (float) (b.getY() - a.getY()), dz = (float) (b.getZ() - a.getZ());
+        float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-3f) return null;
+        float yaw = (float) Math.atan2(-dz, dx), pitch = (float) Math.asin(dy / len);
+        Curve grow = Curve.from(0.05).to(2, 1, Ease.OUT_QUAD).build();
+        Actor r = fx.sprite(asset, a, tier, Display.Billboard.FIXED, life, 1, (age, m) -> {
+            float g = grow.f(age);
+            // grows out of a towards b
+            m.rotateY(yaw).rotateZ(pitch).translate(len * g / 2, 0, 0).scale(len * g, width * 4, width * 4);
+        });
+        return dissolve(r, asset, life, Math.max(2, life / 2));
+    }
+
+    /**
+     * A fountain of motes thrown up and outwards from a point, falling back under gravity and shrinking away (grain,
+     * pearls, sparks, spray). {@code out} / {@code up}: speeds in blocks a tick (0.25 / 0.5 is a lively burst).
+     */
+    public static void fountain(WorldFx fx, String asset, Location at, Quality tier, int count, float out, float up, float size, int life, Random rnd) {
+        for (int i = 0; i < count; i++) {
+            float ang = (float) (Math.PI * 2 * (i + rnd.nextFloat()) / count);
+            float vo = out * (0.25f + rnd.nextFloat() * 0.75f), vu = up * (0.6f + rnd.nextFloat() * 0.6f);
+            float cos = (float) Math.cos(ang), sin = (float) Math.sin(ang), sz = size * (0.6f + rnd.nextFloat() * 0.6f);
+            int own = (int) (life * (0.7f + rnd.nextFloat() * 0.3f));
+            Actor a = fx.sprite(asset, at, tier, Display.Billboard.CENTER, own, 2, (age, m) -> {
+                float t = age / own;
+                m.translate(cos * vo * age, vu * age - 0.04f * age * age, sin * vo * age).scale(Math.max(0.001f, sz * (1 - t * t)));
+            });
+            if (a == null) return;
+        }
+    }
+
+    /**
+     * A sprite thrown from one point to another on a ballistic arc, nose along its path (leaping fish, tossed things).
+     * The sprite's own "forward" is +X (card sprites painted facing right); its tilt is kept under 40 degrees so it
+     * keeps its light.
+     */
+    public static Actor leap(WorldFx fx, String asset, Location from, Location to, Quality tier, float height, float size, int life) {
+        float dx = (float) (to.getX() - from.getX()), dy = (float) (to.getY() - from.getY()), dz = (float) (to.getZ() - from.getZ());
+        float hl = Math.max(1e-3f, (float) Math.hypot(dx, dz));
+        float yaw = (float) Math.atan2(-dz, dx);
+        Actor a = fx.sprite(asset, from, tier, Display.Billboard.FIXED, life, 1, (age, m) -> {
+            float u = Math.min(1, age / (float) life);
+            float y = dy * u + height * 4 * u * (1 - u);
+            float slope = (dy + height * 4 * (1 - 2 * u)) / hl;
+            float tilt = Math.max(-0.7f, Math.min(0.7f, (float) Math.atan(slope)));
+            float s = size * Math.min(1, Math.min(age / 2f, (life - age) / 2f + 0.3f));
+            m.translate(dx * u, y, dz * u).rotateY(yaw).rotateZ(tilt).scale(Math.max(0.001f, s));
+        });
+        return a;
+    }
+
     static Matrix4f id() { return new Matrix4f(); }
 }

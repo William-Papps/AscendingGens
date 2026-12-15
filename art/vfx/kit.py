@@ -147,8 +147,9 @@ class Kit:
                 return {"from": [_r(v) for v in frm], "to": [_r(v) for v in to], "faces": {"up": f},
                         "rotation": {"x": angle if axis == "x" else 0, "y": 0, "z": angle if axis == "z" else 0, "origin": [8, _r(y0), 8]}}
             el.append(lean((x0, y0, 8 - ln), (x1, y0, 8), "x", TILT, (0, 0, 16, 16)))             # seen from +Z
+            # the back: a card is seen from both sides (mirrored, as the back of a painted sign is), each side lit as a floor
+            el.append(lean((x0, y0, 8), (x1, y0, 8 + ln), "x", -TILT, (16, 16, 0, 0)))            # seen from -Z
             if kind != "card":
-                el.append(lean((x0, y0, 8), (x1, y0, 8 + ln), "x", -TILT, (16, 16, 0, 0)))        # seen from -Z
                 el.append(lean((8 - ln, y0, x0), (8, y0, x1), "z", -TILT, (0, 0, 16, 16), 90))    # seen from +X
                 el.append(lean((8, y0, x0), (8 + ln, y0, x1), "z", TILT, (0, 0, 16, 16), 270))    # seen from -X
         elif kind == "tube":

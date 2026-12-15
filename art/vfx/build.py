@@ -14,6 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import dragon      # noqa: E402
 import emblems     # noqa: E402
 import phoenix     # noqa: E402
+import props       # noqa: E402
 import sprites     # noqa: E402
 import swords      # noqa: E402
 from kit import Kit  # noqa: E402
@@ -23,8 +24,14 @@ def main():
     kit = Kit()
     sprites.build(kit)
     emblems.build(kit)
+    props.previews(props.build(kit))
     rig = dragon.build(kit)
     dragon.previews(rig)
+    dragon.set_palette(**dragon.AZURE)
+    dragon.build(kit, "dragon_azure", "Call of the River Dragon: the azure river dragon").render("dragon_azure_head.png", yaw=40, pitch=18, zoom=None)
+    dragon.set_palette(**dragon.GOLDEN)
+    dragon.build(kit, "dragon_gold", "Dragon Gate Carp: the carp become a golden dragon").render("dragon_gold_head.png", yaw=40, pitch=18, zoom=None)
+    dragon.set_palette()
     swords.previews(swords.build(kit))
     phoenix.previews(phoenix.build(kit))
     kit.finish()

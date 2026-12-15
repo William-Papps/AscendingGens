@@ -137,18 +137,39 @@ def flip_h(img):
 
 
 # ---------------------------------------------------------------------- the rig
-def build(kit):
-    rig = RigBuilder(kit, "dragon", tex=512, density=D, purpose="Dragon's Descent: the celestial jade dragon")
-    eye = S.eye(S.GOLD)
+DARK, TRIM, NOSE = S.JADE_DARK, S.GOLD, S.JADE
+
+
+def set_palette(spirit=S.SPIRIT, deep=S.SPIRIT_DEEP, dark=S.JADE_DARK, trim=S.GOLD, horn=S.GOLD, nose=S.JADE,
+                mane=P.Ramp("0B6E62", "2CC8A8", "A4FBE2", "F4FFFC", haze="0A5A4E"), fin=P.Ramp("0A4A3A", "1C9C74", "F0A01E", "FFF2BC", haze="072E26")):
+    """Recolours the rig for the next build(): the body scales, the darker plates, the trim (whiskers, lips, bands,
+    eyes), the horns, and the painted mane and fins. Called with no arguments it restores the jade dragon."""
+    globals().update(SCALE=S.scales(spirit, 6, 5), SCALE_DARK=S.scales(deep, 6, 5), PLATE=S.plain(spirit), PLATE_DARK=S.plain(deep),
+                     CAP=S.flat(0, deep), HORN=S.ridged(horn, 3), GOLD=S.plain(trim), SOCKET=S.flat(0, dark), DARK=dark, TRIM=trim, NOSE=nose,
+                     MANE=mane, FIN=fin)
+
+
+AZURE = dict(spirit=S.ramp("0E2E6A", "1A56A8", "2C84DC", "68B8F4", "C8ECFF"), deep=S.ramp("0A2250", "124088", "1E66B8", "3E96E0", "90D0F8"),
+             dark=S.ramp("071A3A", "0D2E62", "154A8C", "2D74BC", "6FB4E8"), trim=S.ramp("5A6A8A", "94A4C4", "C4D4EC", "E8F2FF", "FFFFFF"),
+             horn=S.ramp("5A6A8A", "94A4C4", "C4D4EC", "E8F2FF", "FFFFFF"), nose=S.ramp("0A1E48", "10347A", "1A52A8", "3482D8", "86C4F4"),
+             mane=P.Ramp("0B3E8E", "2C88E8", "A4DCFF", "F4FCFF", haze="0A2E6E"), fin=P.Ramp("0A2A5A", "1C64B4", "9CE0F4", "F0FFFF", haze="07203E"))
+GOLDEN = dict(spirit=S.ramp("9A6410", "D89C22", "FFCA3C", "FFE784", "FFFBDC"), deep=S.ramp("7A4A0C", "B87C18", "ECB030", "FCDA68", "FFF6C8"),
+              dark=S.ramp("4A1408", "86241C", "B4442C", "D87A48", "F4B080"), trim=S.CRIMSON, horn=S.IVORY, nose=S.CRIMSON,
+              mane=P.Ramp("9C1C08", "F25A18", "FFB22E", "FFF7CC", haze="6E1206"), fin=P.Ramp("A8560C", "F0A01E", "FFD95E", "FFFCE4", haze="7A3A08"))
+
+
+def build(kit, name="dragon", purpose="Dragon's Descent: the celestial jade dragon"):
+    rig = RigBuilder(kit, name, tex=512, density=D, purpose=purpose)
+    eye = S.eye(TRIM)
 
     # ------------------------------------------------------------ head (the neck joint is the pivot)
     head = rig.bone("head", (0, 0, 0))
     rig.box(head, (0, 0.5, 7), (16, 13, 15), SCALE, name="skull")
     rig.box(head, (0, 5.2, 14), (12, 5, 14), PLATE, rot=(14, 0, 0), name="forehead")
     rig.box(head, (0, 7.6, 3), (10, 2.4, 9), PLATE_DARK, name="crown")
-    rig.box(head, (0, -0.6, 23.5), (11, 7.6, 18), faces(split(PLATE, S.plain(S.JADE_DARK), 0.55)), name="snout")
+    rig.box(head, (0, -0.6, 23.5), (11, 7.6, 18), faces(split(PLATE, S.plain(DARK), 0.55)), name="snout")
     rig.box(head, (0, 3.5, 24), (4.6, 2.2, 17), PLATE_DARK, rot=(5, 0, 0), name="bridge")
-    rig.box(head, (0, 1.2, 33), (13, 6.6, 5), S.plain(S.JADE, edge=True), name="nose")
+    rig.box(head, (0, 1.2, 33), (13, 6.6, 5), S.plain(NOSE, edge=True), name="nose")
     rig.box(head, (0, -3.0, 34.2), (7, 2.4, 3), GOLD, name="nose_lip")
     for sx in (1, -1):
         side = "l" if sx > 0 else "r"
@@ -197,12 +218,12 @@ def build(kit):
     for sx in (1, -1):
         side = "l" if sx > 0 else "r"
         w1 = rig.bone("whisker_" + side, (sx * 6.5, 0, 32), head, tier="REDUCED")
-        rig.box(w1, (sx * 13.5, 0, 32), (14, 1.5, 1.5), S.plain(S.GOLD, edge=False), key="whisker", emissive=True,
+        rig.box(w1, (sx * 13.5, 0, 32), (14, 1.5, 1.5), S.plain(TRIM, edge=False), key="whisker", emissive=True,
                 name="whisker")
         w2 = rig.bone("whisker_" + side + "2", (sx * 20.5, 0, 32), w1, tier="REDUCED")
-        rig.box(w2, (sx * 27.5, 0, 32), (14, 1.0, 1.0), S.plain(S.GOLD, edge=False), key="whisker2", emissive=True,
+        rig.box(w2, (sx * 27.5, 0, 32), (14, 1.0, 1.0), S.plain(TRIM, edge=False), key="whisker2", emissive=True,
                 name="whisker_tip")
-        rig.box(w2, (sx * 35, 0, 32), (2, 2, 2), S.glow(S.GOLD), key="whisker_bead", emissive=True, name="whisker_bead")
+        rig.box(w2, (sx * 35, 0, 32), (2, 2, 2), S.glow(TRIM), key="whisker_bead", emissive=True, name="whisker_bead")
 
     # ------------------------------------------------------------ body segments
     def segment(name, z, length, grow, crest, tier="MINIMAL"):
@@ -222,7 +243,7 @@ def build(kit):
     seg_b = segment("seg_b", -56, 14, -1.6, None)
     for sx in (1, -1):
         # a band of spirit light around each joint
-        rig.box(seg_b, (sx * 6.75, 0, -56), (0.4, 6.6, 1.4), S.plain(S.GOLD, edge=False), key="band", emissive=True, name="band")
+        rig.box(seg_b, (sx * 6.75, 0, -56), (0.4, 6.6, 1.4), S.plain(TRIM, edge=False), key="band", emissive=True, name="band")
 
     # ------------------------------------------------------------ legs
     for sx in (1, -1):

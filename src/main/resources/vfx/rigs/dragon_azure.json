@@ -1,0 +1,274 @@
+{
+ "name": "dragon_azure",
+ "bones": [
+  {
+   "name": "head",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.head",
+   "scale": 1.5191
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    -4.5,
+    2.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.jaw",
+   "scale": 1.1678
+  },
+  {
+   "name": "whisker_l",
+   "parent": "head",
+   "pivot": [
+    6.5,
+    0.0,
+    32.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.whisker_l"
+  },
+  {
+   "name": "whisker_l2",
+   "parent": "whisker_l",
+   "pivot": [
+    20.5,
+    0.0,
+    32.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.whisker_l2"
+  },
+  {
+   "name": "whisker_r",
+   "parent": "head",
+   "pivot": [
+    -6.5,
+    0.0,
+    32.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.whisker_r"
+  },
+  {
+   "name": "whisker_r2",
+   "parent": "whisker_r",
+   "pivot": [
+    -20.5,
+    0.0,
+    32.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.whisker_r2"
+  },
+  {
+   "name": "seg_n",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -22.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.seg_n"
+  },
+  {
+   "name": "seg_a",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -40.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.seg_a"
+  },
+  {
+   "name": "seg_b",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -56.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.seg_b"
+  },
+  {
+   "name": "leg_l",
+   "parent": null,
+   "pivot": [
+    6.5,
+    -2.0,
+    -40.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.leg_l"
+  },
+  {
+   "name": "foot_l",
+   "parent": "leg_l",
+   "pivot": [
+    11.5,
+    -18.5,
+    -40.5
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.foot_l"
+  },
+  {
+   "name": "leg_r",
+   "parent": null,
+   "pivot": [
+    -6.5,
+    -2.0,
+    -40.0
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.leg_r"
+  },
+  {
+   "name": "foot_r",
+   "parent": "leg_r",
+   "pivot": [
+    -11.5,
+    -18.5,
+    -40.5
+   ],
+   "tier": "REDUCED",
+   "asset": "vfx.rig.dragon_azure.foot_r"
+  },
+  {
+   "name": "tail",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    -70.0
+   ],
+   "tier": "MINIMAL",
+   "asset": "vfx.rig.dragon_azure.tail",
+   "scale": 2.0426
+  }
+ ],
+ "clips": {
+  "idle": {
+   "length": 40,
+   "loop": true,
+   "tracks": {
+    "jaw": {
+     "rx": [
+      [
+       0,
+       4
+      ],
+      [
+       20,
+       9,
+       "IN_OUT_SINE"
+      ],
+      [
+       40,
+       4,
+       "IN_OUT_SINE"
+      ]
+     ]
+    }
+   }
+  },
+  "roar": {
+   "length": 30,
+   "loop": false,
+   "tracks": {
+    "jaw": {
+     "rx": [
+      [
+       0,
+       4
+      ],
+      [
+       5,
+       -4,
+       "OUT_QUAD"
+      ],
+      [
+       10,
+       38,
+       "OUT_BACK"
+      ],
+      [
+       22,
+       34,
+       "IN_OUT_SINE"
+      ],
+      [
+       30,
+       6,
+       "IN_OUT_CUBIC"
+      ]
+     ]
+    },
+    "head": {
+     "rx": [
+      [
+       0,
+       0
+      ],
+      [
+       5,
+       10,
+       "OUT_QUAD"
+      ],
+      [
+       10,
+       -22,
+       "OUT_BACK"
+      ],
+      [
+       22,
+       -18,
+       "IN_OUT_SINE"
+      ],
+      [
+       30,
+       0,
+       "IN_OUT_CUBIC"
+      ]
+     ]
+    }
+   }
+  },
+  "bite": {
+   "length": 8,
+   "loop": false,
+   "tracks": {
+    "jaw": {
+     "rx": [
+      [
+       0,
+       30
+      ],
+      [
+       3,
+       44,
+       "OUT_QUAD"
+      ],
+      [
+       8,
+       0,
+       "IN_CUBIC"
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

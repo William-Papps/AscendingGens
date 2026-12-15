@@ -39,7 +39,7 @@ public final class BloodMoonFx {
 
     static final int ANTICIPATION = 20, MANIFESTATION = 46, IMPACT = 14, AFTERMATH = 40;
 
-    private static final String MOON = "vfx.sky.moon_blood", SEAL = "vfx.circle.seal_blood", RAYS = "vfx.flash.burst_blood", SHOCK = "vfx.ring.shock_blood",
+    private static final String MOON = "vfx.sky.moon_blood", SEAL = "vfx.circle.seal_blood", RAYS_LONG = "vfx.sky.rays_blood_long", RAYS_SHORT = "vfx.sky.rays_blood_short", SHOCK = "vfx.ring.shock_blood",
             SOFT = "vfx.ring.soft_blood", STAR = "vfx.flash.star_blood", ORB = "vfx.mote.orb_blood", FLAME = "vfx.flame.spirit_blood",
             STREAK = "vfx.streak.ground_blood";
 
@@ -82,13 +82,15 @@ public final class BloodMoonFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_BEACON_AMBIENT, base, 1.6f, 0.5f);
                     fx.sound(Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, base, 1.0f, 0.5f);
-                    // the wheel of rays behind it (stands upright, facing the farmer)
-                    Actor rays = fx.sprite(RAYS, base, Quality.REDUCED, Display.Billboard.FIXED, life, 2, (age, m) -> {
-                        float s = grow.f(age) * 1.9f;
-                        m.translate(0, rise.f(age), 0).rotateY((float) Math.toRadians(yaw)).translate(0, 0, -0.3f)
-                                .rotateX(1.5708f).rotateY(age * 0.012f).scale(s, 1, s);
-                    });
-                    Vfx.dissolve(rays, RAYS, life, 14);
+                    // the glory behind it: two layers of rays swaying against each other (billboards: the sway is in the
+                    // viewer's plane; kept small, an upright sprite turned far on its side loses its light)
+                    Location behind = base.clone().add(fxx / fl * 0.6, 0, fzz / fl * 0.6);
+                    Actor rl = fx.sprite(RAYS_LONG, behind, Quality.REDUCED, Display.Billboard.CENTER, life, 2, (age, m) ->
+                            m.translate(0, rise.f(age), 0).rotateZ(0.22f * (float) Math.sin(age * 0.045f)).scale(grow.f(age) * 2.5f));
+                    Vfx.dissolve(rl, RAYS_LONG, life, 14);
+                    Actor rs = fx.sprite(RAYS_SHORT, behind, Quality.REDUCED, Display.Billboard.CENTER, life, 2, (age, m) ->
+                            m.translate(0, rise.f(age), 0).rotateZ(-0.22f * (float) Math.sin(age * 0.045f)).scale(grow.f(age) * 2.5f));
+                    Vfx.dissolve(rs, RAYS_SHORT, life, 14);
                     Actor moon = fx.sprite(MOON, base, Quality.MINIMAL, Display.Billboard.CENTER, life, 2, (age, m) ->
                             m.translate(0, rise.f(age), 0).scale(grow.f(age)));
                     Vfx.dissolve(moon, MOON, life, 14);

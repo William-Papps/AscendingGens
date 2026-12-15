@@ -861,6 +861,8 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.void.hole` | Void Devourer: the singularity | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | ENDER_PEARL | delivered |
 | `vfx.void.accretion` | Void Devourer: accretion disc winding into the singularity | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | ENDER_EYE | delivered |
 | `vfx.sky.moon_blood` | Blood Moon: the moon | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | REDSTONE_BLOCK | delivered |
+| `vfx.sky.rays_blood_long` | Blood Moon: long rays of the glory | card sprite, 128x128 px, emissive, dissolve `_f1.._f3` | REDSTONE | delivered |
+| `vfx.sky.rays_blood_short` | Blood Moon: short rays and halo ring | card sprite, 128x128 px, emissive, dissolve `_f1.._f3` | REDSTONE | delivered |
 | `vfx.sky.moon_silver` | Moonlit Ripple: the moon | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | QUARTZ_BLOCK | delivered |
 | `vfx.sky.lantern` | Harvest Festival: sky lantern | card sprite, 24x32 px, emissive, dissolve `_f1.._f3` | LANTERN | delivered |
 | `vfx.plant.golden_ear` | Golden Harvest: the giant golden ear of grain | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | WHEAT | delivered |
@@ -871,6 +873,43 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.water.net` | Net Cast: the net of light | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | COBWEB | delivered |
 | `vfx.icon.key` | Key Finder: the key | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | TRIPWIRE_HOOK | delivered |
 | `vfx.decal.palm` | Thunder Palm: the palm print | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | AMETHYST_SHARD | delivered |
+| `vfx.plant.blossom_outer` | Eternal Blossom: outer ring of petals, from above | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | PINK_PETALS | delivered |
+| `vfx.plant.blossom_inner` | Eternal Blossom: inner petals and heart, from above | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | PINK_PETALS | delivered |
+| `vfx.plant.lotus_gold_outer` | Golden Lotus: the outermost petals lying open | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | SUNFLOWER | delivered |
+| `vfx.plant.lotus_pad` | A lotus leaf on the water | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | LILY_PAD | delivered |
+| `vfx.circle.tide_outer` | Call of the River Dragon: the great seal on the water | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.spirit.fox` | Fox Spirit Charm: the fox spirit, head right; its tails sway (looping texture) | card sprite, 64x64 px, emissive, looping texture, 8 frames x 2 ticks | FOX_SPAWN_EGG | delivered |
+| `vfx.sky.gate` | Dragon Gate Carp: the Dragon Gate | card sprite, 96x96 px, emissive, dissolve `_f1.._f3` | CRIMSON_FENCE_GATE | delivered |
+| `vfx.sky.gate_veil` | Dragon Gate Carp: the film of light inside the gate | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.circle.coin_jade` | Jade Fortune: the rune seal standing on edge like a coin | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | EMERALD | delivered |
+| `vfx.rig.lotus.core` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `core` | rig bone (4 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_0` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_0` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_1` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_1` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_2` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_2` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_3` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_3` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_4` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_4` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.in_5` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `in_5` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_0` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_0` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_1` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_1` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_2` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_2` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_3` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_3` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_4` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_4` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_5` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_5` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_6` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_6` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.lotus.mid_7` | Golden Lotus: the flower (seed pod and two whorls of petals): bone `mid_7` | rig bone (2 elements, shared 128px texture `vfx/rig/lotus.png`, dissolve `_f1.._f3`) | PINK_PETALS | delivered |
+| `vfx.rig.crystal.crystal` | Jade Finder: a crystal of Celestial Jade: bone `crystal` | rig bone (31 elements, shared 128px texture `vfx/rig/crystal.png`, dissolve `_f1.._f3`) | EMERALD | delivered |
+| `vfx.rig.cache.base` | Treasure Hunter: the buried spirit cache (lacquer and gold): bone `base` | rig bone (12 elements, shared 128px texture `vfx/rig/cache.png`, dissolve `_f1.._f3`) | CHEST | delivered |
+| `vfx.rig.cache.lid` | Treasure Hunter: the buried spirit cache (lacquer and gold): bone `lid` | rig bone (5 elements, shared 128px texture `vfx/rig/cache.png`, dissolve `_f1.._f3`) | CHEST | delivered |
+| `vfx.rig.cache_river.base` | Riverbed Cache: the chest from the river bed (drowned wood and jade): bone `base` | rig bone (12 elements, shared 128px texture `vfx/rig/cache_river.png`, dissolve `_f1.._f3`) | TRAPPED_CHEST | delivered |
+| `vfx.rig.cache_river.lid` | Riverbed Cache: the chest from the river bed (drowned wood and jade): bone `lid` | rig bone (5 elements, shared 128px texture `vfx/rig/cache_river.png`, dissolve `_f1.._f3`) | TRAPPED_CHEST | delivered |
+| `vfx.rig.wolf.body` | Spirit Wolves: the spirit wolf: bone `body` | rig bone (6 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.head` | Spirit Wolves: the spirit wolf: bone `head` | rig bone (10 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.jaw` | Spirit Wolves: the spirit wolf: bone `jaw` | rig bone (1 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.tail` | Spirit Wolves: the spirit wolf: bone `tail` | rig bone (3 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.leg_fl` | Spirit Wolves: the spirit wolf: bone `leg_fl` | rig bone (3 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.leg_fr` | Spirit Wolves: the spirit wolf: bone `leg_fr` | rig bone (3 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.leg_bl` | Spirit Wolves: the spirit wolf: bone `leg_bl` | rig bone (3 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
+| `vfx.rig.wolf.leg_br` | Spirit Wolves: the spirit wolf: bone `leg_br` | rig bone (3 elements, shared 256px texture `vfx/rig/wolf.png`, dissolve `_f1.._f3`) | WOLF_SPAWN_EGG | delivered |
 | `vfx.rig.dragon.head` | Dragon's Descent: the celestial jade dragon: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.jaw` | Dragon's Descent: the celestial jade dragon: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.whisker_l` | Dragon's Descent: the celestial jade dragon: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
@@ -885,6 +924,34 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.rig.dragon.leg_r` | Dragon's Descent: the celestial jade dragon: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.foot_r` | Dragon's Descent: the celestial jade dragon: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.tail` | Dragon's Descent: the celestial jade dragon: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.head` | Call of the River Dragon: the azure river dragon: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.jaw` | Call of the River Dragon: the azure river dragon: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.whisker_l` | Call of the River Dragon: the azure river dragon: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.whisker_l2` | Call of the River Dragon: the azure river dragon: bone `whisker_l2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.whisker_r` | Call of the River Dragon: the azure river dragon: bone `whisker_r` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.whisker_r2` | Call of the River Dragon: the azure river dragon: bone `whisker_r2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.seg_n` | Call of the River Dragon: the azure river dragon: bone `seg_n` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.seg_a` | Call of the River Dragon: the azure river dragon: bone `seg_a` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.seg_b` | Call of the River Dragon: the azure river dragon: bone `seg_b` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.leg_l` | Call of the River Dragon: the azure river dragon: bone `leg_l` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.foot_l` | Call of the River Dragon: the azure river dragon: bone `foot_l` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.leg_r` | Call of the River Dragon: the azure river dragon: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.foot_r` | Call of the River Dragon: the azure river dragon: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_azure.tail` | Call of the River Dragon: the azure river dragon: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_azure.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.head` | Dragon Gate Carp: the carp become a golden dragon: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.jaw` | Dragon Gate Carp: the carp become a golden dragon: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.whisker_l` | Dragon Gate Carp: the carp become a golden dragon: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.whisker_l2` | Dragon Gate Carp: the carp become a golden dragon: bone `whisker_l2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.whisker_r` | Dragon Gate Carp: the carp become a golden dragon: bone `whisker_r` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.whisker_r2` | Dragon Gate Carp: the carp become a golden dragon: bone `whisker_r2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.seg_n` | Dragon Gate Carp: the carp become a golden dragon: bone `seg_n` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.seg_a` | Dragon Gate Carp: the carp become a golden dragon: bone `seg_a` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.seg_b` | Dragon Gate Carp: the carp become a golden dragon: bone `seg_b` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.leg_l` | Dragon Gate Carp: the carp become a golden dragon: bone `leg_l` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.foot_l` | Dragon Gate Carp: the carp become a golden dragon: bone `foot_l` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.leg_r` | Dragon Gate Carp: the carp become a golden dragon: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.foot_r` | Dragon Gate Carp: the carp become a golden dragon: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_gold.tail` | Dragon Gate Carp: the carp become a golden dragon: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.swords.jian` | Thousand Sword Formation: bone `jian` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
 | `vfx.rig.swords.blade` | Thousand Sword Formation: bone `blade` | rig bone (9 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
 | `vfx.rig.swords.needle` | Thousand Sword Formation: bone `needle` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |

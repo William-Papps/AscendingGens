@@ -1,6 +1,8 @@
 """Motion review of several techniques at once: one compact sheet, a row of evenly spaced frames per technique.
 
-    py dev/fx_batch.py <name> <id[:ticks[:distance[:radius[:stage]]]]> ... [--cam x y z yaw pitch] [--cols 8]
+    py dev/fx_batch.py <name> <id[:ticks[:distance[:radius[:stage]]]]> ... [--cam x y z yaw pitch] [--cols 8] [--zoom 2]
+
+--zoom crops the middle of each frame (2 = the central half) so small effects fill their cell.
 
 Each technique is captured with dev/fx_review.py (frames in run/review/<name>_<id>/); the sheet is
 run/review/<name>.png. Use fx_review.py on its own for the full frame-by-frame sheet and the video of one effect.
@@ -21,12 +23,17 @@ def main():
         i = args.index("--cam")
         cam = args[i + 1:i + 6]
         del args[i:i + 6]
+    zoom = 1.0
+    if "--zoom" in args:
+        i = args.index("--zoom")
+        zoom = float(args[i + 1])
+        del args[i:i + 2]
     if "--cols" in args:
         i = args.index("--cols")
         cols = int(args[i + 1])
         del args[i:i + 2]
     name, specs = args[0], args[1:]
-    cw, ch = 360, 202
+    cw, ch = 400, 225
     rows = []
     for spec in specs:
         parts = spec.split(":")
@@ -42,7 +49,13 @@ def main():
                         "--ticks", str(ticks), "--every", str(every), "--no-video"], check=True, stdout=subprocess.DEVNULL)
         frames = sorted((devenv.RUN / "review" / sub).glob("frame_*.png"))
         picks = [frames[round(k * (len(frames) - 1) / (cols - 1))] for k in range(cols)]
-        rows.append((tid, every, [(int(f.stem.split("_")[1]) * every, Image.open(f).convert("RGB").resize((cw, ch))) for f in picks]))
+        def cell(f):
+            im = Image.open(f).convert("RGB")
+            w, h = im.size
+            if zoom > 1:
+                im = im.crop((int(w / 2 - w / zoom / 2), int(h / 2 - h / zoom / 2), int(w / 2 + w / zoom / 2), int(h / 2 + h / zoom / 2)))
+            return im.resize((cw, ch))
+        rows.append((tid, every, [(int(f.stem.split("_")[1]) * every, cell(f)) for f in picks]))
     sheet = Image.new("RGB", (cw * cols, ch * len(rows)), (0, 0, 0))
     draw = ImageDraw.Draw(sheet)
     for r, (tid, every, cells) in enumerate(rows):

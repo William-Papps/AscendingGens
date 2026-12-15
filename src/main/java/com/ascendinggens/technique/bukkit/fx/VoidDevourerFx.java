@@ -96,7 +96,7 @@ public final class VoidDevourerFx {
                     fx.sound(Sound.BLOCK_END_PORTAL_FRAME_FILL, c, 1.4f, 0.5f);
                     fx.sound(Sound.ENTITY_ENDERMAN_TELEPORT, c, 1.0f, 0.5f);
                     fx.sound(Sound.BLOCK_BEACON_AMBIENT, c, 1.6f, 0.5f);
-                    Curve hole = Curve.from(0.9).to(9, 4.6 * k, Ease.OUT_BACK).to(MANIFESTATION, 5.0 * k).to(open, 0.05, Ease.IN_EXPO).build();
+                    Curve hole = Curve.from(0.9).to(9, 4.0 * k, Ease.OUT_BACK).to(MANIFESTATION, 4.4 * k).to(open, 0.05, Ease.IN_EXPO).build();
                     fx.sprite(HOLE, c, Quality.MINIMAL, Display.Billboard.CENTER, open, 1, (age, m) ->
                             m.scale(hole.f(age) * (1 + 0.035f * (float) Math.sin(age * 1.7f))));
                     Curve disc = Curve.from(1).to(12, 13.5 * k, Ease.OUT_CUBIC).to(MANIFESTATION, 14.5 * k).to(open, 0.2, Ease.IN_EXPO).build();
@@ -118,10 +118,16 @@ public final class VoidDevourerFx {
                     Random rnd = new Random(seed + t);
                     List<BlockData> palette = Vfx.debrisPalette(g, 3);
                     int left = MANIFESTATION + COLLAPSE - (2 + t);
-                    for (int i = 0; i < q(ctx, 2, 1, 0); i++) swallow(fx, g, h, palette.get(rnd.nextInt(palette.size())), Math.min(left, 20 + rnd.nextInt(10)), k, rnd);
+                    for (int i = 0; i < q(ctx, 3, 1, 0); i++) swallow(fx, g, h, palette.get(rnd.nextInt(palette.size())), Math.min(left, 20 + rnd.nextInt(10)), k, rnd);
                     for (int i = 0; i < q(ctx, 2, 1, 0); i++) sliver(fx, c, Math.min(left, 12 + rnd.nextInt(6)), k, rnd);
                     fx.particle(Particle.REVERSE_PORTAL, c, q(ctx, 16, 8, 0), 3.0, 2.0, 3.0, 0.03, null, Quality.REDUCED);
                     fx.particle(Particle.DUST, g.clone().add(0, 0.6, 0), q(ctx, 5, 2, 0), 3.5, 0.3, 3.5, 0, dark, Quality.REDUCED);
+                })
+                .during(Stage.MANIFESTATION, 4, MANIFESTATION - 10, 9, Quality.REDUCED, (ctx, t) -> {
+                    WorldFx fx = w(ctx);
+                    Curve in = Curve.from(17 * k).to(10, 2.0, Ease.IN_QUAD).build();
+                    Actor b = fx.sprite(SOFT, g.clone().add(0, 0.06, 0), Quality.REDUCED, Display.Billboard.FIXED, 10, 1, (age, m) -> m.scale(in.f(age), 1, in.f(age)));
+                    Vfx.dissolve(b, SOFT, 10, 2);
                 })
                 // the heartbeat quickens
                 .at(Stage.MANIFESTATION, 6, (ctx, t) -> w(ctx).sound(Sound.ENTITY_WARDEN_HEARTBEAT, c, 2.0f, 0.8f))
@@ -190,16 +196,14 @@ public final class VoidDevourerFx {
         });
     }
 
-    /** A sliver of light pulled into the hole along a spiral, in the plane of the disc. */
+    /** A mote of light pulled into the hole along a spiral, shrinking. */
     private static void sliver(WorldFx fx, Location c, int life, float k, Random rnd) {
         if (life < 6) return;
-        float a0 = rnd.nextFloat() * 6.2832f, r0 = (5f + rnd.nextFloat() * 5f) * k, y0 = (rnd.nextFloat() - 0.5f) * 5f, len = 1.2f + rnd.nextFloat();
-        fx.sprite(SHARD, c, Quality.FULL, Display.Billboard.FIXED, life, 2, (age, m) -> {
+        float a0 = rnd.nextFloat() * 6.2832f, r0 = (5f + rnd.nextFloat() * 5f) * k, y0 = (rnd.nextFloat() - 0.5f) * 6f, size = 0.45f + rnd.nextFloat() * 0.4f;
+        fx.sprite(rnd.nextInt(3) == 0 ? SHARD : ORB, c, Quality.FULL, Display.Billboard.CENTER, life, 2, (age, m) -> {
             float t = Math.min(1, age / life), e = t * t;
             float r = r0 * (1 - e), ang = a0 + 5.5f * e;
-            // lies along its path: tangent to the spiral
-            m.translate((float) Math.cos(ang) * r, y0 * (1 - e), (float) Math.sin(ang) * r).rotateY(-ang).rotateX(1.5708f)
-                    .scale(0.9f, len * (1 - 0.6f * e), 0.9f);
+            m.translate((float) Math.cos(ang) * r, y0 * (1 - e), (float) Math.sin(ang) * r).scale(size * (1 - 0.75f * e));
         });
     }
 }
