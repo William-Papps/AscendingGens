@@ -67,7 +67,9 @@ resource-pack:
   sha1: ""
   required: false
   prompt: "<gradient:#7DF0C4:#F2C14E><bold>AscendingGens</bold></gradient> <gray>uses a small pack for its art and menus."
-  generator-models: true   # 3D generator models and mutation overlays over each stack (needs the pack)
+  # false = generators are their plain vanilla blocks with vanilla item drops on top (the default).
+  # true  = each stack is covered by its 3D model and mutation overlay from the pack (needs the pack).
+  generator-models: false
 
 # ---------------------------------------------------------
 # Spawn world settings (applied every time the plugin starts)

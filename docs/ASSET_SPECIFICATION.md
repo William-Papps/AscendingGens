@@ -509,7 +509,7 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 
 ## 17. 3D generators (2026-12-14)
 
-`IslandManager.updateGenModel` shows each stack's `gen.tier.<level>` model as an item display enclosing its block (the block stays for interaction) and a mutated stack's `mutation.<key>.overlay`; config `resource-pack.generator-models` (default true). Built by `art/assets/generators.py`.
+`IslandManager.updateGenModel` shows each stack's `gen.tier.<level>` model as an item display enclosing its block (the block stays for interaction) and a mutated stack's `mutation.<key>.overlay`; config `resource-pack.generator-models` (default **false** since 2026-12-15 at the owner's request: generators show as their vanilla blocks; set it to true to see the models). Built by `art/assets/generators.py`.
 
 | ID | Purpose | Kind | Placeholder | Status |
 |---|---|---|---|---|

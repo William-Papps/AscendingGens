@@ -1148,7 +1148,7 @@ public final class IslandManager {
 
     private void updateGenModel(World world, GenStack s) {
         com.ascendinggens.assets.Assets assets = com.ascendinggens.assets.Assets.get();
-        boolean on = assets != null && plugin.models().packOn() && plugin.getConfig().getBoolean("resource-pack.generator-models", true);
+        boolean on = assets != null && plugin.models().packOn() && plugin.getConfig().getBoolean("resource-pack.generator-models", false);
         GenTier tier = settings.tier(s.tier());
         String id = "gen.tier." + tier.level();
         if (!on || !hasModel(assets, id)) { removeGenModel(s); return; }

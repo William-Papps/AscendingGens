@@ -79,7 +79,7 @@ constellations (7), Dao (6), bloodlines (6) and divine artefacts (7). Review she
 (`gen.tier.<n>`: a shrine in the block's colours, framed by page in wood, jade, gold, crystal or celestial gold, with a
 sculpted ornament for its drop) and an overlay for each mutation (`mutation.<key>.overlay`). `IslandManager`
 shows them as item displays over each stack (the vanilla block stays for interaction; config
-`resource-pack.generator-models`, default true; off without the pack). No generator values changed. Checked in game
+`resource-pack.generator-models`, default false since 2026-12-15 at the owner's request, so generators are their vanilla blocks; off without the pack). No generator values changed. Checked in game
 on a Domain (`/agdev genrow <player> <firstTier> <count> [mutation] [perRow]` lays out a review grid).
 
 **Spirit companions (2026-12-14).** `art/assets/companions.py`: each of the 7 companions in its 5 evolution stages
