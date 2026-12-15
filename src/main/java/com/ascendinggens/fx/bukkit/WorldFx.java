@@ -281,6 +281,28 @@ public final class WorldFx extends FxInstance {
 
     // ------------------------------------------------------------------ sounds
 
+    /** The furthest a caster hears their own technique from, in blocks: a long cast would otherwise be silent. */
+    private static final double EARSHOT = 8;
+
+    /** Where a caster hears something that happens at {@code at}: the same direction, at most {@link #EARSHOT} away. */
+    public static Location heard(Player p, Location at) {
+        Location ear = p.getEyeLocation();
+        if (ear.getWorld() != at.getWorld()) return at;
+        double d = ear.distance(at);
+        return d <= EARSHOT ? at : ear.add(at.clone().subtract(ear).toVector().multiply(EARSHOT / d));
+    }
+
+    /**
+     * The caster hears a far cast (a long line into the lake) as if it happened {@link #EARSHOT} blocks away: the whole
+     * effect is moved by the same step, so its own distances stay. Casts close by and everybody else: unchanged.
+     */
+    private Location ears(Player p, Location at) {
+        if (!p.getUniqueId().equals(owner()) || origin.getWorld() != p.getWorld()) return at;
+        Location ear = p.getEyeLocation();
+        if (ear.distanceSquared(at) <= EARSHOT * EARSHOT || ear.distanceSquared(origin) <= EARSHOT * EARSHOT) return at;
+        return at.clone().add(heard(p, origin).subtract(origin));
+    }
+
     /** A sound asset (assets.yml sounds:) to everyone watching: the pack's sound, or its vanilla fallback. */
     public void sound(String assetId, Location at, float volume, float pitch) {
         var assets = Assets.get();
@@ -288,7 +310,7 @@ public final class WorldFx extends FxInstance {
         for (Viewer v : viewers) {
             Player p = v.player();
             if (v.volume() <= 0.01f || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
-            p.playSound(at, key, SoundCategory.PLAYERS, volume * v.volume(), pitch);
+            p.playSound(ears(p, at), key, SoundCategory.PLAYERS, volume * v.volume(), pitch);
         }
     }
 
@@ -296,7 +318,7 @@ public final class WorldFx extends FxInstance {
         for (Viewer v : viewers) {
             Player p = v.player();
             if (v.volume() <= 0.01f || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
-            p.playSound(at, sound, SoundCategory.PLAYERS, volume * v.volume(), pitch);
+            p.playSound(ears(p, at), sound, SoundCategory.PLAYERS, volume * v.volume(), pitch);
         }
     }
 

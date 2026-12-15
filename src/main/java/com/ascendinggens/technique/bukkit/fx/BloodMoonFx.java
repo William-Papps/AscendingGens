@@ -71,8 +71,8 @@ public final class BloodMoonFx {
                     fx.sound(Sound.BLOCK_BELL_RESONATE, g, 1.2f, 0.6f);
                     fx.sound(Sound.AMBIENT_CAVE, g, 0.8f, 0.6f);
                     int own = ANTICIPATION + MANIFESTATION + IMPACT + 12;
-                    Curve s = Curve.from(0.4).to(12, 9 * k, Ease.OUT_BACK).to(ANTICIPATION + MANIFESTATION, 9 * k)
-                            .to(ANTICIPATION + MANIFESTATION + 4, 12 * k, Ease.OUT_EXPO).build();
+                    Curve s = Curve.from(0.4).to(12, 6 * k, Ease.OUT_BACK).to(ANTICIPATION + MANIFESTATION, 6 * k)
+                            .to(ANTICIPATION + MANIFESTATION + 4, 7 * k, Ease.OUT_EXPO).build();
                     Vfx.disc(fx, SEAL, g.clone().add(0, 0.04, 0), Quality.MINIMAL, own, s, 0.9f, 0);
                 })
                 .during(Stage.ANTICIPATION, 2, ANTICIPATION - 1, 3, Quality.MINIMAL, (ctx, t) ->
@@ -113,13 +113,14 @@ public final class BloodMoonFx {
                     fx.sound(Sound.BLOCK_BEACON_ACTIVATE, g, 1.4f, 0.6f);
                     fx.sound(Sound.ENTITY_GENERIC_EXPLODE, g, 0.7f, 0.6f);
                     Vfx.flash(fx, STAR, moon, Quality.REDUCED, 14 * k, 5);
-                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, 0.12, 0), Quality.MINIMAL, 2f, 27 * k, 14);
-                    Vfx.shockwave(fx, SOFT, g.clone().add(0, 0.09, 0), Quality.REDUCED, 1f, 17 * k, 18);
-                    Vfx.streaks(fx, STREAK, g.clone().add(0, 0.07, 0), Quality.REDUCED, q(ctx, 12, 6, 0), 1.5f, 12f * k, 5f, 12, rnd);
+                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, -0.35, 0), Quality.MINIMAL, 2f, 27 * k, 14);   // between the rows: the farmer's eyes are just above the crops
+                    Vfx.shockwave(fx, SOFT, g.clone().add(0, -0.38, 0), Quality.REDUCED, 1f, 17 * k, 18);
+                    Vfx.streaks(fx, STREAK, g.clone().add(0, -0.4, 0), Quality.REDUCED, q(ctx, 12, 6, 0), 1.5f, 12f * k, 5f, 12, rnd);
                     int flames = q(ctx, 12, 7, 0);
                     for (int i = 0; i < flames; i++) {
                         float ang = (float) (Math.PI * 2 * i / flames), r = 5.4f * k, s = 1.6f + rnd.nextFloat() * 1.2f;
                         int own = 26 + rnd.nextInt(10), delay = i % 3;
+                        if (Vfx.crosses(cast.caster(), g, ang, r, r, 2.6f)) continue;
                         Curve c = Curve.from(0.05).to(delay, 0.05).to(delay + 4, s, Ease.OUT_BACK).to(own * 0.7, s).to(own, 0.05, Ease.IN_QUAD).build();
                         fx.sprite(FLAME, g, Quality.REDUCED, Display.Billboard.FIXED, own, 3, (age, m) ->
                                 m.translate((float) Math.cos(ang) * r, 0.05f, (float) Math.sin(ang) * r).scale(c.f(age)).translate(0, 0.5f, 0));

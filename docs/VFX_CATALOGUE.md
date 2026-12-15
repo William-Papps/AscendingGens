@@ -136,6 +136,8 @@ Everything stands on the water surface where the line went in (`RodFx.surface`).
 | First person | standing three blocks from the target, ten everyday effects | nothing blocks the view; near-camera particle blobs removed |
 | Real gameplay path | `py dev/devenv.py e2e loop` (mining, farming and fishing through the reward engine, enchants at max level) | 27 of 27 steps pass; 20 animations started by real procs, all finished, none failed; no fx error in the server log |
 | In the real mine | Dragon's Descent, Sword Formation, Heaven's Judgment, Void Devourer against the mine and its mountains | all read clearly against the scenery |
+| In the field, farmer's eye height | all 10 hoe techniques of their own plus Blood Moon and Phoenix Rebirth, standing in full-grown wheat | were buried in the crops; now stand on the crop tops and face the farmer |
+| On the lake, a real line | `agdev cast` from the shore, 75 s of real catches (bobber 12 blocks out), 34 animations | 715 pieces, none below the water's surface; all centred on the bobber (the River Dragon's rain spreads wider) |
 
 Not exercised: a world unloading under a playing effect (the handler cancels that world's effects; the dev server
 has one world), real multi-client load, and client frame rate, which was only watched, not measured.

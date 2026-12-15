@@ -84,7 +84,7 @@ public final class PhoenixRebirthFx {
                     fx.sound(Sound.BLOCK_FIRE_AMBIENT, g, 1.4f, 0.8f);
                     int sealLife = ANTICIPATION + MANIFESTATION + 4;
                     Vfx.disc(fx, SEAL, g.clone().add(0, 0.04, 0), Quality.MINIMAL, sealLife,
-                            Curve.from(0.4).to(10, 8.5, Ease.OUT_BACK).build(), 1.8f, 0);
+                            Curve.from(0.4).to(10, 6, Ease.OUT_BACK).build(), 1.8f, 0);
                     for (int i = 0; i < q(ctx, 4, 2, 0); i++) {
                         float x = (rnd.nextFloat() - 0.5f) * 3, z = (rnd.nextFloat() - 0.5f) * 3, s = 1.4f + rnd.nextFloat();
                         int own = 22 + rnd.nextInt(10), delay = i * 4;
@@ -120,9 +120,9 @@ public final class PhoenixRebirthFx {
                     fx.sound(Sound.ITEM_FIRECHARGE_USE, g, 1.1f, 0.8f);
                     fx.sound(Sound.ENTITY_GENERIC_EXPLODE, g, 0.6f, 1.5f);
                     Vfx.pillar(fx, PILLAR, g, Quality.MINIMAL, 3.4f, hover + 5, 16);
-                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, 0.1, 0), Quality.MINIMAL, 1.2f, 13, 10);
+                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, -0.35, 0), Quality.MINIMAL, 1.2f, 13, 10);
                     Vfx.flash(fx, STAR, g.clone().add(0, 1.2, 0), Quality.MINIMAL, 6, 5);
-                    ringOfFire(fx, g, FLAME, q(ctx, 9, 5, 0), 1.2f, 3.6f, 18, new Random(seed + 1));
+                    ringOfFire(fx, cast.caster(), g, FLAME, q(ctx, 9, 5, 0), 1.2f, 3.6f, 18, new Random(seed + 1));
                     fx.particle(Particle.FLAME, g.clone().add(0, 0.6, 0), q(ctx, 50, 24, 8), 0.4, 0.5, 0.4, 0.16, null, Quality.MINIMAL);
                     fx.particle(Particle.LAVA, g.clone().add(0, 0.5, 0), q(ctx, 12, 6, 0), 0.6, 0.2, 0.6, 0, null, Quality.REDUCED);
                 })
@@ -160,23 +160,23 @@ public final class PhoenixRebirthFx {
                     fx.sound(Sound.ENTITY_GENERIC_EXPLODE, g, 0.8f, 1.2f);
                     Vfx.flash(fx, STAR, g.clone().add(0, 1.2, 0), Quality.MINIMAL, 7, 5);
                     fx.flash(g.clone().add(0, 1.0, 0), Color.fromRGB(0xFFE9A8));
-                    Vfx.shockwave(fx, SHOCK_GOLD, g.clone().add(0, 0.12, 0), Quality.MINIMAL, 1.5f, 23, 12);
+                    Vfx.shockwave(fx, SHOCK_GOLD, g.clone().add(0, -0.35, 0), Quality.MINIMAL, 1.5f, 23, 12);
                     Vfx.pillar(fx, PILLAR_GOLD, g, Quality.REDUCED, 1.3f, height.f(STROKE + 3) - 1, 10);
                     Vfx.disc(fx, SEAL_GOLD, g.clone().add(0, 0.05, 0), Quality.MINIMAL, IMPACT + 12,
-                            Curve.from(3).to(6, 12.5, Ease.OUT_EXPO).build(), -2.2f, 0);
+                            Curve.from(3).to(6, 6.5, Ease.OUT_EXPO).build(), -2.2f, 0);
                     Curve burst = Curve.from(2.5).to(8, 16, Ease.OUT_EXPO).build();
-                    Actor b = fx.sprite(BURST, g.clone().add(0, 0.4, 0), Quality.REDUCED, Display.Billboard.FIXED, 8, 1, (age, m) -> {
+                    Actor b = fx.sprite(BURST, g.clone().add(0, -0.3, 0), Quality.REDUCED, Display.Billboard.FIXED, 8, 1, (age, m) -> {
                         float s = burst.f(age);
                         m.scale(s, 1, s);
                     });
                     Vfx.dissolve(b, BURST, 8, 4);
-                    Vfx.streaks(fx, STREAK, g.clone().add(0, 0.07, 0), Quality.REDUCED, q(ctx, 11, 6, 0), 1.2f, 11.5f, 5, 11, rnd);
-                    ringOfFire(fx, g, FLAME_GOLD, q(ctx, 14, 8, 0), 2.5f, 9.5f, 24, rnd);
+                    Vfx.streaks(fx, STREAK, g.clone().add(0, -0.4, 0), Quality.REDUCED, q(ctx, 11, 6, 0), 1.2f, 11.5f, 5, 11, rnd);
+                    ringOfFire(fx, cast.caster(), g, FLAME_GOLD, q(ctx, 14, 8, 0), 2.5f, 9.5f, 24, rnd);
                     fx.particle(Particle.TOTEM_OF_UNDYING, g.clone().add(0, 1.0, 0), q(ctx, 50, 24, 8), 0.5, 0.5, 0.5, 0.55, null, Quality.MINIMAL);
                     fx.particle(Particle.DUST, g.clone().add(0, 0.8, 0), q(ctx, 40, 20, 8), 3.2, 0.5, 3.2, 0, gold, Quality.MINIMAL);
                     fx.particle(Particle.HAPPY_VILLAGER, g.clone().add(0, 0.6, 0), q(ctx, 24, 12, 0), 3.5, 0.3, 3.5, 0, null, Quality.REDUCED);
                 })
-                .at(Stage.IMPACT, 5, (ctx, t) -> Vfx.shockwave(w(ctx), SHOCK, g.clone().add(0, 0.09, 0), Quality.REDUCED, 1.2f, 16, 13))
+                .at(Stage.IMPACT, 5, (ctx, t) -> Vfx.shockwave(w(ctx), SHOCK, g.clone().add(0, -0.38, 0), Quality.REDUCED, 1.2f, 16, 13))
                 .during(Stage.IMPACT, 0, IMPACT - 1, 3, Quality.FULL, (ctx, t) -> tips(ctx, g))
 
                 // ---------------------------------------------------------------- 4. it leaves
@@ -275,10 +275,11 @@ public final class PhoenixRebirthFx {
     }
 
     /** A ring of flames that springs up, spreads from {@code from} to {@code to} blocks and burns out. */
-    private static void ringOfFire(WorldFx fx, Location g, String asset, int count, float from, float to, int life, Random rnd) {
+    private static void ringOfFire(WorldFx fx, org.bukkit.entity.Player caster, Location g, String asset, int count, float from, float to, int life, Random rnd) {
         for (int i = 0; i < count; i++) {
             float ang = (float) (Math.PI * 2 * (i + rnd.nextFloat() * 0.5f) / count), size = 1.6f + rnd.nextFloat() * 1.4f;
             int own = life - rnd.nextInt(6);
+            if (Vfx.crosses(caster, g, ang, from, to, 2.2f)) continue;      // the fire parts round the caster
             Curve r = Curve.from(from).to(own * 0.5, to * (0.8 + rnd.nextFloat() * 0.2), Ease.OUT_CUBIC).build();
             Curve s = Curve.from(0.2).to(4, size, Ease.OUT_BACK).to(own * 0.6, size).to(own, 0.05, Ease.IN_QUAD).build();
             fx.sprite(asset, g, Quality.REDUCED, Display.Billboard.FIXED, own, 3, (age, m) ->

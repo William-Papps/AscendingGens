@@ -19,13 +19,20 @@ import java.util.Random;
 import static com.ascendinggens.technique.bukkit.FxKit.*;
 
 /**
- * The hoe's techniques: growth, harvest and festival. The everyday ones are a second long and stay low over the
- * crops; Golden Harvest and the Harvest Festival are the field's set pieces.
+ * The hoe's techniques: growth, harvest and festival. The everyday ones are a second long; Golden Harvest and the
+ * Harvest Festival are the field's set pieces.
+ * <p>
+ * A field is a block deep in leaves and the farmer looks across it, so everything here stands on the crop tops
+ * ({@link Vfx#ground}) and what would lie flat leans towards the farmer ({@link Vfx#dish}). The crop tops are only half
+ * a block below the farmer's eyes: flat waves of the everyday techniques stay within WAVE so they end before they
+ * reach the farmer's feet and fill the view.
  */
 public final class HoeFx {
     private HoeFx() {}
 
     private static final float TAU = 6.2832f;
+    /** Widest flat wave (diameter in blocks) of an everyday technique. */
+    private static final float WAVE = 4.6f;
 
     private static long seed(TechniqueCast cast) {
         Location t = cast.target();
@@ -57,12 +64,12 @@ public final class HoeFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_AZALEA_LEAVES_BREAK, g, 0.5f, 1.5f);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_FLUTE, g, 0.35f, 1.41f);
-                    sprout(fx, g, Quality.MINIMAL, 1.0f, 0, 13, ph);      // the sprout is the feedback: Minimal keeps it, without the motes
+                    sprout(fx, g.clone().add(0, -0.15, 0), Quality.MINIMAL, 1.35f, 0, 13, ph);      // the sprout is the feedback: Minimal keeps it, without the motes
                     fx.particle(Particle.DUST, g.clone().add(0, 0.4, 0), q(ctx, 3, 2, 4), 0.2, 0.25, 0.2, 0, leaf, Quality.MINIMAL);
                 })
                 .at(Stage.MANIFESTATION, 4, Quality.REDUCED, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    Location tip = g.clone().add(0, 0.9, 0);
+                    Location tip = g.clone().add(0, 1.1, 0);
                     for (int i = 0; i < q(ctx, 2, 1, 0); i++) Vfx.flyTo(fx, ORB, tip, to, Quality.REDUCED, 9, 0.5f, i == 0 ? 0.5f : -0.5f, 0.5f);
                 })
                 .at(Stage.IMPACT, 0, (ctx, t) -> {
@@ -80,7 +87,7 @@ public final class HoeFx {
      */
     public static Choreography sweep(TechniqueCast cast) {
         final String SLASH = "vfx.flash.slash_leaf", LEAFLET = "vfx.mote.feather_leaf";
-        Location g = Vfx.ground(cast.target()).add(0, 0.55, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.3, 0);
         float yaw = Vfx.yaw(cast.facing());
         Random rnd = new Random(seed(cast));
         return Choreography.builder("sweep")
@@ -94,7 +101,7 @@ public final class HoeFx {
                     Actor a = fx.sprite(SLASH, g, Quality.MINIMAL, Display.Billboard.FIXED, 8, 1, (age, m) -> {
                         float s = size.f(age);
                         // pivots about the cut crop; leans back a little so the farmer sees its face
-                        m.rotateY(yaw + swing.f(age)).rotateX(0.3f).translate(0, 0, -0.6f).scale(s, 1, s * 0.75f);
+                        m.rotateY(yaw + swing.f(age)).rotateX(0.42f).translate(0, 0, -0.6f).scale(s, 1, s * 0.75f);
                     });
                     Vfx.dissolve(a, SLASH, 8, 4);
                     // cut leaves thrown off along the stroke
@@ -123,21 +130,21 @@ public final class HoeFx {
     public static Choreography spiritTouch(TechniqueCast cast) {
         final String RING = "vfx.ring.soft_pink", STAR = "vfx.flash.star_pink", PETAL = "vfx.mote.feather_pink";
         Location g = Vfx.ground(cast.target()).add(0, 0.06, 0);
+        float yaw = Vfx.yaw(cast.facing());
         Particle.DustOptions pink = dust(0xFFB6D8, 0.7f);
         return Choreography.builder("spirit_touch")
                 .stage(Stage.ANTICIPATION, 4).stage(Stage.MANIFESTATION, 2).stage(Stage.IMPACT, 2).stage(Stage.AFTERMATH, 14)
                 .at(Stage.ANTICIPATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     // the ring closes in: the touch finds its mark
-                    Curve in = Curve.from(3.2).to(4, 1.1, Ease.OUT_CUBIC).to(8, 1.3).build();
-                    Actor a = fx.sprite(RING, g, Quality.MINIMAL, Display.Billboard.FIXED, 8, 1, (age, m) -> m.scale(in.f(age), 1, in.f(age)));
-                    Vfx.dissolve(a, RING, 8, 3);
+                    Curve in = Curve.from(3.2).to(4, 1.3, Ease.OUT_CUBIC).to(9, 1.6).build();
+                    Vfx.dish(fx, RING, g, Quality.MINIMAL, 9, 1, in, 0, 0, 50, yaw, 3);
                 })
                 .at(Stage.MANIFESTATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_CHIME, g, 0.6f, 1.89f);
                     fx.sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME, g, 0.5f, 1.9f);
-                    Vfx.flash(fx, STAR, g.clone().add(0, 0.9, 0), Quality.REDUCED, 1.7f, 5);
+                    Vfx.flash(fx, STAR, g.clone().add(0, 0.6, 0), Quality.REDUCED, 1.8f, 5);
                     fx.particle(Particle.DUST, g.clone().add(0, 0.6, 0), q(ctx, 4, 2, 4), 0.25, 0.25, 0.25, 0, pink, Quality.MINIMAL);
                 })
                 .at(Stage.IMPACT, 0, Quality.REDUCED, (ctx, t) -> {
@@ -162,13 +169,14 @@ public final class HoeFx {
         int RISE = 18;
         float top = 2.6f;
         Location join = g.clone().add(0, top, 0);
+        float yaw = Vfx.yaw(cast.facing());
         Particle.DustOptions leaf = dust(0xBAF270, 0.7f), gold = dust(0xFFD95E, 0.7f);
         return Choreography.builder("hoe_common_keys")
                 .stage(Stage.ANTICIPATION, 0).stage(Stage.MANIFESTATION, RISE).stage(Stage.IMPACT, 3).stage(Stage.AFTERMATH, 10)
                 .at(Stage.MANIFESTATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 0.6f, 0.94f);
-                    Vfx.disc(fx, SEAL, g, Quality.REDUCED, RISE + 6, Curve.from(0.3).to(5, 2.6, Ease.OUT_BACK).build(), 5f, 0);
+                    Vfx.dish(fx, SEAL, g, Quality.REDUCED, RISE + 6, 2, Curve.from(0.3).to(5, 2.4, Ease.OUT_BACK).build(), 5f, 0, 28, yaw, 8);
                     for (int i = 0; i < 2; i++) {
                         float ph = i * 3.14159f;
                         fx.sprite(i == 0 ? A : B, g, Quality.MINIMAL, Display.Billboard.CENTER, RISE, 1, (age, m) -> {
@@ -208,7 +216,7 @@ public final class HoeFx {
      */
     public static Choreography fertilizer(TechniqueCast cast) {
         final String RING = "vfx.ring.soft_leaf", SHOCK = "vfx.ring.shock_leaf";
-        Location g = Vfx.ground(cast.target()).add(0, 0.04, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.12, 0);
         Random rnd = new Random(seed(cast));
         float[] radius = {1.3f, 2.6f, 3.9f};
         int[] count = {5, 8, 11};
@@ -218,8 +226,10 @@ public final class HoeFx {
         b.at(Stage.MANIFESTATION, 0, (ctx, t) -> {
             WorldFx fx = w(ctx);
             fx.sound(Sound.ITEM_BONE_MEAL_USE, g, 0.9f, 0.9f);
-            Vfx.shockwave(fx, SHOCK, g, Quality.MINIMAL, 0.6f, 10.5f, 13);
-            fx.particle(Particle.HAPPY_VILLAGER, g.clone().add(0, 0.4, 0), q(ctx, 8, 4, 6), 1.5, 0.3, 1.5, 0, null, Quality.MINIMAL);
+            Vfx.shockwave(fx, SHOCK, g, Quality.MINIMAL, 0.6f, WAVE, 11);
+            // the first shoot stands where the crop was cut, on every quality
+            sprout(fx, g.clone().add(0, -0.25, 0), Quality.MINIMAL, 2.0f, 0, 24, rnd.nextFloat() * TAU);
+            fx.particle(Particle.HAPPY_VILLAGER, g.clone().add(0, 0.6, 0), q(ctx, 8, 4, 6), 1.5, 0.4, 1.5, 0, null, Quality.MINIMAL);
         });
         for (int ring = 0; ring < 3; ring++) {
             int k = ring;
@@ -231,8 +241,9 @@ public final class HoeFx {
                 float a0 = rnd.nextFloat() * TAU;
                 for (int i = 0; i < n; i++) {
                     float ang = a0 + TAU * i / n;
+                    if (Vfx.crosses(cast.caster(), g, ang, radius[k], radius[k], 2.3f)) continue;     // none in the farmer's face
                     Location at = g.clone().add(Math.cos(ang) * radius[k], 0, Math.sin(ang) * radius[k]);
-                    sprout(fx, at, Quality.REDUCED, 0.8f + rnd.nextFloat() * 0.5f, rnd.nextInt(3), 18 + rnd.nextInt(4), rnd.nextFloat() * TAU);
+                    sprout(fx, at.add(0, -0.25, 0), Quality.REDUCED, 1.15f + rnd.nextFloat() * 0.6f, rnd.nextInt(3), 18 + rnd.nextInt(4), rnd.nextFloat() * TAU);
                 }
                 fx.particle(Particle.DUST, g.clone().add(0, 0.3, 0), q(ctx, 6, 3, 0), radius[k] * 0.6, 0.2, radius[k] * 0.6, 0, leaf, Quality.REDUCED);
             });
@@ -242,33 +253,36 @@ public final class HoeFx {
 
     // ------------------------------------------------------------------------------------------------ Verdant Pulse
     /**
-     * Verdant Pulse (1-2 %): the field has a heartbeat: a leaf seal on the ground beats three times, lub-dub, each
-     * beat swelling it and sending a ripple out, motes lifting off it on the last. 24 ticks.
+     * Verdant Pulse (1-2 %): the field has a heartbeat: a leaf seal leaning over the crops beats three times, lub-dub:
+     * the strong beats run out over the crop tops, the soft ones swell round the seal; motes lift off it on the last.
+     * 24 ticks.
      */
     public static Choreography verdantPulse(TechniqueCast cast) {
         final String SEAL = "vfx.circle.seal_leaf", RING = "vfx.ring.soft_leaf", ORB = "vfx.mote.orb_leaf";
-        Location g = Vfx.ground(cast.target()).add(0, 0.05, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.08, 0);
+        float yaw = Vfx.yaw(cast.facing()), lean = 42;
         int[] beats = {2, 5, 11, 14, 20};
-        Curve.Builder cb = Curve.from(0.3).to(2, 2.8, Ease.OUT_BACK);
-        for (int beat : beats) cb = cb.to(beat, 2.8).to(beat + 1, 3.7, Ease.OUT_QUAD).to(beat + 3, 2.8, Ease.IN_OUT_SINE);
+        Curve.Builder cb = Curve.from(0.3).to(2, 2.2, Ease.OUT_BACK);
+        for (int beat : beats) cb = cb.to(beat, 2.2).to(beat + 1, 2.9, Ease.OUT_QUAD).to(beat + 3, 2.2, Ease.IN_OUT_SINE);
         Curve size = cb.build();
         Choreography.Builder b = Choreography.builder("credit_seed")
                 .stage(Stage.ANTICIPATION, 0).stage(Stage.MANIFESTATION, 24).stage(Stage.IMPACT, 1).stage(Stage.AFTERMATH, 8);
         b.at(Stage.MANIFESTATION, 0, (ctx, t) ->
-                Vfx.disc(w(ctx), SEAL, g, Quality.MINIMAL, 30, size, 1.5f, 0));
+                Vfx.dish(w(ctx), SEAL, g, Quality.MINIMAL, 30, 1, size, 1.5f, 0, lean, yaw, 8));
         for (int i = 0; i < beats.length; i++) {
             int k = i;
             b.at(Stage.MANIFESTATION, beats[i], (ctx, t) -> {
                 WorldFx fx = w(ctx);
                 boolean lub = k % 2 == 0 || k == 4;
                 fx.sound(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, g, lub ? 0.9f : 0.6f, lub ? 0.7f : 0.9f);
-                Vfx.shockwave(fx, RING, g.clone().add(0, 0.02, 0), lub ? Quality.MINIMAL : Quality.REDUCED, 2.4f, lub ? 6.5f : 4.6f, 8);
+                if (lub) Vfx.shockwave(fx, RING, g.clone().add(0, 0.1, 0), Quality.MINIMAL, 2.0f, WAVE, 8);
+                else Vfx.dish(fx, RING, g, Quality.REDUCED, 7, 1, Curve.from(2.2).to(7, 3.8, Ease.OUT_CUBIC).build(), 0, 0, lean, yaw, 4);
             });
         }
         b.at(Stage.MANIFESTATION, 20, Quality.REDUCED, (ctx, t) -> {
             WorldFx fx = w(ctx);
             fx.sound(Sound.BLOCK_NOTE_BLOCK_CHIME, g, 0.5f, 1.41f);
-            Vfx.embers(fx, ORB, g, Quality.REDUCED, q(ctx, 7, 4, 0), 1.6f, 2.4f, 12, new Random(seed(cast)));
+            Vfx.embers(fx, ORB, g.clone().add(0, 0.7, 0), Quality.REDUCED, q(ctx, 7, 4, 0), 1.3f, 2.2f, 12, new Random(seed(cast)));
         });
         return b.build();
     }
@@ -313,7 +327,8 @@ public final class HoeFx {
 
     // ------------------------------------------------------------------------------------------------ Eternal Blossom
     /**
-     * Eternal Blossom (0.3-0.5 %): a flower of light opens on the ground: the outer petals unfold first, the inner
+     * Eternal Blossom (0.3-0.5 %): a flower of light opens over the crops and turns its face to the farmer, as a flower
+     * does to the sun: the outer petals unfold first, the inner
      * ones turn the other way inside them, the heart lights; then it lets its petals go on the air. 40 ticks.
      */
     public static Choreography eternalBlossom(TechniqueCast cast) {
@@ -321,6 +336,8 @@ public final class HoeFx {
                 STAR = "vfx.flash.star_pink";
         Location g = Vfx.ground(cast.target()).add(0, 0.05, 0);
         Random rnd = new Random(seed(cast));
+        float yaw = Vfx.yaw(cast.facing()), full = 3.8f;
+        Location heart = g.clone().add(0, 1.2, 0);               // where the open flower's middle is
         int OPEN = 14, HOLD = 10;
         int life = OPEN + HOLD + 12;
         Particle.DustOptions pink = dust(0xFFB6D8, 0.8f);
@@ -331,37 +348,40 @@ public final class HoeFx {
                     fx.sound(Sound.BLOCK_CHERRY_LEAVES_PLACE, g, 0.9f, 0.8f);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 0.5f, 1.19f);
                     // outer petals: unfold with a turn; inner: a beat later, turning against them
-                    Curve so = Curve.from(0.4).to(OPEN, 4.6, Ease.OUT_BACK).to(OPEN + HOLD, 4.8).build();
+                    Curve so = Curve.from(0.4).to(OPEN, full, Ease.OUT_BACK).to(OPEN + HOLD, full * 1.05).build();
+                    // it lies low as a bud and lifts its face as it opens
+                    Curve lean = Curve.from(0.15).to(OPEN, 0.72, Ease.OUT_CUBIC).build();
                     Curve ro = Curve.from(-1.2).to(OPEN, 0, Ease.OUT_CUBIC).build();
                     Actor outer = fx.sprite(OUTER, g, Quality.MINIMAL, Display.Billboard.FIXED, life, 1, (age, m) -> {
                         float s = so.f(age);
-                        m.rotateY(ro.f(age)).scale(s, 1, s);
+                        float le = lean.f(age);
+                        m.translate(0, 0.5f * s * (float) Math.sin(le), 0).rotateY(yaw).rotateX(le).rotateY(ro.f(age)).scale(s, 1, s);
                     });
                     Vfx.dissolve(outer, OUTER, life, 10);
-                    Curve si = Curve.from(0.2).to(4, 0.2).to(OPEN + 2, 3.4, Ease.OUT_BACK).build();
+                    Curve si = Curve.from(0.2).to(4, 0.2).to(OPEN + 2, full * 0.74, Ease.OUT_BACK).build();
                     Curve ri = Curve.from(1.4).to(OPEN + 2, 0, Ease.OUT_CUBIC).build();
                     Actor inner = fx.sprite(INNER, g, Quality.MINIMAL, Display.Billboard.FIXED, life, 1, (age, m) -> {
-                        float s = si.f(age);
-                        m.translate(0, 0.12f, 0).rotateY(ri.f(age)).scale(s, 1, s);
+                        float s = si.f(age), le = lean.f(age);
+                        m.translate(0, 0.5f * so.f(age) * (float) Math.sin(le), 0).rotateY(yaw).rotateX(le).translate(0, 0.12f, 0).rotateY(ri.f(age)).scale(s, 1, s);
                     });
                     Vfx.dissolve(inner, INNER, life, 10);
                 })
                 .during(Stage.MANIFESTATION, 2, OPEN - 1, 3, Quality.MINIMAL, (ctx, t) ->
-                        w(ctx).particle(Particle.DUST, g.clone().add(0, 0.3, 0), q(ctx, 4, 2, 3), 1.0, 0.2, 1.0, 0, pink, Quality.MINIMAL))
+                        w(ctx).particle(Particle.DUST, heart, q(ctx, 4, 2, 3), 1.0, 0.5, 1.0, 0, pink, Quality.MINIMAL))
                 .at(Stage.MANIFESTATION, 7, (ctx, t) -> w(ctx).sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 0.5f, 1.41f))
                 .at(Stage.IMPACT, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 0.6f, 1.89f);
                     fx.sound(Sound.BLOCK_AMETHYST_BLOCK_CHIME, g, 0.6f, 1.2f);
-                    Vfx.flash(fx, STAR, g.clone().add(0, 0.5, 0), Quality.REDUCED, 2.4f, 5);
-                    Vfx.shockwave(fx, RING, g.clone().add(0, 0.03, 0), Quality.MINIMAL, 1.5f, 8f, 10);
+                    Vfx.flash(fx, STAR, heart, Quality.REDUCED, 2.4f, 5);
+                    Vfx.shockwave(fx, RING, g.clone().add(0, 0.12, 0), Quality.MINIMAL, 1.5f, WAVE, 10);
                     // the petals it lets go: lifted off in a ring, turning as they drift
                     int n = q(ctx, 9, 5, 0);
                     for (int i = 0; i < n; i++) {
                         float ang = TAU * i / n + rnd.nextFloat() * 0.4f, r0 = 1.2f + rnd.nextFloat() * 0.8f, drift = 0.05f + rnd.nextFloat() * 0.05f;
                         float up = 1.6f + rnd.nextFloat() * 1.8f, ph = rnd.nextFloat() * 6;
                         int own = 20 + rnd.nextInt(6);
-                        Actor a = fx.sprite(PETAL, g, Quality.REDUCED, Display.Billboard.CENTER, own, 2, (age, m) -> {
+                        Actor a = fx.sprite(PETAL, heart, Quality.REDUCED, Display.Billboard.CENTER, own, 2, (age, m) -> {
                             float u = age / (float) own, r = r0 + drift * age;
                             m.translate((float) Math.cos(ang + age * 0.03f) * r, 0.2f + up * (float) Ease.OUT_QUAD.at(u), (float) Math.sin(ang + age * 0.03f) * r)
                                     .rotateZ(0.6f * (float) Math.sin(ph + age * 0.35f)).scale(0.6f * (1 - u * u * 0.6f));
@@ -380,8 +400,9 @@ public final class HoeFx {
     public static Choreography combineHarvester(TechniqueCast cast) {
         final String BLADE = "vfx.flash.slash_gold", BLADE2 = "vfx.flash.slash_leaf", RING = "vfx.ring.soft_gold", LEAFLET = "vfx.mote.feather_leaf",
                 GRAIN = "vfx.mote.orb_gold";
-        Location g = Vfx.ground(cast.target()).add(0, 0.5, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.45, 0);
         Random rnd = new Random(seed(cast));
+        float yaw = Vfx.yaw(cast.facing());
         int SPIN = 16;
         return Choreography.builder("combine_harvester")
                 .stage(Stage.ANTICIPATION, 0).stage(Stage.MANIFESTATION, SPIN).stage(Stage.IMPACT, 2).stage(Stage.AFTERMATH, 10)
@@ -389,15 +410,15 @@ public final class HoeFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.ENTITY_PLAYER_ATTACK_SWEEP, g, 0.8f, 0.8f);
                     fx.sound(Sound.BLOCK_GRINDSTONE_USE, g, 0.5f, 1.4f);
-                    Curve reach = Curve.from(0.3).to(SPIN, 4.4, Ease.OUT_QUAD).build();
-                    Curve size = Curve.from(1.4).to(5, 4.2, Ease.OUT_BACK).to(SPIN, 5.4).build();
+                    Curve reach = Curve.from(0.3).to(SPIN, 2.5, Ease.OUT_QUAD).build();
+                    Curve size = Curve.from(1.4).to(5, 3.4, Ease.OUT_BACK).to(SPIN, 4.2).build();
                     for (int i = 0; i < 3; i++) {
                         float ph = TAU * i / 3;
                         String asset = i == 1 ? BLADE2 : BLADE;
                         Actor a = fx.sprite(asset, g, i == 0 ? Quality.MINIMAL : Quality.REDUCED, Display.Billboard.FIXED, SPIN + 2, 1, (age, m) -> {
                             float s = size.f(age);
                             // each blade rides the rim of the wheel, edge outwards; the wheel turns faster as it grows
-                            m.rotateY(ph - 0.55f * age - 0.01f * age * age).translate(0, 0, -reach.f(age)).scale(s, 1, s * 0.7f);
+                            m.translate(0, 0.28f * reach.f(age), 0).rotateY(yaw).rotateX(0.36f).rotateY(ph - 0.55f * age - 0.01f * age * age).translate(0, 0, -reach.f(age)).scale(s, 1, s * 0.7f);
                         });
                         Vfx.dissolve(a, asset, SPIN + 2, 5);
                     }
@@ -405,8 +426,8 @@ public final class HoeFx {
                 .during(Stage.MANIFESTATION, 2, SPIN - 1, 4, Quality.MINIMAL, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.ENTITY_PLAYER_ATTACK_SWEEP, g, 0.5f, 1.0f + t * 0.04f);
-                    float r = 0.3f + 4.1f * (float) Ease.OUT_QUAD.at(t / (double) SPIN) + 1.5f;
-                    Vfx.shockwave(fx, RING, g.clone().add(0, -0.44, 0), Quality.REDUCED, r * 1.4f, r * 2.2f, 6);
+                    float r = 0.3f + 2.2f * (float) Ease.OUT_QUAD.at(t / (double) SPIN) + 1.5f;
+                    Vfx.shockwave(fx, RING, g.clone().add(0, -0.3, 0), Quality.REDUCED, Math.min(WAVE, r * 1.2f), Math.min(WAVE, r * 2f), 6);
                     fx.particle(Particle.COMPOSTER, g, q(ctx, 8, 4, 5), r * 0.6, 0.2, r * 0.6, 0, null, Quality.MINIMAL);
                 })
                 .at(Stage.IMPACT, 0, Quality.REDUCED, (ctx, t) -> {
@@ -430,7 +451,7 @@ public final class HoeFx {
                 STREAK = "vfx.streak.ground_gold", SHARD = "vfx.mote.shard_gold";
         int stage = Math.max(0, Math.min(3, cast.stage()));
         float k = 1 + 0.08f * stage;
-        Location g = Vfx.ground(cast.target()).add(0, 0.05, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.12, 0);
         long seed = seed(cast);
         float tall = 9.5f * k;
         int SEALING = 10, GROW = 18, FILL = 16, BURSTING = 8, RAIN = 34;
@@ -443,9 +464,9 @@ public final class HoeFx {
                     fx.sound(Sound.BLOCK_BEACON_POWER_SELECT, g, 0.9f, 1.2f);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 0.8f, 0.94f);
                     int life = SEALING + GROW + FILL + BURSTING + 10;
-                    Curve s = Curve.from(0.4).to(8, 7.5 * k, Ease.OUT_BACK).to(SEALING + GROW + FILL, 7.5 * k).to(SEALING + GROW + FILL + 3, 11 * k, Ease.OUT_EXPO).build();
+                    Curve s = Curve.from(0.4).to(8, 5.5 * k, Ease.OUT_BACK).to(SEALING + GROW + FILL, 5.5 * k).to(SEALING + GROW + FILL + 3, 7 * k, Ease.OUT_EXPO).build();
                     Vfx.disc(fx, SEAL, g, Quality.MINIMAL, life, s, 2.2f, 0);
-                    Vfx.shockwave(fx, SOFT, g.clone().add(0, 0.02, 0), Quality.REDUCED, 1f, 10f * k, 10);
+                    Vfx.shockwave(fx, SOFT, g.clone().add(0, -0.35, 0), Quality.REDUCED, 1f, 10f * k, 10);
                 })
                 .during(Stage.ANTICIPATION, 2, SEALING - 1, 2, Quality.MINIMAL, (ctx, t) ->
                         w(ctx).particle(Particle.DUST, g.clone().add(0, 0.3, 0), q(ctx, 6, 3, 3), 2.0, 0.2, 2.0, 0, gold, Quality.MINIMAL))
@@ -495,14 +516,14 @@ public final class HoeFx {
                     fx.sound(Sound.BLOCK_BELL_RESONATE, g, 1.0f, 1.4f);
                     Vfx.flash(fx, STAR, head, Quality.MINIMAL, 11 * k, 5);
                     Vfx.shockwave(fx, SHOCK, head, Quality.MINIMAL, 1.5f, 17 * k, 11, true);
-                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, 0.05, 0), Quality.MINIMAL, 2f, 22 * k, 14);
+                    Vfx.shockwave(fx, SHOCK, g.clone().add(0, -0.35, 0), Quality.MINIMAL, 2f, 22 * k, 14);
                     Vfx.pillar(fx, PILLAR, g, Quality.REDUCED, 2.2f, tall + 4, 12);
                     Actor bu = fx.sprite(BURST, head, Quality.REDUCED, Display.Billboard.FIXED, 8, 1, (age, m) -> {
                         float s = 2 + 10 * k * (float) Ease.OUT_EXPO.at(age / 8f);
                         m.scale(s, -1, s);
                     });
                     Vfx.dissolve(bu, BURST, 8, 4);
-                    Vfx.streaks(fx, STREAK, g.clone().add(0, 0.03, 0), Quality.REDUCED, q(ctx, 10, 5, 0), 1.5f, 10 * k, 4.5f, 12, rnd);
+                    Vfx.streaks(fx, STREAK, g.clone().add(0, -0.4, 0), Quality.REDUCED, q(ctx, 10, 5, 0), 1.5f, 10 * k, 4.5f, 12, rnd);
                     // the grain: thrown high and wide from the head
                     Vfx.fountain(fx, ORB, head, Quality.MINIMAL, q(ctx, 26, 13, 6), 0.30f, 0.34f, 0.6f, 36, rnd);
                     Vfx.fountain(fx, SHARD, head, Quality.REDUCED, q(ctx, 14, 7, 0), 0.42f, 0.22f, 0.7f, 28, rnd);
@@ -541,7 +562,7 @@ public final class HoeFx {
         final String[] FAM = {"gold", "pink", "leaf", "fire", "azure"};
         int stage = Math.max(0, Math.min(3, cast.stage()));
         float k = 1 + 0.08f * stage;
-        Location g = Vfx.ground(cast.target()).add(0, 0.05, 0);
+        Location g = Vfx.ground(cast.target()).add(0, 0.12, 0);
         long seed = seed(cast);
         int OPEN = 16, SHOW = 100, FINALE = 14, DRIFT = 50;
         // rockets: when (within SHOW), where (angle, radius), how high, which colour
@@ -557,10 +578,10 @@ public final class HoeFx {
             fx.sound(Sound.BLOCK_NOTE_BLOCK_HARP, g, 1.0f, 0.94f);
             int life = OPEN + SHOW + FINALE + 20;
             Curve s = Curve.from(0.5).to(14, 20 * k, Ease.OUT_BACK).to(OPEN + SHOW, 20 * k).to(OPEN + SHOW + 4, 25 * k, Ease.OUT_EXPO).build();
-            Vfx.disc(fx, SEAL, g, Quality.MINIMAL, life, s, 0.5f, 0);
-            Curve s2 = Curve.from(0.3).to(4, 0.3).to(16, 9 * k, Ease.OUT_BACK).build();
+            Vfx.disc(fx, SEAL, g.clone().add(0, -0.55, 0), Quality.MINIMAL, life, s, 0.5f, 0);
+            Curve s2 = Curve.from(0.3).to(4, 0.3).to(16, 5 * k, Ease.OUT_BACK).build();
             Vfx.disc(fx, INNER, g.clone().add(0, 0.03, 0), Quality.REDUCED, life, s2, -1.4f, 0);
-            Vfx.shockwave(fx, SOFT, g.clone().add(0, 0.05, 0), Quality.REDUCED, 2f, 26 * k, 14);
+            Vfx.shockwave(fx, SOFT, g.clone().add(0, -0.35, 0), Quality.REDUCED, 2f, 26 * k, 14);
         });
         // the lanterns: lit in the field, let go one after another round the ring
         b.at(Stage.MANIFESTATION, 0, (ctx, t) -> {
@@ -605,7 +626,7 @@ public final class HoeFx {
             rocket(fx, ctx, g.clone().add(5 * k, 0, 2 * k), 17, "pink", 9f * k, seed + 31);
             rocket(fx, ctx, g.clone().add(-5 * k, 0, -2 * k), 17, "leaf", 9f * k, seed + 32);
             rocket(fx, ctx, g.clone(), 21, "gold", 16f * k, seed + 33);
-            Vfx.shockwave(fx, SHOCK, g.clone().add(0, 0.06, 0), Quality.MINIMAL, 3f, 30 * k, 16);
+            Vfx.shockwave(fx, SHOCK, g.clone().add(0, -0.35, 0), Quality.MINIMAL, 3f, 30 * k, 16);
             fx.sound(Sound.BLOCK_BELL_RESONATE, g, 1.6f, 0.7f);
             fx.sound(Sound.ENTITY_PLAYER_LEVELUP, g, 1.0f, 0.7f);
         });

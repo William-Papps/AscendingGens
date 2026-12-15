@@ -34,6 +34,7 @@ The client runs with its own game folder (`run\client`). It keeps rendering in t
 | `py dev\devenv.py sudo <command>` | the test player runs a command (opens plugin menus, uses techniques) |
 | `py dev\devenv.py rcon agdev click DevTester <slot> [left\|right\|shift_left]` | clicks a slot in the open menu |
 | `py dev\devenv.py rcon agdev title DevTester` | lists the open menu's title and filled slots |
+| `py dev\devenv.py rcon agdev cast DevTester [seconds]` | casts a real line where the player looks; the server log gets where the technique pieces appeared (`CAST DONE`) |
 | `py dev\devenv.py key f1` | toggles the HUD (also `f3`, `esc`, `e`) |
 | `py dev\devenv.py key reload` | sends F3+T to reload the isolated client's local resource packs |
 | `py dev\devenv.py shot <name> [--corner]` | presses F2 in the client and copies the image to `run\shots\<name>.png` (`--corner` parks the menu cursor) |
