@@ -121,7 +121,8 @@ ground under the player and turns; a pillar of light grows upward. Impact 0.25 s
 ## 5. Spiritual techniques
 
 A technique is the identity and animation of an enchant's mechanic (`techniques.yml`; code
-`com.ascendinggens.technique`). Each needs an **icon** (enchant menu, 16 GUI px) and the **models** its choreography
+`com.ascendinggens.technique`). Its **icon** is its enchant's flat 16x16 shop icon (`abyssal:ench_<enchant>`, one picture for
+`/enchants` and `/techniques`; `art/ui/enchant_icons.py`, rules in UI_DESIGN_STANDARDS section 9). It also needs the **models** its choreography
 moves. Choreographies, timings and scales are fixed in code (`technique/bukkit/fx/*Fx.java`); art must fit the sizes
 below. All animation entities are full-bright display entities, visible only to nearby players, removed at the end.
 Preview any of them: `/showroom technique play <id>` (7 blocks ahead) or `/showroom technique all`.

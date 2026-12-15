@@ -120,8 +120,8 @@ its glass pane.
 **Technique art (2026-12-14).** `art/assets/techniques.py`: all 84 `technique.*` assets. Animation props shown by the
 choreographies (Dragon's Descent head, body and tail; the Thunder Palm; the Wind Slash blade; Golden Lotus petal and
 core; a spirit wolf; plum blossom; jade bi; a Celestial-stage phoenix; the flying sword; Heaven's seal; the void core;
-the taiji; and an emblem prop for each tool technique) and menu icons: medallions in the school's colour (spiritual
-gold, pickaxe azure, hoe jade, rod teal) with the technique's emblem in front.
+the taiji; and an emblem prop for each tool technique) and menu icons (medallions, replaced on
+2026-12-15 by the flat 16x16 enchant shop icons: `art/ui/enchant_icons.py`, UI_DESIGN_STANDARDS section 9).
 
 **Buttons, perks, selector tiles (2026-12-14).** `icons.py buttons perks`: 95 pet, ring, perk-roll, settings,
 milestone and Domain-top buttons, 6 ability badges and 46 perk cards. `art/assets/zones.py`: the 363 mine, farm and

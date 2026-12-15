@@ -84,3 +84,24 @@ Screenshot it with `shot --corner`. Never review an empty GUI texture file on it
 
 A coloured frame and background on every menu; decorative panes in empty slots; colour-only state; inconsistent Back
 positions; lore paragraphs; different number formats in different menus; menus opening without a player action.
+
+## 9. Flat menu icons, and the enchantment shop (2026-12-15)
+
+Menu icons are flat 16x16 pixel art, not 3D models or medallions. The enchant icons are the model for the rest:
+
+* Drawn by hand as text grids in `art/ui/enchant_grids.txt`; `py art/ui/enchant_icons.py` adds the outline and writes
+  textures, models and item definitions (`sheet` renders only the review sheets into `run/previews/`).
+* 14x14 drawing area with a 1 px dark outline, light from the top left, 2-3 colour ramps of 4 steps from the shared
+  palette, transparent background. One object per icon, no frames. It must be recognisable in grey and different from
+  every other icon by shape, not colour.
+* Judge them at actual size on the slot colour, side by side, then in the game at GUI scales 2-4.
+* State is a small badge in the bottom right corner: green arrow = you can buy a level, gold star = max level, padlock
+  and grey = locked. No badge = too expensive. The name colour and the last lore lines say the same in words.
+* Base items with a built-in glint (End Crystal, Nether Star) need the glint turned off under a flat picture.
+
+The shop (`menu/EnchantMenu`): tools on top, every enchant of the tool on one page in unlock order (pages only past 28),
+the other menus, the filter, proc messages and Qi at the bottom. Left-click +1, shift-click as many as you can afford,
+right-click the upgrade page (`EnchantUpgradeMenu`: +1 to +250, Max, enchant prestige, proc message). Tooltip order:
+one sentence, level, numbers `now → next`, next milestone, cost, actions (`com.ascendinggens.enchant.EnchantTooltip`, which
+must follow RewardEngine's formulas). A new enchant needs a grid, its ID in `EnchantIcons.SHOP_ART` and, if its first
+description sentence is long, a line in `EnchantTooltip.SUMMARY`; `EnchantShopTest` checks all of it.

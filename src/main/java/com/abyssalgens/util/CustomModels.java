@@ -161,6 +161,15 @@ public final class CustomModels {
         if (own != null) return own;
         return packOn() ? "abyssal:ench_" + id.toLowerCase(Locale.ROOT) : null;
     }
+    /**
+     * The enchant's icon with a shop badge: "ready" (you can buy a level), "max" or "locked"; null = no badge. Only the
+     * pack's own shop icons (art/ui/enchant_icons.py) have these looks: any other model stays as it is.
+     */
+    public String enchant(String id, String badge) {
+        String model = enchant(id);
+        return badge != null && model != null && model.equals("abyssal:ench_" + id)
+                && com.abyssalgens.enchant.EnchantIcons.SHOP_ART.contains(id) ? model + "_" + badge : model;
+    }
     /** 19B: the pack's perk card abyssal:perk_<id> (null with the pack off). */
     public String perk(String id) { return id == null || !packOn() ? null : "abyssal:perk_" + id.toLowerCase(Locale.ROOT); }
     /** 19B: the pack's ability badge abyssal:ability_<id>. */

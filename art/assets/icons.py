@@ -561,6 +561,8 @@ def enchants():
     names = sorted(p.stem for p in (PACK / "assets" / "abyssal" / "items").glob("ench_*.json"))
     for name in names:
         eid = name[5:]
+        if eid in fam_of or eid.endswith(("_ready", "_max", "_locked")):
+            continue        # the enchants in enchants.yml have flat 16x16 shop icons: art/ui/enchant_icons.py
         fam = fam_of.get(eid) or ("rod" if any(k in eid for k in PERK_FAMILY[0][1] + ("catch", "fish", "lure", "bite",
                                                                                          "chum", "trawler", "angler"))
                                   else "hoe" if any(k in eid for k in PERK_FAMILY[1][1] + ("crop", "seed", "grow",

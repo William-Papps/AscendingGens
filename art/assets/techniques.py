@@ -430,14 +430,8 @@ def build_all():
     for aid in asset_ids():
         _, tid, part = aid.split(".")
         if part == "icon":
-            emblem, school = EMBLEM[tid]
-
-            def fn(t, emblem=emblem, school=school):
-                medallion(t, school)
-                S = Sub(t, (0, 0, 0.8), 0.62)
-                emblem(S, S)            # emblems place their own badges with Sub(t, ...): composed with S
-                return anim(t)
-        elif f"{tid}.{part}" in PROPS:
+            continue                # flat 16x16 shop icons: art/ui/enchant_icons.py
+        if f"{tid}.{part}" in PROPS:
             def fn(t, f=PROPS[f"{tid}.{part}"]):
                 f(Sub(t), t)
                 return anim(t)

@@ -26,7 +26,9 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 
 | Asset | Files | Generator / source | Status |
 |---|---:|---|---|
-| Enchant icons (`ench_*`, current and legacy enchants) | 133 | `art/assets/icons.py` enchants | **original 3D (2026-12-14)**: tool-coloured medallions with emblems; enchants with a technique show its `technique.<id>.icon` |
+| Enchant icons (`ench_<id>` + `_ready`, `_max`, `_locked`; the 52 enchants in `enchants.yml`) | 52 | `art/ui/enchant_icons.py`, `art/ui/enchant_grids.txt` | **original flat 16x16 pixel art (2026-12-15), ready for owner review**: also the technique icons; review sheets in `visual-review/enchant-shop/` |
+| Enchant shop buttons (`shop_*`) | 28 | `art/ui/enchant_icons.py` | **original flat 16x16 (2026-12-15)**: tool tabs, +n buttons, Max, Prestige, badges |
+| Legacy enchant icons (`ench_*` of enchants that no longer exist) | 100 | `art/assets/icons.py` enchants | unused: no menu shows them |
 | Perk cards and ability badges (`perk_*`, `ability_*`) | 46 + 6 | `art/assets/icons.py` perks, buttons | **original 3D (2026-12-14)**: school medallions with emblems |
 | Vouchers (rank, timed rank, perk tickets, ability box, generator slots), crate elixirs, rings | 15 + 6 + 10 | `art/assets/icons.py` vouchers, elixirs, rings | **original 3D (2026-12-14)**; rank vouchers now exist for the current ranks (Disciple … Emperor); the unused ocean-rank vouchers were removed. Ring-zone tiles (`ringzone_1..18`, `_locked`): `icons.py ringzones`, original 3D |
 | Other currency and resource icons (keys, crates) | ~30 | `IconGen.java`, `build-pack.ps1` | inherited |

@@ -103,7 +103,7 @@ public final class ProcMessages {
         hover.add("");
         hover.add("<dark_gray>Turn these off with the bell in the");
         hover.add("<dark_gray>enchant menu, or in /toggles. Turn one");
-        hover.add("<dark_gray>enchant off: click it, then its bell.");
+        hover.add("<dark_gray>enchant off: right-click it, then its bell.");
         // 28A: the amounts change every line, so these skip the parse cache (they'd only push fixed text out of it)
         player.sendMessage(Text.parseFresh(line.toString())
                 .hoverEvent(HoverEvent.showText(Text.parseFresh(String.join("<newline>", hover)))));

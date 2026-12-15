@@ -16,22 +16,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Phase 12B: clicking an enchant opens this. Pick how many levels to buy (+1 up to +250)
- * or Max Upgrade (as many as your Tokens buy). Back returns to the same tier tab.
+ * Phase 12B: the upgrade page of one enchant (right-click it in the shop). Its full description on top, then +1 to
+ * +250 levels and Max, its prestige and its proc message. Back returns to the shop as it was (same tool and filter).
  */
 public final class EnchantUpgradeMenu extends Menu {
 
     private static final int[] AMOUNTS = {1, 5, 10, 25, 50, 100, 250};
-    private static final int[] AMOUNT_SLOTS = {19, 20, 21, 22, 23, 24, 25};
-    private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
+    private static final int FIRST_AMOUNT = 10, MAX_SLOT = 22, PRESTIGE_SLOT = 20, PROC_SLOT = 24;
 
     private final Enchant enchant;
-    private final int tier;
+    private final EnchantMenu shop;
 
-    public EnchantUpgradeMenu(AbyssalGens plugin, Player viewer, Enchant enchant, int tier) {
-        super(plugin, viewer, 5, Text.parse(enchant.mark() + " <aqua><bold>Upgrade <reset><dark_gray>» <white>" + enchant.name()));
+    public EnchantUpgradeMenu(AbyssalGens plugin, Player viewer, Enchant enchant, EnchantMenu shop) {
+        super(plugin, viewer, 4, Text.parse("<dark_aqua>" + enchant.name()));
         this.enchant = enchant;
-        this.tier = tier;
+        this.shop = shop;
     }
 
     @Override
@@ -43,69 +42,75 @@ public final class EnchantUpgradeMenu extends Menu {
         int room = Math.max(0, e.max() - level);
         double discount = plugin.rewards().mods(data, e.mode()).discount();
         double tokens = data.get(Currency.TOKENS);
-        String tok = Currency.TOKENS.tag() + Currency.TOKENS.symbol() + " ";
-
-        // the enchant itself, with its full description
-        set(4, new EnchantMenu(plugin, viewer, e.mode(), tier).enchantIcon(data, e));
-
-        // +1 ... +250
-        for (int i = 0; i < AMOUNTS.length; i++) {
-            int n = Math.min(AMOUNTS[i], room);
-            int wanted = AMOUNTS[i];
-            List<String> lore = new ArrayList<>();
-            lore.add(LINE);
-            ItemStack item;
-            if (room <= 0) {
-                lore.add("<gold>✔ Maxed out");
-                item = Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<gold><bold>+" + wanted, lore, false);
-            } else {
-                double cost = e.priceFor(level, n, discount);
-                boolean can = tokens >= cost;
-                lore.add("<gray>Levels: <white>" + Format.full(level) + " <dark_gray>➜ <white>" + Format.full(level + n));
-                lore.add("<gray>Cost: " + (can ? tok : "<red>⛃ ") + Format.compact(cost));
-                if (n < wanted) lore.add("<dark_gray>(only " + n + " left to max)");
-                lore.add(LINE);
-                lore.add(can ? "<green>➜ Click to buy" : "<red>✘ Not enough Qi");
-                item = Items.icon(can ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
-                        (can ? "<green><bold>" : "<red><bold>") + "+" + wanted + " Level" + (wanted == 1 ? "" : "s"), lore, false);
-            }
-            item.setAmount(Math.max(1, Math.min(64, wanted)));
-            set(AMOUNT_SLOTS[i], item, ev -> buy(wanted));
-        }
-
-        // Max Upgrade
         int affordable = room <= 0 ? 0 : e.maxAffordable(level, room, tokens, discount);
-        List<String> max = new ArrayList<>();
-        max.add(LINE);
-        if (room <= 0) {
-            max.add("<gold>✔ Already max level");
-        } else {
-            max.add("<gray>Buys as many levels as your Qi allow.");
-            max.add("");
-            max.add("<gray>You can buy: <white>" + Format.full(affordable) + " level" + (affordable == 1 ? "" : "s"));
-            if (affordable > 0) {
-                max.add("<gray>Levels: <white>" + Format.full(level) + " <dark_gray>➜ <white>" + Format.full(level + affordable));
-                max.add("<gray>Cost: " + tok + Format.compact(e.priceFor(level, affordable, discount)));
-            }
-            max.add("");
-            max.add("<gray>To fully max (" + Format.full(room) + " levels): " + tok + Format.compact(e.priceFor(level, room, discount)));
-            max.add(LINE);
-            max.add(affordable > 0 ? "<green>➜ Click to max upgrade" : "<red>✘ Not enough Qi");
+
+        set(4, shop.detailIcon(data, e));
+        for (int i = 0; i < AMOUNTS.length; i++) {
+            int wanted = AMOUNTS[i];
+            set(FIRST_AMOUNT + i, amount(wanted, level, room, affordable, discount), ev -> buy(wanted));
         }
-        set(31, Items.icon(Material.NETHER_STAR, "<gradient:#FFD54F:#5EE6B0><bold>Max Upgrade", max, affordable > 0),
+
+        List<String> max = new ArrayList<>();
+        if (room <= 0) {
+            max.add("<gold>✔ Max level");
+        } else {
+            max.add("<gray>As many levels as your Qi buys.");
+            max.add("");
+            if (affordable > 0) {
+                max.add("<gray>Level: <white>" + Format.full(level) + " <dark_gray>→ <green>" + Format.full(level + affordable));
+                max.add("<gray>Cost: <#4FC3F7>⛃ " + Format.compact(e.priceFor(level, affordable, discount)));
+            }
+            max.add("<gray>To max level: <white>⛃ " + Format.compact(e.priceFor(level, room, discount))
+                    + " <dark_gray>(" + Format.full(room) + " levels)");
+            max.add("");
+            max.add(affordable > 0 ? "<yellow>Click <gray>to buy +" + Format.full(affordable)
+                    : "<red>✘ You need ⛃ " + Format.compact(e.priceFor(level, 1, discount) - tokens) + " more");
+        }
+        set(MAX_SLOT, look(Items.icon(Material.NETHER_STAR, "<#FFD54F><bold>Max Upgrade", max), "shop_buy_max"),
                 ev -> buy(Integer.MAX_VALUE));
 
-        drawPrestige(data, level, tokens, tok);
+        drawPrestige(data, level, tokens);
         drawProcToggle(data);
 
-        set(36, Items.icon(Material.ARROW, "<gray>« Back", List.of("<dark_gray>Back to the " + e.mode().display() + " enchants"), false), ev -> {
+        set(27, Items.icon(Material.ARROW, "<white>Back to Enchants", List.of()), ev -> {
             click();
-            new EnchantMenu(plugin, viewer, e.mode(), tier).open();
+            shop.open();
         });
-        set(44, Items.icon(Material.PRISMARINE_CRYSTALS, Currency.TOKENS.tag() + "<bold>Your Qi", List.of(
-                tok + "<white>" + Format.compact(tokens),
-                "<dark_gray>Mine to get more Qi."), false));
-        fill(Material.GRAY_STAINED_GLASS_PANE);
+        set(35, EnchantMenu.qi(data));
+    }
+
+    /** One "+n levels" button: green when you can pay for all of it, grey when not. It always buys what you can afford. */
+    private ItemStack amount(int wanted, int level, int room, int affordable, double discount) {
+        int n = Math.min(wanted, room);
+        String name = "+" + wanted + " Level" + (wanted == 1 ? "" : "s");
+        List<String> lore = new ArrayList<>();
+        if (room <= 0) {
+            lore.add("<gold>✔ Max level");
+            return look(Items.icon(Material.GRAY_STAINED_GLASS_PANE, "<gray><bold>" + name, lore), "shop_buy_off_" + wanted);
+        }
+        boolean can = affordable >= n;
+        lore.add("<gray>Level: <white>" + Format.full(level) + " <dark_gray>→ <green>" + Format.full(level + n)
+                + (n < wanted ? " <dark_gray>(max)" : ""));
+        lore.add("<gray>Cost: " + (can ? "<#4FC3F7>" : "<red>") + "⛃ " + Format.compact(enchant.priceFor(level, n, discount)));
+        lore.add("");
+        if (can) {
+            lore.add("<yellow>Click <gray>to buy");
+        } else {
+            lore.add("<red>✘ Not enough Qi");
+            if (affordable > 0) lore.add("<yellow>Click <gray>to buy the +" + Format.full(affordable) + " you can afford");
+        }
+        ItemStack item = look(Items.icon(can ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
+                (can ? "<green><bold>" : "<red><bold>") + name, lore), (can ? "shop_buy_" : "shop_buy_off_") + wanted);
+        // the pack draws the number on the button; without it the stack size shows it, as far as a stack goes
+        if (wanted <= 64 && !plugin.models().packOn()) item.setAmount(wanted);
+        return item;
+    }
+
+    /** The pack's flat shop buttons (art/ui/enchant_icons.py); the vanilla item without the pack. */
+    private ItemStack look(ItemStack item, String model) {
+        // some base items (Nether Star) always shimmer: not on a flat picture
+        if (plugin.models().packOn()) item.editMeta(meta -> meta.setEnchantmentGlintOverride(false));
+        return plugin.models().apply(item, plugin.models().crateItem(model));
     }
 
     // ------------------------------------------------------------------ 19C: this enchant's proc message
@@ -114,18 +119,14 @@ public final class EnchantUpgradeMenu extends Menu {
         Enchant e = enchant;
         if (!e.kind().proc()) return;
         boolean muted = data.procMuted(e.id());
-        boolean all = data.on(com.abyssalgens.data.Toggle.PROC_MESSAGES);
         List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<gray>A chat line when <white>" + e.name());
-        lore.add("<gray>procs, with how much it gave you.");
+        lore.add("<gray>A chat line when this enchant");
+        lore.add("<gray>triggers, with what it gave you.");
+        if (!data.on(com.abyssalgens.data.Toggle.PROC_MESSAGES)) lore.add("<red>All proc messages are off (the bell in the shop).");
         lore.add("");
-        lore.add("<gray>This enchant: " + (muted ? "<red>off" : "<green>on"));
-        if (!all) lore.add("<gray>All proc messages: <red>off <dark_gray>(the bell in the enchant menu)");
-        lore.add(LINE);
-        lore.add("<yellow>➜ Click to turn " + (muted ? "on" : "off") + " for this enchant");
-        set(42, Items.icon(muted ? Material.GRAY_DYE : Material.BELL,
-                (muted ? "<red><bold>✉ Proc Message: OFF" : "<green><bold>✉ Proc Message: ON"), lore, !muted && all), ev -> {
+        lore.add("<yellow>Click <gray>to turn " + (muted ? "on" : "off"));
+        set(PROC_SLOT, Items.icon(muted ? Material.GRAY_DYE : Material.BELL,
+                "<white><bold>Proc Message: " + (muted ? "<red>Off" : "<green>On"), lore), ev -> {
             click();
             data.procMuted(e.id(), !muted);
             redraw();
@@ -134,44 +135,33 @@ public final class EnchantUpgradeMenu extends Menu {
 
     // ------------------------------------------------------------------ Phase 12C: enchant prestige
 
-    private void drawPrestige(PlayerData data, int level, double tokens, String tok) {
+    private void drawPrestige(PlayerData data, int level, double tokens) {
         Enchant e = enchant;
         if (!EnchantPrestige.eligible(e)) return;
         int p = data.enchantPrestige(e.id());
-        // a multi-catch enchant (Double Hook) has no reward of its own: its prestige strengthens the extra catches
-        String currency = e.reward() == null ? "<white>its effect" : e.reward().tag() + e.reward().displayName();
         List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<gray>Prestige this enchant up to <white>" + EnchantPrestige.MAX + "<gray> times.");
-        lore.add("<gray>Each prestige makes it <#FFD54F>+25% <gray>stronger");
-        lore.add("<gray>for " + currency + " <gray>for good <dark_gray>(P5 = +125%)<gray>.");
-        lore.add("<red>It goes back to level 0<gray>: level it back up!");
+        lore.add("<gray>Makes this enchant <#FFD54F>+25% <gray>stronger for");
+        lore.add("<gray>good, up to <white>" + EnchantPrestige.MAX + " <gray>times.");
+        lore.add("<red>It goes back to level 0.");
         lore.add("");
-        lore.add("<gray>Prestige: " + EnchantPrestige.stars(p) + " <dark_gray>(" + p + "/" + EnchantPrestige.MAX + ")");
-        lore.add("<gray>Boost now: <#FFD54F>+" + Format.full(Math.round(p * EnchantPrestige.PER_PRESTIGE * 100)) + "%");
-        boolean can = false;
+        lore.add("<gray>Prestige: " + EnchantPrestige.stars(p));
+        String now = "+" + Format.full(Math.round(p * EnchantPrestige.PER_PRESTIGE * 100)) + "%";
         if (p >= EnchantPrestige.MAX) {
+            lore.add("<gray>Bonus: <#FFD54F>" + now);
             lore.add("");
-            lore.add("<gold>✔ Fully prestiged!");
+            lore.add("<gold>✔ Fully prestiged");
         } else {
             double cost = EnchantPrestige.cost(e, p);
-            double full = EnchantPrestige.costToFull(e, p);
-            double relevel = EnchantPrestige.fullLevelCost(e) * (EnchantPrestige.MAX - p);
-            boolean maxed = level >= e.max();
-            can = maxed && tokens >= cost;
-            lore.add("<gray>Next: <white>P" + (p + 1) + " <dark_gray>➜ <#FFD54F>+" + Format.full(Math.round((p + 1) * EnchantPrestige.PER_PRESTIGE * 100)) + "%");
+            double all = EnchantPrestige.costToFull(e, p) + EnchantPrestige.fullLevelCost(e) * (EnchantPrestige.MAX - p);
+            lore.add("<gray>Bonus: <white>" + now + " <dark_gray>→ <green>+"
+                    + Format.full(Math.round((p + 1) * EnchantPrestige.PER_PRESTIGE * 100)) + "%");
+            lore.add("<gray>Cost: " + (tokens >= cost ? "<#4FC3F7>" : "<red>") + "⛃ " + Format.compact(cost));
+            lore.add("<gray>All " + EnchantPrestige.MAX + " stars: <white>⛃ " + Format.compact(all) + " <dark_gray>(with levelling back up)");
             lore.add("");
-            lore.add("<gray>Cost (P" + (p + 1) + "): " + (tokens >= cost ? tok : "<red>⛃ ") + Format.compact(cost)
-                    + " <dark_gray>(" + Format.full(Math.pow(EnchantPrestige.COST_BASE, p + 1)) + "x max cost)");
-            lore.add("<gray>To fully prestige (P" + EnchantPrestige.MAX + "): " + tok + Format.compact(full));
-            lore.add("<gray>+ levelling back up " + (EnchantPrestige.MAX - p) + "x: " + tok + Format.compact(relevel));
-            lore.add("<gray>Total: " + tok + Format.compact(full + relevel));
-            lore.add(LINE);
-            if (!maxed) lore.add("<red>✘ Max the enchant first <dark_gray>(" + Format.full(level) + "/" + Format.full(e.max()) + ")");
-            else lore.add(can ? "<green>➜ Click to prestige" : "<red>✘ Not enough Qi");
+            if (level < e.max()) lore.add("<red>✘ Max the enchant first <dark_gray>(" + Format.full(level) + "/" + Format.full(e.max()) + ")");
+            else lore.add(tokens >= cost ? "<yellow>Click <gray>to prestige" : "<red>✘ You need ⛃ " + Format.compact(cost - tokens) + " more");
         }
-        set(40, Items.icon(p >= EnchantPrestige.MAX ? Material.NETHER_STAR : Material.BEACON,
-                "<gradient:#FFD54F:#FF6E40><bold>★ Prestige Enchant", lore, can), ev -> prestige());
+        set(PRESTIGE_SLOT, look(Items.icon(Material.BEACON, "<#FFD54F><bold>Prestige Enchant", lore), "shop_prestige"), ev -> prestige());
     }
 
     private void prestige() {

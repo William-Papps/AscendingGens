@@ -155,6 +155,18 @@ public final class EnchantIcons {
         // momentum stays BLAZE_POWDER (set in enchants.yml)
     }
 
+    /** Enchants with a flat 16x16 shop icon and its ready / max / locked looks in the pack (art/ui/enchant_icons.py). */
+    public static final java.util.Set<String> SHOP_ART = java.util.Set.of(
+            "token_greed", "explosive", "wisdom_sprout", "momentum_pickaxe", "pickaxe_common_keys", "jackpot",
+            "credit_finder", "shockwave", "overcharge", "phantom_step", "chain_reaction", "echo",
+            "treasure_hunter", "demolition", "abyssal_surge", "spirit_wolves", "heavenly_storm",
+            "sword_formation", "heavens_judgment", "void_devourer", "creation_destruction", "green_thumb",
+            "token_seedling", "sweep", "momentum_hoe", "hoe_common_keys", "fertilizer", "credit_seed",
+            "harvest_moon", "spirit_touch", "golden_harvest", "bountiful", "seed_pouch", "eternal_blossom",
+            "combine_harvester", "phoenix_rebirth", "demeters_gift", "lure", "ruby_greed", "double_hook",
+            "momentum_rod", "rod_common_keys", "lucky_catch", "credit_pearl", "feeding_frenzy", "net_cast",
+            "sunken_chest", "pirates_booty", "siren_song", "leviathans_call", "moon_tide", "jade_fortune");
+
     private EnchantIcons() {}
 
     /** The fitting item for this enchant id, or null to use the kind's default. */
