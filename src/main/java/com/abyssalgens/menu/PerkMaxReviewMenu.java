@@ -20,7 +20,7 @@ import java.util.Set;
 /**
  * 30A Roll Max, step 2: shows the targets, the ticket balance and the current perk. Confirm & Roll spends one
  * ticket per roll (normal odds + Pity Luck) and stops on the first target or when the tickets run out.
- * Back keeps the picks, Cancel spends nothing.
+ * Back keeps the picks and spends nothing.
  */
 public final class PerkMaxReviewMenu extends Menu {
 
@@ -30,7 +30,7 @@ public final class PerkMaxReviewMenu extends Menu {
     private boolean done;
 
     public PerkMaxReviewMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 5, Text.parse("<gradient:#FFD740:#FF4081><bold>Roll Max</bold></gradient> <dark_gray>» <gray>Confirm"));
+        super(plugin, viewer, 3, Text.parse("Roll Max: ready?"));
         this.mode = mode;
     }
 
@@ -47,74 +47,52 @@ public final class PerkMaxReviewMenu extends Menu {
 
         // ---- targets ----
         List<String> lore = new ArrayList<>();
-        lore.add("<dark_gray>STEP 2 OF 2 · CONFIRM");
-        lore.add("");
-        lore.add("<gray>The roll stops on any of these:");
+        lore.add("<gray>It stops at the first of these:");
         int shown = 0;
         for (Perks.Perk p : reversed(perks().perks(mode))) {
             List<Integer> tiers = PerkMaxMenu.tiersOf(targets, p);
             if (tiers.isEmpty()) continue;
             if (shown++ >= MAX_LINES) continue;
-            lore.add("<dark_gray>• " + p.rarity().styled(p.name()) + " <gray>Tier <white>" + PerkMaxMenu.romans(tiers));
+            lore.add(" " + p.rarity().styled(p.name()) + " <gray>Tier <white>" + PerkMaxMenu.romans(tiers));
         }
-        if (shown > MAX_LINES) lore.add("<dark_gray>  +" + (shown - MAX_LINES) + " more");
+        if (shown > MAX_LINES) lore.add("<gray> and " + (shown - MAX_LINES) + " more");
         double chance = perks().maxChance(mode, targets);
         lore.add("");
         lore.add("<gray>Chance per roll: <white>" + PerkMaxTierMenu.pct(chance));
-        if (chance > 0) lore.add("<gray>Average rolls needed: <white>~" + Format.full(Math.max(1, Math.round(100 / chance))));
-        set(13, Items.icon(Material.TARGET, "<gold><bold>YOUR TARGETS", lore, true));
-
-        // ---- current perk ----
-        List<String> cur = new ArrayList<>();
-        cur.add("<dark_gray>CURRENT PERK");
-        cur.add("");
-        if (current == null) cur.add("<gray>No perk yet.");
-        else {
-            cur.add(perks().display(current));
-            cur.addAll(perks().describe(current));
-        }
-        cur.add("");
-        if (already) {
-            cur.add("<green>✔ This is already one of your targets!");
-            cur.add("<gray>Rolling would spend <white>0 <gray>tickets.");
-        } else {
-            cur.add("<gray>Each roll replaces your perk.");
-            cur.add("<gray>If you run out of tickets before");
-            cur.add("<gray>a target, your last roll stays.");
-        }
-        set(11, Items.icon(current == null ? Material.GRAY_DYE : Perks.dye(current.perk().rarity()), "<white><bold>YOUR PERK", cur, already));
-
-        // ---- tickets ----
-        set(15, Items.icon(Material.NAME_TAG, "<light_purple><bold>YOUR TICKETS", List.of(
-                "<dark_gray>• <gray>Perk Tickets <dark_gray>» <white>" + Format.full(tickets),
-                "<dark_gray>• <gray>Pity <dark_gray>» <green>" + data.perkPity() + " <dark_gray>/ <red>" + perks().pityRolls(),
-                "",
-                "<gray>1 ticket per roll. Unused tickets",
-                "<gray>stay in your balance.")));
-
-        // ---- buttons ----
-        set(29, Items.icon(Material.ARROW, "<yellow><bold>◀ CHANGE PICKS", List.of("<gray>Go back and edit your targets.")), e -> {
+        if (chance > 0) lore.add("<gray>That is about <white>" + Format.full(Math.max(1, Math.round(100 / chance))) + " <gray>rolls.");
+        lore.add("");
+        lore.add("<yellow>Click <gray>to change them");
+        set(11, plugin.models().apply(Items.icon(Material.TARGET, "<gold><bold>Your targets", lore), plugin.models().guiIcon("roll_max")), e -> {
             click();
             new PerkMaxMenu(plugin, viewer, mode).open();
         });
-        boolean canRoll = !targets.isEmpty() && (already || tickets > 0);
+
+        // ---- current perk ----
+        if (current == null) set(13, Items.icon(Material.GRAY_DYE, "<white><bold>No perk yet", List.of()));
+        else set(13, PerkMenu.icon(plugin, current, already
+                ? List.of("", "<green>✔ Your perk is already a target.")
+                : perks().saved(data) != null
+                ? List.of("", "<gray>Your perk is locked: you keep the better one.", "<gray>Each roll also uses 1 Save Perk.")
+                : List.of("", "<gray>Your perk. Each roll replaces it. With no", "<gray>target rolled, you keep the last roll.")));
+
+        // ---- roll ----
+        boolean canRoll = !targets.isEmpty() && !already && perks().rollBlocked(data) == null;
         List<String> go = new ArrayList<>();
-        if (targets.isEmpty()) go.add("<red>Pick at least one target first.");
-        else if (already) go.add("<gray>You already have a target equipped.");
-        else if (tickets <= 0) go.add("<red>You have no Perk Tickets.");
-        else {
-            go.add("<gray>Rolls up to <white>" + Format.full(tickets) + " <gray>times and");
-            go.add("<gray>stops on the first target.");
-            go.add("");
-            go.add("<green>▶ Click to <bold>CONFIRM & ROLL");
-        }
-        set(31, Items.icon(canRoll ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE,
-                (canRoll ? "<green>" : "<gray>") + "<bold>CONFIRM & ROLL", go, canRoll), e -> confirm());
-        set(33, Items.icon(Material.RED_CONCRETE, "<red><bold>CANCEL", List.of("<gray>Nothing is spent.")), e -> {
+        go.add("<gray>1 ticket per roll. It stops at the first");
+        go.add("<gray>target and you keep the tickets left over.");
+        go.add("");
+        go.add("<gray>Tickets: " + (tickets > 0 ? "<white>" : "<red>") + Format.full(tickets));
+        if (perks().saved(data) != null) go.add("<gray>Save Perks: " + (data.perkSaves() > 0 ? "<white>" : "<red>") + Format.full(data.perkSaves()));
+        if (perks().pityRarity() != null) go.add("<gray>Pity: <white>" + data.perkPity() + "<dark_gray>/" + perks().pityRolls());
+        go.add("");
+        go.add(targets.isEmpty() ? "<red>✘ Pick a target first" : already ? "<red>✘ You already have a target"
+                : tickets <= 0 ? "<red>✘ No Perk Tickets" : !canRoll ? "<red>✘ No Save Perks" : "<yellow>Click <gray>to roll");
+        set(15, Items.icon(canRoll ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE,
+                (canRoll ? "<green>" : "<gray>") + "<bold>Start rolling", go), e -> confirm());
+        set(18, Items.icon(Material.ARROW, "<white>Back to targets", List.of("<gray>Nothing is spent.")), e -> {
             click();
-            new PerkMenu(plugin, viewer, mode).open();
+            new PerkMaxMenu(plugin, viewer, mode).open();
         });
-        fill(Material.BLACK_STAINED_GLASS_PANE);
     }
 
     private void confirm() {

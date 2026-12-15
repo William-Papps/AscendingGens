@@ -8,19 +8,21 @@ import com.abyssalgens.util.Items;
 import com.abyssalgens.util.Text;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 
-/** Tool Perks » Confirmations: per rarity, ask before a roll replaces a perk of that rarity. */
+/** Tool Perks » Confirmations: per rarity (top), ask before a roll replaces such a perk (switch below it). */
 public final class PerkConfirmMenu extends Menu {
 
-    private static final int[] SLOTS = {10, 11, 12, 14, 15, 16};
+    private static final int[] SLOTS = {1, 2, 3, 5, 6, 7};
 
     private final ToolMode mode;
 
     public PerkConfirmMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#B388FF:#5EE6B0><bold>Perks</bold></gradient> <dark_gray>» <gray>Confirmations"));
+        super(plugin, viewer, 3, Text.parse("Perk Confirmations"));
         this.mode = mode;
     }
 
@@ -34,24 +36,24 @@ public final class PerkConfirmMenu extends Menu {
             Perks.Rarity r = rarities.get(i);
             boolean on = perks.confirms(data, r);
             String word = r.name().toLowerCase(Locale.ROOT);
-            set(SLOTS[i], Items.icon(Perks.dye(r), r.styled("<bold>" + r.name().toUpperCase(Locale.ROOT) + "</bold>") + " <white>perks", List.of(
-                    "<dark_gray>CONFIRMATIONS",
+            String name = r.styled("<bold>" + r.name() + "</bold>") + " <white>perks: " + (on ? "<green>ON" : "<red>OFF");
+            List<String> lore = List.of(
+                    on ? "<gray>You are asked before a roll" : "<gray>A roll replaces " + (word.matches("^[aeiou].*") ? "an " : "a ") + r.styled(word),
+                    on ? "<gray>replaces " + (word.matches("^[aeiou].*") ? "an " : "a ") + r.styled(word) + " <gray>perk." : "<gray>perk without asking.",
                     "",
-                    "<gray>Ask before a roll replaces",
-                    "<gray>" + (word.matches("^[aeiou].*") ? "an " : "a ") + r.styled(word) + " <gray>perk.",
-                    "",
-                    "<dark_gray>• <gray>Status <dark_gray>» " + (on ? "<green><bold>ON" : "<red><bold>OFF"),
-                    "",
-                    (on ? "<red>" : "<green>") + "▶ Click to <bold>TOGGLE"), on), e -> {
+                    "<yellow>Click <gray>to turn it " + (on ? "off" : "on"));
+            Consumer<InventoryClickEvent> toggle = e -> {
                 perks.toggleConfirm(data, r);
                 click();
                 redraw();
-            });
+            };
+            Material wool = Material.matchMaterial(r.pane().name().replace("_STAINED_GLASS_PANE", "_WOOL"));
+            set(SLOTS[i], Items.icon(wool == null ? Material.WHITE_WOOL : wool, name, lore), toggle);
+            set(SLOTS[i] + 9, Items.icon(on ? Material.LIME_DYE : Material.GRAY_DYE, name, lore), toggle);
         }
-        set(22, Items.icon(Material.ARROW, "<white>Back to Perks", List.of()), e -> {
+        set(18, Items.icon(Material.ARROW, "<white>Back to Perks", List.of()), e -> {
             click();
             new PerkMenu(plugin, viewer, mode).open();
         });
-        fill(Material.GRAY_STAINED_GLASS_PANE);
     }
 }

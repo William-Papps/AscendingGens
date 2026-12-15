@@ -17,18 +17,19 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
- * Tool Perks (like the video): Pity Luck on top, a spinning reel, the Perk Index, your tool with its
- * perk (click to switch tool), Roll a Perk (uses 1 Perk Ticket and replaces your perk at once),
- * Confirmations, the ticket shop and the animation toggle.
+ * Tool Perks. Top: your perk (one for every tool). Middle: lock it with a Save Perk, Roll (uses 1 Perk Ticket and
+ * replaces your perk at once) and Roll Max; the same row is the spinning reel during a roll. Below: Perk Tickets and
+ * Save Perks to buy. Bottom row: the perk index, confirmations and the roll animation switch.
  */
 public final class PerkMenu extends Menu {
 
+    private static final int PERK = 4, LOCK = 11, ROLL = 13, ROLL_MAX = 15;
     private static final int[] REEL = {10, 11, 12, 13, 14, 15, 16};
-    private static final int CENTER = 13;
-    private static final int[] SHOP = {39, 40, 41};
-    private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
+    private static final int CENTER = 13, POINTER = 22;
+    private static final int[] TICKET_SHOP = {19, 20, 21}, SAVE_SHOP = {23, 24};
 
     private final ToolMode mode;
     private boolean rolling;
@@ -36,14 +37,13 @@ public final class PerkMenu extends Menu {
 
     public PerkMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
         // v11: one perk list for every tool, so the menu is just "Perks"
-        super(plugin, viewer, 5, plugin.models().gui().title("perks", "Perks"),
-                Text.parse("<gradient:#B388FF:#5EE6B0><bold>Perks</bold></gradient>"));
+        super(plugin, viewer, 4, Text.parse("Perks"));
         this.mode = mode;
     }
 
     private Perks perks() { return plugin.perks(); }
 
-    /** 30A: show this roll in the middle of the reel (after a Roll Max). */
+    /** 30A: the last roll, named on the Roll button (after a Roll Max). */
     public void showRolled(Rolled r) { this.lastRolled = r; }
 
     @Override
@@ -51,179 +51,60 @@ public final class PerkMenu extends Menu {
         PlayerData data = plugin.data().get(viewer.getUniqueId());
         if (data == null) return;
         Rolled current = perks().equipped(data, mode);
-
-        // ---- Pity Luck ----
-        Perks.Rarity pity = perks().pityRarity();
-        if (pity != null) {
-            // 44: a gauge with 8 lights that fill up as the pity count climbs
-            int lit = Math.max(0, Math.min(8, data.perkPity() * 8 / Math.max(1, perks().pityRolls())));
-            String gauge = plugin.models().guiIcon(perks().pityReady(data) ? "pity_ready" : "pity_" + lit);
-            set(PITY_SLOT, gui(Items.icon(Material.EXPERIENCE_BOTTLE, "<light_purple><bold>PITY LUCK", List.of(
-                    "<dark_gray>PERKS",
-                    "",
-                    "<gray>After <white>" + perks().pityRolls() + " <gray>rolls without a",
-                    pity.styled(pity.name()) + " <gray>perk (or better), the",
-                    "<gray>next one is <green>guaranteed<gray>!",
-                    "",
-                    "<dark_gray>• <gray>Total Rolls <dark_gray>» <white>" + Format.full(data.perkTotalRolls()),
-                    "<dark_gray>• <gray>Pity <dark_gray>» <green>" + data.perkPity() + " <dark_gray>/ <red>" + perks().pityRolls()),
-                    perks().pityReady(data)), gauge));
-        }
-
-        // ---- Save Perks: the locked perk on top (right-click = unlock), or lock the current one ----
-        drawSaved(data, current);
-
-        // ---- reel (idle: your last roll in the middle) ----
-        for (int slot : REEL) {
-            if (slot == CENTER && lastRolled != null) set(slot, perkIcon(lastRolled, "<gold><bold>JUST ROLLED", true));
-            else set(slot, pane(Material.GRAY_STAINED_GLASS_PANE));
-        }
-
-        // ---- Perk Index ----
-        set(20, gui(Items.icon(Material.BOOK, "<aqua><bold>PERK INDEX", List.of(
-                "<dark_gray>PERKS",
-                "",
-                "<gray>Every perk, what each",
-                "<gray>tier <white>I-V <gray>gives and its chance.",
-                "",
-                "<aqua>▶ Click to <bold>OPEN"), false), plugin.models().guiIcon("perk_index")), e -> {
-            if (rolling) return;
-            click();
-            new PerkIndexMenu(plugin, viewer, mode).open();
-        });
-
-        // ---- your current perk (the same on every tool) ----
-        List<String> toolLore = new ArrayList<>();
-        toolLore.add("<dark_gray>CURRENT PERK");
-        toolLore.add("");
-        toolLore.add("<gray>Your perk works on <white>every tool<gray>.");
-        toolLore.add("");
-        if (current == null) {
-            toolLore.add("<gray>No perk yet - roll one!");
-        } else {
-            toolLore.add(perks().display(current));
-            toolLore.add(current.perk().rarity().styled(current.perk().rarity().name()) + " <dark_gray>· <gray>Tier <white>"
-                    + com.abyssalgens.tool.ToolUpgrades.roman(current.tier()));
-            toolLore.addAll(perks().describe(current));
-        }
-        set(22, plugin.tools().skinIcon(plugin.toolUpgrades().worn(data, mode),
-                "<white><bold>YOUR PERK", toolLore, current != null));
-
-        // ---- Roll a Perk ----
-        boolean locked = perks().saved(data) != null;
-        boolean has = perks().rollBlocked(data) == null;
-        List<String> rollLore = new ArrayList<>();
-        rollLore.add("<dark_gray>PERKS");
-        rollLore.add("");
-        if (locked) {
-            rollLore.add("<gray>Uses <white>1 Perk Ticket <gray>+ <white>1 Save Perk<gray>.");
-            rollLore.add("<gray>Your perk is locked: you keep");
-            rollLore.add("<gray>whichever perk is <green>better<gray>!");
-        } else {
-            rollLore.add("<gray>Uses <white>1 Perk Ticket<gray>. You have <white>one");
-            rollLore.add("<gray>perk for all tools: it is replaced at once!");
-        }
-        rollLore.add("");
-        rollLore.add("<dark_gray>• <gray>Current <dark_gray>» " + (current == null ? "<dark_gray>None" : perks().display(current)));
-        rollLore.add("<dark_gray>• <gray>Tickets <dark_gray>» <white>" + Format.full(data.perkRolls()));
-        if (locked) rollLore.add("<dark_gray>• <gray>Save Perks <dark_gray>» <white>" + Format.full(data.perkSaves()));
-        if (perks().pityReady(data) && pity != null) rollLore.add("<dark_gray>• " + pity.styled("Pity: next roll is " + pity.name() + "+!"));
-        rollLore.add("");
-        rollLore.add(has ? "<light_purple>▶ Click to <bold>ROLL" : data.perkRolls() <= 0 ? "<red>▶ No tickets - buy some below"
-                : "<red>▶ No Save Perks - buy some below");
-        ItemStack ticket = Items.icon(has ? Material.NAME_TAG : Material.PAPER, "<light_purple><bold>ROLL A PERK", rollLore, has);
-        plugin.models().apply(ticket, plugin.models().perkUi(has ? "roll" : "ticket"));   // 19B: the slot-machine lever
-        ticket.setAmount(Math.max(1, Math.min(64, data.perkRolls())));
-        set(24, ticket, e -> tryRoll());
-
-        // ---- 30A: Roll Max (pick targets, then roll until one hits) ----
-        set(33, gui(Items.icon(Material.TARGET, "<gradient:#FFD740:#FF4081><bold>ROLL MAX</bold></gradient>", List.of(
-                "<dark_gray>PERKS",
-                "",
-                "<gray>Pick the perks and tiers you want,",
-                "<gray>then roll with your tickets until",
-                "<gray>you get one (or run out).",
-                "",
-                "<dark_gray>• <gray>Targets <dark_gray>» <white>" + perks().maxTargets(viewer.getUniqueId(), mode).size(),
-                "<dark_gray>• <gray>Tickets <dark_gray>» <white>" + Format.full(data.perkRolls()),
-                "",
-                "<gold>▶ Click to pick targets"), true), plugin.models().guiIcon("roll_max")), e -> {
-            if (rolling) return;
-            click();
-            new PerkMaxMenu(plugin, viewer, mode).open();
-        });
-
-        // ---- Confirmations ----
-        set(31, gui(Items.icon(Material.COMPASS, "<yellow><bold>CONFIRMATIONS", List.of(
-                "<dark_gray>PERKS",
-                "",
-                "<gray>Pick which rarities ask",
-                "<gray>\"are you sure?\" before a roll",
-                "<gray>replaces them.",
-                "",
-                "<yellow>▶ Click to <bold>OPEN"), false), plugin.models().guiIcon("confirm")), e -> {
-            if (rolling) return;
-            click();
-            new PerkConfirmMenu(plugin, viewer, mode).open();
-        });
-
-        // ---- bottom: back, ticket shop, animation ----
-        set(36, gui(Items.icon(Material.ARROW, "<white>Back to the Omnitool", List.of()), plugin.models().crateItem("menu_prev")), e -> {
-            if (rolling) return;
-            click();
-            new EnchantMenu(plugin, viewer, mode).open();
-        });
-        shop(data);
-        saveShop(data);
-        set(44, gui(Items.icon(data.perkAnimation() ? Material.CLOCK : Material.BARRIER,
-                data.perkAnimation() ? "<green>Roll animation: ON" : "<red>Roll animation: OFF",
-                List.of("<gray>Turn off to see results instantly.", "", "<yellow>▶ Click to toggle")),
-                plugin.models().guiIcon(data.perkAnimation() ? "anim_on" : "anim_off")), e -> {
-            if (rolling) return;
-            data.perkAnimation(!data.perkAnimation());
-            click();
-            redraw();
-        });
-        fill(Material.BLACK_STAINED_GLASS_PANE);
+        drawPerk(data, current);
+        drawLock(data, current);
+        drawRoll(data);
+        drawRollMax(data);
+        drawTickets(data);
+        drawSaves(data);
+        drawButtons(data);
     }
 
-    /** Slot 4 (top middle): the locked perk, or a button that locks your current one with a Save Perk. */
-    private void drawSaved(PlayerData data, Rolled current) {
-        Rolled saved = perks().saved(data);
-        if (saved != null) {
-            ItemStack icon = perkIcon(saved, "<gold><bold>🔒 LOCKED PERK", true);
-            icon.editMeta(m -> {
-                List<net.kyori.adventure.text.Component> lore = new ArrayList<>(m.lore() == null ? List.of() : m.lore());
-                for (String s : List.of(LINE, "<gray>Every roll now costs <white>1 Ticket <gray>+ <white>1 Save Perk",
-                        "<gray>and you keep whichever perk is <green>better<gray>.",
-                        "<dark_gray>• <gray>Save Perks <dark_gray>» <white>" + Format.full(data.perkSaves()),
-                        "", "<red>▶ Right-click to unlock <gray>(free)")) lore.add(Text.parse("<!italic>" + s));
-                m.lore(lore);
-            });
-            set(4, icon, e -> {
-                if (rolling || !e.isRightClick()) return;
+    // ------------------------------------------------------------------ top: your perk
+
+    private void drawPerk(PlayerData data, Rolled current) {
+        if (current == null) {
+            set(PERK, Items.icon(Material.GRAY_DYE, "<white><bold>No perk yet", List.of("<gray>Roll one with a Perk Ticket.")));
+            return;
+        }
+        List<String> lore = new ArrayList<>();
+        lore.add("");
+        lore.add("<gray>Your perk. It works on every tool.");
+        if (perks().saved(data) != null) lore.add("<gold>Locked: <gray>a roll can't make you lose it.");
+        set(PERK, perkIcon(current, lore));
+    }
+
+    // ------------------------------------------------------------------ middle: lock, roll, roll max
+
+    private void drawLock(PlayerData data, Rolled current) {
+        boolean locked = perks().saved(data) != null;
+        List<String> lore = new ArrayList<>();
+        if (locked) {
+            lore.add("<gray>Each roll also uses 1 Save Perk, and");
+            lore.add("<gray>you keep the better perk.");
+        } else {
+            lore.add("<gray>Uses 1 Save Perk. While your perk is locked,");
+            lore.add("<gray>each roll uses 1 more and you keep the");
+            lore.add("<gray>better perk.");
+        }
+        lore.add("");
+        lore.add("<gray>Save Perks: " + count(data.perkSaves()));
+        lore.add("");
+        lore.add(locked ? "<yellow>Right-click <gray>to unlock (the Save Perk is used up)"
+                : current == null ? "<red>✘ Roll a perk first"
+                : data.perkSaves() <= 0 ? "<red>✘ No Save Perks <gray>(buy some below)"
+                : "<yellow>Click <gray>to lock");
+        set(LOCK, Items.icon(locked ? Material.ENDER_EYE : Material.ENDER_PEARL,
+                locked ? "<gold><bold>Perk locked" : "<white><bold>Lock your perk", lore), e -> {
+            if (rolling) return;
+            if (perks().saved(data) != null) {
+                if (!e.isRightClick()) return;
                 perks().unlock(data);
                 click();
                 Text.send(plugin, viewer, "<gray>Your perk is unlocked. Rolls replace it again.");
                 redraw();
-            });
-            return;
-        }
-        boolean can = current != null && data.perkSaves() > 0;
-        set(4, Items.icon(Material.ENDER_EYE, "<gold><bold>SAVE PERK", List.of(
-                "<dark_gray>PERKS",
-                "",
-                "<gray>Use <white>1 Save Perk <gray>to lock your",
-                "<gray>current perk up here. While it's locked,",
-                "<gray>every roll costs <white>1 Ticket <gray>+ <white>1 Save Perk",
-                "<gray>and you keep whichever is <green>better<gray>.",
-                "",
-                "<dark_gray>• <gray>Current <dark_gray>» " + (current == null ? "<dark_gray>None" : perks().display(current)),
-                "<dark_gray>• <gray>Save Perks <dark_gray>» <white>" + Format.full(data.perkSaves()),
-                "",
-                current == null ? "<red>▶ Roll a perk first" : can ? "<gold>▶ Click to <bold>LOCK" : "<red>▶ No Save Perks - buy some below"),
-                can), e -> {
-            if (rolling) return;
+                return;
+            }
             if (!perks().lock(data)) { deny(); return; }
             viewer.playSound(viewer.getLocation(), Sound.BLOCK_ANVIL_USE, 0.5f, 1.6f);
             Text.send(plugin, viewer, "<gray>Locked " + perks().display(perks().saved(data)) + "<gray>. It can't be lost while it's locked.");
@@ -231,71 +112,139 @@ public final class PerkMenu extends Menu {
         });
     }
 
-    private static final int PITY_SLOT = 29;
-    private static final int[] SAVE_SHOP = {42, 43};
+    private void drawRoll(PlayerData data) {
+        boolean locked = perks().saved(data) != null;
+        boolean can = perks().rollBlocked(data) == null;
+        Perks.Rarity pity = perks().pityRarity();
+        List<String> lore = new ArrayList<>();
+        lore.add(locked ? "<gray>Uses 1 Perk Ticket and 1 Save Perk." : "<gray>Uses 1 Perk Ticket.");
+        lore.add(locked ? "<gray>You keep the better perk." : "<gray>The new perk replaces yours.");
+        lore.add("");
+        lore.add("<gray>Tickets: " + count(data.perkRolls()));
+        if (locked) lore.add("<gray>Save Perks: " + count(data.perkSaves()));
+        if (pity != null) {
+            lore.add(perks().pityReady(data) ? "<green>This roll is " + pity.styled(pity.name()) + " <green>or better!"
+                    : "<gray>Pity: <white>" + data.perkPity() + "<dark_gray>/" + perks().pityRolls()
+                            + " <gray>to a guaranteed " + pity.styled(pity.name()));
+        }
+        if (lastRolled != null) lore.add("<gray>Last roll: " + perks().display(lastRolled));
+        lore.add("");
+        lore.add(can ? "<yellow>Click <gray>to roll"
+                : data.perkRolls() <= 0 ? "<red>✘ No tickets <gray>(buy some below)" : "<red>✘ No Save Perks <gray>(buy some below)");
+        ItemStack ticket = Items.icon(Material.NAME_TAG, "<light_purple><bold>Roll a perk", lore);
+        plugin.models().apply(ticket, plugin.models().perkUi("ticket_gold"));   // gold = roll, purple = buy
+        ticket.setAmount(Math.max(1, Math.min(64, data.perkRolls())));
+        set(ROLL, ticket, e -> tryRoll());
+    }
 
-    private void saveShop(PlayerData data) {
-        List<Perks.SavePack> packs = perks().savePacks();
-        for (int i = 0; i < packs.size() && i < SAVE_SHOP.length; i++) {
-            Perks.SavePack pack = packs.get(i);
-            List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>SAVE PERKS");
-            lore.add("");
-            lore.add("<gray>Lock your perk, then roll without");
-            lore.add("<gray>ever losing it (1 per roll).");
-            lore.add("");
-            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Celestial Jade");
-            lore.add("<dark_gray>• <gray>You have <dark_gray>» <white>" + Format.full(data.perkSaves()));
-            lore.add("<dark_gray>• <gray>Your Celestial Jade <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
-            lore.add("");
-            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<gold>▶ Click to <bold>BUY" : "<red>▶ Not enough Celestial Jade");
-            ItemStack icon = Items.icon(Material.ENDER_EYE, "<gold><bold>" + pack.saves() + "X SAVE PERK" + (pack.saves() == 1 ? "" : "S"),
-                    lore, i == packs.size() - 1);
-            icon.setAmount(Math.max(1, Math.min(64, pack.saves())));
-            set(SAVE_SHOP[i], icon, e -> {
-                if (rolling) return;
-                if (!perks().buySaves(data, pack)) {
-                    deny();
-                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Celestial Jade</#FFD54F>. Get Celestial Jade in <white>/store<red>.",
-                            Text.ph("c", Format.full(pack.credits())));
-                    return;
-                }
-                viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.4f);
-                redraw();
-            });
+    /** 30A: pick targets, then roll until one hits. */
+    private void drawRollMax(PlayerData data) {
+        set(ROLL_MAX, plugin.models().apply(Items.icon(Material.TARGET, "<gold><bold>Roll Max", List.of(
+                "<gray>Pick the perks you want, then roll",
+                "<gray>until you get one or run out of tickets.",
+                "",
+                "<gray>Tickets: " + count(data.perkRolls()),
+                "<gray>Targets picked: <white>" + perks().maxTargets(viewer.getUniqueId(), mode).size(),
+                "",
+                "<yellow>Click <gray>to pick targets")), plugin.models().guiIcon("roll_max")), e -> {
+            if (rolling) return;
+            click();
+            new PerkMaxMenu(plugin, viewer, mode).open();
+        });
+    }
+
+    private static String count(long n) {
+        return (n > 0 ? "<white>" : "<red>") + Format.full(n);
+    }
+
+    // ------------------------------------------------------------------ the shop
+
+    private void drawTickets(PlayerData data) {
+        List<Perks.Pack> packs = perks().packs();
+        long single = packs.isEmpty() ? 0 : packs.get(0).credits() / Math.max(1, packs.get(0).rolls());
+        for (int i = 0; i < packs.size() && i < TICKET_SHOP.length; i++) {
+            Perks.Pack pack = packs.get(i);
+            long saved = single * pack.rolls() - pack.credits();
+            ItemStack icon = offer(data, Material.PAPER, "<light_purple><bold>" + pack.rolls() + " Perk Ticket" + (pack.rolls() == 1 ? "" : "s"),
+                    "<gray>1 ticket = 1 roll.", data.perkRolls(), pack.credits(), saved, pack.rolls());
+            plugin.models().apply(icon, plugin.models().perkUi("ticket"));
+            set(TICKET_SHOP[i], icon, e -> buy(() -> perks().buyPack(data, pack), pack.credits(), 1.2f));
         }
     }
 
-    private void shop(PlayerData data) {
-        List<Perks.Pack> packs = perks().packs();
-        long single = packs.isEmpty() ? 0 : packs.get(0).credits() / Math.max(1, packs.get(0).rolls());
-        for (int i = 0; i < packs.size() && i < SHOP.length; i++) {
-            Perks.Pack pack = packs.get(i);
-            long normal = single * pack.rolls();
-            List<String> lore = new ArrayList<>();
-            lore.add("<dark_gray>TICKET SHOP");
-            lore.add("");
-            lore.add("<dark_gray>• <gray>Price <dark_gray>» <#FFD54F>✦" + Format.full(pack.credits()) + " Celestial Jade");
-            if (normal > pack.credits()) lore.add("<dark_gray>• <green>Save ✦" + Format.full(normal - pack.credits()) + " <dark_gray>(<st>" + Format.full(normal) + "</st>)");
-            lore.add("<dark_gray>• <gray>Your Celestial Jade <dark_gray>» <#FFD54F>✦" + Format.compact(data.get(Currency.CREDITS)));
-            lore.add("");
-            lore.add(data.has(Currency.CREDITS, pack.credits()) ? "<light_purple>▶ Click to <bold>BUY" : "<red>▶ Not enough Celestial Jade");
-            ItemStack icon = Items.icon(Material.PAPER, "<light_purple><bold>" + pack.rolls() + "X PERK TICKET" + (pack.rolls() == 1 ? "" : "S"),
-                    lore, i == packs.size() - 1);
-            plugin.models().apply(icon, plugin.models().perkUi(i == packs.size() - 1 ? "ticket_gold" : "ticket"));
-            icon.setAmount(Math.max(1, Math.min(64, pack.rolls())));
-            set(SHOP[i], icon, e -> {
-                if (rolling) return;
-                if (!perks().buyPack(data, pack)) {
-                    deny();
-                    Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Celestial Jade</#FFD54F>. Get Celestial Jade in <white>/store<red>.",
-                            Text.ph("c", Format.full(pack.credits())));
-                    return;
-                }
-                viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
-                redraw();
-            });
+    private void drawSaves(PlayerData data) {
+        List<Perks.SavePack> packs = perks().savePacks();
+        for (int i = 0; i < packs.size() && i < SAVE_SHOP.length; i++) {
+            Perks.SavePack pack = packs.get(i);
+            set(SAVE_SHOP[i], offer(data, Material.ENDER_EYE, "<gold><bold>" + pack.saves() + " Save Perk" + (pack.saves() == 1 ? "" : "s"),
+                    "<gray>Lock your perk so a roll can't lose it.", data.perkSaves(), pack.credits(), 0, pack.saves()),
+                    e -> buy(() -> perks().buySaves(data, pack), pack.credits(), 1.4f));
         }
+    }
+
+    private static ItemStack offer(PlayerData data, Material material, String name, String about, long owned, long price, long saved, int amount) {
+        List<String> lore = new ArrayList<>();
+        lore.add(about);
+        lore.add("");
+        lore.add("<gray>You own: <white>" + Format.full(owned));
+        lore.add("<gray>Cost: <#FFD54F>✦ " + Format.full(price) + " Celestial Jade" + (saved > 0 ? " <green>(saves " + Format.full(saved) + ")" : ""));
+        lore.add("<gray>You have: <#FFD54F>✦ " + Format.compact(data.get(Currency.CREDITS)));
+        lore.add("");
+        lore.add(data.has(Currency.CREDITS, price) ? "<yellow>Click <gray>to buy" : "<red>✘ Not enough Celestial Jade");
+        ItemStack icon = Items.icon(material, name, lore);
+        icon.setAmount(Math.max(1, Math.min(64, amount)));
+        return icon;
+    }
+
+    private void buy(BooleanSupplier purchase, long price, float pitch) {
+        if (rolling) return;
+        if (!purchase.getAsBoolean()) {
+            deny();
+            Text.send(plugin, viewer, "<red>You need <#FFD54F>✦<c> Celestial Jade</#FFD54F>. Get Celestial Jade in <white>/store<red>.",
+                    Text.ph("c", Format.full(price)));
+            return;
+        }
+        viewer.playSound(viewer.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, pitch);
+        redraw();
+    }
+
+    // ------------------------------------------------------------------ bottom row
+
+    private void drawButtons(PlayerData data) {
+        set(27, Items.icon(Material.ARROW, "<white>Back to Enchants", List.of()), e -> {
+            if (rolling) return;
+            click();
+            new EnchantMenu(plugin, viewer, mode).open();
+        });
+        set(30, Items.icon(Material.BOOK, "<aqua><bold>Perk Index", List.of(
+                "<gray>Every perk, what it gives and its chance.",
+                "",
+                "<gray>Your rolls so far: <white>" + Format.full(data.perkTotalRolls()),
+                "",
+                "<yellow>Click <gray>to open")), e -> {
+            if (rolling) return;
+            click();
+            new PerkIndexMenu(plugin, viewer, mode).open();
+        });
+        set(31, plugin.models().apply(Items.icon(Material.COMPASS, "<yellow><bold>Confirmations", List.of(
+                "<gray>Which perks ask \"are you sure?\"",
+                "<gray>before a roll replaces them.",
+                "",
+                "<yellow>Click <gray>to open")), plugin.models().guiIcon("confirm")), e -> {
+            if (rolling) return;
+            click();
+            new PerkConfirmMenu(plugin, viewer, mode).open();
+        });
+        boolean anim = data.perkAnimation();
+        set(32, plugin.models().apply(Items.icon(anim ? Material.CLOCK : Material.BARRIER,
+                "<white><bold>Roll animation: " + (anim ? "<green>ON" : "<red>OFF"),
+                List.of("<gray>Turn it off to see results at once.", "", "<yellow>Click <gray>to turn it " + (anim ? "off" : "on"))),
+                plugin.models().guiIcon(anim ? "anim_on" : "anim_off")), e -> {
+            if (rolling) return;
+            data.perkAnimation(!data.perkAnimation());
+            click();
+            redraw();
+        });
     }
 
     // ------------------------------------------------------------------ rolling
@@ -339,48 +288,14 @@ public final class PerkMenu extends Menu {
         List<Rolled> strip = new ArrayList<>();
         for (int i = 0; i < steps + REEL.length; i++) strip.add(perks().randomShown(mode));
         strip.set(steps + REEL.length / 2, result);
-        // 19B: the reel gets a frame of chasing lights and two pointers on the winning slot
-        set(4, uiIcon("pointer_down", Material.SPECTRAL_ARROW, "<gold><bold>▼"));
-        set(22, uiIcon("pointer_up", Material.SPECTRAL_ARROW, "<gold><bold>▲"));
+        // an arrow under the slot where the reel stops
+        set(POINTER, plugin.models().apply(Items.icon(Material.SPECTRAL_ARROW, "<gold><bold>▲", List.of()),
+                plugin.models().perkUi("pointer_up")));
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_PISTON_EXTEND, 0.6f, 1.4f);
         spin(strip, 0, steps, result);
     }
 
-    // ------------------------------------------------------------------ 19B: the roll show
-
-    /** the lights around the reel, clockwise (4 and 22 hold the pointers) */
-    private static final int[] RING = {0, 1, 2, 3, 5, 6, 7, 8, 17, 26, 25, 24, 23, 21, 20, 19, 18, 9};
-    private static final String[] RARITY_LIGHTS = {"common", "uncommon", "rare", "epic", "legendary", "universal"};
-
-    private ItemStack uiIcon(String name, Material fallback, String title) {
-        ItemStack item = Items.icon(fallback, title, List.of());
-        return plugin.models().apply(item, plugin.models().perkUi(name));
-    }
-
-    /** 44: a menu-only look for a button (no change with the pack off). */
-    private ItemStack gui(ItemStack item, String model) {
-        return plugin.models().apply(item, model);
-    }
-
-    private ItemStack light(int rarity) {
-        if (rarity < 0) {
-            // 44: the background has an unlit bulb in every light slot
-            return skinned ? null : plugin.models().apply(Items.filler(Material.BLACK_STAINED_GLASS_PANE), plugin.models().perkUi("light_off"));
-        }
-        Perks.Rarity r = rarityAt(rarity);
-        ItemStack pane = Items.filler(r == null ? Material.WHITE_STAINED_GLASS_PANE : r.pane());
-        return plugin.models().apply(pane, plugin.models().perkUi("light_" + RARITY_LIGHTS[Math.max(0, Math.min(5, rarity))]));
-    }
-
-    private Perks.Rarity rarityAt(int index) {
-        for (Perks.Rarity r : perks().rarities()) if (r.index() == index) return r;
-        return null;
-    }
-
-    /** chasing lights: every third bulb is lit, the colour cycles through the rarities while it spins */
-    private void lights(int step, int colour) {
-        for (int i = 0; i < RING.length; i++) set(RING[i], light((i + step) % 3 == 0 ? colour : -1));
-    }
+    // ------------------------------------------------------------------ the roll show
 
     private void spin(List<Rolled> strip, int step, int steps, Rolled result) {
         if (!viewer.isOnline() || viewer.getOpenInventory().getTopInventory().getHolder() != this) {
@@ -388,15 +303,14 @@ public final class PerkMenu extends Menu {
             return;
         }
         for (int i = 0; i < REEL.length; i++) {
-            set(REEL[i], perkIcon(strip.get(step + 1 + i), null, REEL[i] == CENTER));
+            set(REEL[i], perkIcon(strip.get(step + 1 + i), List.of()));
         }
         int left = steps - step;
-        lights(step, left > 8 ? (step / 2) % 6 : 0);
         float pitch = 0.6f + 1.2f * step / (float) steps;
         viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, pitch);
         if (left <= 6) viewer.playSound(viewer.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.25f, pitch);
         if (step + 1 >= steps) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> land(result, 0), 8L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> land(result), 8L);
             return;
         }
         // fast at first, then the reel slows down and clicks into place
@@ -404,30 +318,20 @@ public final class PerkMenu extends Menu {
         Bukkit.getScheduler().runTaskLater(plugin, () -> spin(strip, step + 1, steps, result), delay);
     }
 
-    /** the result lands: the frame flashes in the rarity's colour, better rarities get a bigger show */
-    private void land(Rolled result, int flash) {
+    /** the result lands: the other perks go away; better rarities stay on show for longer */
+    private void land(Rolled result) {
         if (!viewer.isOnline() || viewer.getOpenInventory().getTopInventory().getHolder() != this) {
             rolling = false;
             finish(result);
             return;
         }
-        int rarity = result.perk().rarity().index();
-        int flashes = 3 + Math.max(0, rarity - 2) * 2;
-        if (flash == 0) {
-            set(CENTER, perkIcon(result, result.perk().rarity().styled("<bold>✦ YOU ROLLED ✦"), true));
-            showOff(result);
-        }
-        boolean on = flash % 2 == 0;
-        for (int i = 0; i < RING.length; i++) {
-            int c = rarity >= 5 ? (i + flash) % 6 : rarity;
-            set(RING[i], light(on || rarity >= 4 && (i + flash) % 2 == 0 ? c : -1));
-        }
-        if (flash + 1 >= flashes * 2) {
+        for (int slot : REEL) if (slot != CENTER) set(slot, null);
+        set(CENTER, perkIcon(result, List.of("", "<gold>You rolled this perk!")));
+        showOff(result);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
             rolling = false;
-            Bukkit.getScheduler().runTaskLater(plugin, () -> finish(result), 10L);
-            return;
-        }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> land(result, flash + 1), 3L);
+            finish(result);
+        }, 25L + 12L * Math.max(0, result.perk().rarity().index() - 2));
     }
 
     /** sounds, a title and particles for the good ones */
@@ -468,14 +372,20 @@ public final class PerkMenu extends Menu {
         if (viewer.getOpenInventory().getTopInventory().getHolder() == this) redraw();
     }
 
-    private ItemStack perkIcon(Rolled r, String header, boolean glow) {
+    private ItemStack perkIcon(Rolled r, List<String> more) {
+        return icon(plugin, r, more);
+    }
+
+    /** A rolled perk: its item and name, rarity and tier, what it gives, then the extra lines. */
+    static ItemStack icon(AbyssalGens plugin, Rolled r, List<String> more) {
+        Perks.Rarity rarity = r.perk().rarity();
         List<String> lore = new ArrayList<>();
-        if (header != null) lore.add(header);
-        lore.add(r.perk().rarity().styled(r.perk().rarity().name()) + " <dark_gray>· " + Perks.tierTag(r.tier()) + " <gray>Tier "
+        lore.add(rarity.styled(rarity.name()) + " <dark_gray>· " + Perks.tierTag(r.tier()) + " <gray>Tier "
                 + com.abyssalgens.tool.ToolUpgrades.roman(r.tier()));
-        lore.add(LINE);
-        lore.addAll(perks().describe(r));
-        ItemStack item = Items.icon(Perks.dye(r.perk().rarity()), r.perk().rarity().styled("<bold>" + r.perk().name() + "</bold>"), lore, glow);
-        return plugin.models().apply(item, plugin.models().perk(r.perk().id()));   // 19B: the perk's own card
+        lore.add("");
+        lore.addAll(plugin.perks().describe(r));
+        lore.addAll(more);
+        ItemStack item = Items.icon(Perks.dye(rarity), rarity.styled("<bold>" + r.perk().name() + "</bold>"), lore);
+        return plugin.models().apply(item, plugin.models().perk(r.perk().id()));
     }
 }
