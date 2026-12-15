@@ -34,7 +34,7 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Vouchers (rank, timed rank, perk tickets, ability box, generator slots), crate elixirs, rings | 15 + 6 + 10 | `art/assets/icons.py` vouchers, elixirs, rings | **original 3D (2026-12-14)**; rank vouchers now exist for the current ranks (Disciple … Emperor); the unused ocean-rank vouchers were removed. Ring-zone tiles (`ringzone_1..18`, `_locked`): `icons.py ringzones`, original 3D |
 | Other currency and resource icons (keys, crates) | ~30 | `IconGen.java`, `build-pack.ps1` | inherited |
 | Zone / selector tiles (38 ores, 38 crops, 45 pond catches × locked / open / selected) | 363 | `art/assets/zones.py` | **original 3D (2026-12-14)** |
-| Omnitool 3D skins (pickaxe / hoe / rod × 28 upgrade tiers × stages) | 560 textures, 420 item defs | `resourcepack/pets/ToolGen.java` | **superseded** — `tools.yml` uses the original 3D tools from `art/tools/build_tools.py` ([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)); the old files stay only as unused fallbacks |
+| Omnitool 3D skins (pickaxe / hoe / rod × 28 upgrade tiers × stages) | 560 textures, 420 item defs | `resourcepack/pets/ToolGen.java` | **superseded** — `tools.yml` uses the original 3D tools from `art/pickaxes` and `art/hoes_rods` ([TOOL_CATALOGUE.md](TOOL_CATALOGUE.md)); the old files stay only as unused fallbacks |
 | Pets (3D models and menu icons) | 91 + 91 | `art/assets/pets.py` (sources `art/assets/pets/`) | **original 3D (2026-12-14)**, matching the pets' cultivation names |
 | Egg icons (and locked looks), Dragon Egg | 26 + 1 | `art/assets/eggs.py` (sources `art/assets/eggs/`) | **original 3D (2026-12-14)** |
 | Fish (8 rarities) | 8 | `art/assets/icons.py` fish | **original 3D (2026-12-14)** |

@@ -163,7 +163,7 @@ improvement, Ready for owner review, Blocked. Nothing is "approved" until the ow
 |---|---|---|---|---|
 | 1 | Mid-game armour: Jade Talisman I–IV (painter v2, rebuilt) | Ready for owner review | `visual-review/armour/jade_talisman-*.jpg` | waist area busy; vambraces plain |
 | 2 | Endgame armour: Divine Ascendant I–IV (divine emperor) | Ready for owner review | `visual-review/armour/divine_ascendant-*.jpg` | crown board reads heavy from the side |
-| 3 | Matching tools: Jade pickaxe, hoe and rod I–V (`art/tools/hero_jade.py`) | Ready for owner review | `visual-review/tools/jade*.jpg` | axe/shovel/sword not in the catalogue (tools.yml has pickaxe, hoe, rod) |
+| 3 | Matching tools: Jade pickaxe, hoe and rod I–V (2026-12-15: all 28 themes resculpted, [PICKAXES.md](PICKAXES.md), [HOES_AND_RODS.md](HOES_AND_RODS.md)) | Ready for owner review | `visual-review/pickaxes/`, `visual-review/hoes/`, `visual-review/rods/` | axe/shovel/sword not in the catalogue (tools.yml has pickaxe, hoe, rod) |
 | 4 | Generators: all 75 tiers rebuilt as v2 shrines (plinth, recessed block-coloured core, socketed emblems, pillars, eave lid) | Ready for owner review | `visual-review/assets/generators*.jpg` | dropped-item names (`generators.yml` drop-names) still clutter dense fields: owner decision; the per-cycle particle is the inherited BUBBLE_POP (`generators.yml`) |
 | 5 | Animated companion: the phoenix follower flaps its wings (body + two wing parts pivoting at the shoulder, interpolated item displays) | Technically implemented | `visual-review/assets/companion_phoenix_flap.jpg` | phoenix geometry and texture predate painter v2; other six companions are still static |
 | 6 | Dragon's Descent: v2 eastern dragon (antlered head, flame mane, open gold jaw with the pearl, round scaled segments, clawed limb segments, tail fan); jade/gold strike replaces vanilla explosion puffs | Ready for owner review | `visual-review/assets/dragons_descent_*.jpg` | the body has no undulation yet (segments follow the path rigidly) |
@@ -184,8 +184,7 @@ Wanderer were redesigned by hand; every other family still needs its own design 
 1. Stage A remainder: a v2 generator benchmark, a companion with animated parts, Dragon's Descent with a v2 dragon,
    and a purpose-built rune interface.
 2. Stage B: the other 28 armour families (120 sets in total) with painter v2, each with its own identity
-   (`art/armour/<family>/build.py`), and the remaining 27 tool themes as hand-designed `art/tools/hero_<theme>.py`
-   collections (`build_tools.HERO`).
+   (`art/armour/<family>/build.py`). The tools are done: all 28 themes, `art/pickaxes` and `art/hoes_rods`.
 3. Stage C: technique choreographies (all 43), individually, with v2 props.
 4. Stage D: generators, companions, pets, eggs, runes, artefacts and icons redone with painter v2.
 5. Stage E: recompose the spawn valley (layered peaks, waterfalls, a paved approach, the portal as a jade moon gate,

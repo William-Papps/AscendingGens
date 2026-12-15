@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The pickaxe bench: every pickaxe in the real client, on its own server and its own client profile.
+"""The tool bench: every pickaxe, hoe and rod in the real client, on its own server and its own client profile.
 
 Uses the world lab server (dev/worldlab.py: no gameplay plugin, port 25590) and a separate client folder
 (run/client-picks) that loads resourcepack/pack directly, so it never touches the gameplay dev server, its client or
@@ -11,7 +11,8 @@ the published pack zip.
     py dev/pickaxe_bench.py reload                   pack + F3+T in the bench client
     py dev/pickaxe_bench.py stop                     stop the bench client and the lab server
     py dev/pickaxe_bench.py rcon <command>
-    py dev/pickaxe_bench.py hold <name> [glint] [left]   put a pickaxe in the hand (jade_pickaxe_5)
+    py dev/pickaxe_bench.py hold <name> [glint] [left]   put a tool in the hand (jade_pickaxe_5, jade_hoe_5, jade_rod_5)
+    py dev/pickaxe_bench.py cast <name> <out> [left]   cast a rod (stand at water first): line in, line out
     py dev/pickaxe_bench.py fp <out> <name> ...      a first-person contact sheet -> run/shots/<out>.jpg
     py dev/pickaxe_bench.py swing <name> <out> [n]   frames of the mining swing
     py dev/pickaxe_bench.py shot <name>
@@ -62,8 +63,9 @@ def client():
     lines = [l for l in src.read_text(encoding="utf-8").splitlines()
              if not l.startswith(("resourcePacks:", "incompatibleResourcePacks:", "fullscreen:", "guiScale:", "chatVisibility:"))]
     lines += ['resourcePacks:["vanilla","file/bench.zip"]', "fullscreen:false", "guiScale:2", "chatVisibility:2"]
-    text = "\n".join(lines).replace("key_key.attack:key.mouse.left", "key_key.attack:key.keyboard.j")   # posted keys reach
-    (PICKS / "options.txt").write_text(text + "\n", encoding="utf-8")                                   # an unfocused game
+    text = "\n".join(lines).replace("key_key.attack:key.mouse.left", "key_key.attack:key.keyboard.j")
+    text = text.replace("key_key.use:key.mouse.right", "key_key.use:key.keyboard.k")     # posted keys reach an unfocused game
+    (PICKS / "options.txt").write_text(text + "\n", encoding="utf-8")
     worldlab.wait_ready()
     devenv.cmd_client([])
     for _ in range(90):
@@ -82,18 +84,45 @@ def stop():
     print(worldlab.rcon("stop"))
 
 
+KEYS = {"J": 0x24, "K": 0x25}        # attack and use in the bench profile, with their scan codes
+
+
+def press(key, down=True):
+    import ctypes
+    h = ctypes.c_void_p(devenv._client_window())
+    up = 0 if down else (1 << 30) | (1 << 31)
+    ctypes.windll.user32.PostMessageW(h, 0x0100 if down else 0x0101, ord(key), 1 | (KEYS[key] << 16) | up)
+
+
 def swing(name, out, n=6):
     """n frames of a mining swing (attack is bound to J in the bench profile)."""
-    import ctypes
     hold(name)
     time.sleep(1.2)
-    h = ctypes.c_void_p(devenv._client_window())
     for k in range(int(n)):          # a swing lasts six ticks: press attack, then catch it a little later each time
-        ctypes.windll.user32.PostMessageW(h, 0x0100, ord("J"), 1 | (0x24 << 16))
+        press("J")
         time.sleep(.02 + k * .05)
         devenv.cmd_shot([f"{out}-{k}"])
-        ctypes.windll.user32.PostMessageW(h, 0x0101, ord("J"), 1 | (0x24 << 16) | (1 << 30) | (1 << 31))
+        press("J", False)
         time.sleep(.6)
+
+
+def use():
+    press("K")
+    time.sleep(.08)
+    press("K", False)
+
+
+def cast(name, out, *flags):
+    """The rod before the cast, with the line in the water, and after reeling in."""
+    hold(name, *flags)
+    time.sleep(1.2)
+    devenv.cmd_shot([f"{out}-ready"])
+    use()
+    time.sleep(1.6)
+    devenv.cmd_shot([f"{out}-cast"])
+    use()
+    time.sleep(1.2)
+    devenv.cmd_shot([f"{out}-reeled"])
 
 
 def hold(name, *flags):
@@ -101,8 +130,9 @@ def hold(name, *flags):
     other = "weapon.mainhand" if "left" in flags else "weapon.offhand"
     glint = ",enchantment_glint_override=true" if "glint" in flags else ""
     model = name if ":" in name else f"ascending:tools/{name}"
+    base = "fishing_rod" if "_rod" in name else "netherite_hoe" if "_hoe" in name else "netherite_pickaxe"
     worldlab.rcon(f"item replace entity {P} {other} with air")
-    return worldlab.rcon(f'item replace entity {P} {slot} with netherite_pickaxe[item_model="{model}"{glint}]')
+    return worldlab.rcon(f'item replace entity {P} {slot} with {base}[item_model="{model}"{glint}]')
 
 
 def fp(out, *names):
@@ -140,8 +170,8 @@ if __name__ == "__main__":
         {"pack": pack, "client": client, "stop": stop}[cmd]()
     elif cmd == "hold":
         print(hold(*rest))
-    elif cmd == "swing":
-        swing(*rest)
+    elif cmd in ("swing", "cast"):
+        {"swing": swing, "cast": cast}[cmd](*rest)
     elif cmd == "fp":
         fp(*rest)
     else:

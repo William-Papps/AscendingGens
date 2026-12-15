@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "tools" / "objcubed"))
 from bbmodel import BBModel, _rot_matrix      # noqa: E402
 
 LIGHT = np.array([-0.55, 0.835])     # from the top left
+MIN_HALF = 0.0                       # thinnest half width of a stroke; raised while an icon is drawn (Pick.icon_min)
 GLOW_FRAMES = 16
 BOB_FRAMES = 8
 
@@ -111,7 +112,7 @@ def curve(pts, widths, smooth=True, mod=None):
         dist = np.hypot(ex, ey)
         side = np.sign(tx * ey - ty * ex)
         t = T[i]
-        w = np.interp(t, wt, wv) / 2
+        w = np.maximum(np.interp(t, wt, wv) / 2, MIN_HALF)
         if mod is not None:
             w = w * mod(t, np.clip(side * dist / np.maximum(w, 1e-6), -1, 1))
         s = np.clip(side * dist / np.maximum(w, 1e-6), -9, 9)
@@ -413,6 +414,7 @@ class Plate:
         self.at, self.rot, self.bounds, self.name, self.bob, self.twin = at, rot, bounds, name, bob, twin
         self.ops = []
         self.in_icon = True
+        self.icon_rot = None         # another rotation in the icon (a fishing line hangs straight down there)
 
     @staticmethod
     def _thick(t):
@@ -498,6 +500,8 @@ class Pick:
         self.icon_scale = None
         self.fp = {}             # first-person adjustments for the display transform
         self.frames = GLOW_FRAMES
+        self.icon_min = 0.0     # icon strokes are at least this many pixels wide
+        self.cast = None        # a name prefix: parts left out of the second, `_cast` model (a rod's hanging line)
 
     def plate(self, at=(0, 0, 0), rot=(0, 0, 0), bounds=(-23, -23, 24, 24), name="head", bob=None, twin=False):
         """at/rot: where the plate's own origin sits and how it is turned. bob: (amplitude, phase) lets the whole
@@ -708,7 +712,7 @@ class Pick:
     def export(self, pack, ns, path, displays):
         base = pathlib.Path(pack) / "assets" / ns
         key = {"main": "#t", "glow": "#g", "bob": "#f"}
-        els = []
+        els, hidden = [], []
         for name, frm, to, rot, org, faces, em in self.els:
             fs = {f: {"uv": [round(v * 16.0 / s.size, 4) for v in Sheet.uv(r)], "texture": key[s.name]}
                   for f, (s, r) in faces.items()}
@@ -722,11 +726,13 @@ class Pick:
             if min(e["from"] + e["to"]) < -16 or max(e["from"] + e["to"]) > 32:
                 raise ValueError(f"{self.name}: {name} spans {e['from']}..{e['to']}; item models stay in -16..32")
             els.append(e)
+            hidden.append(self.cast is not None and name.startswith(self.cast))
         tdir, mdir = base / "textures" / "item", base / "models" / "item"
         for d in (tdir, mdir, base / "items"):
             (d / path).parent.mkdir(parents=True, exist_ok=True)
         for old in tdir.glob(path + "*.png*"):
-            if old.name.split(".")[0] in {pathlib.Path(path).name + s for s in ("", "_glow", "_float", "_icon")}:
+            if old.name.split(".")[0] in {pathlib.Path(path).name + s for s in ("", "_glow", "_float", "_icon", "_cast",
+                                                                                "_cast_icon")}:
                 old.unlink()
         tex = {"t": f"{ns}:item/{path}", "particle": f"{ns}:item/{path}"}
         self.sheets["main"].image(0).save(tdir / f"{path}.png", optimize=True)
@@ -744,28 +750,45 @@ class Pick:
         model = {"textures": tex, "gui_light": "front", "display": displays, "elements": els}
         (mdir / f"{path}.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
         # the inventory icon: a flat drawing of the same design, used only in the GUI
-        self.icon().save(tdir / f"{path}_icon.png", optimize=True)
-        (mdir / f"{path}_icon.json").write_text(json.dumps(
-            {"parent": "minecraft:item/generated", "textures": {"layer0": f"{ns}:item/{path}_icon"}}), encoding="utf-8")
+        def look(suffix):
+            return {"type": "minecraft:model", "model": f"{ns}:item/{path}{suffix}"}
+
+        def icon(suffix, **kw):
+            self.icon(**kw).save(tdir / f"{path}{suffix}.png", optimize=True)
+            (mdir / f"{path}{suffix}.json").write_text(json.dumps({"parent": "minecraft:item/generated", "textures": {
+                "layer0": f"{ns}:item/{path}{suffix}"}}), encoding="utf-8")
+        icon("_icon")
+        flat_, held = look("_icon"), look("")
+        if self.cast is not None:       # a rod whose line is out: the game draws the real line, so ours is left away
+            model["elements"] = [e for e, h in zip(els, hidden) if not h]
+            (mdir / f"{path}_cast.json").write_text(json.dumps(model, separators=(",", ":")), encoding="utf-8")
+            icon("_cast_icon", without=self.cast)
+
+            def switch(on, off):
+                return {"type": "minecraft:condition", "property": "minecraft:fishing_rod/cast", "on_true": on,
+                        "on_false": off}
+            flat_, held = switch(look("_cast_icon"), flat_), switch(look("_cast"), held)
         item = {"model": {
             "type": "minecraft:select", "property": "minecraft:display_context",
-            "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": f"{ns}:item/{path}_icon"}}],
-            "fallback": {"type": "minecraft:model", "model": f"{ns}:item/{path}"}}}
+            "cases": [{"when": "gui", "model": flat_}],
+            "fallback": held}}
         (base / "items" / f"{path}.json").write_text(json.dumps(item), encoding="utf-8")
         return {"elements": len(els), "faces": sum(len(e["faces"]) for e in els), "tex": self.sheets["main"].size,
                 "glow": self.sheets["glow"].size, "float": self.sheets["bob"].size}
 
     # ---------------------------------------------------------------- icon
-    def icon(self, size=32):
-        """The design drawn again on a size x size grid, leaning like a vanilla tool, with a dark outline."""
-        global LIGHT
+    def icon(self, size=32, without=None):
+        """The design drawn again on a size x size grid, leaning like a vanilla tool, with a dark outline.
+        without: a name prefix of the parts to leave out (the frame stays the same)."""
+        global LIGHT, MIN_HALF
+        turned = {p.name: p.icon_rot for p in self.order if isinstance(p, Plate) and p.icon_rot is not None}
         a = math.radians(-45)
         ca, sa = math.cos(a), math.sin(a)
         pts = []
         for name, frm, to, rot, org, faces, em in self.els:
             if name.endswith("_float"):
                 continue
-            R = _rot_matrix(rot)
+            R = _rot_matrix(next((r for n, r in turned.items() if name.startswith(n)), rot))
             for x in (frm[0], to[0]):
                 for y in (frm[1], to[1]):
                     d = (x - org[0], y - org[1], 0)
@@ -782,8 +805,11 @@ class Pick:
         mask = np.zeros((size, size), bool)
         keep = LIGHT
         LIGHT = np.array([keep[0] * ca + keep[1] * sa, -keep[0] * sa + keep[1] * ca])   # still top left on screen
+        MIN_HALF = self.icon_min * px / 2
         try:
             for it in self.order:
+                if without is not None and (it.name if isinstance(it, Plate) else it["name"]).startswith(without):
+                    continue
                 if (it.bob if isinstance(it, Plate) else it["bob"]) is not None:
                     continue            # drifting pieces would only clutter a slot
                 if isinstance(it, Plate) and not it.in_icon:
@@ -796,7 +822,7 @@ class Pick:
                 depth = np.where(m, z, depth)
                 mask |= m
         finally:
-            LIGHT = keep
+            LIGHT, MIN_HALF = keep, 0.0
         pad = np.pad(mask, 1).astype(int)                  # drop stray single pixels
         around = sum(np.roll(np.roll(pad, r, 0), c, 1) for r in (-1, 0, 1) for c in (-1, 0, 1) if r or c)[1:-1, 1:-1]
         mask &= around > 0
@@ -816,7 +842,7 @@ class Pick:
 
     @staticmethod
     def _icon_plate(p, X, Y, px):
-        R = _rot_matrix(p.rot)
+        R = _rot_matrix(p.rot if p.icon_rot is None else p.icon_rot)
         A = np.array([[R[0][0], R[0][1]], [R[1][0], R[1][1]]])
         if abs(np.linalg.det(A)) < .3:
             return None, None, None

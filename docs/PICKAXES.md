@@ -49,4 +49,4 @@ In the client: `py dev/pickaxe_bench.py` (own server and client profile, see its
 * Heaviest model: Jade Dragon V, about 1,700 faces; the average is about 600.
 * The `legacy` overlay for 1.21.1–1.21.3 clients still has the old models (those versions can't use free rotations).
 
-Hoes and rods are unchanged (`art/tools/build_tools.py`, which no longer builds pickaxes).
+Hoes and rods match this collection: [HOES_AND_RODS.md](HOES_AND_RODS.md) (`art/hoes_rods/`).

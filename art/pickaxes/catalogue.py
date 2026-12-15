@@ -1,7 +1,9 @@
-"""Review sheets and integrity check of the pickaxe collection.
+"""Review sheets and integrity check of the tool collections.
 
-    py art/pickaxes/catalogue.py check     every id of tools.yml / tool-looks.yml / assets.yml resolves in the pack
-    py art/pickaxes/catalogue.py sheets    docs/visual-review/pickaxes: progression pages, tier V line-up, all icons
+    py art/pickaxes/catalogue.py check [hoe|rod]     every id of tools.yml / tool-looks.yml / assets.yml resolves
+    py art/pickaxes/catalogue.py sheets [hoe|rod]    docs/visual-review/<kind>s: progression pages, tier V, all icons
+
+Without a kind: the pickaxes.
 """
 import json
 import math
@@ -14,11 +16,12 @@ import build
 import view
 
 ROOT, PACK = view.ROOT, view.ROOT / "resourcepack" / "pack" / "assets"
-OUT = ROOT / "docs" / "visual-review" / "pickaxes"
+SINGLES = {"pickaxe": ("ascending:tools/builder_pickaxe", "abyssal:xmas_reindeer_pickaxe"), "hoe": ("ascending:tools/builder_hoe",),
+           "rod": ()}
 BG = (30, 32, 41, 255)
 
 
-def check():
+def check(kind="pickaxe"):
     bad, n, quads = [], 0, []
 
     def item(ref):
@@ -55,9 +58,9 @@ def check():
         if "elements" in d:
             quads.append((sum(len(e["faces"]) for e in d["elements"]), ref))
     res = ROOT / "src" / "main" / "resources"
-    tools = re.findall(r'model: "([a-z]+:[^"]*_pickaxe)"', (res / "tools.yml").read_text(encoding="utf-8"))
+    tools = re.findall(rf'model: "([a-z]+:[^"]*_{kind})"', (res / "tools.yml").read_text(encoding="utf-8"))
     assert len(tools) == 28, len(tools)
-    staged = re.findall(r'- "([a-z]+:[^"]*_pickaxe)"', (res / "tool-looks.yml").read_text(encoding="utf-8"))
+    staged = re.findall(rf'- "([a-z]+:[^"]*_{kind})"', (res / "tool-looks.yml").read_text(encoding="utf-8"))
     for ref in tools + staged:
         n += 1
         item(ref)
@@ -65,7 +68,7 @@ def check():
         for t in range(1, 6):
             n += 1
             item(f"abyssal:tool3d/{path}_{t}" if ns == "abyssal" else f"{ref}_{t}")
-    for ref in ("ascending:tools/builder_pickaxe", "abyssal:xmas_reindeer_pickaxe"):
+    for ref in SINGLES[kind]:
         n += 1
         item(ref)
     for b in bad:
@@ -82,10 +85,13 @@ def font(size):
 
 
 def render(name, size, scale, angle=(12, 34, 0), centre=(-.5, 1, 0)):
+    if "_rod" in name:          # rods use the whole height a model may have
+        scale, centre = scale * .86, (1, -.5, 0)
     return view.ortho(view.load(name)[0], angle, size, scale, centre=centre)
 
 
-def sheets():
+def sheets(kind="pickaxe"):
+    OUT = ROOT / "docs" / "visual-review" / f"{kind}s"
     OUT.mkdir(parents=True, exist_ok=True)
     title = {t: t.replace("_", " ").title() for t in build.THEMES}
     cw, ch = 250, 262
@@ -101,7 +107,7 @@ def sheets():
             d.multiline_text((10, y + ch // 2 - 22), f"{page * 7 + r + 1}\n" + title[th].replace(" ", "\n"), font=font(17),
                              fill=(240, 222, 170))
             for t in range(5):
-                n = f"{th}_pickaxe_{t + 1}"
+                n = f"{th}_{kind}_{t + 1}"
                 im.alpha_composite(render(n, (cw, ch), 5.9), (120 + cw * t, y))
                 im.alpha_composite(view.icon_of(n).resize((64, 64), Image.NEAREST), (120 + cw * t + 4, y + ch - 68))
         im.convert("RGB").save(OUT / f"progression-{page + 1}.jpg", quality=90)
@@ -109,14 +115,15 @@ def sheets():
     cols, cw, ch = 7, 270, 300
     im = Image.new("RGBA", (cw * cols, 40 + ch * 4), BG)
     d = ImageDraw.Draw(im)
-    d.text((12, 8), "AscendingGens pickaxes: the 28 tools at tier V, from mortal bamboo to the Eternal Dao", font=font(20),
+    d.text((12, 8), f"AscendingGens {kind}s: the 28 tools at tier V, from mortal bamboo to the Eternal Dao", font=font(20),
            fill=(240, 222, 170))
     for i, th in enumerate(build.THEMES):
         x, y = i % cols * cw, 40 + i // cols * ch
-        im.alpha_composite(render(f"{th}_pickaxe_5", (cw, ch - 20), 6.4), (x, y))
+        im.alpha_composite(render(f"{th}_{kind}_5", (cw, ch - 20), 6.4), (x, y))
         d.text((x + cw // 2 - len(title[th]) * 4, y + ch - 22), title[th], font=font(16), fill=(214, 216, 226))
     im.convert("RGB").save(OUT / "lineup-tier-5.jpg", quality=92)
-    names = [f"{th}_pickaxe_{t}" for th in build.THEMES for t in range(1, 6)] + ["builder_pickaxe", "reindeer_pickaxe"]
+    names = [f"{th}_{kind}_{t}" for th in build.THEMES for t in range(1, 6)] + {
+        "pickaxe": ["builder_pickaxe", "reindeer_pickaxe"], "hoe": ["builder_hoe"], "rod": []}[kind]
     s = 72
     im = Image.new("RGBA", (s * 20, s * math.ceil(len(names) / 20)), (139, 139, 139, 255))
     for i, n in enumerate(names):
@@ -126,6 +133,7 @@ def sheets():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["check"]:
-        sys.exit(0 if check() else 1)
-    sheets()
+    what, which = sys.argv[1], (sys.argv[2:] or ["pickaxe"])[0]
+    if what == "check":
+        sys.exit(0 if check(which) else 1)
+    sheets(which)
