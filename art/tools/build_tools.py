@@ -460,7 +460,7 @@ BUILDER = dict(key="builder", stem="Builder's", handle=DARKWOOD, head=JADE, acce
 def build_builder_tools():
     """The /shop building tools (Netherite, Efficiency XXV): one jade-and-gold look each, asset IDs
     tool.builder.<kind> in assets.yml."""
-    for kind in ("pickaxe", "axe", "shovel", "hoe"):
+    for kind in ("axe", "shovel", "hoe"):      # the pickaxe: art/pickaxes
         name = f"builder_{kind}"
         t = ToolBuilder(name, os.path.join(HERE, "builder"), kind=kind)
         handle(t, BUILDER, 4, kind)
@@ -474,7 +474,7 @@ def base_items(only=()):
     for th in T:
         if only and th["key"] not in only:
             continue
-        for kind in ("pickaxe", "hoe", "rod"):
+        for kind in ("hoe", "rod"):                # pickaxes: art/pickaxes/build.py
             src = PACK / "assets" / "ascending" / "items" / "tools" / f"{th['key']}_{kind}_1.json"
             dst = PACK / "assets" / "ascending" / "items" / "tools" / f"{th['key']}_{kind}.json"
             dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
@@ -522,7 +522,7 @@ if __name__ == "__main__":
     for th in T:
         if only and th["key"] not in only:
             continue
-        for kind in ("pickaxe", "hoe", "rod"):
+        for kind in ("hoe", "rod"):        # pickaxes are sculpted by art/pickaxes/build.py
             for tier in range(1, 6):
                 build(th, kind, tier)
                 n += 1

@@ -4,6 +4,11 @@ Short and current. The full status table is in [VISUAL_OVERHAUL.md](VISUAL_OVERH
 overhaul"); the standards are [MODELLING_STANDARDS.md](MODELLING_STANDARDS.md), [UI_DESIGN_STANDARDS.md](UI_DESIGN_STANDARDS.md)
 and [BUILDING_STANDARDS.md](BUILDING_STANDARDS.md).
 
+## Pickaxes (2026-12-15, ready for owner review)
+
+All 142 pickaxes are new sculptures with flat GUI icons: [PICKAXES.md](PICKAXES.md) (kit, build, bench, review sheets).
+Hoes and rods still use the older kit and now look plain beside them.
+
 ## World replacement (2026-12-15, ready for owner review, not promoted)
 
 Resume from [world/WORLD_REPLACEMENT.md](world/WORLD_REPLACEMENT.md): offline world toolkit (`worldforge/`), isolated

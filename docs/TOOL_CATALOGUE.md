@@ -1,5 +1,8 @@
 # Tool catalogue (production checklist)
 
+> **Pickaxes were rebuilt on 2026-12-15** with their own kit and icons: see [PICKAXES.md](PICKAXES.md). This page
+> describes the hoes and rods (and the ids, which all three share).
+
 **All 420 tool looks are original 3D item models (2026-12-14):** 28 themes × (pickaxe, hoe, rod) × 5 tiers, in
 `tools.yml` order from the mortal Bamboo tools to the Eternal Dao. Source: `art/tools/build_tools.py` (one theme
 table; every model is also an editable Blockbench project in `art/tools/<theme>/`). Kit: `tools/objcubed/toolkit.py`
