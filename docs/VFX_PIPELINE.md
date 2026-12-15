@@ -118,6 +118,12 @@ sheet, a row each (`run/review/<name>.png`): the quick look at a whole batch, or
 here (it targets the default ports). The pack zip and its SHA-1 are build outputs and are not committed on this
 branch.
 
+The isolated test world has the spawn, mine, farm and lake built (`abyss buildspawn confirm`, needed for
+`py dev/devenv.py e2e loop`, which drives procs through the real reward path). Capture poses there: the mine
+`--cam 600.5 102 36.5 180 -14` (targets 18-24 blocks ahead land on the ore field), the lake for rod techniques
+around `0.5 101 -523.5` (water from z -540 southwards), the farm at `-599.5 101 6.5`. The old flat-grass poses
+(`0.5 -58 -40.5`) only work in a fresh superflat world.
+
 Load and cleanup: `py dev/fx_stress.py [count] [spread]` runs `showroom technique storm` (that many techniques at
 once around a point ahead, played as other players' so the per-player budget does not hide the load), prints
 `/fx stats` and the tick time every second, and fails unless no effect, no counted entity and no display entity is

@@ -134,6 +134,8 @@ Everything stands on the water surface where the line went in (`RodFx.surface`).
 | Quality tiers | `fx_batch` at Minimal for all 43 techniques, at Standard for eight set pieces | every technique keeps its main shape at Minimal (Prospector and Qi Seedling showed only dust and were fixed: one shard, the sprout); Standard adds debris, embers, secondary rings |
 | Mastery stage 3 | Dragon's Descent, Sword Formation, Golden Lotus, Phoenix Rebirth, River Dragon | all play complete at the larger scale |
 | First person | standing three blocks from the target, ten everyday effects | nothing blocks the view; near-camera particle blobs removed |
+| Real gameplay path | `py dev/devenv.py e2e loop` (mining, farming and fishing through the reward engine, enchants at max level) | 27 of 27 steps pass; 20 animations started by real procs, all finished, none failed; no fx error in the server log |
+| In the real mine | Dragon's Descent, Sword Formation, Heaven's Judgment, Void Devourer against the mine and its mountains | all read clearly against the scenery |
 
 Not exercised: a world unloading under a playing effect (the handler cancels that world's effects; the dev server
 has one world), real multi-client load, and client frame rate, which was only watched, not measured.
