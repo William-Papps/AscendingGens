@@ -4,7 +4,7 @@
 # =========================================================
 
 # Don't change this: it lets the plugin update this file when a new version needs to.
-config-version: 16
+config-version: 17
 
 prefix: "<gradient:#7DF0C4:#F2C14E><bold>ASCENDING</bold></gradient> <dark_gray>»</dark_gray> "
 
@@ -144,6 +144,7 @@ scoreboard:
   # Placeholders: <realm> (e.g. Qi Awakening III, in the realm's colour) <realm_name> <realm_stage> <player> <rank> <slots_used> <slots_max> <money> <tokens> <pearls> <shards> <credits>
   #               <level> <xp> (XP to next level) <prestige> <prestige_pct> <money_multi> <token_multi> <pearl_multi> <xp_multi> <shard_multi>
   #               <istop_place> (#3, Unranked, No island) <istop_trophies> (Island Top trophies, max 300)
+  # <col> in a line: the text after it starts at the same x on every line that has a <col> (the currency names line up whatever width their icon is).
   # Max 15 lines. Lines are shown top to bottom.
   # 45: with the texture on (below), start a line with [center] to centre it, or [header] for a centred section title on
   # a dark plaque. Lines that are only strikethrough (the dividers) become a gold rule with a pearl.
@@ -157,11 +158,11 @@ scoreboard:
     - "<dark_gray>▪ <gray>Multi: <#3DDC84>x<money_multi>"
     - "<dark_gray>▪ <gray>Domain Top: <gold><istop_place> <dark_gray>| <gold>🏆 <istop_trophies>"
     - "[header]<gradient:#7DF0C4:#F2C14E><bold>Currencies</bold></gradient>"
-    - "<#3DDC84>◆ <gray>Spirit Stones: <#3DDC84><money>"
-    - "<#4FC3F7>⛃ <gray>Qi: <#4FC3F7><tokens>"
-    - "<#C77DFF>◉ <gray>Spirit Pearls: <#C77DFF><pearls>"
-    - "<#FF5C8A>❖ <gray>Soul Shards: <#FF5C8A><shards>"
-    - "<#FFD54F>✦ <gray>Celestial Jade: <#FFD54F><credits>"
+    - "<#3DDC84>◆<col><gray>Spirit Stones: <#3DDC84><money>"
+    - "<#4FC3F7>⛃<col><gray>Qi: <#4FC3F7><tokens>"
+    - "<#C77DFF>◉<col><gray>Spirit Pearls: <#C77DFF><pearls>"
+    - "<#FF5C8A>❖<col><gray>Soul Shards: <#FF5C8A><shards>"
+    - "<#FFD54F>✦<col><gray>Celestial Jade: <#FFD54F><credits>"
     - "<dark_gray><st>                         </st><reset> "
     - "[center]<#F2C14E><italic>From Mortal to Divine"
   # 45: the textured sidebar (needs resource-pack.enabled): the title becomes a big animated "ASCENDING GENS" logo and the

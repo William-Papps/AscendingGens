@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 /** Brings an older config.yml up to date without touching the settings the owner changed. */
 public final class ConfigUpgrade {
 
-    private static final int CURRENT = 16;
+    private static final int CURRENT = 17;
 
     private ConfigUpgrade() {}
 
@@ -104,6 +104,18 @@ public final class ConfigUpgrade {
                 String plain = line.replaceAll("<[^>]*>", "").trim();
                 if (plain.equalsIgnoreCase("Currencies")) lines.set(i, "[header]" + line);
                 else if (plain.toLowerCase(java.util.Locale.ROOT).endsWith(".minehut.gg") && !plain.contains(" ")) lines.set(i, "[center]" + line);
+            }
+            config.set("scoreboard.lines", lines);
+        }
+        // v17: the currency lines get a <col> after their icon so the currency names line up
+        if (version < 17) {
+            java.util.List<String> lines = new java.util.ArrayList<>(config.getStringList("scoreboard.lines"));
+            java.util.regex.Pattern currency = java.util.regex.Pattern.compile("<(money|tokens|pearls|shards|credits)>");
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (line.contains("<col>") || !currency.matcher(line).find()) continue;
+                java.util.regex.Matcher icon = java.util.regex.Pattern.compile("^((?:<[^>]*>)*[^<\\s]+) ").matcher(line);
+                if (icon.find()) lines.set(i, icon.group(1) + "<col>" + line.substring(icon.end()));
             }
             config.set("scoreboard.lines", lines);
         }

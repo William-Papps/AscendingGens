@@ -97,6 +97,12 @@ public final class GuiSkins {
                 case 'I', 't', '[', ']', '(', ')', '{', '}', '"', '*' -> 4;
                 case 'f', 'k', '<', '>' -> 5;
                 case '@', '~' -> 7;
+                // the sidebar's currency icons: not in the default font, drawn from unifont at their own widths
+                // (measured in-game; everything else non-ASCII is still counted as 6)
+                case '◆' -> 6;
+                case '⛃', '✦' -> 8;
+                case '◉' -> 4;
+                case '❖' -> 7;
                 default -> 6;
             };
             w += a + (bold ? 1 : 0);

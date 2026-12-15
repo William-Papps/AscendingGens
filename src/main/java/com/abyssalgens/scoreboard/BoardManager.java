@@ -89,7 +89,7 @@ public final class BoardManager {
             kinds.add(kind);
             clean.add(s);
         }
-        lines = clean;
+        lines = alignColumns(clean);
         lineTags = new ArrayList<>();
         for (String line : lines) lineTags.add(tagsIn(line));
         titleFrames = buildTitleFrames(config);
@@ -252,6 +252,62 @@ public final class BoardManager {
             score.setScore(board.last.length - i);
             score.customName(text);
         }
+    }
+
+    private static final String COL = "<col>";
+
+    /**
+     * A <code>&lt;col&gt;</code> in a line marks where its values start. Every line with one gets spaces there so the
+     * text after it begins at the same x on every one of them (the default config puts it after each currency icon, so the
+     * currency names line up whatever width the icon is).
+     * Widths come from the default font (BoardSkin.width), and the gap is made of plain (4 px) and bold (5 px)
+     * spaces, which can make any gap from 8 px up exactly, so it works with or without the pack.
+     */
+    static List<String> alignColumns(List<String> in) {
+        int[] widths = new int[in.size()];
+        int widest = -1;
+        for (int i = 0; i < in.size(); i++) {
+            int at = in.get(i).indexOf(COL);
+            if (at < 0) { widths[i] = -1; continue; }
+            widths[i] = BoardSkin.width(Text.parse(in.get(i).substring(0, at)), false);
+            widest = Math.max(widest, widths[i]);
+        }
+        if (widest < 0) return in;
+        // a gap of 1-3, 6, 7 or 11 px can't be made of 4 and 5 px spaces: move the column right until every gap can
+        int extra = 4;                      // at least a space between the icon and the label
+        search:
+        for (; extra < 20; extra++) {
+            for (int w : widths) if (w >= 0 && !canMake(widest + extra - w)) continue search;
+            break;
+        }
+        List<String> out = new ArrayList<>(in.size());
+        for (int i = 0; i < in.size(); i++) {
+            String line = in.get(i);
+            if (widths[i] >= 0) line = line.replace(COL, gap(widest + extra - widths[i]));
+            out.add(line);
+        }
+        return out;
+    }
+
+    private static boolean canMake(int px) {
+        return px >= 12 || px == 0 || px == 4 || px == 5 || px == 8 || px == 9 || px == 10;
+    }
+
+    /** MiniMessage for a gap of about px pixels: plain spaces (4 px) and bold spaces (5 px), the closest mix. */
+    private static String gap(int px) {
+        int bestPlain = 0, bestBold = 0, bestOff = Integer.MAX_VALUE;
+        for (int bold = 0; bold * 5 <= px + 4; bold++) {
+            for (int plain = 0; plain * 4 + bold * 5 <= px + 4; plain++) {
+                int off = Math.abs(px - plain * 4 - bold * 5);
+                if (off < bestOff || (off == bestOff && plain + bold < bestPlain + bestBold)) {
+                    bestOff = off; bestPlain = plain; bestBold = bold;
+                }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        if (bestBold > 0) sb.append("<bold>").append(" ".repeat(bestBold)).append("</bold>");
+        sb.append(" ".repeat(bestPlain));
+        return sb.toString();
     }
 
     /** Every placeholder the sidebar knows. */
