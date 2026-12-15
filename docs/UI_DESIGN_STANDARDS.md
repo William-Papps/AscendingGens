@@ -122,3 +122,6 @@ The owner asked for the enchant shop's simplicity everywhere. All ordinary menu 
 * No coloured panes as frames or fillers, no flashing rings, no icon repeated as a label. The main menu has four rows of
   seven everyday buttons and a "More" page; nothing is listed twice.
 * The rune and constellation screens are plain chests too; their background art and its scripts were removed.
+* Perks (2026-12-16): four rows. Your perk on top; lock, roll and Roll Max in the row that becomes the reel during a roll;
+  tickets and Save Perks below; index, confirmations and the animation switch at the bottom. Pity is a line on the Roll
+  button. Gold tickets roll, purple tickets are for sale. The chasing lights around the reel are gone.

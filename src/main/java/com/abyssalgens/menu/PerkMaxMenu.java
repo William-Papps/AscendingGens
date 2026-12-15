@@ -23,12 +23,11 @@ import java.util.Set;
 public final class PerkMaxMenu extends Menu {
 
     private static final int[] PERK_SLOTS = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
-    private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
 
     private final ToolMode mode;
 
     public PerkMaxMenu(AbyssalGens plugin, Player viewer, ToolMode mode) {
-        super(plugin, viewer, 6, Text.parse("<gradient:#FFD740:#FF4081><bold>Roll Max</bold></gradient> <dark_gray>» <gray>Pick targets"));
+        super(plugin, viewer, 5, Text.parse("Roll Max: pick targets"));
         this.mode = mode;
     }
 
@@ -40,15 +39,13 @@ public final class PerkMaxMenu extends Menu {
         if (data == null) return;
         Set<String> targets = perks().maxTargets(viewer.getUniqueId(), mode);
 
-        set(4, Items.icon(Material.TARGET, "<gold><bold>ROLL MAX", List.of(
-                "<dark_gray>STEP 1 OF 2 · PICK TARGETS",
+        set(4, plugin.models().apply(Items.icon(Material.TARGET, "<gold><bold>Roll Max", List.of(
+                "<gray>Pick the perks and tiers you want. Next,",
+                "<gray>it rolls until you get one of them or",
+                "<gray>run out of tickets.",
                 "",
-                "<gray>Rolls with your Perk Tickets until",
-                "<gray>one of your <white>targets <gray>is rolled, or",
-                "<gray>you run out of tickets.",
-                "",
-                "<gray>Click a perk to pick its <white>tiers<gray>.",
-                "<gray>Pick as many as you like.")));
+                "<gray>Tickets: <white>" + Format.full(data.perkRolls()),
+                "<gray>Targets picked: <white>" + targets.size())), plugin.models().guiIcon("roll_max")));
 
         List<Perks.Perk> list = new ArrayList<>(perks().perks(mode));
         java.util.Collections.reverse(list); // best rarity first
@@ -57,10 +54,11 @@ public final class PerkMaxMenu extends Menu {
             List<Integer> tiers = tiersOf(targets, p);
             List<String> lore = new ArrayList<>();
             lore.add(p.rarity().styled(p.rarity().name()));
-            lore.add(LINE);
-            lore.add("<gray>Targets: " + (tiers.isEmpty() ? "<dark_gray>none" : "<green>" + romans(tiers)));
             lore.add("");
-            lore.add("<yellow>▶ Click to pick tiers");
+            lore.add(tiers.isEmpty() ? "<gray>Not a target" : "<green>✔ Target: <white>Tier " + romans(tiers));
+            lore.add("");
+            lore.add("<yellow>Click <gray>to pick tiers");
+            // the glint marks the perks you picked
             ItemStack icon = Items.icon(Perks.dye(p.rarity()), p.rarity().styled("<bold>" + p.name() + "</bold>"), lore, !tiers.isEmpty());
             set(PERK_SLOTS[i], plugin.models().apply(icon, plugin.models().perk(p.id())), e -> {
                 click();
@@ -69,33 +67,26 @@ public final class PerkMaxMenu extends Menu {
         }
 
         // ---- bottom row ----
-        set(45, Items.icon(Material.ARROW, "<white>Back to Perks", List.of("<gray>Your picks are kept.")), e -> {
+        set(36, Items.icon(Material.ARROW, "<white>Back to Perks", List.of("<gray>Your picks are kept.")), e -> {
             click();
             new PerkMenu(plugin, viewer, mode).open();
         });
-        set(47, Items.icon(Material.BUCKET, "<red><bold>CLEAR ALL", List.of("<gray>Remove every target.")), e -> {
+        set(39, Items.icon(Material.BUCKET, "<white><bold>Clear all", List.of("<gray>Remove every target.", "", "<yellow>Click <gray>to clear")), e -> {
             targets.clear();
             click();
             redraw();
         });
-        set(48, Items.icon(Material.HEART_OF_THE_SEA, "<aqua><bold>RESET TO DEFAULT", List.of(
-                "<gray>Back to the best perk at", "<gray>Tier <white>IV <gray>and <white>V<gray>.")), e -> {
+        set(41, Items.icon(Material.WATER_BUCKET, "<white><bold>Suggested picks", List.of(
+                "<gray>Only the best perk, at Tier <white>IV <gray>and <white>V<gray>.", "", "<yellow>Click <gray>to use these")), e -> {
             targets.clear();
             targets.addAll(perks().defaultMaxTargets(mode));
             click();
             redraw();
         });
-        set(49, Items.icon(Material.NAME_TAG, "<light_purple><bold>YOUR TICKETS", List.of(
-                "<dark_gray>• <gray>Perk Tickets <dark_gray>» <white>" + Format.full(data.perkRolls()),
-                "<dark_gray>• <gray>Targets picked <dark_gray>» <white>" + targets.size())));
-        set(51, Items.icon(Material.BARRIER, "<red>Cancel", List.of("<gray>Nothing is spent.")), e -> {
-            click();
-            new PerkMenu(plugin, viewer, mode).open();
-        });
         boolean any = !targets.isEmpty();
-        set(53, Items.icon(any ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE, any ? "<green><bold>NEXT ▶" : "<gray><bold>NEXT ▶",
-                any ? List.of("<gray>Check your targets and tickets", "<gray>before anything is spent.", "", "<green>▶ Click to review")
-                        : List.of("<red>Pick at least one target first.")), e -> {
+        set(44, Items.icon(any ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE, any ? "<green><bold>Next" : "<gray><bold>Next",
+                any ? List.of("<gray>Check everything before tickets are used.", "", "<yellow>Click <gray>to go on")
+                        : List.of("<red>✘ Pick a target first")), e -> {
             if (perks().maxTargets(viewer.getUniqueId(), mode).isEmpty()) {
                 deny();
                 return;
@@ -103,7 +94,6 @@ public final class PerkMaxMenu extends Menu {
             click();
             new PerkMaxReviewMenu(plugin, viewer, mode).open();
         });
-        fill(Material.BLACK_STAINED_GLASS_PANE);
     }
 
     static List<Integer> tiersOf(Set<String> targets, Perks.Perk p) {

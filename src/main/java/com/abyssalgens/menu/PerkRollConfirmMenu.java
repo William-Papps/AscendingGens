@@ -8,7 +8,6 @@ import com.abyssalgens.util.Text;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** "Are you sure?" before a roll replaces a perk whose rarity has confirmations on. */
@@ -25,26 +24,18 @@ public final class PerkRollConfirmMenu extends Menu {
 
     @Override
     protected void draw() {
-        List<String> lore = new ArrayList<>();
-        lore.add(current.perk().rarity().styled(current.perk().rarity().name()) + " <dark_gray>· <gray>Tier <white>"
-                + com.abyssalgens.tool.ToolUpgrades.roman(current.tier()));
-        lore.addAll(plugin.perks().describe(current));
-        lore.add("");
-        lore.add("<gray>A roll replaces this perk at once.");
-        set(13, plugin.models().apply(Items.icon(com.abyssalgens.perk.Perks.dye(current.perk().rarity()),
-                "<gray>Current: " + plugin.perks().display(current), lore, true), plugin.models().perk(current.perk().id())));
-        set(11, Items.icon(Material.LIME_CONCRETE, "<green><bold>ROLL ANYWAY", List.of(
-                "<gray>Uses 1 Perk Ticket and replaces", "<gray>your current perk.", "", "<green>▶ Click to <bold>ROLL")), e -> {
+        set(13, PerkMenu.icon(plugin, current, List.of("", "<gray>Your perk. A roll replaces it at once.")));
+        set(11, Items.icon(Material.LIME_CONCRETE, "<green><bold>Roll anyway", List.of(
+                "<gray>Uses 1 Perk Ticket and replaces this perk.", "", "<yellow>Click <gray>to roll")), e -> {
             click();
             PerkMenu menu = new PerkMenu(plugin, viewer, mode);
             menu.open();
             menu.roll();
         });
-        set(15, Items.icon(Material.RED_CONCRETE, "<red><bold>CANCEL", List.of(
-                "<gray>Keep your perk.", "", "<gray>Turn this off in <yellow>Confirmations<gray>.")), e -> {
+        set(15, Items.icon(Material.RED_CONCRETE, "<red><bold>Keep my perk", List.of(
+                "<gray>Nothing is spent.", "", "<dark_gray>Turn this question off in Confirmations.")), e -> {
             click();
             new PerkMenu(plugin, viewer, mode).open();
         });
-        fill(Material.GRAY_STAINED_GLASS_PANE);
     }
 }

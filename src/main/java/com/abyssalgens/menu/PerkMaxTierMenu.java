@@ -24,7 +24,7 @@ public final class PerkMaxTierMenu extends Menu {
     private final Perks.Perk perk;
 
     public PerkMaxTierMenu(AbyssalGens plugin, Player viewer, ToolMode mode, Perks.Perk perk) {
-        super(plugin, viewer, 3, Text.parse("<gradient:#FFD740:#FF4081><bold>Roll Max</bold></gradient> <dark_gray>» <gray>" + perk.name()));
+        super(plugin, viewer, 3, Text.parse("Roll Max: " + perk.name()));
         this.mode = mode;
         this.perk = perk;
     }
@@ -34,28 +34,26 @@ public final class PerkMaxTierMenu extends Menu {
         Perks perks = plugin.perks();
         Set<String> targets = perks.maxTargets(viewer.getUniqueId(), mode);
 
-        ItemStack head = Items.icon(Perks.dye(perk.rarity()), perk.rarity().styled("<bold>" + perk.name() + "</bold>"), List.of(
-                perk.rarity().styled(perk.rarity().name()),
-                "<gray>Chance per roll: <white>" + pct(perks.perkChance(perk)),
+        set(4, plugin.models().apply(Items.icon(Perks.dye(perk.rarity()), perk.rarity().styled("<bold>" + perk.name() + "</bold>"), List.of(
+                perk.rarity().styled(perk.rarity().name()) + " <dark_gray>· <gray>Chance <white>" + pct(perks.perkChance(perk)),
                 "",
-                "<gray>Pick the tiers that stop the roll.",
-                "<gray>Lit tiers are targets."), true);
-        set(4, plugin.models().apply(head, plugin.models().perk(perk.id())));
+                "<gray>Pick the tiers you want. Green = target.")), plugin.models().perk(perk.id())));
 
         for (int t = 1; t <= Perks.TIERS; t++) {
             String key = perk.id() + ":" + t;
             boolean on = targets.contains(key);
             Perks.Rolled r = new Perks.Rolled(perk, t);
             List<String> lore = new ArrayList<>();
-            lore.add(Perks.tierTag(t));
-            lore.add("<gray>Tier chance: <white>" + pct(perks.tierChance(t)) + " <dark_gray>(this perk: "
-                    + pct(perks.perkChance(perk) * perks.tierChance(t) / 100) + ")");
+            lore.add(Perks.tierTag(t) + " <dark_gray>· <gray>Chance <white>" + pct(perks.perkChance(perk) * perks.tierChance(t) / 100));
             lore.add("");
             lore.addAll(perks.describe(r));
             lore.add("");
-            lore.add(on ? "<green>✔ Target <dark_gray>- click to remove" : "<gray>Not a target <dark_gray>- <yellow>click to add");
-            set(TIER_SLOTS[t - 1], Items.icon(on ? Material.LIME_DYE : Material.GRAY_DYE,
-                    (on ? "<green><bold>" : "<gray><bold>") + "TIER " + ToolUpgrades.roman(t), lore, on), e -> {
+            lore.add(on ? "<green>✔ Target" : "<gray>Not a target");
+            lore.add("<yellow>Click <gray>to " + (on ? "remove" : "add"));
+            ItemStack icon = Items.icon(on ? Material.LIME_DYE : Material.GRAY_DYE,
+                    (on ? "<green><bold>" : "<white><bold>") + "Tier " + ToolUpgrades.roman(t), lore);
+            icon.setAmount(t);
+            set(TIER_SLOTS[t - 1], icon, e -> {
                 if (!targets.remove(key)) targets.add(key);
                 click();
                 redraw();
@@ -66,21 +64,21 @@ public final class PerkMaxTierMenu extends Menu {
             click();
             new PerkMaxMenu(plugin, viewer, mode).open();
         });
-        set(21, Items.icon(Material.LIME_STAINED_GLASS_PANE, "<green><bold>ALL TIERS", List.of("<gray>Any tier of this perk stops the roll.")), e -> {
-            for (int t = 1; t <= Perks.TIERS; t++) targets.add(perk.id() + ":" + t);
+        boolean all = PerkMaxMenu.tiersOf(targets, perk).size() == Perks.TIERS;
+        set(22, Items.icon(all ? Material.RED_CONCRETE : Material.LIME_CONCRETE, all ? "<red><bold>Remove all tiers" : "<green><bold>Pick all tiers",
+                List.of(all ? "<gray>This perk is no longer a target." : "<gray>Any tier of this perk is a target.")), e -> {
+            for (int t = 1; t <= Perks.TIERS; t++) {
+                if (all) targets.remove(perk.id() + ":" + t);
+                else targets.add(perk.id() + ":" + t);
+            }
             click();
             redraw();
         });
-        set(23, Items.icon(Material.RED_STAINED_GLASS_PANE, "<red><bold>NO TIERS", List.of("<gray>Remove this perk from the targets.")), e -> {
-            for (int t = 1; t <= Perks.TIERS; t++) targets.remove(perk.id() + ":" + t);
-            click();
-            redraw();
-        });
-        fill(Material.BLACK_STAINED_GLASS_PANE);
     }
 
     static String pct(double percent) {
         if (percent >= 1) return Format.compact(Math.round(percent * 100) / 100.0) + "%";
-        return String.format(java.util.Locale.ROOT, "%.3g", percent) + "%";
+        // three figures, without zeros at the end (0.07%, not 0.0700%)
+        return percent <= 0 ? "0%" : new java.math.BigDecimal(percent).round(new java.math.MathContext(3)).stripTrailingZeros().toPlainString() + "%";
     }
 }

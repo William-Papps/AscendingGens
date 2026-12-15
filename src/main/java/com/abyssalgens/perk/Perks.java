@@ -255,23 +255,32 @@ public final class Perks {
     public List<String> describe(Rolled r) {
         List<String> lines = new ArrayList<>();
         for (String effect : r.perk().effects().keySet()) {
-            double v = value(r, effect);
-            String amount = com.abyssalgens.util.Format.compact(v);
-            Reward reward = Reward.parse(effect);
-            if (reward != null) {
-                lines.add("<white>+" + amount + "% " + reward.tag() + reward.displayName() + " <dark_gray>(everywhere)");
-                continue;
-            }
-            lines.add(switch (effect) {
-                case "ENCHANT_MULTI" -> "<white>+" + amount + "% <aqua>Enchant Multi <dark_gray>(every tool)";
-                case "PROC_CHANCE" -> "<white>+" + amount + "% <gray>enchant proc chance";
-                case "RADIUS" -> "<white>+" + amount + " <gray>explosion / layer size";
-                case "EXTRA_CATCH" -> "<white>+" + amount + " <gray>fish every catch";
-                case "LURE" -> "<gray>Fish bite <white>" + amount + "% <gray>faster";
-                default -> "<gray>" + effect + ": <white>" + amount;
-            });
+            lines.add(effectLine(effect, "<white>+" + com.abyssalgens.util.Format.compact(value(r, effect))));
         }
         return lines;
+    }
+
+    /** Lore lines for what a perk gives from Tier I to Tier V. */
+    public List<String> describe(Perk p) {
+        List<String> lines = new ArrayList<>();
+        for (String effect : p.effects().keySet()) {
+            lines.add(effectLine(effect, "<white>+" + com.abyssalgens.util.Format.compact(value(new Rolled(p, 1), effect))
+                    + " <dark_gray>to <white>" + com.abyssalgens.util.Format.compact(value(new Rolled(p, TIERS), effect))));
+        }
+        return lines;
+    }
+
+    private static String effectLine(String effect, String amount) {
+        Reward reward = Reward.parse(effect);
+        if (reward != null) return amount + "% " + reward.tag() + reward.displayName();
+        return switch (effect) {
+            case "ENCHANT_MULTI" -> amount + "% <aqua>Enchant Multi";
+            case "PROC_CHANCE" -> amount + "% <gray>enchant proc chance";
+            case "RADIUS" -> amount + " <gray>explosion / layer size";
+            case "EXTRA_CATCH" -> amount + " <gray>fish every catch";
+            case "LURE" -> amount + "% <gray>fish bite speed";
+            default -> amount + " <gray>" + effect;
+        };
     }
 
     /** "Legendary Tier 4 Tsunami Strike" style name. */
@@ -373,9 +382,9 @@ public final class Perks {
 
     /** Why the player can't roll right now (null = they can). */
     public String rollBlocked(PlayerData data) {
-        if (data.perkRolls() <= 0) return "<red>You have no Perk Tickets. Buy some at the bottom.";
+        if (data.perkRolls() <= 0) return "<red>You have no Perk Tickets. Buy some below.";
         if (saved(data) != null && data.perkSaves() <= 0)
-            return "<red>Your perk is locked: every roll also needs a <white>Save Perk<red>. Buy some, or right-click the locked perk to unlock it.";
+            return "<red>Your perk is locked: every roll also needs a <white>Save Perk<red>. Buy some, or right-click the lock to unlock your perk.";
         return null;
     }
 
