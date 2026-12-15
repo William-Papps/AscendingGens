@@ -36,7 +36,6 @@ public final class Techniques implements Listener {
     public record Fired(String enchant, double magnitude, double radius) {}
 
     /** Every technique with a choreography in code, by id. */
-    private static final List<String> CHOREOGRAPHED = List.of("qi_gathering", "thunder_palm", "wind_slash", "golden_lotus", "dragons_descent");
 
     private final AbyssalGens plugin;
     private final Map<String, Technique> byId = new LinkedHashMap<>();
@@ -93,7 +92,7 @@ public final class Techniques implements Listener {
                 }
                 byEnchant.put(tech.enchant(), tech);
             }
-            if (!CHOREOGRAPHED.contains(id) && (seq == null || !sequences.has(seq))) {
+            if (!com.ascendinggens.technique.bukkit.fx.TechniqueFx.has(id) && (seq == null || !sequences.has(seq))) {
                 plugin.getLogger().warning("techniques.yml: " + id + " has no choreography (code or fx-sequences.yml)");
             }
         }
@@ -169,17 +168,11 @@ public final class Techniques implements Listener {
 
     /** Plays a technique's choreography (also used by the showroom). */
     public void play(TechniqueCast cast, double radius) {
-        Choreography c = switch (cast.technique().id()) {
-            case "qi_gathering" -> QiGatheringFx.create(cast);
-            case "thunder_palm" -> ThunderPalmFx.create(cast, radius > 0 ? radius : 2);
-            case "wind_slash" -> WindSlashFx.create(cast);
-            case "golden_lotus" -> GoldenLotusFx.create(cast);
-            case "dragons_descent" -> DragonsDescentFx.create(cast);
-            default -> {
-                String seq = sequenceOf.get(cast.technique().id());
-                yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
-            }
-        };
+        Choreography c = com.ascendinggens.technique.bukkit.fx.TechniqueFx.create(cast, radius);
+        if (c == null) {
+            String seq = sequenceOf.get(cast.technique().id());
+            if (seq != null) c = sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
+        }
         if (c != null) {
             int prio = cast.technique().priority();
             plugin.fx().play(c, cast.caster(), cast.target(), prio, false);

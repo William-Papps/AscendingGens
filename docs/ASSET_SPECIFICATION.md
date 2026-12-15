@@ -684,34 +684,177 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 |---|---|---|---|---|
 | `vfx.circle.heaven_outer` | Celestial formation, outer wheel (trigrams, seal glyphs) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
 | `vfx.circle.heaven_inner` | Celestial formation, inner wheel (octagram, lotus, taiji) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
-| `vfx.circle.seal_jade` | Small sealing circle (jade) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
 | `vfx.circle.vortex` | Sky vortex: cloud arms winding into a glowing eye | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
-| `vfx.ring.shock_jade` | Shockwave front with a streaked wake (jade) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.ring.shock_gold` | Shockwave front with a streaked wake (gold) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.ring.shock_white` | Shockwave front with a streaked wake (white) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.ring.soft_jade` | Thin expanding ripple (jade) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.circle.sword_array` | Sword formation array: a ring of blades around crossed swords | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
 | `vfx.ring.dust` | Rolling dust wreath at an impact | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GUNPOWDER | delivered |
-| `vfx.flash.star_white` | Impact flash, four long rays (white) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.flash.star_gold` | Impact flash, four long rays (gold) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.circle.seal_jade` | Small sealing circle (jade) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_jade` | Shockwave front with a streaked wake (jade) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_jade` | Thin expanding ripple (jade) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_jade` | Impact flash, four long rays (jade) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.flash.burst_jade` | Radial burst of energy shards (jade) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.flash.burst_gold` | Radial burst of energy shards (gold) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_jade` | Crescent slash (jade) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.mote.orb_jade` | Mote of spirit energy (jade) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.mote.orb_gold` | Mote of spirit energy (gold) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.mote.shard_jade` | Sliver of light / speed line (jade) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.mote.shard_gold` | Sliver of light / speed line (gold) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.beam.pillar_jade` | Pillar of light standing on the ground (jade) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.beam.pillar_gold` | Pillar of light standing on the ground (gold) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_jade` | Lightning bolt striking the ground (jade) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
 | `vfx.streak.ground_jade` | Line of energy racing along the ground (jade) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.streak.ground_gold` | Line of energy racing along the ground (gold) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.streak.ribbon_jade` | Trail ribbon: bright head, wavering tail (jade) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
-| `vfx.streak.ribbon_gold` | Trail ribbon: bright head, wavering tail (gold) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.decal.crack_jade` | Glowing ground cracks around a scorched crater (jade) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_jade` | Looping spirit flame (jade) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
+| `vfx.circle.seal_gold` | Small sealing circle (gold) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_gold` | Shockwave front with a streaked wake (gold) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_gold` | Thin expanding ripple (gold) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_gold` | Impact flash, four long rays (gold) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_gold` | Radial burst of energy shards (gold) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_gold` | Crescent slash (gold) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_gold` | Mote of spirit energy (gold) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_gold` | Sliver of light / speed line (gold) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_gold` | Pillar of light standing on the ground (gold) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_gold` | Lightning bolt striking the ground (gold) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_gold` | Line of energy racing along the ground (gold) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_gold` | Trail ribbon: bright head, wavering tail (gold) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
 | `vfx.decal.crack_gold` | Glowing ground cracks around a scorched crater (gold) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_gold` | Looping spirit flame (gold) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_azure` | Small sealing circle (azure) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_azure` | Shockwave front with a streaked wake (azure) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_azure` | Thin expanding ripple (azure) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_azure` | Impact flash, four long rays (azure) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_azure` | Radial burst of energy shards (azure) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_azure` | Crescent slash (azure) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_azure` | Mote of spirit energy (azure) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_azure` | Sliver of light / speed line (azure) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_azure` | Pillar of light standing on the ground (azure) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_azure` | Lightning bolt striking the ground (azure) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_azure` | Line of energy racing along the ground (azure) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_azure` | Trail ribbon: bright head, wavering tail (azure) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_azure` | Glowing ground cracks around a scorched crater (azure) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_azure` | Looping spirit flame (azure) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
+| `vfx.circle.seal_violet` | Small sealing circle (violet) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_violet` | Shockwave front with a streaked wake (violet) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_violet` | Thin expanding ripple (violet) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_violet` | Impact flash, four long rays (violet) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_violet` | Radial burst of energy shards (violet) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_violet` | Crescent slash (violet) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_violet` | Mote of spirit energy (violet) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_violet` | Sliver of light / speed line (violet) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_violet` | Pillar of light standing on the ground (violet) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_violet` | Lightning bolt striking the ground (violet) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_violet` | Line of energy racing along the ground (violet) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_violet` | Trail ribbon: bright head, wavering tail (violet) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_violet` | Glowing ground cracks around a scorched crater (violet) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_violet` | Looping spirit flame (violet) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
+| `vfx.circle.seal_fire` | Small sealing circle (fire) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_fire` | Shockwave front with a streaked wake (fire) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_fire` | Thin expanding ripple (fire) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_fire` | Impact flash, four long rays (fire) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_fire` | Radial burst of energy shards (fire) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_fire` | Crescent slash (fire) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_fire` | Mote of spirit energy (fire) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_fire` | Sliver of light / speed line (fire) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_fire` | Pillar of light standing on the ground (fire) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_fire` | Lightning bolt striking the ground (fire) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_fire` | Line of energy racing along the ground (fire) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_fire` | Trail ribbon: bright head, wavering tail (fire) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_fire` | Glowing ground cracks around a scorched crater (fire) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_fire` | Looping spirit flame (fire) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_white` | Small sealing circle (white) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_white` | Shockwave front with a streaked wake (white) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_white` | Thin expanding ripple (white) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_white` | Impact flash, four long rays (white) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_white` | Radial burst of energy shards (white) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_white` | Crescent slash (white) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_white` | Mote of spirit energy (white) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_white` | Sliver of light / speed line (white) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_white` | Pillar of light standing on the ground (white) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_white` | Lightning bolt striking the ground (white) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_white` | Line of energy racing along the ground (white) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_white` | Trail ribbon: bright head, wavering tail (white) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_white` | Glowing ground cracks around a scorched crater (white) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_white` | Looping spirit flame (white) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_water` | Small sealing circle (water) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_water` | Shockwave front with a streaked wake (water) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_water` | Thin expanding ripple (water) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_water` | Impact flash, four long rays (water) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_water` | Radial burst of energy shards (water) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_water` | Crescent slash (water) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_water` | Mote of spirit energy (water) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_water` | Sliver of light / speed line (water) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_water` | Pillar of light standing on the ground (water) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_water` | Lightning bolt striking the ground (water) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_water` | Line of energy racing along the ground (water) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_water` | Trail ribbon: bright head, wavering tail (water) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_water` | Glowing ground cracks around a scorched crater (water) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_water` | Looping spirit flame (water) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
+| `vfx.circle.seal_leaf` | Small sealing circle (leaf) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_leaf` | Shockwave front with a streaked wake (leaf) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_leaf` | Thin expanding ripple (leaf) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_leaf` | Impact flash, four long rays (leaf) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_leaf` | Radial burst of energy shards (leaf) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_leaf` | Crescent slash (leaf) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_leaf` | Mote of spirit energy (leaf) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_leaf` | Sliver of light / speed line (leaf) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_leaf` | Pillar of light standing on the ground (leaf) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_leaf` | Lightning bolt striking the ground (leaf) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_leaf` | Line of energy racing along the ground (leaf) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_leaf` | Trail ribbon: bright head, wavering tail (leaf) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_leaf` | Glowing ground cracks around a scorched crater (leaf) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_leaf` | Looping spirit flame (leaf) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_pink` | Small sealing circle (pink) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_pink` | Shockwave front with a streaked wake (pink) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_pink` | Thin expanding ripple (pink) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_pink` | Impact flash, four long rays (pink) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_pink` | Radial burst of energy shards (pink) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_pink` | Crescent slash (pink) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_pink` | Mote of spirit energy (pink) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_pink` | Sliver of light / speed line (pink) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_pink` | Pillar of light standing on the ground (pink) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_pink` | Lightning bolt striking the ground (pink) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_pink` | Line of energy racing along the ground (pink) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_pink` | Trail ribbon: bright head, wavering tail (pink) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_pink` | Glowing ground cracks around a scorched crater (pink) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_pink` | Looping spirit flame (pink) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_blood` | Small sealing circle (blood) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_blood` | Shockwave front with a streaked wake (blood) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_blood` | Thin expanding ripple (blood) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_blood` | Impact flash, four long rays (blood) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_blood` | Radial burst of energy shards (blood) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_blood` | Crescent slash (blood) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_blood` | Mote of spirit energy (blood) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_blood` | Sliver of light / speed line (blood) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_blood` | Pillar of light standing on the ground (blood) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_blood` | Lightning bolt striking the ground (blood) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_blood` | Line of energy racing along the ground (blood) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_blood` | Trail ribbon: bright head, wavering tail (blood) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_blood` | Glowing ground cracks around a scorched crater (blood) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_blood` | Looping spirit flame (blood) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
+| `vfx.circle.seal_void` | Small sealing circle (void) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.ring.shock_void` | Shockwave front with a streaked wake (void) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.ring.soft_void` | Thin expanding ripple (void) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.star_void` | Impact flash, four long rays (void) | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.burst_void` | Radial burst of energy shards (void) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.flash.slash_void` | Crescent slash (void) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.orb_void` | Mote of spirit energy (void) | card sprite, 32x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.mote.shard_void` | Sliver of light / speed line (void) | cross sprite, 16x32 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.pillar_void` | Pillar of light standing on the ground (void) | pillar sprite, 32x128 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.beam.bolt_void` | Lightning bolt striking the ground (void) | pillar sprite, 48x128 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._1` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ground_void` | Line of energy racing along the ground (void) | flat sprite, 24x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.streak.ribbon_void` | Trail ribbon: bright head, wavering tail (void) | cross sprite, 96x24 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |
+| `vfx.decal.crack_void` | Glowing ground cracks around a scorched crater (void) | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | CRACKED_STONE_BRICKS | delivered |
+| `vfx.flame.spirit_void` | Looping spirit flame (void) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
+| `vfx.sword.spirit_azure` | Sword of light, point down (azure) | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | IRON_SWORD | delivered |
+| `vfx.sword.spirit_gold` | Sword of light, point down (gold) | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | IRON_SWORD | delivered |
+| `vfx.sword.spirit_white` | Sword of light, point down (white) | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | IRON_SWORD | delivered |
+| `vfx.sword.spirit_jade` | Sword of light, point down (jade) | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | IRON_SWORD | delivered |
+| `vfx.mote.feather_fire` | Loose feather or petal (fire) | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | FEATHER | delivered |
+| `vfx.mote.feather_gold` | Loose feather or petal (gold) | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | FEATHER | delivered |
+| `vfx.mote.feather_white` | Loose feather or petal (white) | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | FEATHER | delivered |
+| `vfx.mote.feather_pink` | Loose feather or petal (pink) | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | FEATHER | delivered |
+| `vfx.mote.feather_leaf` | Loose feather or petal (leaf) | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | FEATHER | delivered |
 | `vfx.cloud.puff_dust` | Puff of dust | card sprite, 48x48 px, emissive, dissolve `_f1.._f3`, flipbook `_0.._2` | GUNPOWDER | delivered |
+| `vfx.cloud.puff_white` | Puff of mist or steam | card sprite, 48x48 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
+| `vfx.cloud.puff_smoke` | Puff of smoke | card sprite, 48x48 px, emissive, dissolve `_f1.._f3` | GUNPOWDER | delivered |
 | `vfx.cloud.bank_storm` | Auspicious cloud bank (storm grey) | card sprite, 96x48 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
 | `vfx.cloud.bank_white` | Auspicious cloud bank (white) | card sprite, 96x48 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
-| `vfx.flame.spirit_jade` | Looping spirit flame (jade) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | SOUL_TORCH | delivered |
-| `vfx.flame.spirit_gold` | Looping spirit flame (gold) | cross sprite, 32x48 px, emissive, looping texture, 4 frames x 3 ticks | TORCH | delivered |
 | `vfx.rig.dragon.head` | Dragon's Descent: the celestial jade dragon: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.jaw` | Dragon's Descent: the celestial jade dragon: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.whisker_l` | Dragon's Descent: the celestial jade dragon: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
@@ -726,4 +869,26 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.rig.dragon.leg_r` | Dragon's Descent: the celestial jade dragon: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.foot_r` | Dragon's Descent: the celestial jade dragon: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.tail` | Dragon's Descent: the celestial jade dragon: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.swords.jian` | Thousand Sword Formation: bone `jian` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
+| `vfx.rig.swords.blade` | Thousand Sword Formation: bone `blade` | rig bone (9 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
+| `vfx.rig.swords.needle` | Thousand Sword Formation: bone `needle` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
+| `vfx.rig.swords.great` | Thousand Sword Formation: bone `great` | rig bone (12 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
+| `vfx.rig.phoenix.body` | Phoenix Rebirth: the fire phoenix: bone `body` | rig bone (7 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.neck` | Phoenix Rebirth: the fire phoenix: bone `neck` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.head` | Phoenix Rebirth: the fire phoenix: bone `head` | rig bone (6 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.crest` | Phoenix Rebirth: the fire phoenix: bone `crest` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.beak_low` | Phoenix Rebirth: the fire phoenix: bone `beak_low` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_l1` | Phoenix Rebirth: the fire phoenix: bone `wing_l1` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_l1f` | Phoenix Rebirth: the fire phoenix: bone `wing_l1f` | rig bone (6 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_l2` | Phoenix Rebirth: the fire phoenix: bone `wing_l2` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_l2f` | Phoenix Rebirth: the fire phoenix: bone `wing_l2f` | rig bone (6 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_r1` | Phoenix Rebirth: the fire phoenix: bone `wing_r1` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_r1f` | Phoenix Rebirth: the fire phoenix: bone `wing_r1f` | rig bone (6 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_r2` | Phoenix Rebirth: the fire phoenix: bone `wing_r2` | rig bone (1 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.wing_r2f` | Phoenix Rebirth: the fire phoenix: bone `wing_r2f` | rig bone (6 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.tail_c` | Phoenix Rebirth: the fire phoenix: bone `tail_c` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.tail_l` | Phoenix Rebirth: the fire phoenix: bone `tail_l` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.tail_l2` | Phoenix Rebirth: the fire phoenix: bone `tail_l2` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.tail_r` | Phoenix Rebirth: the fire phoenix: bone `tail_r` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
+| `vfx.rig.phoenix.tail_r2` | Phoenix Rebirth: the fire phoenix: bone `tail_r2` | rig bone (2 elements, shared 512px texture `vfx/rig/phoenix.png`, dissolve `_f1.._f3`) | BLAZE_POWDER | delivered |
 <!-- vfx:end -->

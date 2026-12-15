@@ -63,6 +63,29 @@ def _r(v):
     return round(float(v), 4)
 
 
+
+def _retry(fn, tries=8):
+    """Windows sometimes holds a freshly written file for a moment (indexer, virus scanner, the pack server reading
+    it): a write that fails with EINVAL or a sharing violation succeeds a moment later."""
+    import time
+    for k in range(tries):
+        try:
+            return fn()
+        except OSError:
+            if k == tries - 1:
+                raise
+            time.sleep(0.15 * (k + 1))
+
+
+def put_text(path, text, **kw):
+    kw.setdefault("encoding", "utf-8")
+    _retry(lambda: pathlib.Path(path).write_text(text, **kw))
+
+
+def put_image(image, path):
+    _retry(lambda: image.save(path))
+
+
 class Kit:
     def __init__(self):
         self.entries = []      # (id, purpose, spec, placeholder)
@@ -81,15 +104,15 @@ class Kit:
         for p in (item, model, tex):
             p.parent.mkdir(parents=True, exist_ok=True)
         t = f"{NS}:item/vfx/{texture_path}"
-        model.write_text(json.dumps({"textures": {"t": t, "particle": t}, "gui_light": "front", "display": FIXED,
+        put_text(model, json.dumps({"textures": {"t": t, "particle": t}, "gui_light": "front", "display": FIXED,
                                      "elements": elements}, separators=(",", ":")), encoding="utf-8")
-        item.write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/vfx/{path}"}}),
+        put_text(item, json.dumps({"model": {"type": "minecraft:model", "model": f"{NS}:item/vfx/{path}"}}),
                         encoding="utf-8")
         if image is not None:
-            image.save(tex)
+            put_image(image, tex)
             meta = tex.with_suffix(".png.mcmeta")
             if mcmeta:
-                meta.write_text(json.dumps(mcmeta), encoding="utf-8")
+                put_text(meta, json.dumps(mcmeta), encoding="utf-8")
             elif meta.exists():
                 meta.unlink()
 
@@ -213,7 +236,7 @@ class Kit:
             text = text.replace(anchor_before, "\n" + block + "\n" + anchor_before, 1)
         else:
             text = text.rstrip("\n") + "\n" + heading + "\n" + block + "\n"
-        file.write_text(text, encoding="utf-8", newline="\n")
+        put_text(file, text, encoding="utf-8", newline="\n")
 
     def _sheet(self):
         """Preview sheet of every sprite on a dark ground, 3x nearest-neighbour."""
@@ -228,7 +251,7 @@ class Kit:
             big = img.resize((img.width * s, img.height * s), Image.NEAREST)
             x, y = (i % cols) * cell + (cell - big.width) // 2, (i // cols) * cell + (cell - big.height) // 2
             out.alpha_composite(big, (x, y))
-        out.save(PREVIEW / "sprites.png")
+        put_image(out, PREVIEW / "sprites.png")
 
 
 # ====================================================================== rigs
@@ -296,8 +319,12 @@ class RigBuilder:
         self.model = BBModel("vfx_" + name, tex, tex)
 
     # ------------------------------------------------------------------ building
-    def bone(self, name, pivot=(0, 0, 0), parent=None, tier="MINIMAL"):
+    def bone(self, name, pivot=(0, 0, 0), parent=None, tier="MINIMAL", lit=False):
+        """lit: a bone of feather / flame / cloth planes that must stay bright from the side. It takes only unrotated
+        planes facing Z; they are exported as leaning "up" quads squashed STAND times in height, and the rig stands
+        them up again (the same trick as upright sprites: the client lights a quad by its baked direction)."""
         b = Bone(name, pivot, parent, tier)
+        b.lit = lit
         b.group = self.model.group(name, pivot, parent.group if parent else None)
         self.bones.append(b)
         return b
@@ -383,7 +410,35 @@ class RigBuilder:
         self.clips[name] = {"length": length, "loop": loop, "tracks": tracks}
 
     # ------------------------------------------------------------------ export
+    def _lit_elements(self, bone, scale):
+        px, py, pz = bone.pivot
+        su = 16.0 / self.tex
+        out = []
+        for c in bone.cubes:
+            (x0, y0, z0), (x1, y1, z1) = c["from"], c["to"]
+            if abs(z1 - z0) > 1e-6 or any(abs(a) > 1e-6 for a in c["rot"]) or "south" not in c["faces"]:
+                raise ValueError(f"rig {self.name}: lit bone {bone.name} takes only unrotated planes facing Z")
+            u1, v1, u2, v2 = [v * su for v in c["faces"]["south"]]
+            mx0, mx1 = 8 + (x0 - px) / scale, 8 + (x1 - px) / scale
+            yb = 8 + (y0 - py) / scale / STAND
+            zc = 8 + (z0 - pz) / scale
+            ln = (y1 - y0) / scale / STAND / math.sin(math.radians(TILT))
+
+            def quad(za, zb, angle, uv):
+                e = {"from": [_r(mx0), _r(yb), _r(za)], "to": [_r(mx1), _r(yb), _r(zb)],
+                     "faces": {"up": {"uv": [_r(v) for v in uv], "texture": "#t"}},
+                     "rotation": {"x": angle, "y": 0, "z": 0, "origin": [8, _r(yb), _r(zc)]}}
+                if c["emissive"]:
+                    e["light_emission"] = 15
+                    e["shade"] = False
+                return e
+            out.append(quad(zc - ln, zc, TILT, (u1, v1, u2, v2)))        # seen from +Z
+            out.append(quad(zc, zc + ln, -TILT, (u1, v2, u2, v1)))       # seen from -Z
+        return out
+
     def _elements(self, bone, scale):
+        if getattr(bone, "lit", False):
+            return self._lit_elements(bone, scale)
         px, py, pz = bone.pivot
         su, sv = 16.0 / self.tex, 16.0 / self.tex
 
@@ -418,15 +473,15 @@ class RigBuilder:
         SRC_DIR.mkdir(parents=True, exist_ok=True)
         data = self.model.to_json()
         data["animations"] = self._bb_animations()
-        (SRC_DIR / f"{self.name}.bbmodel").write_text(json.dumps(data, indent=1), encoding="utf-8")
+        put_text((SRC_DIR / f"{self.name}.bbmodel"), json.dumps(data, indent=1), encoding="utf-8")
         tex_path = f"rig/{self.name}"
         base = PACK / "assets" / NS / "textures" / "item" / "vfx" / "rig"
         base.mkdir(parents=True, exist_ok=True)
-        self.image.save(base / f"{self.name}.png")
+        put_image(self.image, base / f"{self.name}.png")
         fades = []
         if fade:
             for i, amount in enumerate(FADES, 1):
-                paint.dissolve(self.image, amount).save(base / f"{self.name}_f{i}.png")
+                put_image(paint.dissolve(self.image, amount), base / f"{self.name}_f{i}.png")
                 fades.append((f"_f{i}", f"{tex_path}_f{i}"))
         bones_json = []
         for b in self.bones:
@@ -445,12 +500,14 @@ class RigBuilder:
                 entry["asset"] = "vfx." + path.replace("/", ".")
                 if scale > 1.0:
                     entry["scale"] = _r(scale)
+                if getattr(b, "lit", False):
+                    entry["lit"] = True
             bones_json.append(entry)
         RIG_DIR.mkdir(parents=True, exist_ok=True)
-        (RIG_DIR / f"{self.name}.json").write_text(json.dumps(
+        put_text((RIG_DIR / f"{self.name}.json"), json.dumps(
             {"name": self.name, "bones": bones_json, "clips": self.clips}, indent=1), encoding="utf-8", newline="\n")
         PREVIEW.mkdir(parents=True, exist_ok=True)
-        self.image.save(PREVIEW / f"rig_{self.name}_texture.png")
+        put_image(self.image, PREVIEW / f"rig_{self.name}_texture.png")
         faces = sum(len(c["faces"]) for b in self.bones for c in b.cubes)
         print(f"rig {self.name}: {len(self.bones)} bones, {sum(len(b.cubes) for b in self.bones)} elements, {faces} faces")
 
@@ -522,7 +579,7 @@ class RigBuilder:
     def render(self, file, yaw=30, pitch=20, size=(900, 600), zoom=None, pose=None, bg=(24, 26, 34, 255)):
         img = rasterise(self.quads(pose), self.image, yaw, pitch, size, zoom, bg)
         PREVIEW.mkdir(parents=True, exist_ok=True)
-        img.save(PREVIEW / file)
+        put_image(img, PREVIEW / file)
         return img
 
 

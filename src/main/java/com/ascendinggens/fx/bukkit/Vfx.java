@@ -63,6 +63,19 @@ public final class Vfx {
         return dissolve(a, asset, life, 8);
     }
 
+    /**
+     * One bone of a rig used as a prop (a sword, a feather, a rock): the motion works in blocks, the bone's own model
+     * scale is applied here. One model unit of the rig is 1/16 block at scale 1.
+     */
+    public static Actor prop(WorldFx fx, com.ascendinggens.fx.rig.Rig rig, String bone, Location anchor, Quality tier, int life, int step, Actor.Motion motion) {
+        com.ascendinggens.fx.rig.Rig.Bone b = rig.bones().get(rig.bone(bone));
+        float ms = b.modelScale();
+        return fx.model(b.asset(), anchor, tier, life, step, (age, m) -> {
+            motion.at(age, m);
+            m.scale(ms);
+        });
+    }
+
     /** As {@link #disc} but tilted: {@code pitch} and {@code roll} in degrees (formations standing in the air). */
     public static Actor disc(WorldFx fx, String asset, Location at, Quality tier, int life, Curve size, float spinDegPerTick, float angle0, float pitch, float yaw) {
         Actor a = fx.sprite(asset, at, tier, Display.Billboard.FIXED, life, 2, (age, m) -> {
@@ -77,10 +90,15 @@ public final class Vfx {
      * slows and breaks up.
      */
     public static Actor shockwave(WorldFx fx, String asset, Location at, Quality tier, float from, float to, int life) {
+        return shockwave(fx, asset, at, tier, from, to, life, false);
+    }
+
+    /** As {@link #shockwave}; {@code sky}: the ring is overhead and seen from below (see {@link #sky}). */
+    public static Actor shockwave(WorldFx fx, String asset, Location at, Quality tier, float from, float to, int life, boolean sky) {
         Curve size = Curve.from(from).to(life, to, Ease.OUT_EXPO).build();
         Actor a = fx.sprite(asset, at, tier, Display.Billboard.FIXED, life, 1, (age, m) -> {
             float s = size.f(age);
-            m.scale(s, 1, s);
+            m.scale(s, sky ? -1 : 1, s);
         });
         return dissolve(a, asset, life, Math.max(3, life / 2));
     }

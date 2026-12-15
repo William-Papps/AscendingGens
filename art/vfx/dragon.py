@@ -54,12 +54,12 @@ def belly(r):
     return fn
 
 
-SCALE = S.scales(S.JADE, 6, 5)
-SCALE_DARK = S.scales(S.JADE_DARK, 6, 5)
-PLATE = S.plain(S.JADE)
-PLATE_DARK = S.plain(S.JADE_DARK)
+SCALE = S.scales(S.SPIRIT, 6, 5)
+SCALE_DARK = S.scales(S.SPIRIT_DEEP, 6, 5)
+PLATE = S.plain(S.SPIRIT)
+PLATE_DARK = S.plain(S.SPIRIT_DEEP)
 BELLY = belly(S.IVORY)
-CAP = S.flat(0, S.JADE_DARK)
+CAP = S.flat(0, S.SPIRIT_DEEP)
 HORN = S.ridged(S.GOLD, 3)
 CLAW = S.plain(S.IVORY)
 GOLD = S.plain(S.GOLD)

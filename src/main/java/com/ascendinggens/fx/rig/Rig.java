@@ -34,10 +34,12 @@ public final class Rig {
 
     /**
      * @param parent index of the parent bone, or -1; @param pivot in blocks; @param tier lowest quality that shows it;
+     * @param lit        the bone's model is flat planes stored squashed in height ({@code WorldFx.STAND}) so that the
+     *                   client lights them as floors: the rig stands them up again
      * @param modelScale how much the bone's item model must be scaled up (big bones are stored shrunk, because item
      *                   models can't be larger than three blocks)
      */
-    public record Bone(String name, int parent, Vector3f pivot, String asset, Quality tier, float modelScale) {}
+    public record Bone(String name, int parent, Vector3f pivot, String asset, Quality tier, float modelScale, boolean lit) {}
 
     /** One clip: per bone, per channel (rx ry rz tx ty tz s), a keyframed curve in ticks. */
     public record Clip(String name, double length, boolean loop, Map<Integer, Curve[]> tracks) {}
@@ -116,7 +118,8 @@ public final class Rig {
             Quality tier = Quality.parse(b.has("tier") ? b.get("tier").getAsString() : null, Quality.MINIMAL);
             idx.put(b.get("name").getAsString(), bones.size());
             float modelScale = b.has("scale") ? b.get("scale").getAsFloat() : 1f;
-            bones.add(new Bone(b.get("name").getAsString(), parent == null ? -1 : idx.get(parent), pivot, asset, tier, modelScale));
+            bones.add(new Bone(b.get("name").getAsString(), parent == null ? -1 : idx.get(parent), pivot, asset, tier, modelScale,
+                    b.has("lit") && b.get("lit").getAsBoolean()));
         }
         Map<String, Clip> clips = new LinkedHashMap<>();
         if (root.has("clips")) for (var ce : root.getAsJsonObject("clips").entrySet()) {

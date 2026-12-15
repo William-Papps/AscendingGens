@@ -17,10 +17,15 @@ def ramp(*hexes):
 
 JADE = ramp("0A3A34", "126656", "1F9C78", "4FD29E", "A8F4D2")
 JADE_DARK = ramp("072B28", "0D4C42", "15755C", "2DA47C", "6FDDB0")
+# a spirit creature's hide: two steps lighter, because half of it is seen from below at 40 % light
+SPIRIT = ramp("0E5548", "1A8A6C", "2CBC8A", "68E4B0", "C8FFE8")
+SPIRIT_DEEP = ramp("0A4038", "12685A", "1E9472", "3EC496", "90F0C8")
 GOLD = ramp("6A3E0C", "A46A18", "DC9E30", "F6CE68", "FFF2BC")
 IVORY = ramp("7A6A4A", "B4A47C", "DCD0A8", "F2EAD0", "FFFFF4")
 CRIMSON = ramp("4A0810", "86121C", "C42430", "EC5648", "FFA890")
 EMBER = ramp("7A1806", "C83C0C", "F47A1C", "FFB840", "FFEEA8")
+SUN = ramp("B45A0A", "E88A14", "FFB830", "FFDC6C", "FFF8D0")
+PYRE = ramp("A82808", "E0500E", "FF8A20", "FFC048", "FFF0B0")
 NIGHT = ramp("0A0C1E", "161A3A", "262C5E", "3E4890", "7482D0")
 STEEL = ramp("2A3248", "4E5A78", "8492B4", "C0CCE4", "F4F8FF")
 AZURE = ramp("0C2A66", "1650A8", "2E84E4", "74BEFF", "D0EEFF")

@@ -74,6 +74,7 @@ public final class RigInstance {
             if (d == null || !d.isValid()) continue;
             Rig.Bone b = rig.bones().get(bones[k]);
             tmp.set(world[bones[k]]).scale(b.modelScale());
+            if (b.lit()) tmp.scale(1, WorldFx.STAND, 1);
             d.setInterpolationDelay(0);
             d.setInterpolationDuration(ticks);
             d.setTransformation(Actor.decompose(tmp));
@@ -88,6 +89,7 @@ public final class RigInstance {
             ItemDisplay d = displays[k];
             if (d == null || !d.isValid()) continue;
             tmp.set(world[bones[k]]).scale(0.001f);
+            if (rig.bones().get(bones[k]).lit()) tmp.scale(1, WorldFx.STAND, 1);
             d.setInterpolationDelay(0);
             d.setInterpolationDuration(ticks);
             d.setTransformation(Actor.decompose(tmp));

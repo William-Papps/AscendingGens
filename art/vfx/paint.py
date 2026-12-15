@@ -203,6 +203,23 @@ def polygon(c, pts):
     return np.where(inside, -d, d)
 
 
+def polygon_uv(u, v, pts):
+    """Signed distance to a polygon in given coordinates (for shapes drawn in a rotated frame)."""
+    d = np.full(u.shape, 1e18)
+    sign = np.ones(u.shape)
+    n = len(pts)
+    for i in range(n):
+        ax, ay = pts[i]
+        bx, by = pts[(i + 1) % n]
+        ex, ey = bx - ax, by - ay
+        wx, wy = u - ax, v - ay
+        t = np.clip((wx * ex + wy * ey) / (ex * ex + ey * ey), 0, 1)
+        d = np.minimum(d, (wx - ex * t) ** 2 + (wy - ey * t) ** 2)
+        c1, c2, c3 = v >= ay, v < by, ex * wy > ey * wx
+        sign = np.where((c1 & c2 & c3) | (~c1 & ~c2 & ~c3), -sign, sign)
+    return sign * np.sqrt(d)
+
+
 def ngon_pts(n, r, rot=0.0, cx=0.0, cy=0.0):
     return [(cx + r * math.sin(rot + 2 * math.pi * k / n), cy + r * math.cos(rot + 2 * math.pi * k / n)) for k in range(n)]
 

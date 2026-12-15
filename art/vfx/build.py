@@ -12,7 +12,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import dragon      # noqa: E402
+import phoenix     # noqa: E402
 import sprites     # noqa: E402
+import swords      # noqa: E402
 from kit import Kit  # noqa: E402
 
 
@@ -21,6 +23,8 @@ def main():
     sprites.build(kit)
     rig = dragon.build(kit)
     dragon.previews(rig)
+    swords.previews(swords.build(kit))
+    phoenix.previews(phoenix.build(kit))
     kit.finish()
 
 

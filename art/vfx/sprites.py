@@ -8,8 +8,8 @@ import math
 import numpy as np
 
 import paint as P
-from motifs import bolt, chain, cloud, cracks, flames, petal, rays, rune_ring, spiral, ticks, tongue, trigram_ring
-from paint import Canvas, Rand, circle, over, polar, ring, star_lines
+from motifs import blade, bolt, feather, chain, cloud, cracks, flames, petal, rays, rune_ring, spiral, ticks, tongue, trigram_ring
+from paint import Canvas, Rand, circle, crescent, over, polar, ring, star_lines
 
 TAU = 2 * math.pi
 
@@ -317,61 +317,122 @@ def flame_frames(ramp, w=32, h=48, n=4, seed=3, tongues=3):
 
 
 # ---------------------------------------------------------------------- the build
+# ---------------------------------------------------------------------- slashes, swords
+def slash_arc(ramp, size=96, seed=1):
+    """A crescent of cut air: a hard bright leading edge, thinning to points, with a few torn slivers behind it."""
+    c = Canvas(size)
+    d = crescent(c, 0.86, 0.21, rot=0.0)
+    c.body(d, 0.10, lo=0.34, hi=1.0)
+    rnd = Rand(seed)
+    for k in range(5):
+        a = rnd.range(-0.9, 0.9)
+        r0, r1 = rnd.range(0.42, 0.56), rnd.range(0.60, 0.74)
+        c.light(P.taper(c, r0 * math.sin(a), r0 * math.cos(a), r1 * math.sin(a + 0.25), r1 * math.cos(a + 0.25), 0.0, 0.02),
+                0.7, core=0.0, glow=0.03)
+    return c.render(ramp, haze=None)
+
+
+def spirit_sword(ramp, w=24, h=96):
+    """A sword of pure light, point down (the rain of swords behind the modelled ones): blade, guard, grip, aura."""
+    c = Canvas(w, h)
+    a = h / w
+    c.light(blade(c, a * 0.42, -a * 0.96, 0.30, tip=0.22), 0.55, core=0.0, glow=0.5)        # aura
+    c.body(blade(c, a * 0.42, -a * 0.96, 0.30, tip=0.22), 0.26, lo=0.5, hi=1.0)
+    c.fill(P.seg(c, -0.74, a * 0.44, 0.74, a * 0.44, 0.09), 0.72)                             # guard
+    c.fill(P.seg(c, 0, a * 0.46, 0, a * 0.86, 0.10), 0.5)                                     # grip
+    c.fill(circle(c, 0.17, 0, a * 0.90), 0.8)                                                 # pommel
+    return c.render(ramp)
+
+
+def sword_array(ramp_lines, ramp_blades, size=128, n=12):
+    """The sword formation's array: a ring of blades pointing outwards between two rule lines, a star of crossed
+    swords inside."""
+    lines = Canvas(size)
+    lines.light(ring(lines, 0.95, 0.010), 1.0)
+    lines.light(ring(lines, 0.89, 0.0), 0.7)
+    lines.light(ring(lines, 0.52, 0.008), 1.0)
+    lines.light(ring(lines, 0.47, 0.0), 0.6)
+    lines.light(ticks(lines, 0.89, 0.95, 48), 0.7)
+    lines.light(star_lines(lines, 6, 0.47, 2), 0.9)
+    lines.light(ring(lines, 0.20, 0.008), 1.0)
+    blades = Canvas(size)
+    d = np.full(blades.X.shape, 1e9)
+    for k in range(n):
+        u, v = P.rotated(blades, TAU * k / n)
+        d = np.minimum(d, P.polygon_uv(u, v, [(-0.045, 0.56), (-0.045, 0.78), (0.0, 0.86), (0.045, 0.78), (0.045, 0.56)]))
+        d = np.minimum(d, np.maximum(np.abs(u) - 0.10, np.abs(v - 0.555) - 0.012))
+    blades.body(d, 0.03, lo=0.4, hi=1.0)
+    return over(lines.render(ramp_lines), blades.render(ramp_blades, haze=None))
+
+
+def feather_mote(ramp, w=16, h=32):
+    """A single loose feather, quill down."""
+    c = Canvas(w, h)
+    a = h / w
+    d = feather(c, 0.0, -a * 0.95, a * 1.9, 1.5, 0.0)
+    c.body(d, 0.34, lo=0.3, hi=1.0)
+    c.I = np.where(P.seg(c, 0, -a * 0.95, 0, a * 0.5, 0.05) <= 0, np.maximum(c.I, 0.95), c.I)
+    return c.render(ramp, haze=None)
+
+
+# ---------------------------------------------------------------------- the build
+# One set of light in every colour the techniques use. Each family is painted from its own hue-shifted ramp (never a
+# tint of another), so a white-hot core stays white in all of them.
+FAMILIES = {"jade": P.JADE, "gold": P.GOLD, "azure": P.AZURE, "violet": P.VIOLET, "fire": P.FIRE, "white": P.SILVER,
+            "water": P.WATER, "leaf": P.LEAF, "pink": P.PINK, "blood": P.BLOOD, "void": P.VOID}
+TORCH = {"jade": "SOUL_TORCH", "azure": "SOUL_TORCH", "water": "SOUL_TORCH", "violet": "SOUL_TORCH", "void": "SOUL_TORCH"}
+
+
 def build(kit):
     # celestial formations
     kit.sprite("circle/heaven_outer", formation_outer(P.GOLD, P.JADE, 128, 3), "flat",
                purpose="Celestial formation, outer wheel (trigrams, seal glyphs)", placeholder="HEART_OF_THE_SEA")
     kit.sprite("circle/heaven_inner", formation_inner(P.JADE, P.GOLD, 96), "flat",
                purpose="Celestial formation, inner wheel (octagram, lotus, taiji)", placeholder="HEART_OF_THE_SEA")
-    kit.sprite("circle/seal_jade", seal(P.JADE, 64, 6, 2), "flat", purpose="Small sealing circle (jade)",
-               placeholder="HEART_OF_THE_SEA")
     kit.sprite("circle/vortex", vortex(P.STORM, P.STORM_LIT, P.JADE, 128), "flat",
                purpose="Sky vortex: cloud arms winding into a glowing eye", placeholder="WHITE_DYE")
-    # rings
-    kit.sprite("ring/shock_jade", shock_ring(P.JADE, 96, 7), "flat", purpose="Shockwave front with a streaked wake (jade)")
-    kit.sprite("ring/shock_gold", shock_ring(P.GOLD, 96, 8), "flat", purpose="Shockwave front with a streaked wake (gold)")
-    kit.sprite("ring/shock_white", shock_ring(P.SILVER.bright(220), 96, 9), "flat", purpose="Shockwave front with a streaked wake (white)")
-    kit.sprite("ring/soft_jade", soft_ring(P.JADE), "flat", purpose="Thin expanding ripple (jade)")
+    kit.sprite("circle/sword_array", sword_array(P.AZURE, P.SILVER, 128), "flat",
+               purpose="Sword formation array: a ring of blades around crossed swords", placeholder="HEART_OF_THE_SEA")
     kit.sprite("ring/dust", dust_ring(P.DUST, 96, 4), "flat", purpose="Rolling dust wreath at an impact", soft=True,
                placeholder="GUNPOWDER")
-    # flashes
-    kit.sprite("flash/star_white", flash_star(P.SILVER.bright(), 64, 4), "card", purpose="Impact flash, four long rays (white)")
-    kit.sprite("flash/star_gold", flash_star(P.GOLD.bright(), 64, 4), "card", purpose="Impact flash, four long rays (gold)")
-    kit.sprite("flash/burst_jade", burst(P.JADE, 96, 18, 2), "flat", purpose="Radial burst of energy shards (jade)")
-    kit.sprite("flash/burst_gold", burst(P.GOLD, 96, 18, 3), "flat", purpose="Radial burst of energy shards (gold)")
-    kit.sprite("mote/orb_jade", orb(P.JADE.bright(200)), "card", purpose="Mote of spirit energy (jade)")
-    kit.sprite("mote/orb_gold", orb(P.GOLD.bright(200)), "card", purpose="Mote of spirit energy (gold)")
-    kit.sprite("mote/shard_jade", shard(P.JADE), "cross", purpose="Sliver of light / speed line (jade)")
-    kit.sprite("mote/shard_gold", shard(P.GOLD), "cross", purpose="Sliver of light / speed line (gold)")
-    # beams and streaks
-    kit.sprite("beam/pillar_jade", pillar(P.JADE, 32, 128, 5), "pillar", size=(4, 16),
-               purpose="Pillar of light standing on the ground (jade)")
-    kit.sprite("beam/pillar_gold", pillar(P.GOLD, 32, 128, 6), "pillar", size=(4, 16),
-               purpose="Pillar of light standing on the ground (gold)")
-    kit.sprite("streak/ground_jade", ground_streak(P.JADE, 24, 96, 1), "flat", size=(4, 16),
-               purpose="Line of energy racing along the ground (jade)")
-    kit.sprite("streak/ground_gold", ground_streak(P.GOLD, 24, 96, 2), "flat", size=(4, 16),
-               purpose="Line of energy racing along the ground (gold)")
-    kit.sprite("streak/ribbon_jade", ribbon(P.JADE, 96, 24, 1), "cross", size=(16, 4),
-               purpose="Trail ribbon: bright head, wavering tail (jade)")
-    kit.sprite("streak/ribbon_gold", ribbon(P.GOLD, 96, 24, 2), "cross", size=(16, 4),
-               purpose="Trail ribbon: bright head, wavering tail (gold)")
-    # decals
-    kit.sprite("decal/crack_jade", crack_decal(P.JADE, 128, 9), "flat",
-               purpose="Glowing ground cracks around a scorched crater (jade)", placeholder="CRACKED_STONE_BRICKS")
-    kit.sprite("decal/crack_gold", crack_decal(P.GOLD, 128, 12), "flat",
-               purpose="Glowing ground cracks around a scorched crater (gold)", placeholder="CRACKED_STONE_BRICKS")
+    for i, (name, ramp) in enumerate(FAMILIES.items()):
+        glow = P.SILVER.bright(220) if name == "white" else ramp
+        light = ramp.bright() if name != "void" else ramp
+        seal_n, seal_skip = ((6, 2), (8, 3), (5, 2), (7, 3), (6, 2), (8, 3), (5, 2), (6, 2), (5, 2), (7, 2), (9, 4))[i]
+        kit.sprite(f"circle/seal_{name}", seal(ramp, 64, seal_n, seal_skip, seed=i + 1), "flat",
+                   purpose=f"Small sealing circle ({name})", placeholder="HEART_OF_THE_SEA")
+        kit.sprite(f"ring/shock_{name}", shock_ring(glow, 96, 7 + i), "flat", purpose=f"Shockwave front with a streaked wake ({name})")
+        kit.sprite(f"ring/soft_{name}", soft_ring(ramp), "flat", purpose=f"Thin expanding ripple ({name})")
+        kit.sprite(f"flash/star_{name}", flash_star(light, 64, 4), "card", purpose=f"Impact flash, four long rays ({name})")
+        kit.sprite(f"flash/burst_{name}", burst(ramp, 96, 18, 2 + i), "flat", purpose=f"Radial burst of energy shards ({name})")
+        kit.sprite(f"flash/slash_{name}", slash_arc(ramp, 96, 1 + i), "flat", purpose=f"Crescent slash ({name})")
+        kit.sprite(f"mote/orb_{name}", orb(ramp.bright(200) if name != "void" else ramp), "card", purpose=f"Mote of spirit energy ({name})")
+        kit.sprite(f"mote/shard_{name}", shard(ramp), "cross", purpose=f"Sliver of light / speed line ({name})")
+        kit.sprite(f"beam/pillar_{name}", pillar(ramp, 32, 128, 5 + i), "pillar", size=(4, 16),
+                   purpose=f"Pillar of light standing on the ground ({name})")
+        kit.sprite(f"beam/bolt_{name}", lightning(ramp, 48, 128, 1 + i), "pillar", size=(6, 16),
+                   purpose=f"Lightning bolt striking the ground ({name})", frames=[lightning(ramp, 48, 128, 20 + i), lightning(ramp, 48, 128, 40 + i)])
+        kit.sprite(f"streak/ground_{name}", ground_streak(ramp, 24, 96, 1 + i), "flat", size=(4, 16),
+                   purpose=f"Line of energy racing along the ground ({name})")
+        kit.sprite(f"streak/ribbon_{name}", ribbon(ramp, 96, 24, 1 + i), "cross", size=(16, 4),
+                   purpose=f"Trail ribbon: bright head, wavering tail ({name})")
+        kit.sprite(f"decal/crack_{name}", crack_decal(ramp, 128, 9 + 3 * i), "flat",
+                   purpose=f"Glowing ground cracks around a scorched crater ({name})", placeholder="CRACKED_STONE_BRICKS")
+        fl = flame_frames(ramp, 32, 48, 4, 3 + 2 * i)
+        kit.sprite(f"flame/spirit_{name}", fl[0], "cross", purpose=f"Looping spirit flame ({name})", loop=fl, frametime=3,
+                   placeholder=TORCH.get(name, "TORCH"))
+    for name in ("azure", "gold", "white", "jade"):
+        kit.sprite(f"sword/spirit_{name}", spirit_sword(FAMILIES[name].bright(170) if name != "white" else P.SILVER.bright(200), 24, 96),
+                   "cross", size=(4, 16), purpose=f"Sword of light, point down ({name})", placeholder="IRON_SWORD")
+    for name in ("fire", "gold", "white", "pink", "leaf"):
+        kit.sprite(f"mote/feather_{name}", feather_mote(FAMILIES[name]), "card", purpose=f"Loose feather or petal ({name})",
+                   placeholder="FEATHER")
     # clouds
     kit.sprite("cloud/puff_dust", puff(P.DUST, 48, 1), "card", purpose="Puff of dust", placeholder="GUNPOWDER", soft=True,
                frames=[puff(P.DUST, 48, 1, 0.6), puff(P.DUST, 48, 1, 1.0), puff(P.DUST, 48, 1, 1.5)])
+    kit.sprite("cloud/puff_white", puff(P.CLOUD, 48, 3), "card", purpose="Puff of mist or steam", placeholder="WHITE_DYE", soft=True)
+    kit.sprite("cloud/puff_smoke", puff(P.SMOKE, 48, 5), "card", purpose="Puff of smoke", placeholder="GUNPOWDER", soft=True)
     kit.sprite("cloud/bank_storm", cloud_bank(P.STORM, 96, 48, 2), "card", size=(16, 8), soft=True,
                purpose="Auspicious cloud bank (storm grey)", placeholder="WHITE_DYE")
     kit.sprite("cloud/bank_white", cloud_bank(P.CLOUD, 96, 48, 5), "card", size=(16, 8), soft=True,
                purpose="Auspicious cloud bank (white)", placeholder="WHITE_DYE")
-    # flames
-    fl = flame_frames(P.JADE, 32, 48, 4, 3)
-    kit.sprite("flame/spirit_jade", fl[0], "cross", purpose="Looping spirit flame (jade)", loop=fl, frametime=3,
-               placeholder="SOUL_TORCH")
-    fl = flame_frames(P.GOLD, 32, 48, 4, 5)
-    kit.sprite("flame/spirit_gold", fl[0], "cross", purpose="Looping spirit flame (gold)", loop=fl, frametime=3,
-               placeholder="TORCH")

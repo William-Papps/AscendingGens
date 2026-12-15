@@ -172,6 +172,21 @@ public final class WorldFx extends FxInstance {
         return actor(d, life, step, stood);
     }
 
+    /** A 3D model (a rig bone used on its own, a prop) animated by a motion: like a sprite, but nothing is stood up. */
+    public Actor model(String assetId, Location anchor, Quality tier, int life, int step, Actor.Motion motion) {
+        org.joml.Matrix4f m0 = new org.joml.Matrix4f();
+        motion.at(0, m0);
+        ItemDisplay d = spawn(flat(anchor), ItemDisplay.class, tier, false, e -> {
+            e.setItemStack(Assets.get().item(assetId));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            e.setTransformation(Actor.decompose(m0));
+            e.setViewRange(4.0f);
+            e.setShadowRadius(0);
+        });
+        return actor(d, life, step, motion);
+    }
+
     /** A block display (a 1x1x1 cube whose corner is the origin: centre it in the motion) animated like a sprite. */
     public Actor block(BlockData data, Location anchor, Quality tier, int life, int step, Actor.Motion motion) {
         org.joml.Matrix4f m0 = new org.joml.Matrix4f();
