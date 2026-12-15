@@ -59,7 +59,7 @@ for name, pos in VIEWS:
     devenv.cmd_shot([f"{prefix}_{name}"])
     shots.append(devenv.ROOT / "run" / "shots" / f"{prefix}_{name}.png")
 devenv.cmd_key(["f1"])
-devenv.rcon("gamemode creative DevTester")
+devenv.rcon("gamemode survival DevTester")
 cw, ch = 960, 540
 sheet = Image.new("RGB", (cw * 2, ch * ((len(shots) + 1) // 2)))
 for k, p in enumerate(shots):

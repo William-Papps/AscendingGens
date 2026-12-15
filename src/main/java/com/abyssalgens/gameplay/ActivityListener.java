@@ -27,7 +27,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
  *   Mine - insta-break, block turns into a placeholder and regenerates.
  *   Farm - fully grown crops harvest instantly and regrow.
  *   Pond - catches pay out instead of dropping items.
- * Players in Creative are ignored so staff can still build.
+ * With the Omnitool in hand this also applies in Creative; a Creative player holding anything else is ignored, so staff
+ * can still build.
  */
 public final class ActivityListener implements Listener {
 
@@ -41,12 +42,17 @@ public final class ActivityListener implements Listener {
         return plugin.gameplay();
     }
 
+    /** Staff building in the mine or farm: in Creative with anything but the Omnitool in hand. */
+    private boolean building(Player player) {
+        return player.getGameMode() == GameMode.CREATIVE && !plugin.tools().isHolding(player);
+    }
+
     // ------------------------------------------------------------------ insta-break
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onDamage(BlockDamageEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() == GameMode.CREATIVE) return;
+        if (building(player)) return;
         Block block = event.getBlock();
         boolean mine = s().in("mine", block);
         boolean farm = s().in("farm", block);
@@ -89,12 +95,18 @@ public final class ActivityListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() == GameMode.CREATIVE) return;
+        if (building(player)) return;
         Block block = event.getBlock();
         boolean mine = s().in("mine", block);
         boolean farm = s().in("farm", block);
         if (!mine && !farm) {
-            if (underCrop(block)) event.setCancelled(true); // the ground under the farm never breaks
+            if (!underCrop(block)) return;
+            event.setCancelled(true); // the ground under the farm never breaks
+            // Creative sends no BlockDamageEvent, so the bigger crop hitbox (see onDamage) is handled here
+            Block crop = block.getRelative(BlockFace.UP);
+            if (player.getGameMode() == GameMode.CREATIVE && harvestable(crop) && !plugin.views().isHarvested(player, crop)) {
+                farmBreak(player, crop);
+            }
             return;
         }
 

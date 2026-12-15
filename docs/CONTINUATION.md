@@ -14,7 +14,8 @@ world in `run/server` is untouched; nothing is promoted.
 
 Done: [REGRESSION_AUDIT_2026-12-14.md](REGRESSION_AUDIT_2026-12-14.md). Fixed: the Double Hook upgrade menu,
 Pet Egg and NPC pile-ups, tags from before the AbyssalGens rename (`LegacyKeys`), doubled spawn labels, garbled
-armour-menu symbols. Before visual work, keep the test player in Survival (Creative skips mining and farming). After any
+armour-menu symbols. With the Omnitool in hand, mining and farming work in Creative too and never break the real blocks;
+a Creative player holding anything else builds (and does break them). After any
 plugin change, rerun `e2e loop` and `agdev menucrawl` (expect `PROBLEMS 0`).
 
 ## Owner direction (2026-12-14)

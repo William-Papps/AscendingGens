@@ -94,13 +94,19 @@ public final class CustomModels {
 
     /**
      * 43: the selector tier's Atlantis tile abyssal:zone/<mode>/<id>_<state> (state locked / open / selected), or null with
-     * the pack off or when the tier's icon was changed in selectors.yml (it keeps the plain look then).
+     * the pack or resource-pack.selector-models off, or when the tier's icon was changed in selectors.yml (the menu then
+     * shows the vanilla item).
      */
     public String zone(com.abyssalgens.tool.ToolMode mode, com.abyssalgens.gameplay.Tier tier, String state) {
-        if (!packOn() || tier == null) return null;
+        if (!selectorModels() || tier == null) return null;
         String made = zoneIcons.get(mode.selectorKey() + ":" + tier.id());
         if (made == null || !made.equals(tier.icon().name())) return null;
         return "abyssal:zone/" + mode.selectorKey() + "/" + tier.id() + "_" + state;
+    }
+
+    /** Whether the Ore / Crop / Fish Selector menus use the pack's tiles instead of vanilla items (off by default). */
+    public boolean selectorModels() {
+        return packOn() && plugin.getConfig().getBoolean("resource-pack.selector-models", false);
     }
 
     private final GuiSkins gui;

@@ -25,6 +25,7 @@ for k in range(count):
     if wait > 0:
         time.sleep(wait)
 devenv.cmd_key(["f1"])
+devenv.rcon("gamemode survival DevTester")
 
 from PIL import Image  # noqa: E402
 ims = [Image.open(devenv.ROOT / "run" / "shots" / f"{prefix}_{k}.png").convert("RGB") for k in range(count)]

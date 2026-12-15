@@ -18,8 +18,8 @@ import java.util.List;
 
 /**
  * Opened by the Ore / Crop / Fish Selector NPCs. Higher tiers unlock with prestige.
- * 43: with the pack on, every zone is an Atlantis tile (CustomModels.zone) that shows whether it's locked (dark veil and
- * padlock), unlocked (teal rim) or selected (gold rim and a check); the names and lore say the same in words.
+ * Tiers are vanilla items: the ore, crop or catch itself when unlocked, with a glint when selected, and gray dye when
+ * locked. The pack's own tiles (CustomModels.zone) replace them only with resource-pack.selector-models on.
  */
 public final class SelectorMenu extends Menu {
 
@@ -105,14 +105,17 @@ public final class SelectorMenu extends Menu {
         if (currentLook != null) plugin.models().apply(info, currentLook);
         set(49, info);
         // 43: a key to the three looks
-        set(45, plugin.models().apply(Items.icon(Material.BOOK, "<aqua><bold>How to read this", List.of(
-                "<green><bold>✔ Selected</bold> <gray>gold rim and a check:",
+        boolean tiles = plugin.models().selectorModels();
+        ItemStack key = Items.icon(Material.BOOK, "<aqua><bold>How to read this", List.of(
+                "<green><bold>✔ Selected</bold> <gray>" + (tiles ? "gold rim and a check:" : "glowing:"),
                 "<gray>  what you're " + verbing() + " right now.",
-                "<#3FE0D0><bold>Unlocked</bold> <gray>teal rim: click to switch to it.",
-                "<red><bold>🔒 Locked</bold> <gray>dark with a padlock:",
+                "<#3FE0D0><bold>Unlocked</bold> <gray>" + (tiles ? "teal rim" : "shown as itself") + ": click to switch to it.",
+                "<red><bold>🔒 Locked</bold> <gray>" + (tiles ? "dark with a padlock:" : "gray dye:"),
                 "<gray>  reach its Prestige to unlock it.",
                 "",
-                "<gray>Deeper zones pay more.")), plugin.models().guiIcon("selector_key")));
+                "<gray>Deeper zones pay more."));
+        if (tiles) plugin.models().apply(key, plugin.models().guiIcon("selector_key"));
+        set(45, key);
         fill(Material.CYAN_STAINED_GLASS_PANE);
     }
 

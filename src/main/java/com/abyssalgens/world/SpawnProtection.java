@@ -20,7 +20,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 /**
  * Protects the spawn world without WorldGuard: no building, no damage, no hunger.
  * Mining and farming still work because ActivityListener handles those breaks itself.
- * Ops in Creative can build. Turn off with spawn-world.protect: false in config.yml.
+ * Ops in Creative can build (the Omnitool never breaks the world, not even then). Turn off with spawn-world.protect: false in config.yml.
  */
 public final class SpawnProtection implements Listener {
 
@@ -45,7 +45,8 @@ public final class SpawnProtection implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onBreak(BlockBreakEvent event) {
-        if (blocked(event.getPlayer())) event.setCancelled(true);
+        Player player = event.getPlayer();
+        if (blocked(player) || protectedWorld(player.getWorld()) && plugin.tools().isHolding(player)) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW)

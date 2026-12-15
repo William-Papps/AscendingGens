@@ -32,7 +32,8 @@ import java.util.logging.LogRecord;
  *
  * <pre>/agdev menucrawl &lt;player&gt; &lt;name&gt;   -> plugins/AscendingGensDevTools/menucrawl-&lt;name&gt;.txt</pre>
  *
- * Clicks are real InventoryClickEvents on the real open view: purchases and actions happen (dev data only).
+ * Clicks are real InventoryClickEvents on the real open view: purchases and actions happen (dev data only). The player's
+ * /toggles are put back at the end (the crawl clicks "mute every notification", which would hide enchant procs).
  */
 public final class MenuCrawl {
 
@@ -50,6 +51,7 @@ public final class MenuCrawl {
     private final List<String> problems = new ArrayList<>();
     private final Deque<Runnable> queue = new ArrayDeque<>();
     private String context = "";
+    private final java.util.Map<com.abyssalgens.data.Toggle, Boolean> toggles = new java.util.EnumMap<>(com.abyssalgens.data.Toggle.class);
     private final Handler catcher = new Handler() {
         @Override public void publish(LogRecord r) {
             if (r.getLevel().intValue() < java.util.logging.Level.WARNING.intValue()) return;
@@ -67,7 +69,13 @@ public final class MenuCrawl {
         this.out = new File(host.getDataFolder(), "menucrawl-" + name + ".txt");
     }
 
+    private static com.abyssalgens.AbyssalGens plugin() {
+        return (com.abyssalgens.AbyssalGens) Bukkit.getPluginManager().getPlugin("AscendingGens");
+    }
+
     public void start() {
+        var data = plugin().data().get(p.getUniqueId());
+        if (data != null) for (var t : com.abyssalgens.data.Toggle.values()) toggles.put(t, data.on(t));
         Bukkit.getLogger().getParent().addHandler(catcher);
         Bukkit.getLogger().addHandler(catcher);
         for (String root : ROOTS) {
@@ -133,6 +141,10 @@ public final class MenuCrawl {
 
     private void finish() {
         p.closeInventory();
+        var data = plugin().data().get(p.getUniqueId());
+        toggles.forEach((t, on) -> {
+            if (data != null && data.on(t) != on) com.abyssalgens.menu.ToggleMenu.set(plugin(), p, t, on);
+        });
         Bukkit.getLogger().getParent().removeHandler(catcher);
         Bukkit.getLogger().removeHandler(catcher);
         try (PrintWriter w = new PrintWriter(new FileWriter(out, false))) {
