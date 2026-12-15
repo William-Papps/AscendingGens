@@ -17,7 +17,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wf import blocks, connect  # noqa: E402
+from wf import blocks  # noqa: E402
+from farm import FIELD  # noqa: E402
+from mine import PIT  # noqa: E402
 
 PASS = re.compile(r"^(air|cave_air|water|short_grass|tall_grass|fern|large_fern|vine|glow_lichen|sugar_cane|kelp|"
                   r"kelp_plant|seagrass|tall_seagrass|pink_petals|wildflowers|leaf_litter|.*_carpet|.*torch|"
@@ -97,21 +99,35 @@ def fixed(cs) -> list[str]:
                     if blocks.name_of(spawn.get(x + dx, y, z + dz)) != "air":
                         p.append(f"{what}: ({x + dx},{y},{z + dz}) is not free")
     expect(mine, 600, 85, 0, "bedrock", p, "mine marker")
-    bad = 0
-    for x in range(550, 651):
-        for z in range(-37, 38):
+    # the ore body: plain stone inside the basin's outline, none of it elsewhere in the mine region (the plugin
+    # reads every plain stone block in the region's box as ore)
+    x1, z1, x2, z2 = PIT.box
+    java = (Path(__file__).resolve().parents[2] / "src/main/java/com/abyssalgens/world/SpawnBuilder.java").read_text(encoding="utf-8")
+    if f"BASIN = {{{x1}, {z1}, {x2}, {z2}}}" not in java:
+        p.append(f"mine: SpawnBuilder.BASIN is not PIT.box {PIT.box}")
+    bad = stray = 0
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            ore = PIT.inside(x, z)
             for y in range(86, 101):
-                if blocks.name_of(mine.get(x, y, z)) != "stone":
-                    bad += 1
-            if blocks.name_of(mine.get(x, 101, z)) != "air":
-                bad += 1
+                stone = blocks.name_of(mine.get(x, y, z)) == "stone"
+                bad += ore and not stone
+                stray += stone and not ore
+            if ore:
+                bad += blocks.name_of(mine.get(x, 101, z)) != "air"
+                bad += blocks.name_of(mine.get(x, 85, z)) != "bedrock"
     if bad:
-        p.append(f"mine pit: {bad} blocks differ from the 101 x 75 x 15 stone body with free air above")
-    for c, x, z, what in ((mine, 605, 46, "ore selector"), (mine, 595, 46, "ring forger"), (mine, 595, 51, "afk npc"),
+        p.append(f"mine pit: {bad} blocks differ from the stone body on bedrock with free air above")
+    if stray:
+        p.append(f"mine: {stray} plain stone blocks outside the pit but inside the region box")
+    print(f"mine ore columns: {PIT.area}")
+    for c, x, z, what in ((mine, 605, 46, "ore selector"), (mine, 595, 46, "ring zones"), (mine, 595, 51, "ring forger"),
                           (farm, -595, 3, "crop selector"), (lake, 5, -528, "fish selector")):
-        expect(c, x, 100, z, "polished_blackstone_bricks", p, what + " pedestal")
-        expect(c, x, 101, z, "polished_blackstone", p, what + " pedestal")
-        expect(c, x, 102, z, "air", p, what + " pedestal")
+        got = blocks.name_of(c.get(x, 101, z))
+        if got == "air" or re.search("slab|stairs|carpet|wall|fence", got):
+            p.append(f"{what}: the NPC stands on {got}, not on a full block")
+        for y in (102, 103, 104):
+            expect(c, x, y, z, "air", p, what + " stand")
     expect(treasure, 0, 101, 600, "barrier", p, "case block")
     for c, x, z, what in ((treasure, 0, 606, "case warp"), (mine, 600, 48, "mine warp"), (mine, 600, 56, "afkmine warp"), (farm, -600, 6, "farm warp"),
                           (farm, -716, 0, "afkfarm warp"), (lake, 0, -524, "lake warp")):
@@ -123,19 +139,21 @@ def fixed(cs) -> list[str]:
         expect(c, ax, 101, az, "anvil", p, what + " anvil")
         for dx in range(-5, 6):
             for dz in range(-5, 6):
-                if blocks.name_of(c.get(cx + dx, 101, cz + dz)) != "red_carpet":
-                    p.append(f"{what}: no red carpet at ({cx + dx},{cz + dz})")
+                if not blocks.name_of(c.get(cx + dx, 101, cz + dz)).endswith("_carpet"):
+                    p.append(f"{what}: no carpet at ({cx + dx},{cz + dz})")
+                for y in (102, 103):
+                    expect(c, cx + dx, y, cz + dz, "air", p, what)
     # farm: crops only inside the field, nothing that counts as a crop elsewhere in the region
     crops = stray = 0
     for x in range(-716, -483):
         for z in range(-116, 117):
             nm = blocks.name_of(farm.get(x, 101, z))
             if nm in ("short_grass", "moss_carpet", "hay_block", "packed_mud"):
-                if (x + 600) ** 2 + z ** 2 <= 99 ** 2:
+                if FIELD.inside(x, z):
                     crops += 1
                 else:
                     stray += 1
-    if crops < 20000:
+    if crops < 30000:
         p.append(f"farm: only {crops} crop blocks")
     if stray:
         p.append(f"farm: {stray} crop-type blocks outside the field but inside the farm region")

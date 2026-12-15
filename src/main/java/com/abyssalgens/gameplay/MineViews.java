@@ -63,7 +63,7 @@ public final class MineViews implements Listener {
     private BlockData shown(PlayerData data, Block real, boolean mine) {
         Material type = real.getType();
         if (mine) {
-            if (type.isAir() || type == s().placeholder || type == Material.BEDROCK) return null;
+            if (type != s().mineBase) return null;
             Tier tier = plugin.selectors().selected(data, ToolMode.PICKAXE);
             return tier.block() == null || tier.block() == type ? null : data(tier.block());
         }
@@ -245,11 +245,11 @@ public final class MineViews implements Listener {
     private final Map<Long, Spots> farmSpots = new HashMap<>();
 
     /** The settings the spots were worked out with: any change (reload, new regions) works them out again. */
-    private record Stamp(Region mine, Region farm, Material placeholder, Material farmBase, String world) { }
+    private record Stamp(Region mine, Region farm, Material mineBase, Material farmBase, String world) { }
     private Stamp stamp;
 
     private void checkStamp() {
-        Stamp now = new Stamp(s().region("mine"), s().region("farm"), s().placeholder, s().farmBase, s().world);
+        Stamp now = new Stamp(s().region("mine"), s().region("farm"), s().mineBase, s().farmBase, s().world);
         if (!now.equals(stamp)) {
             stamp = now;
             mineSpots.clear();
@@ -279,7 +279,7 @@ public final class MineViews implements Listener {
             cache.put(ck, Spots.EMPTY);
             return Spots.EMPTY;
         }
-        Material placeholder = s().placeholder, base = s().farmBase;
+        Material base = mine ? s().mineBase : s().farmBase;
         int cap = (maxX - minX + 1) * (maxZ - minZ + 1) * (r.maxY() - r.minY() + 1);
         int[] packed = new int[cap];
         Material[] types = new Material[cap];
@@ -289,8 +289,7 @@ public final class MineViews implements Listener {
             for (int z = minZ; z <= maxZ; z++) {
                 for (int y = r.minY(); y <= r.maxY(); y++) {
                     Material type = world.getType(x, y, z);
-                    boolean keep = mine ? !(type.isAir() || type == placeholder || type == Material.BEDROCK) : type == base;
-                    if (!keep) continue;
+                    if (type != base) continue;
                     packed[n] = ((y + Y_OFFSET) << 8) | ((x & 15) << 4) | (z & 15);
                     types[n] = type;
                     if (mine) exposed[n] = !solid(world, cx, cz, x + 1, y, z) || !solid(world, cx, cz, x - 1, y, z)

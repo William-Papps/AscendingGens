@@ -12,6 +12,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -24,12 +25,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.io.File;
@@ -38,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The one Pet Egg at the lake (20A: a Dragon Egg on a podium): a big spinning egg (ItemDisplay), a click box (Interaction) and a
+ * The one Pet Egg at the lake (20A: a Dragon Egg on a podium): a plain vanilla dragon egg (BlockDisplay), a click box (Interaction) and a
  * hologram (TextDisplay), all tagged. Clicking opens the hatch menu for the egg you picked in the
  * Egg Selector. Its position is saved in egg-locations.yml (key "pet-egg").
  */
@@ -51,23 +50,22 @@ public final class PetEggs implements Listener {
             DEFAULT_Z = com.abyssalgens.world.SpawnBuilder.LPZ + 0.5;
     private static final String PATH = "pet-egg";
     /** 20A: egg-locations.yml key that remembers where the podium was built ("world,x,y,z,version"). */
-    private static final String PODIUM = "podium", PODIUM_VERSION = "v1";
-    private static final float SCALE = 2.4f;
-    /** The egg floats this high above the block it stands on (on top of the 2-block podium). */
-    private static final double EGG_Y = 2.85;
+    private static final String PODIUM = "podium", PODIUM_VERSION = "v2";
+    private static final float SCALE = 1.5f;
+    /** The egg rests this high above the block it stands on (on top of the 2-block podium). */
+    private static final double EGG_Y = 2;
 
     private final AbyssalGens plugin;
     private final NamespacedKey key;
     private final File file;
-    private final List<ItemDisplay> spinning = new ArrayList<>();
+    private BlockDisplay egg;
     /**
      * The entities of the egg spawned now. Egg entities are persistent, and a chunk's entities load a moment after the
      * chunk: at startup removeAll() can miss the last run's egg, which then loaded beside the new one (one more egg on
      * every restart). Any tagged egg entity that isn't one of these is a leftover and is removed when it loads.
      */
     private final java.util.Set<java.util.UUID> current = new java.util.HashSet<>();
-    private BukkitTask spinTask;
-    private float angle;
+    private BukkitTask sparkleTask;
     /** Where the podium stands now (set by spawnAll). */
     private Location podiumAt;
 
@@ -91,7 +89,7 @@ public final class PetEggs implements Listener {
         }
         ensurePodium(at);
         spawn(at);
-        startSpin();
+        startSparkles();
         // entities of a just-loaded chunk arrive a moment later, so sweep the podium again
         Location podium = at;
         podiumAt = at.clone();
@@ -150,7 +148,7 @@ public final class PetEggs implements Listener {
                 try {
                     Location old = new Location(w, Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
                     old.getChunk().load();
-                    for (Object[] b : podium()) {
+                    for (Object[] b : p.length == 5 && p[4].equals("v1") ? podiumV1() : podium()) {
                         org.bukkit.block.Block block = old.clone().add((int) b[0], (int) b[1], (int) b[2]).getBlock();
                         if (block.getType() == ((org.bukkit.block.data.BlockData) b[3]).getMaterial()) block.setType(Material.AIR, false);
                     }
@@ -173,11 +171,31 @@ public final class PetEggs implements Listener {
     }
 
     /**
-     * The podium, relative to the block the egg stands on: a 5x5 blackstone base with steps on every side, a
-     * purpur middle step, crying obsidian under the egg and blackstone posts with amethyst on the 4 corners.
+     * The podium, relative to the block the egg stands on: one broad stone step with a lantern post on each corner
+     * and an end stone block under the egg. worldforge/builds/stands.py egg_altar() builds the same blocks.
      * Each entry is {dx, dy, dz, BlockData}.
      */
     private static List<Object[]> podium() {
+        List<Object[]> out = new ArrayList<>();
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                int ax = Math.abs(dx), az = Math.abs(dz);
+                if (ax == 2 && az == 2) {
+                    out.add(new Object[]{dx, 0, dz, Material.STONE_BRICK_WALL.createBlockData()});
+                    out.add(new Object[]{dx, 1, dz, Material.LANTERN.createBlockData()});
+                } else if (ax == 2 || az == 2) {
+                    out.add(new Object[]{dx, 0, dz, stairs(Material.STONE_BRICK_STAIRS, dx, dz)});
+                } else {
+                    out.add(new Object[]{dx, 0, dz, Material.POLISHED_ANDESITE.createBlockData()});
+                }
+            }
+        }
+        out.add(new Object[]{0, 1, 0, Material.END_STONE_BRICKS.createBlockData()});
+        return out;
+    }
+
+    /** The blackstone and purpur podium of older versions (only used to take it down). */
+    private static List<Object[]> podiumV1() {
         List<Object[]> out = new ArrayList<>();
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {
@@ -218,8 +236,8 @@ public final class PetEggs implements Listener {
     }
 
     public void shutdown() {
-        if (spinTask != null) spinTask.cancel();
-        spinTask = null;
+        if (sparkleTask != null) sparkleTask.cancel();
+        sparkleTask = null;
     }
 
     private Location saved() {
@@ -237,7 +255,7 @@ public final class PetEggs implements Listener {
 
     /** Removes every tagged egg entity, including the old 12-egg row and any eggs moved elsewhere before. */
     private void removeAll() {
-        spinning.clear();
+        egg = null;
         current.clear();
         World world = spawnWorld();
         if (world != null) {
@@ -350,29 +368,26 @@ public final class PetEggs implements Listener {
         center.setYaw(0);
         center.setPitch(0);
 
-        ItemDisplay display = w.spawn(center.clone().add(0, EGG_Y, 0), ItemDisplay.class, d -> {
-            d.setItemStack(eggItem());
-            d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            d.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
+        // the plain vanilla dragon egg, resting on the podium
+        egg = w.spawn(center.clone().add(0, EGG_Y, 0), BlockDisplay.class, d -> {
+            d.setBlock(Material.DRAGON_EGG.createBlockData());
+            d.setTransformation(new Transformation(new Vector3f(-SCALE / 2, 0, -SCALE / 2), new AxisAngle4f(),
                     new Vector3f(SCALE, SCALE, SCALE), new AxisAngle4f()));
-            d.setGlowing(true);
-            d.setGlowColorOverride(org.bukkit.Color.fromRGB(0xD500F9));
-            d.setBrightness(new Display.Brightness(15, 15));
+            d.setBrightness(new Display.Brightness(15, 15));   // the plaza's trees would leave it nearly black
             d.setPersistent(true);
             tag(d);
         });
-        spinning.add(display);
 
         w.spawn(center.clone(), Interaction.class, i -> {
             // covers the whole podium, so clicking any part of it opens the menu
             i.setInteractionWidth(5.2f);
-            i.setInteractionHeight(4.6f);
+            i.setInteractionHeight(3.8f);
             i.setResponsive(true);
             i.setPersistent(true);
             tag(i);
         });
 
-        w.spawn(center.clone().add(0, EGG_Y + 1.9, 0), TextDisplay.class, t -> {
+        w.spawn(center.clone().add(0, EGG_Y + 2, 0), TextDisplay.class, t -> {
             t.text(Text.parse("<gradient:#D500F9:#7C4DFF:#5EE6B0><bold>✦ Dragon Egg ✦</bold></gradient><newline>"
                     + "<gray>Hatch pets with <#C77DFF>◉ Spirit Pearls<newline>"
                     + "<gray>" + plugin.pets().eggs().size() + " eggs to pick from in the <white>Egg Selector<newline>"
@@ -386,11 +401,6 @@ public final class PetEggs implements Listener {
         });
     }
 
-    /** 20A: the egg on the podium is a Dragon Egg; 20B: the pack's own 3D dragon egg when the pack is on. */
-    private ItemStack eggItem() {
-        return plugin.models().apply(new ItemStack(Material.DRAGON_EGG), plugin.models().dragonEgg());
-    }
-
     private void tag(Entity e) {
         e.getPersistentDataContainer().set(key, PersistentDataType.STRING, PATH);
         current.add(e.getUniqueId());
@@ -400,27 +410,13 @@ public final class PetEggs implements Listener {
         return e.getPersistentDataContainer().has(key, PersistentDataType.STRING);
     }
 
-    /** Slow spin and bob, interpolated by the client so it looks smooth. */
-    private void startSpin() {
-        if (spinTask != null) spinTask.cancel();
-        spinTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            angle += (float) Math.toRadians(60);
-            float bob = (float) (Math.sin(angle / 2) * 0.15);
-            spinning.removeIf(d -> !d.isValid());
-            for (ItemDisplay d : spinning) {
-                if (!d.getChunk().isLoaded()) continue;
-                // 20A: end-portal sparkles swirling around the dragon egg
-                Location at = d.getLocation();
-                if (!at.getNearbyPlayers(32).isEmpty()) {
-                    at.getWorld().spawnParticle(Particle.PORTAL, at, 24, 0.55, 0.6, 0.55, 0.35);
-                    at.getWorld().spawnParticle(Particle.REVERSE_PORTAL, at.clone().add(0, -0.4, 0), 6, 0.9, 0.2, 0.9, 0.01);
-                    at.getWorld().spawnParticle(Particle.END_ROD, at.clone().add(0, 0.9, 0), 2, 0.4, 0.3, 0.4, 0.01);
-                }
-                d.setInterpolationDelay(0);
-                d.setInterpolationDuration(20);
-                d.setTransformation(new Transformation(new Vector3f(0, bob, 0), new Quaternionf().rotateY(angle),
-                        new Vector3f(SCALE, SCALE, SCALE), new Quaternionf()));
-            }
+    /** A few portal sparks round the egg, as a real dragon egg has. */
+    private void startSparkles() {
+        if (sparkleTask != null) sparkleTask.cancel();
+        sparkleTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (egg == null || !egg.isValid()) return;
+            Location at = egg.getLocation().add(0, SCALE / 2, 0);
+            if (!at.getNearbyPlayers(32).isEmpty()) at.getWorld().spawnParticle(Particle.PORTAL, at, 8, 0.5, 0.5, 0.5, 0.3);
         }, 20L, 20L);
     }
 

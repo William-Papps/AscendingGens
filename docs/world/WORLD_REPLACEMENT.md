@@ -1,7 +1,7 @@
 # World replacement (resume here)
 
 Assignment: replace the whole physical map with a professional cultivation world, **without changing gameplay**.
-Status (2026-12-15): **all five islands built and running in an integration copy of the dev server; ready for owner
+Status (2026-12-16, mine and farm reshaped on the owner's request, see "Round 3"): **all five islands built and running in an integration copy of the dev server; ready for owner
 review. Nothing is promoted: the gameplay dev server (`run/server`) still runs the old world.** Promotion needs the
 owner's approval.
 
@@ -17,10 +17,10 @@ owner's approval.
 | Walking surface | blocks at y=100, players stand at y=101 |
 | Spawn | (0.5, 101, 0.5) yaw 0 (looks +z) |
 | Portal / pads | portal (0,30); mine pad (0,-60); farm pad (40,0); lake pad (-40,0) |
-| Mine | centre (600,0); pit x 550..650, y 86..100, z -37..37 of STONE; **bedrock at y=85** (`built()` checks (600,85,0)); warp (600.5, 48.5) yaw 180 |
-| Farm | centre (-600,0); round field radius 98 on y=100 ground, crop layer y=101; region box x -716..-484, z -116..116; warp (-599.5, 6.5) yaw 180 |
+| Mine | centre (600,0); irregular ore basin `mine.PIT` (11,472 columns), y 86..100 of STONE, region box x 531..670, z -66..47; **bedrock at y=85** (`built()` checks (600,85,0)); warp (600.5, 48.5) yaw 180 |
+| Farm | centre (-600,0); irregular field `farm.FIELD` (x -713..-489, z -110..112) on y=100 ground, crop layer y=101; region box x -716..-484, z -116..116; warp (-599.5, 6.5) yaw 180 |
 | Lake | centre (0,-600), radius 50; region x -60..60, y 92..104, z -660..-540; plaza (0,-528); warp (0.5,-523.5) yaw 180; dock z -566..-535; egg podium (-5,101,-528) |
-| NPC pedestals | (605,46) (-595,3) (5,-528) (595,46) (595,51) |
+| NPC stands (`builds/stands.py`; a full block at y=101 under the NPC) | (605,46) (-595,3) (5,-528) (595,46) (595,51) |
 | AFK pads | mining (600,63), anvil (607,63), warp (600.5,56.5); farming (-724,0), anvil (-724,-7), warp (-715.5,0.5); pad ±5, area ±10, keep ±12 clear |
 | Containment | barrier ceiling y=200 and walls at ±170 around spawn; world border from the zone extents |
 
@@ -61,8 +61,8 @@ foreground, middle ground and background within about 160 blocks of where player
 | Island | File | Landmark and composition | Review rounds |
 |---|---|---|---|
 | Spawn (0,0) | `builds/spawn.py`, `hall.py` | walled precinct: gateway, bell and drum towers, pad pavilions, moon gates, two side halls, Hall of Ascension (three storeys, interior) on a marble podium; pillar peaks and two falls behind | 11 |
-| Mine (600,0) | `builds/mine.py` | the pit as a sunken court; grand stair, two terraces, seven-tier pagoda, two falls, side halls on east and west terraces, spirit crystals | 2 |
-| Farm (-600,0) | `builds/farm.py` | round field, hedge, canal with four bridges, promenade, five rice terraces, round triple-eaved Hall of Abundant Harvest, AFK court in a terrace amphitheatre | 2 |
+| Mine (600,0) | `builds/mine.py` | an irregular five-lobed ore basin with a kerb and walk that follow it, rock ledges behind the north lobes; grand stair, two terraces, seven-tier pagoda, two falls, side halls on east and west terraces, spirit crystals, the Crystal Circle (AFK) | 3 |
+| Farm (-600,0) | `builds/farm.py` | irregular field in massive patches between winding paths, hedge, canal with four bridges, promenade, five rice terraces, round triple-eaved Hall of Abundant Harvest, the Harvest Pavilion (AFK) in a terrace amphitheatre | 3 |
 | Lake (0,-600) | `builds/lake.py` | irregular shore, dock, pagoda on an islet, three-arched bridge, Waterside Hall between two falls | 1 |
 | Treasure (0,600) | `builds/treasure.py` | replaces the closed Christmas cabin of the cosmetic case (`/case`): the case on a formation dais under a double-eaved pavilion on a round terrace; the arriving player looks through the pavilion at a fall and its pool on the same axis | 1 |
 | Domains (each its own world) | `builds/domain.py` + `com.ascendinggens.domain.DomainScenery` | the plot as the inner court of a mountain terrace: promenade and balustrade round it, a massif with a fall to the north, a pagoda north-east, a pavilion west, a gate and stair south. See "Personal Domains" below | 2 |
@@ -75,8 +75,8 @@ Containment: invisible barrier walls two blocks inside every island rim and the 
 **Offline, before any server sees the world: `py worldforge/builds/check.py`** (must print `ALL CHECKS PASS`):
 
 * the blocks the game depends on: free standing room on the three warp pads, the portal and every warp; the mine
-  marker and the whole 101 x 75 x 15 stone body of the pit with air above; all five NPC pedestals; both AFK pads
-  (carpet, anvil); the farm (28,088 crop blocks in the field, no crop-type block elsewhere in the farm region); the
+  marker and the whole stone body of the basin with air above, no plain stone elsewhere in its region box; all five NPC stands; both AFK pads
+  (carpet, anvil); the farm (32,954 crop blocks in the field, no crop-type block elsewhere in the farm region); the
   lake (7,451 surface blocks at y=100 in the pond region, nothing above), the dock, the case block;
 * containment: a flood fill of everything a player can walk, jump, fall, swim or climb to from each warp never
   leaves an island. It found a real gap on the spawn island (a stream cut through the rim); the barrier ring is
@@ -152,3 +152,26 @@ have not been reviewed from other islands (they are too far apart to be seen at 
    recovery copy, run `py worldforge/builds/check.py`, then `py worldforge/builds/world.py <server>/spawn`, start.
    Rolling back is putting the two folders back. Never run `/abyss buildspawn`, `buildafk` or `buildcase` on the
    new world: they would build the old structures into it.
+
+## Round 3: the owner's changes (2026-12-16, ready for owner review)
+
+Asked for: a bigger, differently outlined mine; a flat, huge but irregular farm; new selectors and stands; a normal
+dragon egg; new AFK areas. Sheets: `docs/visual-review/world-v2/mine-round3.jpg`, `farm-round3.jpg`,
+`stands-and-egg.jpg`.
+
+* `wf/shape.py`: an outline drawn as a list of radii; `distance()` lets everything round a zone (kerb, walk, canal,
+  terraces) follow it. Mine: 7,575 -> 11,472 ore columns. Farm: 28,088 -> 32,954 crops.
+* Plugin: only `mine.base-block` (STONE) is ore now (`ActivityListener.mineable`, `MineViews`). Before, every block
+  in the region box was, so the box had to be the pit. `SpawnBuilder.applyLayout` picks the basin's box in this world
+  and the old square pit's in the old world. Rewards, prices and enchantments are unchanged.
+* The five NPCs are mannequins with vanilla skins, dyed leather and vanilla tools; an old villager NPC is replaced
+  where it stands when it loads. The Pet Egg is the vanilla dragon egg block (1.5 x) on a new altar (`PODIUM_VERSION`
+  v2; the v1 podium is taken down automatically).
+* AFK courts: any carpet, still 11 x 11, same anvils and warps; texts say "carpet" instead of "red carpet".
+* `SpawnLabels`: labels from before the build stamps piled up (23 on the lake); only the newest on a spot is kept.
+* Tests in the integration copy: `check.py` all pass; new suite `e2e zones` 28/28 (every corner of the mine and farm
+  pays, scenery in the box doesn't break or pay, each NPC, the egg, both AFK carpets and anvils); `e2e loop` 28/28;
+  `e2e verify` after a restart passes. Not rerun: `e2e multi`, `e2e load`.
+* **After installing this world over another one, run `/abyss fixzones` once** (the mine's region box is larger).
+* Never hard-kill a server on these worlds without checking the region files: one kill during a chunk save (12-16)
+  damaged the copy, which was rebuilt with `sectserver.py world`.

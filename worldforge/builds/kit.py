@@ -243,69 +243,6 @@ def contain(c, g: Grid, top, mask, edge=None, inner: int = 2, ceiling: int = CEI
 
 
 # ------------------------------------------------------------------ fixed functional pieces
-def pedestal(c, x: int, z: int) -> None:
-    """An NPC pedestal exactly as the plugin builds it: the NPC entity stands on the centre block."""
-    for dx in range(-1, 2):
-        for dz in range(-1, 2):
-            c.set(x + dx, FLOOR, z + dz, "polished_blackstone_bricks")
-            for y in range(FLOOR + 1, FLOOR + 5):
-                c.set(x + dx, y, z + dz, 0)
-    c.set(x, FLOOR + 1, z, "polished_blackstone")
-
-
-def afk_pad(c, x: int, z: int, anvil: tuple[int, int], anvil_facing: str, mine: bool) -> None:
-    """An AFK pad as AfkZone.buildPad lays it out (the pad is the 11x11 carpet, the anvil opens the upgrade menu),
-    in the sect's materials: a stone formation court with corner lantern posts."""
-    for dx in range(-10, 11):
-        for dz in range(-10, 11):
-            d = max(abs(dx), abs(dz))
-            for y in range(FLOOR + 1, FLOOR + 17):
-                c.set(x + dx, y, z + dz, 0)
-            b = "polished_blackstone_bricks" if d <= 5 else "dark_prismarine" if d == 6 else \
-                "polished_andesite" if d in (7, 10) else mix(x + dx, 0, z + dz, PAVE)
-            c.set(x + dx, FLOOR, z + dz, b)
-    for dx in range(-5, 6):
-        for dz in range(-5, 6):
-            c.set(x + dx, FLOOR + 1, z + dz, "red_carpet")
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            px, pz = x + sx * 6, z + sz * 6
-            c.set(px, FLOOR + 1, pz, "polished_andesite")
-            c.set(px, FLOOR + 2, pz, "stone_brick_wall")
-            c.set(px, FLOOR + 3, pz, "stone_brick_wall")
-            c.set(px, FLOOR + 4, pz, "soul_lantern[hanging=false]" if mine else "lantern[hanging=false]")
-    c.set(x, FLOOR, z, "sea_lantern")
-    ax, az = anvil
-    for dx in range(-1, 2):
-        for dz in range(-1, 2):
-            c.set(ax + dx, FLOOR, az + dz, "gilded_blackstone")
-    c.set(ax, FLOOR + 1, az, f"anvil[facing={anvil_facing}]")
-
-
-def egg_podium(c, x: int, y: int, z: int) -> None:
-    """The Pet Egg podium, block for block as PetEggs.podium() builds it (egg-locations.yml says it exists)."""
-    def stair(m, dx, dz):
-        face = ("north" if dz > 0 else "south") if abs(dz) > abs(dx) else ("west" if dx > 0 else "east")
-        return f"{m}[facing={face}]"
-    for dx in range(-2, 3):
-        for dz in range(-2, 3):
-            ax, az = abs(dx), abs(dz)
-            for yy in range(y, y + 5):
-                c.set(x + dx, yy, z + dz, 0)
-            if ax == 2 and az == 2:
-                c.set(x + dx, y, z + dz, "chiseled_polished_blackstone")
-                c.set(x + dx, y + 1, z + dz, "polished_blackstone_wall")
-                c.set(x + dx, y + 2, z + dz, "amethyst_cluster[facing=up]")
-            elif ax == 2 or az == 2:
-                c.set(x + dx, y, z + dz, stair("polished_blackstone_brick_stairs", dx, dz))
-            else:
-                c.set(x + dx, y, z + dz, "polished_blackstone_bricks")
-                if ax == 1 and az == 1:
-                    c.set(x + dx, y + 1, z + dz, "purpur_slab")
-                elif ax == 1 or az == 1:
-                    c.set(x + dx, y + 1, z + dz, stair("purpur_stairs", dx, dz))
-                else:
-                    c.set(x + dx, y + 1, z + dz, "crying_obsidian")
 
 
 # ------------------------------------------------------------------ masonry

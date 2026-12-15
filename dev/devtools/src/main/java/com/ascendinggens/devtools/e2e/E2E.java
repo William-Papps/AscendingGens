@@ -42,6 +42,7 @@ import java.util.function.Supplier;
  * <pre>
  *   /agdev e2e &lt;player&gt; loop      the whole single-player loop (new player ... collection milestones), then a snapshot
  *   /agdev e2e &lt;player&gt; verify    compares the player's state with the last snapshot (after a relog or restart)
+ *   /agdev e2e &lt;player&gt; zones     the mine's and farm's irregular shape, the selector NPCs, the Pet Egg, the AFK pads
  * </pre>
  * Results: console and plugins/AscendingGensDevTools/e2e.log, one line per step: PASS / FAIL / SKIP name: detail,
  * and a final "E2E DONE suite pass=n fail=n skip=n" line (dev/devenv.py e2e waits for it).
@@ -80,6 +81,7 @@ public final class E2E {
         switch (suite) {
             case "loop" -> loop();
             case "verify" -> verify();
+            case "zones" -> zones();
             case "crashprep" -> crashPrep();
             case "multi" -> multi();
             case "load" -> load();
@@ -88,7 +90,7 @@ public final class E2E {
             case "seasonprep" -> seasonPrep();
             case "seasoncheck" -> seasonCheck();
             case "seasonrestored" -> seasonRestored();
-            default -> throw new IllegalArgumentException("suite: loop | verify | crashprep | crashcheck | multi | load | seasonprep | seasoncheck | seasonrestored");
+            default -> throw new IllegalArgumentException("suite: loop | verify | zones | crashprep | crashcheck | multi | load | seasonprep | seasoncheck | seasonrestored");
         }
         // Creative skips the gameplay loops by design (staff can build): a test player left in Creative by screenshot
         // or art work would make mining and farming look broken, so every suite plays in Survival
@@ -737,6 +739,109 @@ public final class E2E {
             hold(who);
             who.breakBlock(targets.get(k[0]++ % targets.size()));
         }, 1L, every);
+    }
+
+    // ------------------------------------------------------------------ zones
+
+    /** The blocks of one type in a region's top layer. */
+    private List<Block> topLayer(String area, java.util.function.Predicate<Block> match) {
+        Region r = ag.gameplay().region(area);
+        World w = Bukkit.getWorld(r.world());
+        List<Block> out = new ArrayList<>();
+        for (int x = r.minX(); x <= r.maxX(); x++) for (int z = r.minZ(); z <= r.maxZ(); z++) {
+            Block b = w.getBlockAt(x, r.maxY(), z);
+            if (match.test(b)) out.add(b);
+        }
+        return out;
+    }
+
+    private static Block nearest(List<Block> blocks, int x, int z) {
+        return blocks.stream().min(java.util.Comparator.comparingDouble(b -> Math.hypot(b.getX() - x, b.getZ() - z))).orElseThrow();
+    }
+
+    private String clickOpens(org.bukkit.entity.Entity e) {
+        p.closeInventory();
+        new org.bukkit.event.player.PlayerInteractEntityEvent(p, e, org.bukkit.inventory.EquipmentSlot.HAND).callEvent();
+        boolean open = p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CHEST;
+        p.closeInventory();
+        return open ? null : "no menu opened";
+    }
+
+    /** Every lobe of the mine and the farm pays, nothing beside them does; the NPCs, the egg and the AFK pads work. */
+    private void zones() {
+        for (String area : List.of("mine", "farm")) {
+            boolean mine = area.equals("mine");
+            Material base = mine ? ag.gameplay().mineBase : ag.gameplay().farmBase;
+            for (int k = 0; k < 4; k++) {
+                int corner = k;
+                Block[] at = new Block[1];
+                step(area + " corner " + k + ": go", () -> {
+                    Region r = ag.gameplay().region(area);
+                    at[0] = nearest(topLayer(area, b -> b.getType() == base), corner % 2 == 0 ? r.minX() : r.maxX(), corner < 2 ? r.minZ() : r.maxZ());
+                    go(at[0].getLocation().add(0.5, mine ? 1 : 0, 0.5));
+                    holdTool();
+                }, 40, () -> null);
+                step(area + " corner " + k + ": the outermost block pays", () -> {
+                    v.put("z0", mine ? cur(Currency.TOKENS) : d().xp() + d().level() * 1e12 + d().prestige() * 1e15);
+                    p.breakBlock(at[0]);
+                }, 5, () -> at[0].getType() != base ? "the real block changed" : gt("reward at " + at[0].getX() + "," + at[0].getZ(), v.get("z0"),
+                        mine ? cur(Currency.TOKENS) : d().xp() + d().level() * 1e12 + d().prestige() * 1e15));
+            }
+        }
+        List<Block> scenery = new ArrayList<>();
+        step("mine: the walk beside the basin", () -> {
+            scenery.addAll(topLayer("mine", b -> b.getType().isSolid() && b.getType() != ag.gameplay().mineBase));
+            go(nearest(scenery, 600, -60).getLocation().add(0.5, 1, 0.5));
+        }, 60, () -> scenery.isEmpty() ? "SKIP no scenery in the mine region" : null);
+        step("mine: scenery inside the region box can't be mined", () -> {
+            v.put("z0", cur(Currency.TOKENS));
+            v.put("changed", 0.0);
+            Location l = p.getLocation();
+            scenery.sort(java.util.Comparator.comparingDouble(b -> b.getLocation().distanceSquared(l)));
+            for (Block b : scenery.subList(0, Math.min(25, scenery.size()))) {
+                Material was = b.getType();
+                p.breakBlock(b);
+                if (b.getType() != was || ag.views().isHarvested(p, b)) v.merge("changed", 1.0, Double::sum);
+            }
+        }, 10, () -> v.get("changed") > 0 ? v.get("changed") + " blocks broke" : cur(Currency.TOKENS) > v.get("z0") ? "it paid" : null);
+
+        var npcKey = new org.bukkit.NamespacedKey(ag, "selector_npc");
+        for (int i = 0; i < com.abyssalgens.gameplay.SelectorNpcs.TYPES.length; i++) {
+            String type = com.abyssalgens.gameplay.SelectorNpcs.TYPES[i];
+            int[] at = com.abyssalgens.world.SpawnBuilder.PEDESTALS[i], look = com.abyssalgens.world.SpawnBuilder.NPC_LOOK[i];
+            step("npc " + type + ": one mannequin, opens its menu", () -> go(new Location(Bukkit.getWorld(ag.gameplay().world), look[0] + 0.5, 101, look[1] + 0.5)), 60, () -> {
+                var all = p.getWorld().getNearbyEntities(new Location(p.getWorld(), at[0] + 0.5, 102, at[1] + 0.5), 6, 6, 6,
+                        e -> type.equals(e.getPersistentDataContainer().get(npcKey, org.bukkit.persistence.PersistentDataType.STRING)));
+                if (all.size() != 1) return all.size() + " NPCs";
+                var e = all.iterator().next();
+                return e instanceof org.bukkit.entity.Mannequin ? clickOpens(e) : "is a " + e.getType();
+            });
+        }
+        var eggKey = new org.bukkit.NamespacedKey(ag, "pet_egg");
+        step("egg: one vanilla dragon egg, opens its menu", () -> go(ag.petEggs().location().add(5, 0, 0)), 60, () -> {
+            var all = p.getWorld().getNearbyEntities(ag.petEggs().location(), 6, 6, 6, e -> e.getPersistentDataContainer().has(eggKey));
+            if (all.size() != 3) return all.size() + " egg entities, expected egg, click box and hologram";
+            if (all.stream().noneMatch(e -> e instanceof org.bukkit.entity.BlockDisplay b && b.getBlock().getMaterial() == Material.DRAGON_EGG)) return "no vanilla egg";
+            return clickOpens(all.stream().filter(e -> e instanceof org.bukkit.entity.Interaction).findFirst().orElseThrow());
+        });
+        for (var pad : com.abyssalgens.afk.AfkZone.Pad.values()) {
+            boolean mine = pad.mode == ToolMode.PICKAXE;
+            Supplier<Double> earned = () -> mine ? cur(Currency.TOKENS) : d().xp() + d().level() * 1e12 + d().prestige() * 1e15;
+            step("afk " + pad.warp + ": a corner of the carpet earns", () -> {
+                go(new Location(Bukkit.getWorld(ag.gameplay().world), pad.x + 5.5, 101.07, pad.z + 5.5));
+                v.put("z0", earned.get());
+            }, 100, () -> gt("AFK reward", v.get("z0"), earned.get()));
+            step("afk " + pad.warp + ": the anvil opens the upgrade menu", null, 1, () -> {
+                Block anvil = p.getWorld().getBlockAt(pad.anvilX, 101, pad.anvilZ);
+                if (anvil.getType() != Material.ANVIL) return "no anvil, " + anvil.getType();
+                p.closeInventory();
+                new org.bukkit.event.player.PlayerInteractEvent(p, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, null, anvil,
+                        org.bukkit.block.BlockFace.UP, org.bukkit.inventory.EquipmentSlot.HAND).callEvent();
+                boolean open = p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CHEST;
+                p.closeInventory();
+                return open ? null : "no menu";
+            });
+        }
     }
 
     // ------------------------------------------------------------------ load

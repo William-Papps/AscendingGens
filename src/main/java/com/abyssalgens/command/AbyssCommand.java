@@ -135,7 +135,7 @@ public final class AbyssCommand implements TabExecutor {
                 Text.send(plugin, sender, "<gray>/" + label + " givering <player> <xp|money|tokens|pearls|shards> <zone> [stars 0-4] [amount]");
                 Text.send(plugin, sender, "<gray>/" + label + " buildspawn <dark_gray>- build the whole spawn, Mine, Farm, Lake and AFK pads automatically");
                 Text.send(plugin, sender, "<gray>/" + label + " fixzones <dark_gray>- point the Mine/Farm/Lake regions and warps back at the built zones (no rebuild)");
-                Text.send(plugin, sender, "<gray>/" + label + " buildafk <dark_gray>- rebuild just the AFK pads (red carpets in the Mine and Farm)");
+                Text.send(plugin, sender, "<gray>/" + label + " buildafk <dark_gray>- rebuild just the AFK pads (the carpets in the Mine and Farm)");
                 Text.send(plugin, sender, "<gray>/" + label + " setwarp <spawn|mine|farm|lake|afkmine|afkfarm> <dark_gray>- move a warp to where you stand");
                 Text.send(plugin, sender, "<gray>/" + label + " npcs <dark_gray>- (re)place the 3 selector NPCs at spawn");
                 Text.send(plugin, sender, "<gray>/" + label + " npc <ore|crop|fish> <dark_gray>- move one NPC to where you stand");

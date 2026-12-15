@@ -221,9 +221,9 @@ public final class ActivityListener implements Listener {
 
     // ------------------------------------------------------------------ mine helpers
 
+    /** Only the mine's base block is ore: the pit's outline is irregular, so its region box also holds scenery. */
     private boolean mineable(Block block) {
-        Material type = block.getType();
-        return !type.isAir() && type != s().placeholder && type != Material.BEDROCK && !plugin.regen().isPending(block);
+        return block.getType() == s().mineBase && !plugin.regen().isPending(block);
     }
 
     private RewardEngine.Area mineArea(Block center, Player player) {

@@ -74,6 +74,7 @@ py dev\devenv.py e2e loop       # new player -> Domain -> generators -> mining -
                                 # prestige -> realms -> runes -> Dao -> companions -> mutations -> artefacts ->
                                 # collection log -> snapshot (28 steps)
 py dev\devenv.py e2e verify     # state equals the snapshot (run after a relog or a restart)
+py dev\devenv.py e2e zones      # every corner of the mine and farm pays, scenery doesn't; selector NPCs, Pet Egg, AFK pads
 py dev\devenv.py e2e crashprep  # buys a rune upgrade and records it ...
 py dev\devenv.py kill           # ... hard-kills the DEV server (only the paper.jar process on the dev port) ...
 py dev\devenv.py e2e crashcheck # ... and after a restart checks the upgrade and its cost survived together

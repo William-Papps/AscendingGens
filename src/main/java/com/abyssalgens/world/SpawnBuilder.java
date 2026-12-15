@@ -1644,7 +1644,8 @@ public final class SpawnBuilder {
      */
     public static void applyLayout(AbyssalGens plugin, World world) {
         var g = plugin.gameplay();
-        g.setRegion("mine", world, PIT_X1, PIT_Y1, PIT_Z1, PIT_X2, FLOOR, PIT_Z2);
+        if (basin(world)) g.setRegion("mine", world, BASIN[0], PIT_Y1, BASIN[1], BASIN[2], FLOOR, BASIN[3]);
+        else g.setRegion("mine", world, PIT_X1, PIT_Y1, PIT_Z1, PIT_X2, FLOOR, PIT_Z2);
         g.setRegion("farm", world, FX - FARM_BOX, FLOOR + 1, FZ - FARM_BOX, FX + FARM_BOX, FLOOR + 1, FZ + FARM_BOX);
         // fishing ("pond" region) is the big lake now
         int lr = (int) Math.ceil(LAKE_R + 10);
@@ -1667,6 +1668,14 @@ public final class SpawnBuilder {
         plugin.saveConfig();
         // 28A: the zones may have just been (re)built: work out where the mine / farm blocks are again
         if (plugin.views() != null) plugin.views().invalidate();
+    }
+
+    /** The box round the irregular mine basin of the world made by worldforge (mine.PIT.box): x1, z1, x2, z2. */
+    private static final int[] BASIN = {531, -66, 670, 47};
+
+    /** True if this world has the worldforge mine: its bedrock floor runs past the square pit's north edge. */
+    private static boolean basin(World world) {
+        return world.getBlockAt(MX, PIT_Y1 - 1, PIT_Z1 - 8).getType() == Material.BEDROCK;
     }
 
     /** True if the zones have been built in this world (the mine pit's bedrock floor is there). */

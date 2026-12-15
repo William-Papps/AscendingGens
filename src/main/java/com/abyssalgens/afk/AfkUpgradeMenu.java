@@ -53,7 +53,7 @@ public final class AfkUpgradeMenu extends Menu {
                 "",
                 "<gray>AFK Mining (in the Mine) and AFK Farming",
                 "<gray>(in the Farm) are upgraded separately.",
-                "<gray>Only counts on the red carpet.",
+                "<gray>Only counts on the carpet.",
                 "",
                 "<gray>Your Celestial Jade: <#FFD54F>✦" + Format.full(data.get(Currency.CREDITS))), true));
         set(31, Items.icon(Material.BARRIER, "<red><bold>Close", List.of()), e -> viewer.closeInventory());

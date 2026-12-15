@@ -284,7 +284,7 @@ public final class AfkZone implements Listener {
             String upg = "<newline><dark_gray>Upgrade at the anvil: up to <white>" + Format.compact(rate(maxLevel())) + "/s";
             list.add(holo(w, p.x + 0.5, FLOOR + 5.5, p.z + 0.5, 1.8f,
                     "<gradient:#FF5252:#FFD54F><bold>✦ AFK ZONE ✦</bold></gradient><newline>" + p.title + "<newline>"
-                            + "<gray>Stand on the <red>red carpet<gray> to earn<newline><gray>"
+                            + "<gray>Stand on the <white>carpet<gray> to earn<newline><gray>"
                             + Format.compact(baseRate()) + " " + p.unitOne + " a second, your "
                             + (p == Pad.MINING ? "Pickaxe" : "Hoe") + " enchants proc" + upg));
             list.add(holo(w, p.anvilX + 0.5, FLOOR + 2.7, p.anvilZ + 0.5, 1.1f,

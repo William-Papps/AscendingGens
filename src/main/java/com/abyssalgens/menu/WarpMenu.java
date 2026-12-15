@@ -27,9 +27,9 @@ public final class WarpMenu extends Menu {
                 "<gray>Fish for <#C77DFF>Spirit Pearls<gray> and hatch", "<gray>pets at the <#FFD54F>Pet Egg<gray>.", "<gray>Watch out for the hotspot!", "", "<dark_gray>/lake"));
 
         warp(20, "afkmine", Material.RED_CARPET, "<gradient:#FF5252:#2FBF8A><bold>💤 AFK Mining", List.of(
-                "<gray>The red carpet in the Mine.", "<gray>Earn blocks while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk mine"));
+                "<gray>The carpet in the Mine.", "<gray>Earn blocks while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk mine"));
         warp(24, "afkfarm", Material.RED_CARPET, "<gradient:#FF5252:#3DDC84><bold>💤 AFK Farming", List.of(
-                "<gray>The red carpet in the Farm.", "<gray>Earn crops while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk farm"));
+                "<gray>The carpet in the Farm.", "<gray>Earn crops while you're AFK.", "<gray>Upgrade at the anvil.", "", "<dark_gray>/afk farm"));
         // 18F: left-click warps, right-click previews the case (works while it's still locked)
         boolean caseSet = plugin.warps().get("case") != null;
         set(4, Items.icon(Material.CHEST,

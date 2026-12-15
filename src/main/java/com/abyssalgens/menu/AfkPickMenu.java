@@ -27,7 +27,7 @@ public final class AfkPickMenu extends Menu {
 
         set(11, Items.icon(Material.DIAMOND_PICKAXE, "<#2FBF8A><bold>AFK Mining", List.of(
                 LINE,
-                "<gray>Stand on the red carpet by the Mine",
+                "<gray>Stand on the carpet by the Mine",
                 "<gray>and keep mining while you're away.",
                 "",
                 "<gray>Your AFK Mining level: <white>" + mine,
@@ -36,7 +36,7 @@ public final class AfkPickMenu extends Menu {
 
         set(15, Items.icon(Material.GOLDEN_HOE, "<#3DDC84><bold>AFK Farming", List.of(
                 LINE,
-                "<gray>Stand on the red carpet by the Farm",
+                "<gray>Stand on the carpet by the Farm",
                 "<gray>and keep farming while you're away.",
                 "",
                 "<gray>Your AFK Farming level: <white>" + farm,
