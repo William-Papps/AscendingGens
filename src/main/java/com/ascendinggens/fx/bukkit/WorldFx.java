@@ -40,6 +40,9 @@ public final class WorldFx extends FxInstance {
     /** One player watching the effect: their quality for it, and their flash and volume settings. */
     public record Viewer(Player player, Quality quality, boolean reduceFlash, float volume) {}
 
+    /** Particles nearer than this to a viewer's eyes are not sent to that viewer. */
+    private static final double FACE = 1.6;
+
     private final FxDriver driver;
     private final Location origin;
     private final List<Viewer> viewers;
@@ -68,7 +71,7 @@ public final class WorldFx extends FxInstance {
 
     public List<Viewer> viewerSettings() { return viewers; }
 
-    public int priority() { return priority; }
+    @Override public int priority() { return priority; }
 
     boolean owns(Entity e) { return live.containsKey(e); }
 
@@ -262,6 +265,9 @@ public final class WorldFx extends FxInstance {
             Player p = v.player();
             if (!v.quality().allows(tier) || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
             if (flash && v.reduceFlash()) continue;
+            // not in the viewer's own face: a particle a block from the camera is a screen-sized blob (motes that
+            // fly to the cultivator end at their chest); everybody else still sees it
+            if (!flash && p.getEyeLocation().distanceSquared(at) < FACE * FACE) continue;
             int allowed = driver.takeParticles(v.quality().scale(count));
             if (allowed <= 0) return;
             p.spawnParticle(particle, at, allowed, sx, sy, sz, speed, data);

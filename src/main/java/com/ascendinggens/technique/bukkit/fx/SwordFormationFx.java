@@ -129,7 +129,7 @@ public final class SwordFormationFx {
         b.at(Stage.MANIFESTATION, 16, (ctx, t) -> {
             // the ring stops dead and every point swings onto its mark
             WorldFx fx = w(ctx);
-            fx.sound(Sound.ITEM_ARMOR_EQUIP_NETHERITE, g, 1.2f, 1.3f);
+            fx.sound("vfx.sound.blade", g, 1.3f, 1f);
             fx.sound(Sound.BLOCK_AMETHYST_BLOCK_RESONATE, g, 1.0f, 1.6f);
             Vfx.shockwave(fx, SOFT, g.clone().add(0, height + 0.2, 0), Quality.REDUCED, 4, 14, 8, true);
             Plan plan = fx.get("plan");
@@ -380,7 +380,7 @@ public final class SwordFormationFx {
     private static void finalStrike(FxContext ctx, Location g, float height, long seed, Particle.DustOptions azure, Particle.DustOptions pale) {
         WorldFx fx = w(ctx);
         Random rnd = new Random(seed + 5);
-        fx.sound(Sound.ENTITY_GENERIC_EXPLODE, g, 1.6f, 0.7f);
+        fx.sound("vfx.sound.impact", g, 1.7f, 1.15f);
         fx.sound(Sound.BLOCK_ANVIL_LAND, g, 0.9f, 0.5f);
         fx.sound(Sound.ENTITY_LIGHTNING_BOLT_IMPACT, g, 1.0f, 0.9f);
         fx.sound(Sound.ITEM_TRIDENT_THUNDER, g, 0.8f, 1.3f);

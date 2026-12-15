@@ -165,6 +165,11 @@ public final class Techniques implements Listener {
 
     /** Plays a technique's choreography (also used by the showroom). */
     public void play(TechniqueCast cast, double radius) {
+        play(cast, radius, true);
+    }
+
+    /** {@code owned} false plays it as somebody else's technique: the caster's own budget and settings don't apply. */
+    private void play(TechniqueCast cast, double radius, boolean owned) {
         Choreography c = com.ascendinggens.technique.bukkit.fx.TechniqueFx.create(cast, radius);
         if (c == null) {
             String seq = sequenceOf.get(cast.technique().id());
@@ -172,7 +177,7 @@ public final class Techniques implements Listener {
         }
         if (c != null) {
             int prio = cast.technique().priority();
-            plugin.fx().play(c, cast.caster(), cast.target(), prio, false);
+            plugin.fx().play(c, owned ? cast.caster() : null, cast.target(), prio, false);
             // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             var assets = com.ascendinggens.assets.Assets.get();
             if (assets != null && cast.target() != null)
@@ -250,6 +255,21 @@ public final class Techniques implements Listener {
             Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             play(new TechniqueCast(t, p, block, p.getLocation().getDirection(), 1, stage), radius);
         }, ids, "[radius]", "[stage 0-3]", "[distance]");
+        showroom.register("technique", "storm", "Many techniques at once around a point ahead, as other players' (budget and load check; /fx stats)", (p, a) -> {
+            int count = a.length > 0 ? Integer.parseInt(a[0]) : 12;
+            double spread = a.length > 1 ? Double.parseDouble(a[1]) : 14;
+            java.util.Random rnd = new java.util.Random(a.length > 2 ? Long.parseLong(a[2]) : 7);
+            List<Technique> all = new ArrayList<>(byId.values());
+            java.util.Collections.shuffle(all, rnd);
+            Location centre = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(spread + 6));
+            for (int i = 0; i < count; i++) {
+                Technique t = all.get(i % all.size());
+                double ang = rnd.nextDouble() * Math.PI * 2, r = Math.sqrt(rnd.nextDouble()) * spread;
+                Location at = centre.clone().add(Math.cos(ang) * r, 0, Math.sin(ang) * r).getBlock().getLocation().add(0.5, 0.5, 0.5);
+                play(new TechniqueCast(t, p, at, p.getLocation().getDirection(), 1, 0), 3, false);
+            }
+            p.sendMessage("[fx] " + plugin.fx().stats());
+        }, "[count]", "[spread]", "[seed]");
         showroom.register("interface", "techniques", "Open the technique mastery menu", (p, a) -> new MasteryMenu(p).open());
         showroom.register("technique", "all", "Play every technique in turn, 7 s apart", (p, a) -> {
             int i = 0;

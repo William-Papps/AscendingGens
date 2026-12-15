@@ -494,6 +494,7 @@ public final class RodFx {
                     Vfx.dissolve(ring, SOFT, 9, 5);
                     Vfx.shockwave(fx, SHOCK, w.clone().add(0, 0.05, 0), Quality.MINIMAL, 2f, 18 * k, 12);
                     Serpent s = SpiritDragon.fly(fx, "dragon_gold", w, path, new Vector3d(f).negate(), travel, scale, segs, roar, 2)
+                            .backOutward(0.8f).bank(Curve.constant(0))      // the bright back to the watchers, not the belly
                             .onEmerge((part, at) -> fx.particle(Particle.DUST, w.clone().add(at.x, at.y, at.z), 4, 0.4, 0.4, 0.4, 0, gold, Quality.REDUCED));
                     fx.put("carp_dragon", fx.add(s));
                     fx.particle(Particle.WAX_ON, centre, q(ctx, 24, 12, 4), 1.0, 1.0, 1.0, 4, null, Quality.MINIMAL);
@@ -677,7 +678,7 @@ public final class RodFx {
                 // the roar at the top, and the rain
                 .at(Stage.MANIFESTATION, START + CLIMB, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    fx.sound(Sound.ENTITY_ENDER_DRAGON_GROWL, apexLoc, 2.4f, 0.7f);
+                    fx.sound("vfx.sound.roar", apexLoc, 2.4f, 1.1f);
                     fx.sound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, apexLoc, 1.2f, 0.8f);
                     fx.sound(Sound.WEATHER_RAIN, w, 1.4f, 0.9f);
                     Vfx.shockwave(fx, SHOCK_A, apexLoc, Quality.MINIMAL, 2f, 26 * k, 14, true);
@@ -693,7 +694,7 @@ public final class RodFx {
                     Random rnd = new Random(seed + 1);
                     fx.sound(Sound.ENTITY_GENERIC_SPLASH, downLoc, 2.4f, 0.4f);
                     fx.sound(Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, downLoc, 2.0f, 0.5f);
-                    fx.sound(Sound.ENTITY_GENERIC_EXPLODE, downLoc, 1.2f, 0.5f);
+                    fx.sound("vfx.sound.impact", downLoc, 1.6f, 0.9f);
                     fx.sound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, downLoc, 0.8f, 0.6f);
                     Vfx.flash(fx, STAR, downLoc.clone().add(0, 1.5, 0), Quality.REDUCED, 12 * k, 5);
                     fx.flash(downLoc, org.bukkit.Color.fromRGB(0xA8DEFF));

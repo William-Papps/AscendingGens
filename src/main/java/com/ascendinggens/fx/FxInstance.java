@@ -32,6 +32,9 @@ public class FxInstance implements FxContext {
 
     public UUID owner() { return owner; }
 
+    /** 0-100: how much the effect matters when a budget is full (the Bukkit side passes the technique's priority). */
+    public int priority() { return 0; }
+
     public boolean finished() { return finished; }
 
     @Override public int tick() { return Math.max(0, tick); }

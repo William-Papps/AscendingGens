@@ -153,7 +153,7 @@ AZURE = dict(spirit=S.ramp("0E2E6A", "1A56A8", "2C84DC", "68B8F4", "C8ECFF"), de
              dark=S.ramp("071A3A", "0D2E62", "154A8C", "2D74BC", "6FB4E8"), trim=S.ramp("5A6A8A", "94A4C4", "C4D4EC", "E8F2FF", "FFFFFF"),
              horn=S.ramp("5A6A8A", "94A4C4", "C4D4EC", "E8F2FF", "FFFFFF"), nose=S.ramp("0A1E48", "10347A", "1A52A8", "3482D8", "86C4F4"),
              mane=P.Ramp("0B3E8E", "2C88E8", "A4DCFF", "F4FCFF", haze="0A2E6E"), fin=P.Ramp("0A2A5A", "1C64B4", "9CE0F4", "F0FFFF", haze="07203E"))
-GOLDEN = dict(spirit=S.ramp("9A6410", "D89C22", "FFCA3C", "FFE784", "FFFBDC"), deep=S.ramp("7A4A0C", "B87C18", "ECB030", "FCDA68", "FFF6C8"),
+GOLDEN = dict(spirit=S.ramp("B45A0A", "EC8E16", "FFBA34", "FFDE74", "FFF8D4"), deep=S.ramp("9A4608", "D47A12", "FFA82A", "FFD264", "FFF2C0"),
               dark=S.ramp("4A1408", "86241C", "B4442C", "D87A48", "F4B080"), trim=S.CRIMSON, horn=S.IVORY, nose=S.CRIMSON,
               mane=P.Ramp("9C1C08", "F25A18", "FFB22E", "FFF7CC", haze="6E1206"), fin=P.Ramp("A8560C", "F0A01E", "FFD95E", "FFFCE4", haze="7A3A08"))
 

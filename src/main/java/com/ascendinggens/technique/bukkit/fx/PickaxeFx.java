@@ -515,7 +515,6 @@ public final class PickaxeFx {
                     // air drawn in: a ring closing on the point the blade will leap from
                     Curve in = Curve.from(5.5).to(GATHER, 0.4, Ease.IN_QUAD).build();
                     fx.sprite(SOFT, start, Quality.MINIMAL, Display.Billboard.FIXED, GATHER, 1, (age, m) -> m.scale(in.f(age), 1, in.f(age)));
-                    fx.particle(Particle.CLOUD, start, q(ctx, 6, 3, 2), 1.2, 0.3, 1.2, 0.01, null, Quality.MINIMAL);
                 })
                 .at(Stage.MANIFESTATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);

@@ -89,6 +89,8 @@ public final class Serpent implements WorldFx.Ticker {
     private final int step, life;
     private final List<Part> parts = new ArrayList<>();
     private Curve wave = Curve.constant(0.6), bank = Curve.constant(3.0);
+    private float backOutward;
+    private final Vector3d away = new Vector3d();
     private double wavelength = 9, waveSpeed = 0.32;
     private HeadPose headPose = (p, a) -> {};
     private LegPose legPose = (p, pair, side, a) -> {};
@@ -194,6 +196,17 @@ public final class Serpent implements WorldFx.Ticker {
     }
 
     /** How hard it leans into turns over time (radians of roll per unit of curvature; 3 is a strong lean). */
+    /**
+     * Turns the creature's back away from the centre of its turns (0 none, 1 fully), fading in with how tight the
+     * turn is. The client lights every face by its modelled direction (back 100 %, flanks 50-74 %, belly 40 %)
+     * however the model is turned, so a creature that coils overhead shows its dark belly unless it rolls: this is
+     * how a dragon winding round a pillar looks bright from outside the coil.
+     */
+    public Serpent backOutward(float amount) {
+        this.backOutward = amount;
+        return this;
+    }
+
     public Serpent bank(Curve gain) {
         this.bank = gain;
         return this;
@@ -272,6 +285,19 @@ public final class Serpent implements WorldFx.Ticker {
         side.normalize();
         fwd.cross(side, up);
         path.curvature(d, curv);
+        if (backOutward > 0) {
+            double weight = backOutward * smooth(curv.length() / 0.1);
+            away.set(curv).negate();
+            away.fma(-away.dot(fwd), fwd);                      // perpendicular to the body
+            if (weight > 1e-3 && away.lengthSquared() > 1e-9) {
+                up.lerp(away.normalize(), weight);
+                if (up.lengthSquared() > 1e-6) {
+                    up.normalize().cross(fwd, side);
+                    side.normalize();
+                    fwd.cross(side, up);
+                }
+            }
+        }
         float roll = (float) Math.max(-0.7, Math.min(0.7, -bank.at(age) * curv.dot(side)));
         out.set((float) side.x, (float) side.y, (float) side.z, 0,
                 (float) up.x, (float) up.y, (float) up.z, 0,

@@ -405,6 +405,9 @@ public final class AbyssalGens extends JavaPlugin {
         register("fx", new com.ascendinggens.fx.bukkit.FxCommand(fx));
         // AscendingGens: shared per-player profiles (typed components) and the gameplay event bus
         profiles = new com.ascendinggens.profile.Profiles(this);
+        // each player's animation settings (/fx) live in their profile
+        profiles.store().register(com.ascendinggens.fx.bukkit.FxPrefs.COMPONENT);
+        fx.prefs(id -> profiles.store().state(id, com.ascendinggens.fx.bukkit.FxPrefs.COMPONENT), id -> profiles.store().markDirty(id));
         bus = new com.ascendinggens.core.ActionBus(getLogger());
         // AscendingGens: central asset registry (every replaceable visual by ID, docs/ASSET_SPECIFICATION.md)
         assets = new com.ascendinggens.assets.Assets(getLogger(), () -> models.packOn());

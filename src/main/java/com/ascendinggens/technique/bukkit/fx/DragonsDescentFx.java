@@ -138,7 +138,7 @@ public final class DragonsDescentFx {
                 .at(Stage.MANIFESTATION, 0, (ctx, t) -> {
                     WorldFx fx = w(ctx);
                     fx.put("dragon", fx.add(dragon(fx, plan)));
-                    fx.sound(Sound.ENTITY_ENDER_DRAGON_GROWL, gate, 2.0f, 0.65f);
+                    fx.sound("vfx.sound.roar", gate, 2.2f, 1f);
                     fx.sound(Sound.ENTITY_RAVAGER_ROAR, gate, 1.6f, 0.55f);
                     Vfx.shockwave(fx, SHOCK_J, gate.clone().add(0, -1.6, 0), Quality.REDUCED, 3, 17, 12);
                     fx.particle(Particle.CLOUD, gate.clone().add(0, -1, 0), q(ctx, 30, 14, 5), 2.0, 0.3, 2.0, 0.08, null, Quality.MINIMAL);
@@ -346,7 +346,7 @@ public final class DragonsDescentFx {
         Location g = plan.ground;
         Random rnd = new Random(plan.seed + 5);
         // sound: a low blast, a crack of thunder on top, the roar cut short
-        fx.sound(Sound.ENTITY_GENERIC_EXPLODE, g, 2.0f, 0.55f);
+        fx.sound("vfx.sound.impact", g, 2.2f, 1f);
         fx.sound(Sound.ENTITY_LIGHTNING_BOLT_IMPACT, g, 1.6f, 0.5f);
         fx.sound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, g, 1.2f, 0.9f);
         fx.sound(Sound.ITEM_TOTEM_USE, g, 0.45f, 1.3f);

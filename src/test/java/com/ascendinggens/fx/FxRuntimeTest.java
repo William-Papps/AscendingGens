@@ -67,6 +67,68 @@ class FxRuntimeTest {
         assertEquals(0, rt.activeCount());
     }
 
+    /** An effect with a priority, counting its cleanups. */
+    private static FxInstance ranked(Choreography c, UUID owner, int priority, int[] cleaned) {
+        FxInstance fx = new FxInstance(c, owner, Quality.FULL) {
+            @Override public int priority() { return priority; }
+        };
+        fx.onCleanup(() -> cleaned[0]++);
+        return fx;
+    }
+
+    @Test
+    void aMoreImportantEffectTakesTheLeastImportantPlace() {
+        Choreography c = Choreography.builder("p").stage(Stage.IMPACT, 50).build();
+        FxRuntime rt = runtime(10, 3);
+        UUID a = UUID.randomUUID();
+        int[] low = {0}, mid = {0}, high = {0}, ult = {0};
+        FxInstance everyday = rt.play(ranked(c, a, 10, low));
+        rt.play(ranked(c, a, 30, mid));
+        rt.play(ranked(c, a, 60, high));
+        assertNull(rt.play(ranked(c, a, 10, new int[1])), "an equal or lesser effect waits its turn");
+        assertNotNull(rt.play(ranked(c, a, 100, ult)), "the ultimate plays");
+        assertTrue(everyday.finished());
+        assertEquals(1, low[0], "the replaced effect was cleaned up, once");
+        assertEquals(0, mid[0] + high[0]);
+        assertEquals(3, rt.countOwner(a));
+        rt.tick();
+        assertEquals(1, low[0]);
+        assertEquals(3, rt.activeCount());
+        rt.shutdown();
+        assertEquals(1, ult[0]);
+    }
+
+    @Test
+    void theServerBudgetAlsoYieldsToPriority() {
+        Choreography c = Choreography.builder("g").stage(Stage.IMPACT, 50).build();
+        FxRuntime rt = runtime(2, 5);
+        int[] x = {0}, y = {0};
+        rt.play(ranked(c, UUID.randomUUID(), 40, x));
+        rt.play(ranked(c, UUID.randomUUID(), 20, y));
+        assertNull(rt.play(ranked(c, UUID.randomUUID(), 20, new int[1])));
+        assertNotNull(rt.play(ranked(c, UUID.randomUUID(), 90, new int[1])));
+        assertEquals(0, x[0]);
+        assertEquals(1, y[0]);
+        assertEquals(2, rt.activeCount());
+    }
+
+    @Test
+    void anEffectStartedFromACueDoesNotBreakTheTick() {
+        FxRuntime rt = runtime(2, 2);
+        UUID a = UUID.randomUUID();
+        Choreography inner = Choreography.builder("inner").stage(Stage.IMPACT, 5).build();
+        int[] cleaned = {0};
+        Choreography outer = Choreography.builder("outer").stage(Stage.IMPACT, 5)
+                .at(Stage.IMPACT, 1, (ctx, t) -> rt.play(ranked(inner, a, 80, new int[1]))).build();
+        rt.play(ranked(inner, a, 5, cleaned));
+        rt.play(ranked(outer, a, 50, new int[1]));
+        for (int i = 0; i < 3; i++) rt.tick();
+        assertEquals(1, cleaned[0], "the low effect gave way to the one a cue started");
+        assertEquals(2, rt.activeCount());
+        for (int i = 0; i < 10; i++) rt.tick();
+        assertEquals(0, rt.activeCount());
+    }
+
     @Test
     void failingCueIsStoppedAndCleanedUp() {
         int[] cleaned = {0};

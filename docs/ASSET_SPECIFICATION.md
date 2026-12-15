@@ -659,6 +659,10 @@ Armour and tools are delivered as original 3D (pipeline: [ARMOUR_RENDERING.md](A
 | `ui.click` | ui click | sound (ogg) | delivered |
 | `ui.open` | ui open | sound (ogg) | delivered |
 | `reward.jackpot` | reward jackpot | sound (ogg) | delivered |
+| `vfx.sound.howl` | Spirit Wolves: the howl before the run (synthesised by `art/vfx/sounds.py`; not yet judged by ear) | sound (ogg) | delivered |
+| `vfx.sound.roar` | Dragon's Descent and Call of the River Dragon: the roar (synthesised by `art/vfx/sounds.py`; not yet judged by ear) | sound (ogg) | delivered |
+| `vfx.sound.blade` | Thousand Sword Formation: the ring locks into formation (synthesised by `art/vfx/sounds.py`; not yet judged by ear) | sound (ogg) | delivered |
+| `vfx.sound.impact` | The ground impact of the ultimates (dragon, great sword, river dragon) (synthesised by `art/vfx/sounds.py`; not yet judged by ear) | sound (ogg) | delivered |
 | `companion.phoenix.s0.body` | Phoenix follower part (body, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |
 | `companion.phoenix.s0.wing_r` | Phoenix follower part (wing r, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |
 | `companion.phoenix.s0.wing_l` | Phoenix follower part (wing l, stage 0); wings pivot at the model origin | item model (animated item display) | delivered |

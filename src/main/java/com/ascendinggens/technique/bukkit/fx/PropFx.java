@@ -479,7 +479,7 @@ public final class PropFx {
                 })
                 .at(Stage.ANTICIPATION, 5, (ctx, t) -> {
                     WorldFx fx = w(ctx);
-                    fx.sound(Sound.ENTITY_WOLF_WHINE, start, 1.0f, 0.5f);   // stands in for a howl (this version has no howl event)
+                    fx.sound("vfx.sound.howl", start, 1.3f, 1f);
                     // the howl: rings of sound going up from its muzzle
                     for (int i = 0; i < 3; i++) {
                         int d = i * 3;

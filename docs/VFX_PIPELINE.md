@@ -31,9 +31,14 @@ Nothing external is bundled; all models, textures and choreographies are origina
   ahead so the client interpolates; removed at the end of its life. `Puppet` drives a whole rig the same way,
   `Serpent` lays a segmented rig along a path (the dragon).
 * **Vocabulary** (`fx/bukkit/Vfx`): discs, sky discs, shockwaves, flashes, pillars, streaks, rising motes, embers,
-  block debris, props. Choreographies combine these; they do not talk to entities directly.
-* **Budgets and viewers** (`WorldFx`, `FxDriver`, `FxRuntime`): per-viewer quality (Minimal / Standard / Cinematic),
-  reduced-flash, entity and particle budgets, load-based quality cap, guaranteed cleanup and orphan sweep.
+  block debris, props; `flyTo` (a mote on a bowed path to a point, e.g. the caster), `pop`, `link` (a ribbon between
+  two points), `fountain` (motes thrown up and out on ballistic arcs), `leap` (a card creature on an arc, nose along
+  its path), `yaw`. Choreographies combine these; they do not talk to entities directly.
+* **Shared creature helper**: `SpiritDragon.fly` lays any colour of the dragon rig along a path with the everyday
+  poses (used by the River Dragon and the Dragon Gate Carp; Dragon's Descent has its own, richer setup).
+* **Budgets and viewers** (`WorldFx`, `FxDriver`, `FxRuntime`): per-viewer quality (Minimal / Standard / Cinematic)
+  separately for a player's own techniques and for everybody else's, reduced flash, sound volume (`FxPrefs`, stored in
+  the profile, `/fx`); entity and particle budgets, load-based quality cap, guaranteed cleanup and orphan sweep.
 
 ## Art (`art/vfx/`, Python: numpy + Pillow)
 
@@ -47,7 +52,19 @@ Nothing external is bundled; all models, textures and choreographies are origina
   bolt, ground streak, ribbon, crack decal and looping flame; plus formations, clouds, swords, feathers.
 * `kit.py`: `Kit.sprite` (kinds flat / card / cross / pillar / tube) and `RigBuilder` (bones, boxes, rods, planes,
   clips, Blockbench export, software preview).
-* Rigs: `dragon.py`, `swords.py`, `phoenix.py`.
+* `emblems.py`: sprites that belong to one idea (void hole and accretion disc, moons, lantern, golden ear, taiji,
+  fish and koi, net, key, palm print, blossoms, lotus whorl, fox, Dragon Gate, jade coin, tide seal).
+* Rigs: `dragon.py` (`set_palette` + `build(kit, name, purpose)` give the jade, azure and gold dragons from one
+  model), `swords.py`, `phoenix.py`, `props.py` (lotus with lit petals, jade crystal, spirit cache in two liveries,
+  spirit wolf).
+
+### Sounds
+
+`py art/vfx/sounds.py` synthesises the animation sounds (numpy, no samples; Vorbis through ffmpeg), adds their
+events to the pack's `sounds.json` and their subtitles to `lang/en_us.json` without touching other entries, and
+registers `vfx.sound.*` IDs in `assets.yml` and the specification. A choreography plays one with
+`fx.sound("vfx.sound.roar", at, volume, pitch)`; each viewer's volume setting applies. Spectrograms for a sanity
+check: `ffmpeg -i <ogg> -lavfi showspectrumpic=... out.png`. A spectrogram is not a listening test.
 
 ## Client rendering facts this pipeline is built around
 
@@ -55,18 +72,31 @@ Nothing external is bundled; all models, textures and choreographies are origina
    east/west ~50 %, down 40 %; a quad's direction is the axis nearest its normal when the model is baked.
    * Upright sprites are modelled lying back 42° (they bake as "up") and squashed 32× in height; `WorldFx.sprite`
      stands them up with a Y scale (`WorldFx.STAND`). They stay at 100 % from every side.
+   * A card has a back (the mirror image, also lit as a floor), so a fixed card is seen from both sides. It is
+     still a plane: **seen end on it is a line**. Anything that moves along the caster's line of sight (a fish
+     leaping away from the angler) must come across the view instead, or be a billboard.
+   * A card or billboard turned about its facing axis goes dark past ~50°; keep sways small. Turning about Y is free.
    * Discs seen from below are mirrored in Y (`Vfx.sky`), which turns the shading over.
    * **Lit bones** (`RigBuilder.bone(lit=True)`, `Rig.Bone#lit`): feather, flame and cloth planes of a rig get the
      same treatment per bone. They are bright while the bone's up axis is within ~50° of world up, so wings fold by
      sweeping back and beats are clamped (see `PhoenixRebirthFx`).
    * Boxes keep the client's shading; rig textures are painted lighter to compensate.
+   * The shading follows the face's direction **in the model**, not in the world: a creature's back is drawn at
+     100 % and its belly at 40 % however it is turned. One that flies overhead shows its dark belly unless it
+     rolls; `Serpent.backOutward` turns the back away from the centre of its turns (the golden dragon coiling
+     round the Dragon Gate).
 2. **A billboard turns its whole transformation to the camera, translation included.** A translated billboard
    moves in each viewer's own axes. `Actor#carry` moves billboards by interpolated teleport instead;
    `WorldFx.sprite` does this automatically for every non-fixed billboard.
 3. **`ItemDisplayTransform.FIXED`** with the models' `display.fixed` rotation makes model axes equal display axes.
 4. **Item models are limited to −16..32 units**: big bones are stored shrunk and scaled back by the rig.
 5. **No opacity on item displays**: fades are three dissolve texture frames; loops are `.mcmeta` animations.
-6. `JOML getNormalizedRotation` on a scaled matrix gives a wrong quaternion; `Actor.decompose` handles
+   Looping sprites (the spirit flames, the fox) have **no** dissolve frames: `Vfx.dissolve` on one shows the
+   missing-model cube. Shrink them away instead.
+6. **A vanilla particle a block from the camera is a screen-sized blob.** `WorldFx.particle` does not send a
+   particle to a viewer whose eyes are within 1.6 blocks of it (others still get it), so motes that fly to the
+   cultivator can end in a burst at the chest without filling that player's screen.
+7. `JOML getNormalizedRotation` on a scaled matrix gives a wrong quaternion; `Actor.decompose` handles
    rotation × scale and mirrored matrices itself.
 
 ## Isolated dev environment and review
@@ -80,13 +110,25 @@ py dev/fx_review.py <name> "showroom technique play <id> <radius> <stage> <dista
 ```
 
 `fx_review.py` freezes the server tick, steps it and captures a frame per step: `run/review/<name>/frame_NNN.png`,
-a contact sheet, an MP4 and a GIF. Review the frames, not only that the effect runs. Never use `dev/rejoin.py`
+a contact sheet, an MP4 and a GIF (`--no-video` skips the last two). `py dev/fx_batch.py <name>
+<id[:ticks[:distance[:radius[:stage]]]]>... [--cam ...] [--cols 8] [--zoom Z]` captures several techniques into one
+sheet, a row each (`run/review/<name>.png`): the quick look at a whole batch, or at one quality tier after
+`agdev sudo VfxTester fx quality minimal`. Rod techniques need water under the target: fill a pond in the test world
+(`fill -20 -61 -38 20 -61 2 water`) and put the grass back afterwards. Review the frames, not only that the effect runs. Never use `dev/rejoin.py`
 here (it targets the default ports). The pack zip and its SHA-1 are build outputs and are not committed on this
 branch.
+
+Load and cleanup: `py dev/fx_stress.py [count] [spread]` runs `showroom technique storm` (that many techniques at
+once around a point ahead, played as other players' so the per-player budget does not hide the load), prints
+`/fx stats` and the tick time every second, and fails unless no effect, no counted entity and no display entity is
+left afterwards. `showroom technique storm 40` on its own is also the quickest look at many activations together.
 
 ## Adding an animation
 
 1. Paint what is missing in `art/vfx/` (asset IDs are generated: `vfx.<dir>.<name>`), run the build.
 2. Write `technique/bukkit/fx/<Name>Fx.java` with `create(TechniqueCast)`; register it in `TechniqueFx`.
 3. `py dev/vfx_cycle.py --art`, capture with `fx_review.py`, critique, iterate.
+   Things that have gone wrong more than once: a cue at a tick outside its stage (the builder throws and nothing
+   plays), a puppet whose root bone's pivot is not at its feet (place it `pivot / 16 * scale` up), and vanilla
+   `CLOUD` / `LAVA` particles close to the camera (they are huge and leave smoke; use sprites).
 4. Update `VFX_CATALOGUE.md`.

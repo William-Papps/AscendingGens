@@ -317,6 +317,11 @@ class RigBuilder:
         self.bones, self.clips = [], {}
         self._x = self._y = self._row = 0
         self._keys = {}
+        # Blockbench ids from the rig's name, so a rebuild that changes nothing writes the same .bbmodel
+        import random
+        import uuid
+        ids = random.Random("vfx rig " + name)
+        uuid.uuid4 = lambda: uuid.UUID(int=ids.getrandbits(128), version=4)
         self.model = BBModel("vfx_" + name, tex, tex)
 
     # ------------------------------------------------------------------ building
