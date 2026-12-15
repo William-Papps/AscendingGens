@@ -9,13 +9,13 @@ and [BUILDING_STANDARDS.md](BUILDING_STANDARDS.md).
 All 142 pickaxes are new sculptures with flat GUI icons: [PICKAXES.md](PICKAXES.md) (kit, build, bench, review sheets).
 Hoes and rods still use the older kit and now look plain beside them.
 
-## World replacement (2026-12-16, ready for owner review, not promoted)
+## World replacement (2026-12-16, installed on the dev server with the owner's approval)
 
 Latest: round 3, the owner's changes to the mine, farm, AFK areas, selectors and egg (last section of the doc below).
 
 Resume from [world/WORLD_REPLACEMENT.md](world/WORLD_REPLACEMENT.md): offline world toolkit (`worldforge/`), isolated
-world lab (`dev/worldlab.py`), five islands, Domain sanctuary scenery (plugin: `DomainScenery`), integration copy (`dev/sectserver.py`, `run/server-sect`). The dev
-world in `run/server` is untouched; nothing is promoted.
+world lab (`dev/worldlab.py`), five islands, Domain sanctuary scenery (plugin: `DomainScenery`), integration copy (`dev/sectserver.py`, `run/server-sect`). The old
+world is kept in `run/world-archive/2026-12-16-server-before-round3/`.
 
 ## Gameplay regression audit (2026-12-14)
 

@@ -1,9 +1,12 @@
 # World replacement (resume here)
 
 Assignment: replace the whole physical map with a professional cultivation world, **without changing gameplay**.
-Status (2026-12-16, mine and farm reshaped on the owner's request, see "Round 3"): **all five islands built and running in an integration copy of the dev server; ready for owner
-review. Nothing is promoted: the gameplay dev server (`run/server`) still runs the old world.** Promotion needs the
-owner's approval.
+Status (2026-12-16, mine and farm reshaped on the owner's request, see "Round 3"): **all five islands built,
+and installed on the dev server `run/server` on 2026-12-16 with the owner's approval** (world, plugin jar, `/abyss
+fixzones`). The server as it was, old world included: `run/world-archive/2026-12-16-server-before-round3/` (local, a
+verified full copy). To go back: stop the server and put `spawn/region`, `spawn/poi`, the plugin jar and
+`plugins/AscendingGens/gameplay.yml` back from it, or the whole folder (that also rolls back player progress). No
+public server has the new world.
 
 ## Rules that protect gameplay
 
