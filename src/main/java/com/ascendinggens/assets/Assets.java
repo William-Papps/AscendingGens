@@ -129,6 +129,18 @@ public final class Assets {
         return item;
     }
 
+    /**
+     * A generated variant of an asset's model: the same model key with {@code suffix} appended (the VFX pipeline writes
+     * dissolve frames {@code _f1.._f3} and flipbook frames {@code _0.._n} next to every sprite). Without the pack it is
+     * the plain placeholder.
+     */
+    public ItemStack variant(String id, String suffix) {
+        ItemStack item = item(id);
+        AssetCatalog.ItemAsset a = catalog.item(id);
+        if (a != null && a.hasModel() && packOn.getAsBoolean()) CustomModels.setModel(item, a.model() + suffix);
+        return item;
+    }
+
     /** The item of an evolution-stage variant ({@code id.s<stage>}) when registered, else of {@code id}. */
     public ItemStack staged(String id, int stage) {
         if (stage > 0 && catalog.item(id + ".s" + stage) != null) return item(id + ".s" + stage);

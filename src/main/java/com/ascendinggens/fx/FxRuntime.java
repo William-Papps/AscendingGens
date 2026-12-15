@@ -106,6 +106,14 @@ public final class FxRuntime {
         });
     }
 
+    /** Stops one effect now (its world unloads, an admin cancels it). */
+    public void cancel(FxInstance fx) {
+        if (active.remove(fx)) {
+            fx.finish(log);
+            finished++;
+        }
+    }
+
     /** Stops and cleans up everything (plugin disable). */
     public void shutdown() {
         for (FxInstance fx : active) fx.finish(log);

@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -24,24 +25,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * The Bukkit side of the spiritual technique animation framework: ticks the {@link FxRuntime}, owns the entity and
- * particle budgets, each player's animation setting, the recursion guard, and the orphan sweep.
+ * particle budgets, each player's animation settings, the recursion guard, and the orphan sweep.
  *
  * <p>Config (config.yml, all optional):
  * <pre>
  * fx:
  *   enabled: true
- *   default-quality: FULL        # FULL | REDUCED | MINIMAL | OFF is a per-player choice (/fx quality off)
- *   view-distance: 48            # blocks; players further away don't receive the effect at all
+ *   default-quality: FULL        # CINEMATIC (FULL) | STANDARD (REDUCED) | MINIMAL; players choose their own with /fx
+ *   view-distance: 64            # blocks; players further away don't receive the effect at all
+ *   detail-distance: 40          # beyond this a viewer gets the effect one quality level lower
+ *   ultimate-view-distance: 96   # view distance for effects of priority 90+ (ultimates are seen from afar)
  *   max-active: 64               # effects playing server-wide
  *   max-per-player: 3
- *   max-entities: 400            # fx display entities alive server-wide
- *   max-particles-per-tick: 4000 # particles sent per tick, all viewers together
- *   slow-tick-ms: 2.0            # average fx time per tick above which new effects drop to REDUCED (x2: MINIMAL)
+ *   max-entities: 900            # fx display entities alive server-wide (low-priority effects stop at 60% of it)
+ *   max-particles-per-tick: 6000 # particles sent per tick, all viewers together
+ *   slow-tick-ms: 2.0            # average fx time per tick above which new effects drop to STANDARD (x2: MINIMAL)
  *   guard: {max-depth: 3, min-gap-ticks: 2}
  * </pre>
+ *
+ * <p>Every viewer gets the effect at their own quality: displays, particles and sounds carry the lowest quality that
+ * still shows them, and each one is only sent to the viewers at that quality or better. The effect itself runs once.
  */
 public final class FxDriver implements Listener {
 
@@ -49,18 +57,20 @@ public final class FxDriver implements Listener {
     private final NamespacedKey tagKey;
     private final FxRuntime runtime;
     private ActivationGuard guard;
-    private final Map<UUID, Quality> quality = new ConcurrentHashMap<>();
-    private final Map<UUID, Boolean> off = new ConcurrentHashMap<>();
+    /** Settings of players without a stored profile (tests, before profiles load). */
+    private final Map<UUID, FxPrefs> local = new ConcurrentHashMap<>();
+    private Function<UUID, FxPrefs> prefsSource = id -> local.computeIfAbsent(id, k -> new FxPrefs());
+    private Consumer<UUID> prefsChanged = id -> {};
 
     private boolean enabled;
     private Quality defaultQuality;
-    private double viewDistanceSq;
+    private double viewDistance, detailDistance, ultimateViewDistance;
     private int maxEntities;
     private int maxParticlesPerTick;
 
     private int entities;
     private int particlesThisTick;
-    private long particlesTotal, particlesDropped, entitiesDenied, orphansRemoved;
+    private long particlesTotal, particlesDropped, entitiesDenied, orphansRemoved, entitiesPeak;
     private BukkitTask task;
 
     public FxDriver(Plugin plugin) {
@@ -75,10 +85,11 @@ public final class FxDriver implements Listener {
         if (c == null) c = plugin.getConfig().createSection("fx");
         enabled = c.getBoolean("enabled", true);
         defaultQuality = Quality.parse(c.getString("default-quality"), Quality.FULL);
-        double vd = c.getDouble("view-distance", 48);
-        viewDistanceSq = vd * vd;
-        maxEntities = c.getInt("max-entities", 400);
-        maxParticlesPerTick = c.getInt("max-particles-per-tick", 4000);
+        viewDistance = c.getDouble("view-distance", 64);
+        detailDistance = c.getDouble("detail-distance", 40);
+        ultimateViewDistance = Math.max(viewDistance, c.getDouble("ultimate-view-distance", 96));
+        maxEntities = c.getInt("max-entities", 900);
+        maxParticlesPerTick = c.getInt("max-particles-per-tick", 6000);
         runtime.limits(c.getInt("max-active", 64), c.getInt("max-per-player", 3),
                 (long) (c.getDouble("slow-tick-ms", 2.0) * 1_000_000));
         guard = new ActivationGuard(c.getInt("guard.max-depth", 3), c.getInt("guard.min-gap-ticks", 2));
@@ -88,6 +99,9 @@ public final class FxDriver implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (World w : Bukkit.getWorlds()) for (Entity e : w.getEntities()) sweep(e);
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            // `/tick freeze` pauses effects with the rest of the world (and `/tick step` advances them), so an
+            // animation can be inspected frame by frame; the client pauses display interpolation the same way
+            if (!Bukkit.getServerTickManager().isRunningNormally()) return;
             particlesThisTick = 0;
             runtime.tick();
         }, 1L, 1L);
@@ -98,6 +112,12 @@ public final class FxDriver implements Listener {
         runtime.shutdown();
     }
 
+    /** Stores the players' settings in their profiles instead of in memory. */
+    public void prefs(Function<UUID, FxPrefs> source, Consumer<UUID> changed) {
+        this.prefsSource = source;
+        this.prefsChanged = changed;
+    }
+
     // ------------------------------------------------------------------ playing
 
     /**
@@ -105,64 +125,114 @@ public final class FxDriver implements Listener {
      * disabled, nobody can see it, or a budget is full. Never let gameplay depend on the return value.
      */
     public WorldFx play(Choreography choreography, Player owner, Location at) {
-        return play(choreography, owner, at, false);
+        return play(choreography, owner, at, 50, false);
     }
 
     /** @param withoutViewers admin/testing only: play even if nobody can see it (entities still spawn and clean up). */
     public WorldFx play(Choreography choreography, Player owner, Location at, boolean withoutViewers) {
+        return play(choreography, owner, at, 50, withoutViewers);
+    }
+
+    /**
+     * @param priority 0-100: how important the effect is. Ultimates (90+) are seen from further away and may use the
+     *                 whole entity budget; everyday procs stop spawning displays when the budget is 60% used.
+     */
+    public WorldFx play(Choreography choreography, Player owner, Location at, int priority, boolean withoutViewers) {
         if (!enabled || at.getWorld() == null) return null;
-        List<Player> viewers = new ArrayList<>();
+        UUID ownerId = owner == null ? null : owner.getUniqueId();
+        double range = priority >= 90 ? ultimateViewDistance : viewDistance;
+        Quality cap = runtime.loadCap();
+        List<WorldFx.Viewer> viewers = new ArrayList<>();
         Quality best = null;
         for (Player p : at.getWorld().getPlayers()) {
-            if (p.getLocation().distanceSquared(at) > viewDistanceSq || off.getOrDefault(p.getUniqueId(), false)) continue;
-            viewers.add(p);
-            Quality q = quality(p.getUniqueId());
+            double d2 = p.getLocation().distanceSquared(at);
+            if (d2 > range * range) continue;
+            FxPrefs prefs = prefsSource.apply(p.getUniqueId());
+            boolean mine = p.getUniqueId().equals(ownerId);
+            if (mine ? prefs.ownOff : prefs.othersOff) continue;
+            Quality q = mine ? prefs.own : prefs.others;
+            if (q == null) q = defaultQuality;
+            // far away the small layers can't be seen anyway: one level lower (never for the caster)
+            if (!mine && d2 > detailDistance * detailDistance && q != Quality.MINIMAL) q = Quality.values()[q.ordinal() - 1];
+            if (q.ordinal() > cap.ordinal()) q = cap;
+            viewers.add(new WorldFx.Viewer(p, q, prefs.reduceFlash, prefs.volume));
             if (best == null || q.ordinal() > best.ordinal()) best = q;
         }
         if (viewers.isEmpty()) {
             if (!withoutViewers) return null;
-            best = defaultQuality;
+            best = runtime.cap(defaultQuality);
         }
-        // Quality is per effect: the best any viewer asked for, capped by server load.
-        Quality q = runtime.cap(best);
-        UUID ownerId = owner == null ? null : owner.getUniqueId();
-        return runtime.play(new WorldFx(this, choreography, ownerId, q, at, viewers));
+        return runtime.play(new WorldFx(this, choreography, ownerId, best, at, viewers, priority));
     }
 
     // ------------------------------------------------------------------ player settings
 
-    public Quality quality(UUID player) {
-        return quality.getOrDefault(player, defaultQuality);
+    public FxPrefs prefs(UUID player) {
+        return prefsSource.apply(player);
     }
 
+    /** Call after changing a player's {@link FxPrefs} so they are saved. */
+    public void prefsChanged(UUID player) {
+        prefsChanged.accept(player);
+    }
+
+    /** The quality a player sees their own techniques at. */
+    public Quality quality(UUID player) {
+        Quality q = prefsSource.apply(player).own;
+        return q == null ? defaultQuality : q;
+    }
+
+    /** Sets both the player's own and other players' quality (the simple /fx quality switch). */
     public void setQuality(UUID player, Quality q) {
-        quality.put(player, q);
-        off.remove(player);
+        FxPrefs p = prefsSource.apply(player);
+        p.own = q;
+        p.others = q;
+        p.ownOff = false;
+        p.othersOff = false;
+        prefsChanged.accept(player);
     }
 
     public void setOff(UUID player, boolean value) {
-        if (value) off.put(player, true); else off.remove(player);
+        FxPrefs p = prefsSource.apply(player);
+        p.ownOff = value;
+        p.othersOff = value;
+        prefsChanged.accept(player);
     }
 
     public boolean isOff(UUID player) {
-        return off.getOrDefault(player, false);
+        FxPrefs p = prefsSource.apply(player);
+        return p.ownOff && p.othersOff;
     }
+
+    public Quality defaultQuality() { return defaultQuality; }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         runtime.cancelOwner(id);
         guard.forget(id);
+        local.remove(id);
+    }
+
+    /** A world going away takes its effects with it (their entities would otherwise outlive the effect). */
+    @EventHandler
+    public void onWorldUnload(WorldUnloadEvent event) {
+        for (var fx : runtime.active()) {
+            if (fx instanceof WorldFx w && w.world() == event.getWorld()) runtime.cancel(fx);
+        }
     }
 
     // ------------------------------------------------------------------ budgets
 
-    boolean reserveEntity() {
-        if (entities >= maxEntities) {
+    /** Low-priority effects may only fill 60% of the entity budget, so an ultimate always has room. */
+    boolean reserveEntity(int priority) {
+        int limit = priority >= 90 ? maxEntities : (int) (maxEntities * (0.6 + 0.4 * Math.max(0, priority) / 90.0));
+        if (entities >= limit) {
             entitiesDenied++;
             return false;
         }
         entities++;
+        if (entities > entitiesPeak) entitiesPeak = entities;
         return true;
     }
 
@@ -202,9 +272,7 @@ public final class FxDriver implements Listener {
     private boolean isOurs(Entity e) {
         // Entities of effects that are still playing are not orphans.
         for (var fx : runtime.active()) {
-            if (fx instanceof WorldFx w && w.origin().getWorld() == e.getWorld()) {
-                for (Player v : w.viewers()) if (v.canSee(e)) return true;
-            }
+            if (fx instanceof WorldFx w && w.owns(e)) return true;
         }
         return false;
     }
@@ -220,7 +288,7 @@ public final class FxDriver implements Listener {
     public int entityCount() { return entities; }
 
     public String stats() {
-        return runtime.stats() + String.format(" | entities %d/%d (denied %d) | particles sent %d, dropped %d | orphans removed %d | guard refused %d",
-                entities, maxEntities, entitiesDenied, particlesTotal, particlesDropped, orphansRemoved, guard.refused());
+        return runtime.stats() + String.format(" | entities %d/%d (peak %d, denied %d) | particles sent %d, dropped %d | orphans removed %d | guard refused %d",
+                entities, maxEntities, entitiesPeak, entitiesDenied, particlesTotal, particlesDropped, orphansRemoved, guard.refused());
     }
 }

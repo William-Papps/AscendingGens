@@ -24,8 +24,20 @@ public enum Quality {
         return count <= 0 ? 0 : Math.max(1, (int) Math.round(count * density));
     }
 
+    /** The player-facing name: Minimal, Standard, Cinematic. */
+    public String label() {
+        return switch (this) {
+            case MINIMAL -> "Minimal";
+            case REDUCED -> "Standard";
+            case FULL -> "Cinematic";
+        };
+    }
+
     public static Quality parse(String s, Quality fallback) {
         if (s == null) return fallback;
+        String k = s.trim().toUpperCase(Locale.ROOT);
+        if (k.equals("STANDARD")) return REDUCED;
+        if (k.equals("CINEMATIC")) return FULL;
         try {
             return valueOf(s.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {

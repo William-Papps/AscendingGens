@@ -1,55 +1,97 @@
 package com.ascendinggens.fx.bukkit;
 
+import com.ascendinggens.assets.Assets;
 import com.ascendinggens.fx.Choreography;
 import com.ascendinggens.fx.FxInstance;
 import com.ascendinggens.fx.Quality;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * An effect playing at a place in a world. Gives cues the world-facing helpers: who can see it, spawning
- * display entities that only those viewers receive and that are always removed, and quality-scaled particles.
+ * An effect playing at a place in a world. Gives cues the world-facing helpers: who can see it and at which quality,
+ * display entities that only those viewers receive and that are always removed, tweened displays ({@link Actor}),
+ * quality-scaled particles and sounds.
  *
  * <p>Viewers are fixed when the effect starts (players in range who have not turned effects off). That keeps
- * a 2-second animation from popping in half-way for someone who walks up.
+ * a 2-second animation from popping in half-way for someone who walks up. Each viewer has their own quality: every
+ * display, particle burst and sound names the lowest quality that still gets it ("tier"), and is only sent to the
+ * viewers at that quality or better. The effect's own {@link #quality()} is the best quality any viewer has.
  */
 public final class WorldFx extends FxInstance {
 
+    /** One player watching the effect: their quality for it, and their flash and volume settings. */
+    public record Viewer(Player player, Quality quality, boolean reduceFlash, float volume) {}
+
     private final FxDriver driver;
     private final Location origin;
-    private final List<Player> viewers;
+    private final List<Viewer> viewers;
+    private final List<Player> players;
+    private final int priority;
+    private final Map<Entity, Boolean> live = new IdentityHashMap<>();
+    private final List<Ticker> actors = new ArrayList<>();
+    private final List<Ticker> newActors = new ArrayList<>();
 
-    WorldFx(FxDriver driver, Choreography choreography, UUID owner, Quality quality, Location origin, List<Player> viewers) {
+    WorldFx(FxDriver driver, Choreography choreography, UUID owner, Quality quality, Location origin, List<Viewer> viewers, int priority) {
         super(choreography, owner, quality);
         this.driver = driver;
         this.origin = origin.clone();
         this.viewers = List.copyOf(viewers);
+        this.players = this.viewers.stream().map(Viewer::player).toList();
+        this.priority = priority;
+        onCleanup(this::removeAll);
     }
 
     /** A copy of where the effect is centred. */
     public Location origin() { return origin.clone(); }
 
-    public List<Player> viewers() { return viewers; }
+    public World world() { return origin.getWorld(); }
+
+    public List<Player> viewers() { return players; }
+
+    public List<Viewer> viewerSettings() { return viewers; }
+
+    public int priority() { return priority; }
+
+    boolean owns(Entity e) { return live.containsKey(e); }
+
+    // ------------------------------------------------------------------ display entities
+
+    /** A display for every viewer (see {@link #spawn(Location, Class, Quality, boolean, Consumer)}). */
+    public <T extends Display> T spawn(Location at, Class<T> type, Consumer<T> setup) {
+        return spawn(at, type, Quality.MINIMAL, false, setup);
+    }
 
     /**
-     * Spawns a display entity that only this effect's viewers see. It is not saved with the chunk, is tagged so a
-     * crash can't leave it behind (removed on the next load), counts against the server's entity budget and is
-     * removed when the effect ends. Returns null when the entity budget is full: the cue should just skip it.
+     * Spawns a display entity that only this effect's viewers at {@code tier} or better see. It is not saved with the
+     * chunk, is tagged so a crash can't leave it behind (removed on the next load), counts against the server's entity
+     * budget and is removed when the effect ends (or earlier with {@link #despawn}). Returns null when nobody would see
+     * it or the entity budget is full: the cue should just skip it.
+     *
+     * @param flash true for bright full-view flashes: viewers with "reduce flash" don't get it
      */
-    public <T extends Display> T spawn(Location at, Class<T> type, Consumer<T> setup) {
+    public <T extends Display> T spawn(Location at, Class<T> type, Quality tier, boolean flash, Consumer<T> setup) {
         // Never load a chunk (synchronously) just to show an effect.
-        if (at.getWorld() == null || !at.isChunkLoaded()) return null;
-        if (!driver.reserveEntity()) return null;
+        if (finished() || at.getWorld() == null || !at.isChunkLoaded()) return null;
+        if (!quality().allows(tier)) return null;
+        if (!driver.reserveEntity(priority)) return null;
         T entity;
         try {
             entity = at.getWorld().spawn(at, type, e -> {
@@ -62,42 +104,166 @@ public final class WorldFx extends FxInstance {
             driver.releaseEntity();
             throw ex;
         }
-        for (Player p : viewers) if (p.isOnline()) p.showEntity(driver.plugin(), entity);
-        onCleanup(() -> {
-            if (entity.isValid()) entity.remove();
-            driver.releaseEntity();
-        });
+        live.put(entity, Boolean.TRUE);
+        for (Viewer v : viewers) {
+            if (v.quality().allows(tier) && !(flash && v.reduceFlash()) && v.player().isOnline()) v.player().showEntity(driver.plugin(), entity);
+        }
         return entity;
     }
 
-    /** Particles for every viewer, count scaled by this effect's quality and the server's particle budget. */
+    /** Removes one of this effect's displays now and frees its budget slot. */
+    public void despawn(Entity entity) {
+        if (entity == null || live.remove(entity) == null) return;
+        if (entity.isValid()) entity.remove();
+        driver.releaseEntity();
+    }
+
+    private void removeAll() {
+        for (Entity e : live.keySet()) {
+            if (e.isValid()) e.remove();
+            driver.releaseEntity();
+        }
+        live.clear();
+        actors.clear();
+        newActors.clear();
+    }
+
+    // ------------------------------------------------------------------ actors (tweened displays)
+
+    /** Animates an existing display of this effect for {@code life} ticks; it is removed afterwards. */
+    public Actor actor(Display display, int life, int step, Actor.Motion motion) {
+        if (display == null) return null;
+        Actor a = new Actor(this, display, life, step, motion);
+        newActors.add(a);
+        return a;
+    }
+
+    /**
+     * An item display of an asset, full-bright, animated by {@code motion} for {@code life} ticks. The display sits at
+     * {@code anchor} and never teleports: the motion's translation is relative to it (keep it within ~60 blocks).
+     * Returns null when it isn't shown (tier, budget).
+     */
+    public Actor sprite(String assetId, Location anchor, Quality tier, Display.Billboard billboard, int life, int step, Actor.Motion motion) {
+        return sprite(assetId, anchor, tier, false, billboard, life, step, motion);
+    }
+
+    /**
+     * Upright sprite models are squashed this much in height and stood up here (art/vfx/kit.py explains why: it is what
+     * keeps a glowing sprite at full brightness from every side). Flat sprites lie in the y = 0 plane and do not notice.
+     */
+    public static final float STAND = 32f;
+
+    public Actor sprite(String assetId, Location anchor, Quality tier, boolean flash, Display.Billboard billboard, int life, int step, Actor.Motion motion) {
+        Actor.Motion stood = (age, m) -> {
+            motion.at(age, m);
+            m.scale(1, STAND, 1);
+        };
+        org.joml.Matrix4f m0 = new org.joml.Matrix4f();
+        stood.at(0, m0);
+        ItemDisplay d = spawn(flat(anchor), ItemDisplay.class, tier, flash, e -> {
+            e.setItemStack(Assets.get().item(assetId));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setBillboard(billboard);
+            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            e.setTransformation(Actor.decompose(m0));
+            e.setViewRange(4.0f);
+            e.setShadowRadius(0);
+        });
+        return actor(d, life, step, stood);
+    }
+
+    /** A block display (a 1x1x1 cube whose corner is the origin: centre it in the motion) animated like a sprite. */
+    public Actor block(BlockData data, Location anchor, Quality tier, int life, int step, Actor.Motion motion) {
+        org.joml.Matrix4f m0 = new org.joml.Matrix4f();
+        motion.at(0, m0);
+        BlockDisplay d = spawn(flat(anchor), BlockDisplay.class, tier, false, e -> {
+            e.setBlock(data);
+            e.setTransformation(Actor.decompose(m0));
+            e.setViewRange(3.0f);
+            e.setShadowRadius(0);
+        });
+        return actor(d, life, step, motion);
+    }
+
+    /** Something of this effect that moves every tick (an {@link Actor}, a rig, a creature) until it reports it is done. */
+    @FunctionalInterface
+    public interface Ticker {
+        /** One server tick; true when finished. */
+        boolean tick();
+    }
+
+    /** Runs {@code ticker} every tick from now on, after the cues, until it returns true or the effect ends. */
+    public <T extends Ticker> T add(T ticker) {
+        newActors.add(ticker);
+        return ticker;
+    }
+
+    static Location flat(Location at) {
+        Location l = at.clone();
+        l.setYaw(0);
+        l.setPitch(0);
+        return l;
+    }
+
+    @Override
+    protected void afterCues() {
+        if (!newActors.isEmpty()) {
+            actors.addAll(newActors);
+            newActors.clear();
+        }
+        for (Iterator<Ticker> it = actors.iterator(); it.hasNext(); ) {
+            if (it.next().tick()) it.remove();
+        }
+    }
+
+    // ------------------------------------------------------------------ particles
+
+    /** Particles for every viewer, the count scaled by each viewer's quality and the server's particle budget. */
     public void particle(Particle particle, Location at, int count, double spread, double speed) {
         particle(particle, at, count, spread, speed, null);
     }
 
     public <D> void particle(Particle particle, Location at, int count, double spread, double speed, D data) {
-        int n = quality().scale(count);
-        for (Player p : viewers) {
-            if (!p.isOnline() || p.getWorld() != at.getWorld()) continue;
-            int allowed = driver.takeParticles(n);
+        particle(particle, at, count, spread, spread, spread, speed, data, Quality.MINIMAL);
+    }
+
+    /** Particles only for viewers at {@code tier} or better, with a spread per axis. */
+    public <D> void particle(Particle particle, Location at, int count, double sx, double sy, double sz, double speed, D data, Quality tier) {
+        if (count <= 0) return;
+        boolean flash = particle == Particle.FLASH;
+        for (Viewer v : viewers) {
+            Player p = v.player();
+            if (!v.quality().allows(tier) || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
+            if (flash && v.reduceFlash()) continue;
+            int allowed = driver.takeParticles(v.quality().scale(count));
             if (allowed <= 0) return;
-            p.spawnParticle(particle, at, allowed, spread, spread, spread, speed, data);
+            p.spawnParticle(particle, at, allowed, sx, sy, sz, speed, data);
         }
     }
 
-    /** A sound for every viewer (not the whole server). */
+    /** A screen flash (vanilla FLASH particle) for viewers who have not asked for reduced flashes. */
+    public void flash(Location at, Color color) {
+        particle(Particle.FLASH, at, 1, 0, 0, color);
+    }
+
+    // ------------------------------------------------------------------ sounds
+
     /** A sound asset (assets.yml sounds:) to everyone watching: the pack's sound, or its vanilla fallback. */
     public void sound(String assetId, Location at, float volume, float pitch) {
-        var assets = com.ascendinggens.assets.Assets.get();
+        var assets = Assets.get();
         String key = assets == null ? "minecraft:block.note_block.chime" : assets.sound(assetId);
-        for (Player p : viewers) {
-            if (p.isOnline() && p.getWorld() == at.getWorld()) p.playSound(at, key, SoundCategory.PLAYERS, volume, pitch);
+        for (Viewer v : viewers) {
+            Player p = v.player();
+            if (v.volume() <= 0.01f || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
+            p.playSound(at, key, SoundCategory.PLAYERS, volume * v.volume(), pitch);
         }
     }
 
     public void sound(Sound sound, Location at, float volume, float pitch) {
-        for (Player p : viewers) {
-            if (p.isOnline() && p.getWorld() == at.getWorld()) p.playSound(at, sound, SoundCategory.PLAYERS, volume, pitch);
+        for (Viewer v : viewers) {
+            Player p = v.player();
+            if (v.volume() <= 0.01f || !p.isOnline() || p.getWorld() != at.getWorld()) continue;
+            p.playSound(at, sound, SoundCategory.PLAYERS, volume * v.volume(), pitch);
         }
     }
 

@@ -181,9 +181,9 @@ public final class Techniques implements Listener {
             }
         };
         if (c != null) {
-            plugin.fx().play(c, cast.caster(), cast.target());
-            // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             int prio = cast.technique().priority();
+            plugin.fx().play(c, cast.caster(), cast.target(), prio, false);
+            // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             var assets = com.ascendinggens.assets.Assets.get();
             if (assets != null && cast.target() != null)
                 assets.play(cast.target(), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
@@ -253,12 +253,13 @@ public final class Techniques implements Listener {
             String id = a.length > 0 ? a[0] : "qi_gathering";
             Technique t = byId.get(id);
             if (t == null) throw new IllegalArgumentException("unknown technique " + id);
-            Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(7));
-            Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             double radius = a.length > 1 ? Double.parseDouble(a[1]) : 3;
             int stage = a.length > 2 ? Integer.parseInt(a[2]) : 0;
+            double distance = a.length > 3 ? Double.parseDouble(a[3]) : 7;
+            Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(distance));
+            Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             play(new TechniqueCast(t, p, block, p.getLocation().getDirection(), 1, stage), radius);
-        }, ids, "[radius]", "[stage 0-3]");
+        }, ids, "[radius]", "[stage 0-3]", "[distance]");
         showroom.register("interface", "techniques", "Open the technique mastery menu", (p, a) -> new MasteryMenu(p).open());
         showroom.register("technique", "all", "Play every technique in turn, 7 s apart", (p, a) -> {
             int i = 0;
