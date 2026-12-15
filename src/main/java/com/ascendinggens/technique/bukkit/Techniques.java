@@ -131,7 +131,10 @@ public final class Techniques implements Listener {
     /** The technique bound to an enchant, or null. */
     public Technique forEnchant(String enchantId) { return byEnchant.get(enchantId); }
 
-    /** Called by RewardEngine after an action paid out. {@code center} is the struck block's centre (may be null). */
+    /**
+     * Called by RewardEngine after an action paid out. {@code center} is the struck block's centre; fishing has none
+     * (null), and its techniques happen at the bobber.
+     */
     public void onAction(Player player, List<Fired> fired, Location center, boolean passive) {
         if (!enabled || fired.isEmpty() || plugin.fx() == null) return;
         if (passive && !afkPads) return;
@@ -157,10 +160,18 @@ public final class Techniques implements Listener {
         TechniqueThrottle.Trigger chosen = throttle.choose(player.getUniqueId(), triggers, Bukkit.getCurrentTick());
         if (chosen == null) return;
         playCount.merge(chosen.technique().id(), 1L, Long::sum);
-        Location target = center != null ? center : player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(3));
+        Location target = center != null ? center : passive ? null : bobber(player);
+        if (target == null) target = player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(3));
         Fired f = source.get(chosen.technique());
         play(new TechniqueCast(chosen.technique(), player, target, player.getLocation().getDirection(), f.magnitude(),
                 stage(mastery(player.getUniqueId(), chosen.technique().id()))), f.radius());
+    }
+
+    /** Where the player's line is in the water, or null when they aren't fishing. */
+    private Location bobber(Player player) {
+        var data = plugin.data().get(player.getUniqueId());
+        return data == null || data.mode() != com.abyssalgens.tool.ToolMode.ROD || plugin.autoFishing() == null ? null
+                : plugin.autoFishing().hook(player);
     }
 
     /** Plays a technique's choreography (also used by the showroom). */
@@ -181,7 +192,7 @@ public final class Techniques implements Listener {
             // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             var assets = com.ascendinggens.assets.Assets.get();
             if (assets != null && cast.target() != null)
-                assets.play(cast.target(), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
+                assets.play(com.ascendinggens.fx.bukkit.WorldFx.heard(cast.caster(), cast.target()), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
                         : "technique.proc.small", 0.55f, 1f);
         }
     }

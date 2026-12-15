@@ -26,6 +26,7 @@ import java.util.Locale;
  * /agdev close <player>                       closes the player's open menu
  * /agdev title <player>                       prints the open menu's title and filled slots (layout checks)
  * /agdev clear <player>                       removes nearby dropped items / leftover entities around the player
+ * /agdev cast <player> [seconds]              casts the rod where the player looks; logs where technique pieces appear
  * /agdev e2e <player> [loop|verify]           end-to-end gameplay scenarios (see e2e/E2E)
  */
 public final class DevTools extends JavaPlugin {
@@ -79,6 +80,10 @@ public final class DevTools extends JavaPlugin {
                 String name = args.length > 2 ? args[2] : "run";
                 new com.ascendinggens.devtools.e2e.MenuCrawl(this, p, name).start();
                 sender.sendMessage("menucrawl " + name + " started for " + p.getName() + " (plugins/AscendingGensDevTools/menucrawl-" + name + ".txt)");
+            }
+            case "cast" -> {
+                CastCheck.run(this, p, args.length > 2 ? Integer.parseInt(args[2]) : 20);
+                sender.sendMessage("cast; result in the server log (CAST DONE)");
             }
             case "sudo" -> {
                 String cmd = String.join(" ", Arrays.copyOfRange(args, 2, args.length));

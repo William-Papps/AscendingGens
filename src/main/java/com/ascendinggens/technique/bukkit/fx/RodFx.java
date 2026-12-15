@@ -12,10 +12,8 @@ import com.ascendinggens.fx.bukkit.Vfx;
 import com.ascendinggens.fx.bukkit.WorldFx;
 import com.ascendinggens.technique.bukkit.TechniqueCast;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Display;
 import org.bukkit.util.Vector;
 import org.joml.Vector3d;
@@ -41,15 +39,7 @@ public final class RodFx {
     }
 
     /** The water surface at a point (where the bobber floats), or the ground when there is no water there. */
-    static Location surface(Location at) {
-        if (at.getWorld() == null || !at.isChunkLoaded()) return at.clone();
-        Block b = at.getBlock();
-        if (b.getType() != Material.WATER && b.getRelative(0, -1, 0).getType() == Material.WATER) b = b.getRelative(0, -1, 0);
-        if (b.getType() != Material.WATER) return Vfx.ground(at);
-        int steps = 0;
-        while (steps++ < 6 && b.getRelative(0, 1, 0).getType() == Material.WATER) b = b.getRelative(0, 1, 0);
-        return new Location(at.getWorld(), at.getX(), b.getY() + 0.92, at.getZ());
-    }
+    static Location surface(Location at) { return Vfx.ground(at); }
 
     /** A ripple on the water and a few drops: what anything leaving or entering the water makes. */
     private static void plop(WorldFx fx, Location at, float size, float volume, float pitch) {

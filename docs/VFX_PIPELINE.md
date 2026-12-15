@@ -99,6 +99,19 @@ check: `ffmpeg -i <ogg> -lavfi showspectrumpic=... out.png`. A spectrogram is no
 7. `JOML getNormalizedRotation` on a scaled matrix gives a wrong quaternion; `Actor.decompose` handles
    rotation × scale and mirrored matrices itself.
 
+### Where an effect stands
+
+* Aim with `Vfx.ground(cast.target())`, never with the raw block: it returns the **water surface** over a lake, the
+  **crop tops** in a field and the top of the solid block elsewhere.
+* Fishing has no struck block: `Techniques.onAction` uses the **bobber** (`AutoFishing.hook`). The caster hears a far
+  cast as if it were 8 blocks away (`WorldFx.ears`).
+* Crops are one block deep and the farmer's eyes are only about 0.6 blocks above them. Anything lying flat is nearly
+  edge-on: lean it towards the caster with `Vfx.dish`. Keep flat waves of everyday hoe techniques within
+  `HoeFx.WAVE`; field-wide waves of set pieces run just below the crop tops.
+* Upright pieces planted in a ring, or moving outwards, skip the caster's place with `Vfx.crosses`.
+* Judge hoe effects in first person in the grown field (`--cam -594.5 101 -10.5 180 12`) and rod effects with
+  `rcon "agdev cast VfxTester 75"` from `12 101 -548.5 180 2`, not on flat grass.
+
 ## Isolated dev environment and review
 
 Other sessions share the machine, so this branch has its own server, world, client and ports:

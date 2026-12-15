@@ -196,7 +196,7 @@ public final class Vfx {
     public static List<BlockData> debrisPalette(Location at, int radius) {
         List<BlockData> out = new ArrayList<>();
         Block centre = at.getBlock();
-        for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) for (int dy = -1; dy <= 0; dy++) {
+        for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) for (int dy = -2; dy <= 0; dy++) {
             if (!at.getWorld().isChunkLoaded((centre.getX() + dx) >> 4, (centre.getZ() + dz) >> 4)) continue;
             Block b = centre.getRelative(dx, dy, dz);
             Material type = b.getType();
@@ -240,21 +240,94 @@ public final class Vfx {
     }
 
     /**
-     * The surface under (or over) a struck block: the top of the highest solid block in its column near it. Effects
-     * that land on the ground stand here, not in the middle of the block that was hit.
+     * Where an effect aimed at {@code at} stands: on top of what people can see there.
+     * <ul>
+     *   <li>on water (a bobber, a spot over a lake): the water's surface, never the lake floor;</li>
+     *   <li>in a field: the tops of the crops, so nothing that lies flat is buried under the leaves;</li>
+     *   <li>anywhere else: the top of the highest solid block near the struck one.</li>
+     * </ul>
      */
     public static Location ground(Location at) {
         Location l = at.clone();
         if (l.getWorld() == null || !l.isChunkLoaded()) return l;
         Block b = l.getBlock();
         int steps = 0;
-        if (b.getType().isOccluding()) {
+        if (floor(b)) {
             while (steps++ < 4 && b.getRelative(0, 1, 0).getType().isOccluding()) b = b.getRelative(0, 1, 0);
         } else {
-            while (steps++ < 8 && !b.getType().isOccluding() && b.getY() > l.getWorld().getMinHeight()) b = b.getRelative(0, -1, 0);
-            if (!b.getType().isOccluding()) return l;
+            while (steps++ < 8 && !floor(b) && !water(b) && b.getY() > l.getWorld().getMinHeight()) b = b.getRelative(0, -1, 0);
+            if (water(b)) return surface(l, b);
+            if (!floor(b)) return l;
         }
-        return new Location(l.getWorld(), b.getX() + 0.5, b.getY() + 1.0, b.getZ() + 0.5);
+        return new Location(l.getWorld(), b.getX() + 0.5, b.getY() + 1.0 + cover(b), b.getZ() + 0.5);
+    }
+
+    /** The surface of the water column that {@code b} is part of, straight above or below {@code at}. */
+    private static Location surface(Location at, Block b) {
+        int steps = 0;
+        while (steps++ < 24 && water(b.getRelative(0, 1, 0))) b = b.getRelative(0, 1, 0);
+        return new Location(at.getWorld(), at.getX(), b.getY() + 0.92, at.getZ());
+    }
+
+    private static boolean water(Block b) {
+        return switch (b.getType()) {
+            case WATER, BUBBLE_COLUMN, KELP, KELP_PLANT, SEAGRASS, TALL_SEAGRASS -> true;
+            default -> false;
+        };
+    }
+
+    /** A block an effect can stand on. Farmland and paths are a little lower than a block, so they don't "occlude". */
+    private static boolean floor(Block b) {
+        Material m = b.getType();
+        return m.isOccluding() || m == Material.FARMLAND || m == Material.DIRT_PATH;
+    }
+
+    /**
+     * How many blocks of plants stand on a floor block (0 to 2). The neighbours count too: the crop that was just cut
+     * or a path through the field doesn't let an effect sink between the rows around it.
+     */
+    private static int cover(Block floor) {
+        int plants = 0, tall = 0;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (!floor.getWorld().isChunkLoaded((floor.getX() + dx) >> 4, (floor.getZ() + dz) >> 4)) continue;
+            if (!plant(floor.getRelative(dx, 1, dz))) continue;
+            plants++;
+            if (plant(floor.getRelative(dx, 2, dz))) tall++;
+        }
+        return plants < 3 ? 0 : tall < 3 ? 1 : 2;
+    }
+
+    /**
+     * True when something standing at {@code angle} around {@code centre}, or moving out from radius {@code from} to
+     * {@code to} along it, would come within {@code margin} blocks of the caster: upright pieces leave that place out,
+     * or they fill the caster's view.
+     */
+    public static boolean crosses(org.bukkit.entity.Player caster, Location centre, float angle, float from, float to, float margin) {
+        Location p = caster.getLocation();
+        if (p.getWorld() != centre.getWorld()) return false;
+        double px = p.getX() - centre.getX(), pz = p.getZ() - centre.getZ(), dx = Math.cos(angle), dz = Math.sin(angle);
+        double along = Math.max(Math.min(from, to), Math.min(Math.max(from, to), px * dx + pz * dz));
+        return Math.hypot(px - dx * along, pz - dz * along) < margin;
+    }
+
+    private static boolean plant(Block b) {
+        Material m = b.getType();
+        return !m.isAir() && m != Material.LIGHT && m != Material.STRUCTURE_VOID && !b.isLiquid() && b.isPassable();
+    }
+
+    /**
+     * A flat sprite that leans back like a dish on its near edge, its face to somebody standing towards +Z of
+     * {@code yaw} (the caster, for {@code yaw(cast.facing())}). Flat on the ground a ring is nearly edge-on for a person
+     * standing in a field; leant by 35 to 45 degrees it reads as a circle and stays clear of the crops at any size.
+     */
+    public static Actor dish(WorldFx fx, String asset, Location at, Quality tier, int life, int step, Curve size, float spinDegPerTick, float angle0,
+                             float leanDeg, float yaw, int dissolve) {
+        float lift = 0.5f * (float) Math.sin(leanDeg * RAD);
+        Actor a = fx.sprite(asset, at, tier, Display.Billboard.FIXED, life, step, (age, m) -> {
+            float s = Math.max(0.001f, size.f(age));
+            m.translate(0, s * lift, 0).rotateY(yaw).rotateX(leanDeg * RAD).rotateY((angle0 + spinDegPerTick * age) * RAD).scale(s, 1, s);
+        });
+        return dissolve(a, asset, life, dissolve);
     }
 
     /** Builds a matrix writer for one-off motions: translate to (x, y, z), then scale. */
