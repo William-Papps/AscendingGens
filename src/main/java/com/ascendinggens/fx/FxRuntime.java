@@ -1,7 +1,6 @@
 package com.ascendinggens.fx;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
@@ -11,9 +10,11 @@ import java.util.logging.Logger;
  * Plays every active effect, one {@link #tick()} per server tick. Platform-free so it can be unit tested; the
  * Bukkit side ({@code FxDriver}) calls {@link #tick()} from a repeating task.
  *
- * <p>Budgets: at most {@code maxActive} effects server-wide and {@code maxPerOwner} per player. When an effect does
- * not fit, {@link #play} returns null and the caller still grants the gameplay reward; only the visuals are
- * skipped. The quality of new effects is lowered automatically when the effect tick takes longer than
+ * <p>Budgets: at most {@code maxActive} effects server-wide and {@code maxPerOwner} per player. When a budget is
+ * full, a new effect takes the place of the least important one running (that player's for the player budget) if
+ * that one's {@link FxInstance#priority() priority} is lower: an ultimate is never lost to a queue of everyday
+ * procs. Otherwise {@link #play} returns null. Either way the caller still grants the gameplay reward; only visuals
+ * are skipped or cut short. The quality of new effects is lowered automatically when the effect tick takes longer than
  * {@code slowTickNanos} on average (see {@link #loadCap()}).
  */
 public final class FxRuntime {
@@ -25,7 +26,8 @@ public final class FxRuntime {
     private long slowTickNanos;
 
     // telemetry
-    private long started, finished, skipped, failed;
+    private long started, finished, skipped, failed, preempted;
+    private boolean ticking;
     private double avgTickNanos;
     private long lastTickNanos;
 
@@ -50,13 +52,34 @@ public final class FxRuntime {
 
     /** Starts a pre-built instance (the Bukkit side passes a subclass that knows its location and viewers). */
     public <T extends FxInstance> T play(T instance) {
-        if (active.size() >= maxActive || countOwner(instance.owner()) >= maxPerOwner) {
+        if (maxActive == 0 || maxPerOwner == 0
+                || (countOwner(instance.owner()) >= maxPerOwner && !makeRoom(instance, true))
+                || (activeCount() >= maxActive && !makeRoom(instance, false))) {
             skipped++;
             return null;
         }
         active.add(instance);
         started++;
         return instance;
+    }
+
+    /**
+     * Ends the least important running effect (of the same owner if {@code sameOwner}; the oldest among equals) if
+     * the new one matters more. Its cleanup runs at once, so its entities are gone before the new effect spawns any.
+     */
+    private boolean makeRoom(FxInstance incoming, boolean sameOwner) {
+        FxInstance victim = null;
+        for (FxInstance fx : active) {
+            if (fx.finished()) continue;
+            if (sameOwner && (incoming.owner() == null || !incoming.owner().equals(fx.owner()))) continue;
+            if (victim == null || fx.priority() < victim.priority()) victim = fx;
+        }
+        if (victim == null || victim.priority() >= incoming.priority()) return false;
+        victim.finish(log);
+        if (!ticking) active.remove(victim);        // during a tick the loop drops it on its next turn
+        preempted++;
+        finished++;
+        return true;
     }
 
     /** The best quality new effects may use right now. */
@@ -73,9 +96,11 @@ public final class FxRuntime {
 
     public void tick() {
         long t0 = System.nanoTime();
-        Iterator<FxInstance> it = active.iterator();
-        while (it.hasNext()) {
-            FxInstance fx = it.next();
+        ticking = true;
+        // by index: a cue may start another effect, which is appended (and may end one that is in this list)
+        for (int i = 0; i < active.size(); i++) {
+            FxInstance fx = active.get(i);
+            if (fx.finished()) continue;            // ended by cancel or to make room: swept below
             boolean done;
             try {
                 done = fx.advance();
@@ -88,9 +113,10 @@ public final class FxRuntime {
             if (done) {
                 fx.finish(log);
                 finished++;
-                it.remove();
             }
         }
+        ticking = false;
+        active.removeIf(FxInstance::finished);
         lastTickNanos = System.nanoTime() - t0;
         // One slow tick (class loading, a GC pause) must not drop every effect to MINIMAL: clamp each sample.
         double sample = Math.min(lastTickNanos, slowTickNanos * 4.0);
@@ -106,25 +132,37 @@ public final class FxRuntime {
         });
     }
 
+    /** Stops one effect now (its world unloads, an admin cancels it). */
+    public void cancel(FxInstance fx) {
+        if (active.remove(fx)) {
+            fx.finish(log);
+            finished++;
+        }
+    }
+
     /** Stops and cleans up everything (plugin disable). */
     public void shutdown() {
         for (FxInstance fx : active) fx.finish(log);
         active.clear();
     }
 
-    public int activeCount() { return active.size(); }
+    public int activeCount() {
+        int n = 0;
+        for (FxInstance fx : active) if (!fx.finished()) n++;
+        return n;
+    }
 
     public int countOwner(UUID owner) {
         int n = 0;
-        for (FxInstance fx : active) if (owner != null && owner.equals(fx.owner())) n++;
+        for (FxInstance fx : active) if (owner != null && owner.equals(fx.owner()) && !fx.finished()) n++;
         return n;
     }
 
     public List<FxInstance> active() { return List.copyOf(active); }
 
     public String stats() {
-        return String.format("active %d/%d | started %d, finished %d, skipped (budget) %d, failed %d | tick %.3f ms (avg %.3f) | load cap %s",
-                active.size(), maxActive, started, finished, skipped, failed,
+        return String.format("active %d/%d | started %d, finished %d, skipped (budget) %d, replaced by a more important one %d, failed %d | tick %.3f ms (avg %.3f) | load cap %s",
+                activeCount(), maxActive, started, finished, skipped, preempted, failed,
                 lastTickNanos / 1e6, avgTickNanos / 1e6, loadCap());
     }
 }

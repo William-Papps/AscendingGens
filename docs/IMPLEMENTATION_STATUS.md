@@ -160,6 +160,16 @@ per-system review: [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), operations: [`OPERATI
   `SEASON_RESET.md` §1. Tested on the dev server (e2e `seasonprep`, `seasoncheck`, `seasonrestored`) and in unit
   tests; the dev data was put back afterwards.
 
+## Enchantment animation overhaul (2026-12-16, branch `vfx/enchant-cinematics`, not merged)
+
+* All 43 techniques play a code choreography on the new display-entity pipeline (rigged dragon in three colours,
+  phoenix, swords, lotus, wolf, crystal, caches; ~290 painted sprites). Five are tuned benchmarks, the rest are
+  built and reviewed once or twice. Status per technique and the open list: [`VFX_CATALOGUE.md`](VFX_CATALOGUE.md);
+  how it works and how to review: [`VFX_PIPELINE.md`](VFX_PIPELINE.md).
+* `/fx`: per-player quality for own and others' techniques, reduced flash, sound volume, stored in the profile.
+* Budgets with priority (an ultimate replaces an everyday effect when a budget is full).
+* No gameplay, probability, reward, price or enchant ID was changed.
+
 ## Continue from here
 
 The technical roadmap pass is complete; see [`TECHNICAL_HANDOVER.md`](TECHNICAL_HANDOVER.md) for the handover to the

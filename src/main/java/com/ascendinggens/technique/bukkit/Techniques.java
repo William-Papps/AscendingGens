@@ -7,10 +7,7 @@ import com.ascendinggens.showroom.Showroom;
 import com.ascendinggens.technique.Technique;
 import com.ascendinggens.technique.TechniqueThrottle;
 import com.ascendinggens.technique.bukkit.fx.DragonsDescentFx;
-import com.ascendinggens.technique.bukkit.fx.GoldenLotusFx;
 import com.ascendinggens.technique.bukkit.fx.QiGatheringFx;
-import com.ascendinggens.technique.bukkit.fx.ThunderPalmFx;
-import com.ascendinggens.technique.bukkit.fx.WindSlashFx;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
@@ -36,7 +33,6 @@ public final class Techniques implements Listener {
     public record Fired(String enchant, double magnitude, double radius) {}
 
     /** Every technique with a choreography in code, by id. */
-    private static final List<String> CHOREOGRAPHED = List.of("qi_gathering", "thunder_palm", "wind_slash", "golden_lotus", "dragons_descent");
 
     private final AbyssalGens plugin;
     private final Map<String, Technique> byId = new LinkedHashMap<>();
@@ -93,7 +89,7 @@ public final class Techniques implements Listener {
                 }
                 byEnchant.put(tech.enchant(), tech);
             }
-            if (!CHOREOGRAPHED.contains(id) && (seq == null || !sequences.has(seq))) {
+            if (!com.ascendinggens.technique.bukkit.fx.TechniqueFx.has(id) && (seq == null || !sequences.has(seq))) {
                 plugin.getLogger().warning("techniques.yml: " + id + " has no choreography (code or fx-sequences.yml)");
             }
         }
@@ -169,21 +165,20 @@ public final class Techniques implements Listener {
 
     /** Plays a technique's choreography (also used by the showroom). */
     public void play(TechniqueCast cast, double radius) {
-        Choreography c = switch (cast.technique().id()) {
-            case "qi_gathering" -> QiGatheringFx.create(cast);
-            case "thunder_palm" -> ThunderPalmFx.create(cast, radius > 0 ? radius : 2);
-            case "wind_slash" -> WindSlashFx.create(cast);
-            case "golden_lotus" -> GoldenLotusFx.create(cast);
-            case "dragons_descent" -> DragonsDescentFx.create(cast);
-            default -> {
-                String seq = sequenceOf.get(cast.technique().id());
-                yield seq == null ? null : sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
-            }
-        };
+        play(cast, radius, true);
+    }
+
+    /** {@code owned} false plays it as somebody else's technique: the caster's own budget and settings don't apply. */
+    private void play(TechniqueCast cast, double radius, boolean owned) {
+        Choreography c = com.ascendinggens.technique.bukkit.fx.TechniqueFx.create(cast, radius);
+        if (c == null) {
+            String seq = sequenceOf.get(cast.technique().id());
+            if (seq != null) c = sequences.build(seq, new com.ascendinggens.fx.bukkit.FxSequences.Frame(cast.target(), cast.facing(), cast.stage()));
+        }
         if (c != null) {
-            plugin.fx().play(c, cast.caster(), cast.target());
-            // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             int prio = cast.technique().priority();
+            plugin.fx().play(c, owned ? cast.caster() : null, cast.target(), prio, false);
+            // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             var assets = com.ascendinggens.assets.Assets.get();
             if (assets != null && cast.target() != null)
                 assets.play(cast.target(), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
@@ -253,12 +248,28 @@ public final class Techniques implements Listener {
             String id = a.length > 0 ? a[0] : "qi_gathering";
             Technique t = byId.get(id);
             if (t == null) throw new IllegalArgumentException("unknown technique " + id);
-            Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(7));
-            Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             double radius = a.length > 1 ? Double.parseDouble(a[1]) : 3;
             int stage = a.length > 2 ? Integer.parseInt(a[2]) : 0;
+            double distance = a.length > 3 ? Double.parseDouble(a[3]) : 7;
+            Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(distance));
+            Location block = ahead.getBlock().getLocation().add(0.5, 0.5, 0.5);
             play(new TechniqueCast(t, p, block, p.getLocation().getDirection(), 1, stage), radius);
-        }, ids, "[radius]", "[stage 0-3]");
+        }, ids, "[radius]", "[stage 0-3]", "[distance]");
+        showroom.register("technique", "storm", "Many techniques at once around a point ahead, as other players' (budget and load check; /fx stats)", (p, a) -> {
+            int count = a.length > 0 ? Integer.parseInt(a[0]) : 12;
+            double spread = a.length > 1 ? Double.parseDouble(a[1]) : 14;
+            java.util.Random rnd = new java.util.Random(a.length > 2 ? Long.parseLong(a[2]) : 7);
+            List<Technique> all = new ArrayList<>(byId.values());
+            java.util.Collections.shuffle(all, rnd);
+            Location centre = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(spread + 6));
+            for (int i = 0; i < count; i++) {
+                Technique t = all.get(i % all.size());
+                double ang = rnd.nextDouble() * Math.PI * 2, r = Math.sqrt(rnd.nextDouble()) * spread;
+                Location at = centre.clone().add(Math.cos(ang) * r, 0, Math.sin(ang) * r).getBlock().getLocation().add(0.5, 0.5, 0.5);
+                play(new TechniqueCast(t, p, at, p.getLocation().getDirection(), 1, 0), 3, false);
+            }
+            p.sendMessage("[fx] " + plugin.fx().stats());
+        }, "[count]", "[spread]", "[seed]");
         showroom.register("interface", "techniques", "Open the technique mastery menu", (p, a) -> new MasteryMenu(p).open());
         showroom.register("technique", "all", "Play every technique in turn, 7 s apart", (p, a) -> {
             int i = 0;

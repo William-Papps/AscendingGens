@@ -11,13 +11,24 @@ import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
- * /fx quality full|reduced|minimal|off   - your own animation setting (everyone)
- * /fx stats                              - framework telemetry (ascendinggens.fx.admin)
- * /fx test [world x y z [headless]]      - plays the framework test formation (ascendinggens.fx.admin)
+ * Every player's own animation settings (they change only what that player is sent, never a reward):
+ * <pre>
+ * /fx                                                 - your settings
+ * /fx quality cinematic|standard|minimal|off          - your own techniques and everybody else's at once
+ * /fx own     cinematic|standard|minimal|off|default  - your own techniques
+ * /fx others  cinematic|standard|minimal|off|default  - other players' techniques
+ * /fx flash   on|off                                  - bright flashes (off = reduced flash)
+ * /fx volume  0-100                                   - technique sounds (0 mutes them)
+ * </pre>
+ * Admin (ascendinggens.fx.admin): /fx stats, /fx test [world x y z [headless]].
  */
 public final class FxCommand implements TabExecutor {
+
+    private static final List<String> LEVELS = List.of("cinematic", "standard", "minimal", "off");
+    private static final String USAGE = "Use /fx quality|own|others <cinematic|standard|minimal|off>, /fx flash <on|off>, /fx volume <0-100>";
 
     private final FxDriver driver;
 
@@ -27,30 +38,60 @@ public final class FxCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        String sub = args.length == 0 ? "quality" : args[0].toLowerCase(Locale.ROOT);
+        String sub = args.length == 0 ? "show" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {
-            case "quality" -> {
-                if (!(sender instanceof Player p)) {
-                    sender.sendMessage("Players only.");
-                    return true;
-                }
+            case "show", "settings" -> {
+                if (!(sender instanceof Player p)) return playersOnly(sender);
+                show(p);
+            }
+            case "quality", "own", "others" -> {
+                if (!(sender instanceof Player p)) return playersOnly(sender);
                 if (args.length < 2) {
-                    String now = driver.isOff(p.getUniqueId()) ? "OFF" : driver.quality(p.getUniqueId()).name();
-                    p.sendMessage("Technique animations: " + now + ". Use /fx quality full|reduced|minimal|off");
+                    show(p);
                     return true;
                 }
-                if (args[1].equalsIgnoreCase("off")) {
-                    driver.setOff(p.getUniqueId(), true);
-                    p.sendMessage("Technique animations: OFF (rewards are unchanged).");
+                UUID id = p.getUniqueId();
+                FxPrefs prefs = driver.prefs(id);
+                String v = args[1].toLowerCase(Locale.ROOT);
+                boolean off = v.equals("off"), dflt = v.equals("default");
+                Quality q = off || dflt ? null : Quality.parse(v, null);
+                if (!off && !dflt && q == null || dflt && sub.equals("quality")) {
+                    p.sendMessage(USAGE);
                     return true;
                 }
-                Quality q = Quality.parse(args[1], null);
-                if (q == null) {
-                    p.sendMessage("Use /fx quality full|reduced|minimal|off");
+                if (!sub.equals("others")) {
+                    prefs.own = q;
+                    prefs.ownOff = off;
+                }
+                if (!sub.equals("own")) {
+                    prefs.others = q;
+                    prefs.othersOff = off;
+                }
+                driver.prefsChanged(id);
+                show(p);
+            }
+            case "flash" -> {
+                if (!(sender instanceof Player p)) return playersOnly(sender);
+                if (args.length < 2 || !(args[1].equalsIgnoreCase("on") || args[1].equalsIgnoreCase("off"))) {
+                    p.sendMessage("Use /fx flash on|off (off: no screen flashes and no flash sprites)");
                     return true;
                 }
-                driver.setQuality(p.getUniqueId(), q);
-                p.sendMessage("Technique animations: " + q.name() + ".");
+                driver.prefs(p.getUniqueId()).reduceFlash = args[1].equalsIgnoreCase("off");
+                driver.prefsChanged(p.getUniqueId());
+                show(p);
+            }
+            case "volume" -> {
+                if (!(sender instanceof Player p)) return playersOnly(sender);
+                int percent;
+                try {
+                    percent = Integer.parseInt(args.length < 2 ? "" : args[1].replace("%", ""));
+                } catch (NumberFormatException e) {
+                    p.sendMessage("Use /fx volume 0-100 (0 mutes technique sounds)");
+                    return true;
+                }
+                driver.prefs(p.getUniqueId()).volume = Math.max(0, Math.min(100, percent)) / 100f;
+                driver.prefsChanged(p.getUniqueId());
+                show(p);
             }
             case "stats" -> {
                 if (!sender.hasPermission("ascendinggens.fx.admin")) return deny(sender);
@@ -84,8 +125,26 @@ public final class FxCommand implements TabExecutor {
                         ? "[fx] Not played (nobody in view distance, effects off, or a budget is full)."
                         : "[fx] Playing the framework test at quality " + fx.quality() + " for " + fx.viewers().size() + " viewer(s).");
             }
-            default -> sender.sendMessage("Usage: /fx quality|stats|test");
+            default -> sender.sendMessage(USAGE);
         }
+        return true;
+    }
+
+    private void show(Player p) {
+        FxPrefs s = driver.prefs(p.getUniqueId());
+        p.sendMessage("Technique animations (rewards never depend on these):");
+        p.sendMessage("  Your own: " + level(s.own, s.ownOff) + "   Other players': " + level(s.others, s.othersOff));
+        p.sendMessage("  Flashes: " + (s.reduceFlash ? "reduced" : "on") + "   Sound: " + Math.round(s.volume * 100) + "%");
+        p.sendMessage("  " + USAGE);
+    }
+
+    private String level(Quality q, boolean off) {
+        if (off) return "Off";
+        return q == null ? driver.defaultQuality().label() + " (default)" : q.label();
+    }
+
+    private static boolean playersOnly(CommandSender sender) {
+        sender.sendMessage("Players only.");
         return true;
     }
 
@@ -96,8 +155,20 @@ public final class FxCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) return List.of("quality", "stats", "test");
-        if (args.length == 2 && args[0].equalsIgnoreCase("quality")) return List.of("full", "reduced", "minimal", "off");
+        if (args.length == 1) {
+            return sender.hasPermission("ascendinggens.fx.admin")
+                    ? List.of("quality", "own", "others", "flash", "volume", "stats", "test")
+                    : List.of("quality", "own", "others", "flash", "volume");
+        }
+        if (args.length == 2) {
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "quality": return LEVELS;
+                case "own", "others": return List.of("cinematic", "standard", "minimal", "off", "default");
+                case "flash": return List.of("on", "off");
+                case "volume": return List.of("100", "50", "0");
+                default: return List.of();
+            }
+        }
         return List.of();
     }
 }

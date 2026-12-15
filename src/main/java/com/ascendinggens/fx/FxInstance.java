@@ -32,6 +32,9 @@ public class FxInstance implements FxContext {
 
     public UUID owner() { return owner; }
 
+    /** 0-100: how much the effect matters when a budget is full (the Bukkit side passes the technique's priority). */
+    public int priority() { return 0; }
+
     public boolean finished() { return finished; }
 
     @Override public int tick() { return Math.max(0, tick); }
@@ -69,8 +72,12 @@ public class FxInstance implements FxContext {
             if (cue.stage() != stage || !quality.allows(cue.minQuality()) || !cue.firesAt(st)) continue;
             cue.action().run(this, st - cue.from());
         }
+        afterCues();
         return false;
     }
+
+    /** Runs once per tick after the cues of that tick (the Bukkit side advances its tweened displays here). */
+    protected void afterCues() {}
 
     /** Ends the effect now and runs every cleanup. Safe to call more than once. */
     void finish(Logger log) {

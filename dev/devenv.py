@@ -49,7 +49,7 @@ MC_HOME = Path(os.environ.get("APPDATA", "")) / ".minecraft"
 TEST_PLAYER = os.environ.get("AG_TEST_PLAYER", "DevTester")
 RCON_PORT = int(os.environ.get("AG_RCON_PORT", "25581"))  # 25565/25575 are often taken by other local servers
 GAME_PORT = int(os.environ.get("AG_GAME_PORT", "25580"))
-PACK_PORT = 8765
+PACK_PORT = int(os.environ.get("AG_PACK_PORT", "8765"))
 JAR_NAME = "AscendingGens-1.0.0.jar"
 
 
@@ -362,7 +362,7 @@ def cmd_client(args: list[str]) -> None:
     width = next((a.split("=", 1)[1] for a in args if a.startswith("--width=")), "1280")
     height = next((a.split("=", 1)[1] for a in args if a.startswith("--height=")), "720")
     cmd = [
-        "javaw" if os.name == "nt" else "java", "-Xms1G", "-Xmx3G",
+        "javaw" if os.name == "nt" else "java", "-Xms1G", f"-Xmx{os.environ.get('AG_CLIENT_MEM', '3G')}",
         f"-Djava.library.path={natives}", f"-Dorg.lwjgl.system.SharedLibraryExtractPath={natives}",
         f"-Djna.tmpdir={natives}", f"-Dio.netty.native.workdir={natives}",
         "-Dminecraft.launcher.brand=ascendinggens-devenv", "-Dminecraft.launcher.version=1",
