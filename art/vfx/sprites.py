@@ -365,6 +365,22 @@ def sword_array(ramp_lines, ramp_blades, size=128, n=12):
     return over(lines.render(ramp_lines), blades.render(ramp_blades, haze=None))
 
 
+def judgment_sun(ramp_lines, ramp_core, size=96):
+    """The lowest wheel of Heaven's Judgment: a sun of twelve long rays inside a double ring, an eye of light at its heart."""
+    g = Canvas(size)
+    g.light(ring(g, 0.95, 0.014), 1.0)
+    g.light(ring(g, 0.86, 0.0), 0.7)
+    g.light(ticks(g, 0.86, 0.95, 36), 0.6, core=0.0, glow=g.px * 1.4)
+    g.light(star_lines(g, 12, 0.84, 5), 0.8, core=g.px * 0.3, glow=g.px * 1.8)
+    g.light(ring(g, 0.36, 0.01), 0.95)
+    lines = g.render(ramp_lines)
+    s = Canvas(size)
+    s.light(rays(s, 12, 0.38, 0.80, 0.05, 0.0, rot=TAU / 24), 1.0, core=0.0, glow=s.px * 2.2)
+    s.light(circle(s, 0.20), 1.0, core=0.0, glow=0.10)
+    s.light(ring(s, 0.28, 0.0), 0.8)
+    return over(lines, s.render(ramp_core))
+
+
 def feather_mote(ramp, w=16, h=32):
     """A single loose feather, quill down."""
     c = Canvas(w, h)
@@ -393,6 +409,12 @@ def build(kit):
                purpose="Sky vortex: cloud arms winding into a glowing eye", placeholder="WHITE_DYE")
     kit.sprite("circle/sword_array", sword_array(P.AZURE, P.SILVER, 128), "flat",
                purpose="Sword formation array: a ring of blades around crossed swords", placeholder="HEART_OF_THE_SEA")
+    kit.sprite("circle/judgment_crown", formation_outer(P.VIOLET, P.GOLD, 128, 23), "flat",
+               purpose="Heaven's Judgment: the crown wheel, highest and widest", placeholder="GOLD_BLOCK")
+    kit.sprite("circle/judgment_wheel", formation_outer(P.GOLD, P.SILVER, 128, 17), "flat",
+               purpose="Heaven's Judgment: the middle wheel", placeholder="GOLD_BLOCK")
+    kit.sprite("circle/judgment_sun", judgment_sun(P.GOLD, P.SILVER, 96), "flat",
+               purpose="Heaven's Judgment: the sun wheel, lowest", placeholder="GOLD_BLOCK")
     kit.sprite("ring/dust", dust_ring(P.DUST, 96, 4), "flat", purpose="Rolling dust wreath at an impact", soft=True,
                placeholder="GUNPOWDER")
     for i, (name, ramp) in enumerate(FAMILIES.items()):

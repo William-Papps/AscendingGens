@@ -686,6 +686,9 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.circle.heaven_inner` | Celestial formation, inner wheel (octagram, lotus, taiji) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
 | `vfx.circle.vortex` | Sky vortex: cloud arms winding into a glowing eye | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
 | `vfx.circle.sword_array` | Sword formation array: a ring of blades around crossed swords | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
+| `vfx.circle.judgment_crown` | Heaven's Judgment: the crown wheel, highest and widest | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | GOLD_BLOCK | delivered |
+| `vfx.circle.judgment_wheel` | Heaven's Judgment: the middle wheel | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | GOLD_BLOCK | delivered |
+| `vfx.circle.judgment_sun` | Heaven's Judgment: the sun wheel, lowest | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GOLD_BLOCK | delivered |
 | `vfx.ring.dust` | Rolling dust wreath at an impact | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GUNPOWDER | delivered |
 | `vfx.circle.seal_jade` | Small sealing circle (jade) | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | HEART_OF_THE_SEA | delivered |
 | `vfx.ring.shock_jade` | Shockwave front with a streaked wake (jade) | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | GLOWSTONE_DUST | delivered |

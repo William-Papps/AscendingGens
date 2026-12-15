@@ -245,7 +245,7 @@ public final class DragonsDescentFx {
         Vector3d axis = new Vector3d(o).fma(1.5, f);
         // out of the gate, once around the strike point on a widening, sinking coil, up over the target, straight down
         Path3.Builder b = Path3.through(gate.x, gate.y, gate.z).then(new Vector3d(gate).fma(-0.6, f).add(0, -4, 0));
-        double[] radius = {4.5, 6.5, 7.6, 7.8, 7.8, 7.4, 6.4};
+        double[] radius = {5.2, 7.6, 9.0, 9.3, 9.3, 8.8, 7.4};
         double[] height = {h - 7.5, h - 9.5, h - 11, h - 12.2, h - 13, h - 13.2, h - 12.4};
         double turn = Math.toRadians(58);
         double ang = 0;
@@ -263,7 +263,7 @@ public final class DragonsDescentFx {
         Path3 path = b.build();
         Frames frames = Frames.along(path, new Vector3d(f).negate(), 0.35, 40);
         Location gateLoc = new Location(g.getWorld(), gate.x, gate.y, gate.z);
-        return new Plan(g, gateLoc, path, frames, path.nearest(apex), 1.22f + 0.07f * stage, stage, cast.target().getBlockX() * 31L + cast.target().getBlockZ() * 17L + stage);
+        return new Plan(g, gateLoc, path, frames, path.nearest(apex), 1.62f + 0.08f * stage, stage, cast.target().getBlockX() * 31L + cast.target().getBlockZ() * 17L + stage);
     }
 
     private static Serpent dragon(WorldFx fx, Plan plan) {

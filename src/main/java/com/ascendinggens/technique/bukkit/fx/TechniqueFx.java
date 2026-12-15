@@ -30,6 +30,7 @@ public final class TechniqueFx {
         MAKERS.put("dragons_descent", (c, r) -> DragonsDescentFx.create(c));
         MAKERS.put("sword_formation", (c, r) -> SwordFormationFx.create(c));
         MAKERS.put("phoenix_rebirth", (c, r) -> PhoenixRebirthFx.create(c));
+        MAKERS.put("heavens_judgment", (c, r) -> HeavensJudgmentFx.create(c));
     }
 
     public static boolean has(String techniqueId) { return MAKERS.containsKey(techniqueId); }

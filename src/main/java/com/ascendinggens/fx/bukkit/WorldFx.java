@@ -160,7 +160,15 @@ public final class WorldFx extends FxInstance {
         };
         org.joml.Matrix4f m0 = new org.joml.Matrix4f();
         stood.at(0, m0);
-        ItemDisplay d = spawn(flat(anchor), ItemDisplay.class, tier, flash, e -> {
+        // a billboard is carried by its entity (see Actor#carry); a fixed sprite stays at the anchor and is translated
+        boolean carried = billboard != Display.Billboard.FIXED;
+        Location base = flat(anchor), at = base;
+        if (carried) {
+            org.joml.Vector3f t0 = m0.getTranslation(new org.joml.Vector3f());
+            m0.setTranslation(0, 0, 0);
+            at = base.clone().add(t0.x, t0.y, t0.z);
+        }
+        ItemDisplay d = spawn(at, ItemDisplay.class, tier, flash, e -> {
             e.setItemStack(Assets.get().item(assetId));
             e.setBrightness(new Display.Brightness(15, 15));
             e.setBillboard(billboard);
@@ -169,7 +177,9 @@ public final class WorldFx extends FxInstance {
             e.setViewRange(4.0f);
             e.setShadowRadius(0);
         });
-        return actor(d, life, step, stood);
+        Actor a = actor(d, life, step, stood);
+        if (a != null && carried) a.carry(base);
+        return a;
     }
 
     /** A 3D model (a rig bone used on its own, a prop) animated by a motion: like a sprite, but nothing is stood up. */

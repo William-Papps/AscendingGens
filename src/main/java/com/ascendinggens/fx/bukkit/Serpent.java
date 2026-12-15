@@ -131,6 +131,7 @@ public final class Serpent implements WorldFx.Ticker {
         head.reach = l.headLength * head.scale;
         parts.add(head);
         double d = l.neck * scale;
+        double lastHalf = 0;
         Vector3f legRoot = rig.bones().get(rig.bone(l.legSegment)).pivot();
         for (int i = 0; i < l.segments; i++) {
             double t = l.segments <= 1 ? 0 : i / (double) (l.segments - 1);
@@ -142,6 +143,7 @@ public final class Serpent implements WorldFx.Ticker {
             seg.behind = d;
             seg.scale = g;
             seg.reach = l.spacing * g * 0.5;
+            lastHalf = seg.reach;
             parts.add(seg);
             int carrier = parts.size() - 1;
             for (int k = 0; k < l.legs.length; k++) {
@@ -168,7 +170,7 @@ public final class Serpent implements WorldFx.Ticker {
             tail.kind = 3;
             tail.inst = RigInstance.spawn(fx, rig, l.tail, at);
             tail.scale = l.tailScale * scale;
-            tail.behind = d + l.spacing * tail.scale * 0.8;
+            tail.behind = d + lastHalf * 0.7;          // the tail's pivot is its front end: tuck it into the last segment
             tail.reach = 0.2;
             parts.add(tail);
             length = tail.behind + 2.5 * tail.scale;

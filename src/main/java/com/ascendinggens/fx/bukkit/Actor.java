@@ -39,6 +39,8 @@ public final class Actor implements WorldFx.Ticker {
     private int age;
     private boolean started, done;
     private Runnable onEnd;
+    private org.bukkit.Location carry;
+    private final Vector3f offset = new Vector3f();
 
     Actor(WorldFx fx, Display display, int life, int step, Motion motion) {
         this.fx = fx;
@@ -63,6 +65,17 @@ public final class Actor implements WorldFx.Ticker {
     /** A flipbook: {@code items} in turn, {@code ticksEach} ticks each, starting at {@code fromAge}. */
     public Actor frames(int fromAge, int ticksEach, List<ItemStack> items) {
         for (int i = 0; i < items.size(); i++) swaps.add(new Swap(fromAge + i * ticksEach, items.get(i)));
+        return this;
+    }
+
+    /**
+     * Moves the entity itself instead of translating its model: the motion's translation is taken from {@code anchor}
+     * and the display is teleported there with client-side interpolation. Billboards need this: a billboard turns its
+     * whole transformation to the camera, translation included, so a translated billboard moves in the viewer's axes
+     * (each viewer would see it fly a different way).
+     */
+    Actor carry(org.bukkit.Location anchor) {
+        this.carry = anchor.clone();
         return this;
     }
 
@@ -104,6 +117,12 @@ public final class Actor implements WorldFx.Ticker {
         if (age % step == 0) {
             int span = Math.min(step, life - age);
             motion.at(age + span, m.identity());
+            if (carry != null) {
+                m.getTranslation(offset);
+                m.setTranslation(0, 0, 0);
+                display.setTeleportDuration(span);
+                display.teleport(carry.clone().add(offset.x, offset.y, offset.z));
+            }
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(span);
             display.setTransformation(decompose(m));
