@@ -66,9 +66,7 @@ limb segments, a tail fan).
    zones, companions and techniques that use them change on their next rebuild (look at them then). Overview of the
    16 families not yet passed: `visual-review/armour/remaining-families-tier4.jpg`; Azure Wind and Frost Sword
    now layered (cobalt and navy spines); next: Jade Tortoise (striped brown), Iron Wolf; Dao Sovereign's mortarboard is heavy.
-3. Signature interfaces: runes and constellations done (art/ui/rune_gui.py, art/ui/constellation_gui.py; one font
-   ascending:ui, add a row to GLYPHS in rune_gui.py per screen, plugin rebuild needed since assets.yml is in the jar).
-   Next: cultivation, companion evolution. Draw around layouts.yml, sockets only where items sit, vanilla inventory.
+3. Signature interfaces: dropped. The owner wants every menu as a plain chest (2026-12-15, UI_DESIGN_STANDARDS sections 2, 9, 10).
 4. Armour families in progression order at the new standard (each with its own silhouette and palette).
 5. Remaining technique choreographies with v2 props; other companions animated.
 

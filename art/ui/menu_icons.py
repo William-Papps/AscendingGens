@@ -204,7 +204,7 @@ ASC = {
     "artefact/book_of_fate": "m_book", "ui/artefacts/info": "m_info", "ui/artefacts/locked": LOCKED, "ui/artefacts/unknown": "m_question",
     "ui/artefacts/lotus": "ench_jackpot:pink,leaf",
     "ui/constellations/info": "m_info", "ui/constellations/locked": LOCKED, "ui/constellations/next": STAR + ":white",
-    "ui/constellations/dim": STAR + ":ink", "ui/constellations/reset": "m_refresh",
+    "ui/constellations/reset": "m_refresh",
     "ui/collection/score": "m_trophy", "ui/collection/evolved_techniques": "mc:enchanted_book", "ui/collection/claimed": "m_check",
     "ui/collection/ready": "m_gift", "ui/collection/locked": LOCKED,
     "ui/cultivation/progress": "m_potion:gold,ice,wood", "ui/cultivation/stage/current": "m_dot:gold", "ui/cultivation/stage/reached": "m_check",
@@ -216,6 +216,7 @@ ASC = {
 }
 CONST = {"creation": "jade", "destruction": "red", "divinity": "gold", "eternity": "leaf", "fate": "purple", "fortune": "orange", "spirit": "qi"}
 ASC.update({f"constellation/{k}": f"{STAR}:{v}" for k, v in CONST.items()})
+ASC.update({f"constellation/{k}/unlit": f"m_star_rim:{v},ink" for k, v in CONST.items()})
 STONES = {"common": "stone", "uncommon": "moss", "rare": "ink", "epic": "purple", "legendary": "brown", "mythic": "red", "divine": "white",
           "primordial": "void"}
 ASC.update({f"rune/{f}/{r}": f"m_rune_stone:{s}+g_{f}" for f in ("qi", "earth", "life", "spirit", "fortune", "celestial") for r, s in STONES.items()})
@@ -352,8 +353,9 @@ def export(grids):
         f = ASSETS / ns / "items" / f"{key}.json"
         old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
         if old and WORLD.match(f"{ns}:{key}"):
-            o = old["model"]
-            solid = o["fallback"] if o.get("property") == "minecraft:display_context" and "abyssal:item/ui/" in json.dumps(o["cases"]) else o
+            solid = old["model"]             # the 3D model, out of the menu / world split an earlier run wrote
+            while solid.get("property") == "minecraft:display_context" and [c["when"] for c in solid["cases"]] == ["gui"]:
+                solid = solid["fallback"]
             model = {"type": "minecraft:select", "property": "minecraft:display_context",
                      "cases": [{"when": "gui", "model": model}], "fallback": solid}
         elif old:

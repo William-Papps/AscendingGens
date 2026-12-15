@@ -74,7 +74,7 @@ public final class Constellations {
                 info.add("<gray>Star points: <white>" + ConstellationCore.available(config, st, prestige)
                         + " <dark_gray>(" + ConstellationCore.earned(config, prestige) + " earned)");
                 info.add("<gray>+1 point every <white>" + Format.full(config.prestigePerPoint()) + "<gray> prestige");
-                ConstellationCore.bonuses(config, st).forEach((k, v) -> info.add("<gray>" + k + ": <green>+" + Format.compact(v * 100) + "%"));
+                ConstellationCore.bonuses(config, st).forEach((k, v) -> info.add("<gray>" + com.ascendinggens.ui.StatNames.of(k) + ": <green>+" + Format.compact(v * 100) + "%"));
             }
             set(slot("info", 49), UiItems.of(open ? "ui.constellations.info" : "ui.constellations.locked", "<white><bold>Heavenly Constellations", info));
             for (int i = 0; i < config.paths().size(); i++) {
@@ -85,15 +85,15 @@ public final class Constellations {
                 for (int k = 0; k < path.costs().size() && k < slots.size(); k++) {
                     boolean lit = k < have, next = k == have;
                     List<String> lore = new ArrayList<>();
-                    lore.add("<gray>" + path.stat() + ": <green>+" + Format.compact(path.perStar() * 100) + "%");
+                    lore.add("<gray>" + com.ascendinggens.ui.StatNames.of(path.stat()) + ": <green>+" + Format.compact(path.perStar() * 100) + "%");
                     if (k == path.costs().size() - 1) lore.add("<gray>Completes the path: <green>+" + Format.compact(path.completion() * 100) + "% more");
                     lore.add("<gray>Cost: <white>" + path.costs().get(k) + " star point" + (path.costs().get(k) == 1 ? "" : "s"));
-                    lore.add(lit ? "<green>✔ Lit" : next ? "<yellow>Click to light this star" : "<dark_gray>Light the stars below first");
-                    String asset = lit ? "constellation." + path.key() : next ? "ui.constellations.next" : "ui.constellations.dim";
-                    set(slots.get(k), UiItems.of(asset, (lit ? "<" + path.color() + ">" : "<gray>") + "<bold>" + path.name() + " " + roman(k + 1), lore, lit && have == path.costs().size()), e -> {
+                    lore.add(lit ? "<green>✔ Lit" : next ? "<yellow>Click <gray>to light this star" : "<gray>Light the stars below it first");
+                    String asset = lit ? "constellation." + path.key() : next ? "ui.constellations.next" : "constellation." + path.key() + ".unlit";
+                    set(slots.get(k), UiItems.of(asset, "<" + path.color() + "><bold>" + path.name() + " " + roman(k + 1), lore), e -> {
                         if (!open || !next) { deny(); return; }
                         String r = ConstellationCore.buy(config, st, path.key(), prestige);
-                        if (r != null) { deny(); Text.send(plugin, viewer, "<red>" + r + "."); return; }
+                        if (r != null) { deny(); Text.send(plugin, viewer, "<red>" + Character.toUpperCase(r.charAt(0)) + r.substring(1) + "."); return; }
                         plugin.profiles().markDirty(viewer.getUniqueId());
                         if (d != null) plugin.multipliers().invalidate(d);
                         viewer.playSound(viewer.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.5f);

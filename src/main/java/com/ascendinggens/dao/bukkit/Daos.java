@@ -106,7 +106,7 @@ public final class Daos {
             case "rune_luck" -> "+" + Format.compact(b) + " rune luck";
             case "generator_value" -> "+" + Format.compact(b * 100) + "% generator drop value";
             case "proc_chance" -> "+" + Format.compact(b * 100) + "% enchant proc chance";
-            default -> "+" + Format.compact(b * 100) + "% " + d.stat();
+            default -> "+" + Format.compact(b * 100) + "% " + com.ascendinggens.ui.StatNames.of(d.stat());
         };
     }
 

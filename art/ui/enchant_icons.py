@@ -96,7 +96,7 @@ def draw(g, outline=True):
                 continue
             near = [filled[p] for p in ((x - 1, y), (x, y - 1), (x + 1, y), (x, y + 1)) if p in filled]
             if near:
-                img.putpixel((x, y), rgb(RAMPS[max(set(near), key=near.count)][0]))
+                img.putpixel((x, y), rgb(RAMPS[max(sorted(set(near)), key=near.count)][0]))
     for y, row in enumerate(g["top"]):
         for x, c in enumerate(row):
             if c in ".k":

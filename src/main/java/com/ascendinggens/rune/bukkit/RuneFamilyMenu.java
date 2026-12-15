@@ -45,7 +45,7 @@ public final class RuneFamilyMenu extends AscendMenu {
                 int stars = RuneMath.stars(c, copies);
                 lore.add("<gray>Copies: <white>" + Format.full(copies));
                 lore.add("<gray>Mastery: <gold>" + "★".repeat(stars) + "<dark_gray>" + "☆".repeat(Math.max(0, c.maxStars() - stars)));
-                lore.add("<gray>Gives: <green>+" + Format.compact(RuneMath.runeValue(c, st, r, copies) * 100) + "% <gray>" + String.join(", ", family.stats()));
+                lore.add("<gray>Gives: <green>+" + Format.compact(RuneMath.runeValue(c, st, r, copies) * 100) + "% <gray>" + com.ascendinggens.ui.StatNames.list(family.stats()));
                 long next = 1L << Math.min(62, stars + 1);
                 if (stars < c.maxStars()) lore.add("<dark_gray>Next star at " + Format.full(next) + " copies");
             } else {

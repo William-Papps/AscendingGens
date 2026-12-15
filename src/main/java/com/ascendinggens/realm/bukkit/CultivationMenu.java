@@ -68,7 +68,7 @@ public final class CultivationMenu extends Menu {
         lore.add("");
         lore.add(pos.atTop() ? "<gold>The summit of cultivation." : "<gray>Next: <white>" + pos.nextName());
         if (previewPrestige >= 0) lore.add("<dark_gray>(showroom preview)");
-        set(L.slot("cultivation", "current", CURRENT), UiItems.of(r.emblemAsset(), "<" + r.color() + "><bold>" + r.name(), lore, true));
+        set(L.slot("cultivation", "current", CURRENT), UiItems.of(r.emblemAsset(), "<" + r.color() + "><bold>" + r.name(), lore));
 
         // ---- the ladder (Mortal -> Divinity) with path markers above it
         for (int i = 0; i < ladder.size() && i < 9; i++) {

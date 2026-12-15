@@ -57,14 +57,14 @@ public final class RuneMenu extends AscendMenu {
             RuneConfig.Family f = c.families().get(i);
             boolean unlocked = open.contains(f);
             List<String> lore = new ArrayList<>();
-            lore.add("<gray>Boosts: <white>" + String.join(", ", f.stats()));
+            lore.add("<gray>Boosts: <white>" + com.ascendinggens.ui.StatNames.list(f.stats()));
             if (unlocked) {
                 lore.add("<gray>Bonus: <green>+" + Format.compact(RuneMath.familyBonus(c, st, f) * 100) + "% <dark_gray>(max +" + Format.compact(c.familyCap() * 100) + "%)");
                 int kinds = 0;
                 for (RuneConfig.Rarity r : c.rarities()) if (st.copies(f.key(), r.key()) > 0) kinds++;
                 lore.add("<gray>Collected: <white>" + kinds + "<dark_gray>/" + c.rarities().size());
                 lore.add("");
-                lore.add("<yellow>Click to see every rune");
+                lore.add("<yellow>Click <gray>to see every rune");
             } else {
                 lore.add("<red>Sealed: " + (f.unlockRealm() != null ? "reach " + plugin.realms().ladder().realm(Math.max(0, plugin.realms().ladder().indexOf(f.unlockRealm()))).name() : "")
                         + (f.unlockRolls() > 0 ? (f.unlockRealm() != null ? " and " : "") + Format.full(f.unlockRolls()) + " lifetime rolls" : ""));
@@ -83,8 +83,12 @@ public final class RuneMenu extends AscendMenu {
             lore.add("<gray>Level <white>" + lv + "<dark_gray>/" + u.max());
             lore.add("<gray>Now: <white>" + runes.describeUpgrade(st, key));
             lore.add("");
-            lore.add(max ? "<gold>Maxed" : "<gray>Cost: <white>" + Format.compact(u.costAt(lv)) + " " + runes.upgradeCurrency().displayName());
-            if (!max) lore.add("<yellow>Click: +1 <dark_gray>· <yellow>Shift: as many as you can afford");
+            lore.add(max ? "<gold>✔ Max level" : "<gray>Cost: <white>" + Format.compact(u.costAt(lv)) + " " + runes.upgradeCurrency().displayName());
+            if (!max) {
+                lore.add("");
+                lore.add("<yellow>Left-click <gray>+1 level");
+                lore.add("<yellow>Shift-click <gray>as many as you can afford");
+            }
             set(slot(key, switch (key) { case "luck" -> 37; case "bulk" -> 39; case "speed" -> 41; default -> 43; }),
                     UiItems.of("ui.runes.upgrade." + key, "<white><bold>" + u.name(), lore), e -> {
                         int got = runes.buy(viewer, key, e.isShiftClick() ? 1000 : 1);

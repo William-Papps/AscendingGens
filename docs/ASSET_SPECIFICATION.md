@@ -225,7 +225,7 @@ back, close) and **rune_family** (4 rows: rarities[8], back, close). Previews: `
 | `ui.runes.upgrade.bulk` | Rune Bulk upgrade | item icon | BUNDLE | delivered |
 | `ui.runes.upgrade.speed` | Rune Speed upgrade | item icon | SUGAR | delivered |
 | `ui.runes.upgrade.mastery` | Rune Mastery upgrade | item icon | NETHER_STAR | delivered |
-| `gui.runes.background` | Runes menu background (6 rows) | glyph 176×222 | none | prototype: `art/ui/rune_gui.py` (font ascending:ui E100) |
+| `gui.runes.background` | Runes menu background (5 rows) | glyph 176×204 | none | not wanted: the owner chose the plain chest (2026-12-15) |
 | `gui.rune_family.background` | Rune family collection background (4 rows) | glyph 176×186 | none | not delivered |
 
 ## 7. Dao Mastery
@@ -364,19 +364,25 @@ close). Previews: `/showroom interface constellations`, `/showroom profile apply
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
-| `constellation.fortune` | A lit star of the Fortune path (5 per path; the 5th glints when the path is complete) | item icon | GOLD_NUGGET | delivered |
-| `constellation.creation` | A lit star of the Creation path (5 per path; the 5th glints when the path is complete) | item icon | PRISMARINE_CRYSTALS | delivered |
-| `constellation.destruction` | A lit star of the Destruction path (5 per path; the 5th glints when the path is complete) | item icon | FIRE_CHARGE | delivered |
-| `constellation.fate` | A lit star of the Fate path (5 per path; the 5th glints when the path is complete) | item icon | ENDER_EYE | delivered |
-| `constellation.spirit` | A lit star of the Spirit path (5 per path; the 5th glints when the path is complete) | item icon | AMETHYST_SHARD | delivered |
-| `constellation.eternity` | A lit star of the Eternity path (5 per path; the 5th glints when the path is complete) | item icon | SLIME_BALL | delivered |
-| `constellation.divinity` | A lit star of the Divinity path (5 per path; the 5th glints when the path is complete) | item icon | NETHER_STAR | delivered |
+| `constellation.fortune` | A lit star of the Fortune path (5 per path) | item icon | GOLD_NUGGET | delivered |
+| `constellation.creation` | A lit star of the Creation path (5 per path) | item icon | PRISMARINE_CRYSTALS | delivered |
+| `constellation.destruction` | A lit star of the Destruction path (5 per path) | item icon | FIRE_CHARGE | delivered |
+| `constellation.fate` | A lit star of the Fate path (5 per path) | item icon | ENDER_EYE | delivered |
+| `constellation.spirit` | A lit star of the Spirit path (5 per path) | item icon | AMETHYST_SHARD | delivered |
+| `constellation.eternity` | A lit star of the Eternity path (5 per path) | item icon | SLIME_BALL | delivered |
+| `constellation.divinity` | A lit star of the Divinity path (5 per path) | item icon | NETHER_STAR | delivered |
 | `ui.constellations.info` | Overview: star points, bonuses | item icon | ENCHANTED_BOOK | delivered |
 | `ui.constellations.locked` | Not unlocked | item icon | BARRIER | delivered |
 | `ui.constellations.next` | The next star you can light | item icon | LIGHT_GRAY_STAINED_GLASS_PANE | delivered |
-| `ui.constellations.dim` | A star above the next one | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.fortune.unlit` | A star of the Fortune path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.creation.unlit` | A star of the Creation path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.destruction.unlit` | A star of the Destruction path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.fate.unlit` | A star of the Fate path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.spirit.unlit` | A star of the Spirit path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.eternity.unlit` | A star of the Eternity path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
+| `constellation.divinity.unlit` | A star of the Divinity path that can't be lit yet (rim in the path's colour) | item icon | GRAY_STAINED_GLASS_PANE | delivered |
 | `ui.constellations.reset` | Reset every star (hourly) | item icon | CLOCK | delivered |
-| `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) — draw the constellation lines between the star slots | glyph 176×222 | none | prototype: `art/ui/constellation_gui.py` (font ascending:ui E101) |
+| `gui.constellations.background` | Constellation star tree (6 rows: seven columns of five stars rising upward) | glyph 176×222 | none | not wanted: the owner chose the plain chest (2026-12-15) |
 
 ## 12. Evolving techniques
 

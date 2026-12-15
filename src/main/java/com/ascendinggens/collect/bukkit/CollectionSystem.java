@@ -285,7 +285,7 @@ public class CollectionSystem {
                     }
                 }
                 for (String stat : e.stats().keySet()) {
-                    lore.add("<gray>" + stat + ": <green>+" + Format.compact(CollectionCore.bonus(e, stat, Math.max(1, lv)) * 100) + "%"
+                    lore.add("<gray>" + com.ascendinggens.ui.StatNames.of(stat) + ": <green>+" + Format.compact(CollectionCore.bonus(e, stat, Math.max(1, lv)) * 100) + "%"
                             + (owned ? "" : " <dark_gray>(at level 1)"));
                 }
                 lore.addAll(extraLore(viewer, e, lv));

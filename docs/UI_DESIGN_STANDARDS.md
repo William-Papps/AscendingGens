@@ -19,9 +19,8 @@ and out, and what deserves the most emphasis. If you can't fill this in, the men
 * Improve the menu with: original item icons, logical slot groups, short names, concise lore, readable prices and a
   clear "before → after" for upgrades.
 * The player's own inventory and hotbar always stay unchanged.
-* **Custom graphical backgrounds only for signature interfaces**, where the art carries information: rune rolling,
-  rune collection, cultivation progress, constellations, companion evolution, major reward reveals. Each one is
-  designed for its purpose, never a shared decorative frame.
+* **No custom graphical backgrounds.** Every menu is a plain vanilla chest, the rune and constellation screens too: the
+  owner had their artwork removed on 2026-12-15. Don't add one without asking the owner.
 
 ## 3. Heuristics applied to chest menus
 
@@ -59,7 +58,9 @@ Numbers use one abbreviation style everywhere (`1.2k`, `3.4M`, `5.6B`). Check th
 * The UI context changes only on the player's action (no menu opening unprompted), and every screen shows where the
   player is (the title names the menu and the parent, e.g. `Runes › Roll`).
 
-## 6. Signature interface technique (glyph backgrounds)
+## 6. Glyph backgrounds (not in use)
+
+For reference only, see section 2.
 
 * The background is a font glyph in the container title, offset with negative-space characters. `ascent` must never
   exceed `height`: the client rejects the whole font otherwise. Keep each bitmap at most 256×256, or split it.
@@ -120,4 +121,4 @@ The owner asked for the enchant shop's simplicity everywhere. All ordinary menu 
 * A glint means "selected" or "active", never decoration. Flat pictures with badges have none (`CustomModels.FLAT`).
 * No coloured panes as frames or fillers, no flashing rings, no icon repeated as a label. The main menu has four rows of
   seven everyday buttons and a "More" page; nothing is listed twice.
-* Signature screens (rune rolling, constellations) keep their own backgrounds.
+* The rune and constellation screens are plain chests too; their background art and its scripts were removed.
