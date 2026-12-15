@@ -93,3 +93,15 @@ dragon rig.
 Work through the tables top to bottom by intensity (ultimate and rare first), one batch of assets plus
 choreographies at a time: paint, write `<Name>Fx`, register in `TechniqueFx`, capture with `dev/fx_review.py`,
 critique, commit. Remove a technique's `sequence:` only once its code choreography is finished.
+
+### State at the last stop (2026-12-16)
+
+* `art/vfx/emblems.py` adds the idea-specific sprites (void hole and accretion disc, blood and silver moon, lantern,
+  golden ear, sprout, taiji, fish, koi, net, key, palm print); they are built and registered.
+* `VoidDevourerFx` and `BloodMoonFx` are written and compile but are **not registered in `TechniqueFx` and have not
+  been seen in game**: both techniques still play their sequence. Next: add them to `TechniqueFx.MAKERS`
+  (`void_devourer`, `harvest_moon`), `py dev/vfx_cycle.py --art`, then
+  `py dev/fx_batch.py batch1 void_devourer:120 harvest_moon:124` and review the frames before calling them finished.
+* `WorldFx.block` now gives debris blocks a fixed daylight brightness; re-check the debris of Dragon's Descent and
+  Heaven's Judgment in the same capture run.
+* `dev/fx_batch.py` (new, untested): one compact sheet for several techniques.

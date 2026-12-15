@@ -858,6 +858,19 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.cloud.puff_smoke` | Puff of smoke | card sprite, 48x48 px, emissive, dissolve `_f1.._f3` | GUNPOWDER | delivered |
 | `vfx.cloud.bank_storm` | Auspicious cloud bank (storm grey) | card sprite, 96x48 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
 | `vfx.cloud.bank_white` | Auspicious cloud bank (white) | card sprite, 96x48 px, emissive, dissolve `_f1.._f3` | WHITE_DYE | delivered |
+| `vfx.void.hole` | Void Devourer: the singularity | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | ENDER_PEARL | delivered |
+| `vfx.void.accretion` | Void Devourer: accretion disc winding into the singularity | flat sprite, 128x128 px, emissive, dissolve `_f1.._f3` | ENDER_EYE | delivered |
+| `vfx.sky.moon_blood` | Blood Moon: the moon | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | REDSTONE_BLOCK | delivered |
+| `vfx.sky.moon_silver` | Moonlit Ripple: the moon | card sprite, 64x64 px, emissive, dissolve `_f1.._f3` | QUARTZ_BLOCK | delivered |
+| `vfx.sky.lantern` | Harvest Festival: sky lantern | card sprite, 24x32 px, emissive, dissolve `_f1.._f3` | LANTERN | delivered |
+| `vfx.plant.golden_ear` | Golden Harvest: the giant golden ear of grain | cross sprite, 24x96 px, emissive, dissolve `_f1.._f3` | WHEAT | delivered |
+| `vfx.plant.sprout` | A seedling (Qi Seedling, Fertilizer) | cross sprite, 16x24 px, emissive, dissolve `_f1.._f3` | WHEAT_SEEDS | delivered |
+| `vfx.circle.taiji` | Creation and Destruction: yin and yang | flat sprite, 64x64 px, emissive, dissolve `_f1.._f3` | ENDER_EYE | delivered |
+| `vfx.water.fish` | A leaping fish, head right (Double Hook, Feeding Frenzy, Net Cast) | card sprite, 32x16 px, emissive, dissolve `_f1.._f3` | COD | delivered |
+| `vfx.water.koi` | A leaping koi, head right | card sprite, 32x16 px, emissive, dissolve `_f1.._f3` | TROPICAL_FISH | delivered |
+| `vfx.water.net` | Net Cast: the net of light | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | COBWEB | delivered |
+| `vfx.icon.key` | Key Finder: the key | card sprite, 16x32 px, emissive, dissolve `_f1.._f3` | TRIPWIRE_HOOK | delivered |
+| `vfx.decal.palm` | Thunder Palm: the palm print | flat sprite, 96x96 px, emissive, dissolve `_f1.._f3` | AMETHYST_SHARD | delivered |
 | `vfx.rig.dragon.head` | Dragon's Descent: the celestial jade dragon: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.jaw` | Dragon's Descent: the celestial jade dragon: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon.whisker_l` | Dragon's Descent: the celestial jade dragon: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |

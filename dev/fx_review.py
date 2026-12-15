@@ -1,7 +1,7 @@
 """Motion review of one effect: plays it with the server tick frozen and steps through it, one capture per step.
 
     py dev/fx_review.py <name> "<showroom command>" [--cam x y z yaw pitch] [--ticks 180] [--every 2]
-                        [--world minecraft:overworld] [--fps 10] [--first] [--keep-hud] [--pre 0]
+                        [--world minecraft:overworld] [--fps 10] [--first] [--keep-hud] [--pre 0] [--no-video]
 
     <showroom command>   what the test player runs, e.g. "showroom technique play dragons_descent 3 0"
     --cam                the camera pose (the test player is teleported there, in creative and flying)
@@ -85,7 +85,7 @@ def main():
         sheet.paste(ims[k].resize((cw, ch)), (x, y))
         draw.text((x + 6, y + 4), f"t{pre + k * every}", fill=(255, 255, 0))
     sheet.save(out / "sheet.png")
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = None if "--no-video" in sys.argv else shutil.which("ffmpeg")
     if ffmpeg:
         subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", str(out / "frame_%03d.png"),
                         "-vf", "scale=1280:-2", "-pix_fmt", "yuv420p", str(out / f"{name}.mp4")], check=False)

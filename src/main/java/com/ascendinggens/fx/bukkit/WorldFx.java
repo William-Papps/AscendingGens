@@ -203,6 +203,8 @@ public final class WorldFx extends FxInstance {
         motion.at(0, m0);
         BlockDisplay d = spawn(flat(anchor), BlockDisplay.class, tier, false, e -> {
             e.setBlock(data);
+            // lit as in daylight wherever it flies (a display takes the light of the block its entity stands in: the ground)
+            e.setBrightness(new Display.Brightness(13, 15));
             e.setTransformation(Actor.decompose(m0));
             e.setViewRange(3.0f);
             e.setShadowRadius(0);
