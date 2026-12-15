@@ -27,10 +27,6 @@ public final class HatchRevealMenu extends Menu {
 
     private static final int CENTER = 13;
     private static final int[] RESULT_SLOTS = {28, 29, 30, 31, 32, 33, 34};
-    private static final Material[] RAINBOW = {Material.RED_STAINED_GLASS_PANE, Material.ORANGE_STAINED_GLASS_PANE,
-            Material.YELLOW_STAINED_GLASS_PANE, Material.LIME_STAINED_GLASS_PANE, Material.LIGHT_BLUE_STAINED_GLASS_PANE,
-            Material.BLUE_STAINED_GLASS_PANE, Material.PURPLE_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS_PANE};
-    private static final int[] RING = {3, 4, 5, 14, 23, 22, 21, 12};
     /** Ticks between spins: fast at first, slower at the end. */
     private static final int[] DELAYS = {1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 5, 6, 8};
 
@@ -39,7 +35,7 @@ public final class HatchRevealMenu extends Menu {
     private final String best;
     private final Random random = new Random();
     private BukkitTask task;
-    private int step, wait, frame;
+    private int step, wait;
     private boolean done;
 
     public HatchRevealMenu(AbyssalGens plugin, Player viewer, Egg egg, Map<String, Integer> got, String best) {
@@ -70,11 +66,6 @@ public final class HatchRevealMenu extends Menu {
             stopTask();
             return;
         }
-        frame++;
-        // spinning rainbow ring around the middle
-        for (int i = 0; i < RING.length; i++) {
-            set(RING[i], Items.filler(RAINBOW[(i + frame) % RAINBOW.length]));
-        }
         if (done) return;
         if (wait-- > 0) return;
         if (step < DELAYS.length) {
@@ -97,7 +88,7 @@ public final class HatchRevealMenu extends Menu {
                 "<gray>Rarity: " + pets.rarity(best).styled(),
                 "<gray>Multi: " + pets.multiText(pets.value(best)),
                 "",
-                "<gray>Your best pet from this hatch!"), true);
+                "<gray>Your best pet from this hatch!"));
         if (bestPet != null) plugin.models().apply(top, plugin.models().petIcon(bestPet.id()));
         set(CENTER, top);
         int i = 0;
@@ -112,11 +103,8 @@ public final class HatchRevealMenu extends Menu {
             icon.setAmount(Math.max(1, Math.min(64, e.getValue())));
             set(RESULT_SLOTS[i++], icon);
         }
-        List<String> back = new ArrayList<>();
-        back.add("<gray>Hatch more or swap eggs.");
-        back.add("");
-        back.add("<yellow>➜ Click to go back");
-        set(40, plugin.models().apply(Items.icon(egg.icon(), egg.tag() + "<bold>Back to the " + egg.name(), back, true),
+        List<String> back = List.of("<yellow>Click <gray>to hatch more");
+        set(40, plugin.models().apply(Items.icon(egg.icon(), egg.tag() + "<bold>Back to the " + egg.name(), back),
                 plugin.models().egg(egg.id())), e -> {
             click();
             stopTask();

@@ -190,6 +190,11 @@ public final class CustomModels {
         if (own != null) return own;
         return !packOn() || !hasPetArt(id) ? null : "abyssal:pet/" + id.toLowerCase(Locale.ROOT) + "_icon";
     }
+    /** The menu icon with a badge: "on" (equipped) or "x" (marked for deletion); the plain icon for an own model. */
+    public String petIcon(String id, String badge) {
+        String model = petIcon(id);
+        return badge == null || model == null || ownPet(id) != null ? model : model + "_" + badge;
+    }
     /** 20B: an egg's painted icon abyssal:egg/<id>. */
     public String egg(String id) { return !hasEggArt(id) ? null : "abyssal:egg/" + id.toLowerCase(Locale.ROOT); }
     /** 20B: the greyed, padlocked look of an egg the player has not reached. */
@@ -204,6 +209,9 @@ public final class CustomModels {
     public String petUi(String name) { return !packOn() ? null : "abyssal:petui_" + name; }
     /** 22A: crate potions and vouchers abyssal:crate_potion_<reward> / voucher_<name>. */
     public String crateItem(String name) { return !packOn() ? null : "abyssal:" + name; }
+    private static final java.util.Set<String> KEY_ART = java.util.Set.of("common", "rare", "epic", "legendary", "abyssal", "monthly");
+    /** A crate key's picture abyssal:crate_key_<id>, or null for a key the pack has none for. */
+    public String crateKey(String id) { return KEY_ART.contains(id) ? crateItem("crate_key_" + id) : null; }
     /** 44: the textured menus' buttons abyssal:gui_<name>. */
     public String guiIcon(String name) { return crateItem("gui_" + name); }
     /** index is 0-based (the skin list index). */
@@ -216,6 +224,14 @@ public final class CustomModels {
         setModel(item, model);
         return item;
     }
+
+    /** Flat menu pictures that carry their own badges; on the others (rings, eggs, boards ...) a glint means "selected". */
+    private static final java.util.regex.Pattern FLAT = java.util.regex.Pattern.compile("abyssal:(menu|gui|petui|ringui|ms|perkui|crate"
+            + "|voucher|ench|shop)_|abyssal:pet/.*_icon"
+            + "|ascending:asset/(ui|dao|rune|realm|bloodline|artefact|mutation|constellation)/");
+    private static final java.util.Set<org.bukkit.Material> GLINTING = java.util.EnumSet.of(org.bukkit.Material.NETHER_STAR,
+            org.bukkit.Material.END_CRYSTAL, org.bukkit.Material.ENCHANTED_BOOK, org.bukkit.Material.EXPERIENCE_BOTTLE,
+            org.bukkit.Material.WRITTEN_BOOK, org.bukkit.Material.ENCHANTED_GOLDEN_APPLE);
 
     /**
      * Puts a model on an item for every client version: item_model for 1.21.4+, and custom_model_data
@@ -230,6 +246,12 @@ public final class CustomModels {
             return false;
         }
         if (!model.startsWith("minecraft:")) {
+            // some base items always shimmer (Nether Star, End Crystal ...): not under our own picture
+            // and the flat menu pictures never do: the purple shimmer hides their colours
+            if (FLAT.matcher(model).lookingAt()
+                    || (!item.hasData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE) && GLINTING.contains(item.getType()))) {
+                item.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, false);
+            }
             item.setData(DataComponentTypes.CUSTOM_MODEL_DATA,
                     io.papermc.paper.datacomponent.item.CustomModelData.customModelData().addFloat(legacyId(model)).build());
         }

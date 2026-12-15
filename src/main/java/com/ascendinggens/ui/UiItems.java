@@ -21,7 +21,7 @@ public final class UiItems {
     public static ItemStack of(String assetId, String name, List<String> lore, boolean glow, TagResolver... resolvers) {
         ItemStack item = Assets.get().item(assetId);
         List<Component> lines = new ArrayList<>(lore.size());
-        for (String line : lore) lines.add(Text.item(line, resolvers));
+        for (String line : com.abyssalgens.util.Items.tidy(lore)) lines.add(Text.item(line, resolvers));
         item.editMeta(meta -> {
             meta.displayName(Text.item(name, resolvers));
             meta.lore(lines);

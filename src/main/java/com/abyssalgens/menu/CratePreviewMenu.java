@@ -23,12 +23,11 @@ public final class CratePreviewMenu extends Menu {
             19, 20, 21, 22, 23, 24, 25,
             28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43};
-    private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
 
     private final Crates.Key key;
 
     public CratePreviewMenu(AbyssalGens plugin, Player viewer, Crates.Key key) {
-        super(plugin, viewer, 6, Text.parse(key.styled() + " <dark_gray>Preview"));
+        super(plugin, viewer, 6, Text.parse(key.styled()));
         this.key = key;
     }
 
@@ -39,35 +38,32 @@ public final class CratePreviewMenu extends Menu {
         Crates crates = plugin.crates();
         boolean admin = plugin.store().isAdmin(viewer);
 
-        List<String> head = new ArrayList<>();
-        head.add(LINE);
-        for (String line : key.about()) head.add(line);
-        head.add("<gray>You have: <white>" + Format.full(data.keys(key.id())));
-        head.add("<gray>Prizes: <white>" + key.prizes().size());
+        List<String> head = new ArrayList<>(key.about());
+        head.add("");
+        head.add("<gray>Your keys: <white>" + Format.full(data.keys(key.id())));
+        head.add("<gray>Prizes: <white>" + key.prizes().size() + " <dark_gray>(best chance first)");
         if (admin) {
             head.add("");
             head.add("<#FF5252>Admin: <gray>click any prize to take it.");
         }
-        head.add(LINE);
-        set(4, Items.icon(key.icon(), key.styled(), head, true));
+        set(4, plugin.models().apply(Items.icon(key.icon(), key.styled(), head), plugin.models().crateKey(key.id())));
 
-        List<Crates.Prize> prizes = key.prizes();
+        // most likely first, so the rare ones end the list
+        List<Crates.Prize> prizes = new ArrayList<>(key.prizes());
+        prizes.sort(java.util.Comparator.comparingDouble(Crates.Prize::weight).reversed());
         for (int i = 0; i < prizes.size() && i < SLOTS.length; i++) {
             Crates.Prize p = prizes.get(i);
             double pct = p.weight() / key.totalWeight() * 100;
             List<String> lore = new ArrayList<>();
-            lore.add(LINE);
             lore.add("<gray>Chance: <white>" + pct(pct));
             if (p.type() == Crates.Type.ABILITY || p.type() == Crates.Type.STORE_RANK) {
-                lore.add("<dark_gray>Already have it? You get " + crates.duplicateRankTickets() + " Perk Tickets.");
+                lore.add("<gray>Already have it? You get <white>" + crates.duplicateRankTickets() + " Perk Tickets<gray>.");
             }
             if (admin) {
                 lore.add("");
-                lore.add("<#FF5252>➜ Admin: click to take it");
+                lore.add("<#FF5252>Admin: <gray>click to take it");
             }
-            lore.add(LINE);
-            boolean rare = pct < 2;
-            set(SLOTS[i], plugin.models().apply(Items.icon(crates.icon(p), crates.describe(p), lore, rare), crates.model(plugin, p)), e -> {
+            set(SLOTS[i], plugin.models().apply(Items.icon(crates.icon(p), crates.describe(p), lore), crates.model(plugin, p)), e -> {
                 if (!plugin.store().isAdmin(viewer)) return;
                 String got = crates.givePrize(viewer, data, p);
                 click();
@@ -77,7 +73,7 @@ public final class CratePreviewMenu extends Menu {
             });
         }
 
-        set(49, Items.icon(Material.ARROW, "<white>Back to Crates", List.of()), e -> {
+        set(45, plugin.models().apply(Items.icon(Material.ARROW, "<white>Back to Crates", List.of()), plugin.models().crateItem("menu_prev")), e -> {
             click();
             new CrateMenu(plugin, viewer).open();
         });

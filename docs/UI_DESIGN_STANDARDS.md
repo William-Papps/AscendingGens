@@ -105,3 +105,19 @@ right-click the upgrade page (`EnchantUpgradeMenu`: +1 to +250, Max, enchant pre
 one sentence, level, numbers `now → next`, next milestone, cost, actions (`com.ascendinggens.enchant.EnchantTooltip`, which
 must follow RewardEngine's formulas). A new enchant needs a grid, its ID in `EnchantIcons.SHOP_ART` and, if its first
 description sentence is long, a line in `EnchantTooltip.SUMMARY`; `EnchantShopTest` checks all of it.
+
+## 10. Every other menu (2026-12-15)
+
+The owner asked for the enchant shop's simplicity everywhere. All ordinary menu icons are flat now:
+
+* `art/ui/menu_icons.py` maps each pack item to one picture: a vanilla item where one says it best (`mc:chest`), else a
+  drawing (`menu_grids.txt`, `pet_grids.txt`, `enchant_grids.txt`) with optional colour ramps, badges, pixel digits or a
+  progress bar. To change an icon, change its line and run the script. 3D models are for the world, not for slots: runes,
+  realm emblems and companions show the flat picture in menus and the model outside (`display_context`).
+* Pets are face portraits. Huge = a crown; equipped = a green tick; marked for deletion = a red cross (left corner, so the
+  stack count stays readable).
+* `Items.tidy` removes decorative rules and doubled blank lines from every tooltip: write content only.
+* A glint means "selected" or "active", never decoration. Flat pictures with badges have none (`CustomModels.FLAT`).
+* No coloured panes as frames or fillers, no flashing rings, no icon repeated as a label. The main menu has four rows of
+  seven everyday buttons and a "More" page; nothing is listed twice.
+* Signature screens (rune rolling, constellations) keep their own backgrounds.

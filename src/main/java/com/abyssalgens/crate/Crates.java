@@ -166,6 +166,8 @@ public final class Crates {
                 yield a == null ? null : plugin.models().ability(a.id());
             }
             case PERK_TICKETS, POTION, SEASONAL_RANK, STORE_RANK, GEN_SLOTS -> plugin.crateItems().model(p);
+            case KEY -> plugin.models().crateKey(p.key());
+            case CREDITS -> plugin.models().crateItem("ms_credits");
             default -> null;
         };
     }

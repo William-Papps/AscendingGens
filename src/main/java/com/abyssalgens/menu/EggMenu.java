@@ -23,30 +23,26 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Opened by clicking the Dragon Egg at the lake (20A rework). Top: the selected egg with its price and your Pearls.
- * Middle: its 7 pets (??? until found) with their rarity, boost, chance and how many you own, and a coloured
- * chance bar under each one. Below: how pets work, your lucky-hatch chances, your pets, the next egg, and the
- * Hatch x1 / x3 / x9 buttons (9x = gamepass or 2nd-best rank and up), Auto Hatch, and click a pet to auto-delete it. Arrows flip between eggs.
+ * The pet shop: opened by clicking the Pet Egg at the lake. Top: the egg, with arrows to the one before and after.
+ * Middle: its 7 pets with their boost and chance (??? until found; click one to auto-delete it). Below: Hatch x1 / x3 /
+ * x9 (9x = gamepass or 2nd-best rank and up). Bottom row: every egg, your pets, upgrades and the hatching switches.
  */
 public final class EggMenu extends Menu {
 
     private static final int[] PET_SLOTS = {10, 11, 12, 13, 14, 15, 16};
-    private static final int[] BAR_SLOTS = {19, 20, 21, 22, 23, 24, 25};
     private static final int[] HATCH = {1, 3, 9};
-    private static final int[] HATCH_SLOTS = {39, 40, 41};
+    private static final int[] HATCH_SLOTS = {21, 22, 23};
     /** only stops double-clicks now (was 1 second) */
     private static final long HATCH_COOLDOWN_MS = 50;
     /** players with Auto Hatch running, and its task */
     private static final Map<java.util.UUID, org.bukkit.scheduler.BukkitTask> AUTO = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<java.util.UUID, Long> LAST_HATCH = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final String LINE = "<dark_gray><strikethrough>                                </strikethrough>";
     private static final String PEARL = "<#C77DFF>◉ ";
 
     private final Egg egg;
 
     public EggMenu(AbyssalGens plugin, Player viewer, Egg egg) {
-        super(plugin, viewer, 6, Text.parse(egg.tag() + "<bold>" + egg.name() + " <dark_gray>(" + (egg.index() + 1) + "/"
-                + plugin.pets().eggs().size() + ")"));
+        super(plugin, viewer, 5, Text.parse(egg.tag() + egg.name()));
         this.egg = egg;
     }
 
@@ -58,27 +54,26 @@ public final class EggMenu extends Menu {
         PetManager pets = plugin.pets();
         boolean open = pets.canOpen(data, egg);
         double pearls = data.get(Currency.PEARLS);
-        long canHatch = egg.price() <= 0 ? 0 : (long) Math.floor(pearls / egg.price());
 
-        // ---- the egg ----
+        // ---- the egg, and the ones before and after it ----
         List<String> info = new ArrayList<>();
-        info.add(LINE);
-        info.add("<gray>Price: " + PEARL + Format.compact(egg.price()) + " Spirit Pearls <gray>per hatch");
-        info.add("<gray>Your Spirit Pearls: " + PEARL + Format.compact(pearls)
-                + (open ? " <dark_gray>(" + (canHatch > 0 ? "<green>" + Format.compact(canHatch) + " hatch" + (canHatch == 1 ? "" : "es")
-                : "<red>not enough") + "<dark_gray>)" : ""));
-        info.add(egg.prestige() <= 0 ? "<gray>Prestige: <green>✔ none needed"
-                : open ? "<gray>Prestige: <green>✔ " + Format.full(egg.prestige())
-                : "<gray>Prestige: <red>🔒 " + Format.full(egg.prestige()) + " <dark_gray>(you have " + Format.full(data.prestige()) + ")");
+        info.add("<gray>Each hatch gives 1 random pet from below.");
+        info.add("");
+        info.add("<gray>Price: " + PEARL + Format.compact(egg.price()));
+        info.add("<gray>You have: " + PEARL + Format.compact(pearls));
         info.add("<gray>Pets found: <white>" + found(data) + "<dark_gray>/" + egg.pets().size());
-        info.add(LINE);
-        info.add("<gray>Every hatch gives you <white>1 random pet");
-        info.add("<gray>from the 7 below. Rarer pets are");
-        info.add("<gray>stronger. Pets boost <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>.");
-        set(4, open ? eggIcon(egg, egg.tag() + "<bold>" + egg.name(), info, true)
+        if (!open) {
+            info.add("");
+            info.add("<red>🔒 Unlocks at Prestige " + Format.full(egg.prestige()));
+            info.add("<gray>You are at Prestige <white>" + Format.full(data.prestige()));
+        }
+        set(4, open ? eggIcon(egg, egg.tag() + "<bold>" + egg.name(), info, false)
                 : lockedEggIcon(egg, egg.tag() + "<bold>" + egg.name(), info));
+        List<Egg> eggs = pets.eggs();
+        if (egg.index() > 0) set(3, flip(data, eggs.get(egg.index() - 1), "prev"), e -> switchTo(data, eggs.get(egg.index() - 1)));
+        if (egg.index() < eggs.size() - 1) set(5, flip(data, eggs.get(egg.index() + 1), "next"), e -> switchTo(data, eggs.get(egg.index() + 1)));
 
-        // ---- the 7 pets and their chance bars ----
+        // ---- the 7 pets ----
         double total = egg.totalChance();
         List<Pet> list = egg.pets();
         for (int i = 0; i < list.size() && i < PET_SLOTS.length; i++) {
@@ -91,76 +86,59 @@ public final class EggMenu extends Menu {
                         : "<green>Auto-delete OFF <gray>for " + pet.rarity().styled(data.discovered(pet.id()) ? pet.name() : "???")));
                 redraw();
             });
-            set(BAR_SLOTS[i], bar(pet, chance));
         }
-
-        // ---- info row ----
-        set(28, ui(Items.icon(Material.KNOWLEDGE_BOOK, "<#FFD54F><bold>How Pets Work", howTo(), false), "howto"));
-        set(30, luckIcon(data), e -> {
-            click();
-            new PetUpgradeMenu(plugin, viewer, false).open();
-        });
-        set(32, petsIcon(data), e -> {
-            click();
-            new PetMenu(plugin, viewer).open();
-        });
-        set(34, nextEggIcon(data));
 
         // ---- hatch buttons ----
-        boolean anim = data.on(com.abyssalgens.data.Toggle.HATCH_ANIMATION);
         for (int i = 0; i < HATCH.length; i++) {
             int n = HATCH[i];
-            set(HATCH_SLOTS[i], hatchButton(data, n, open, anim), e -> hatch(n));
-        }
-        // flip to the egg before / after this one
-        List<Egg> eggs = pets.eggs();
-        if (egg.index() > 0) {
-            Egg prev = eggs.get(egg.index() - 1);
-            set(37, ui(Items.icon(Material.ARROW, "<white><bold>◀ Previous Egg", List.of(
-                    prev.tag() + prev.name(),
-                    "<gray>Price: " + PEARL + Format.compact(prev.price()),
-                    "", "<yellow>➜ Click to switch")), "prev"), e -> switchTo(data, prev));
-        }
-        if (egg.index() < eggs.size() - 1) {
-            Egg next = eggs.get(egg.index() + 1);
-            boolean nextOpen = pets.canOpen(data, next);
-            set(43, ui(Items.icon(Material.ARROW, "<white><bold>Next Egg ▶", List.of(
-                    next.tag() + next.name(),
-                    "<gray>Price: " + PEARL + Format.compact(next.price()),
-                    nextOpen ? "<green>✔ Unlocked" : "<red>🔒 Prestige " + Format.full(next.prestige()),
-                    "", nextOpen ? "<yellow>➜ Click to switch" : "<yellow>➜ Click to look inside")), "next"), e -> switchTo(data, next));
+            set(HATCH_SLOTS[i], hatchButton(data, n, open), e -> hatch(n));
         }
 
         // ---- bottom row ----
-        set(45, ui(Items.icon(Material.SPYGLASS, "<aqua><bold>Egg Selector", List.of(
-                LINE,
-                "<gray>See all <white>" + eggs.size() + " <gray>eggs at once and",
-                "<gray>pick the one you want to hatch.",
-                "",
-                "<gray>Selected: " + egg.tag() + egg.name(),
-                LINE,
-                "<yellow>➜ Click to open"), true), "selector"), e -> {
+        set(36, ui(Items.icon(Material.SPYGLASS, "<white><bold>All Eggs", List.of(
+                "<gray>See all <white>" + eggs.size() + " <gray>eggs and pick one.", "", "<yellow>Click <gray>to open")), "selector"), e -> {
             click();
             new EggSelectMenu(plugin, viewer).open();
         });
-        set(47, ui(Items.icon(anim ? Material.LIME_DYE : Material.GRAY_DYE,
-                anim ? "<green><bold>Hatch Animation: ON" : "<red><bold>Hatch Animation: OFF", List.of(
-                        "<gray>On: watch the egg spin and crack.",
-                        "<gray>Off: hatch instantly, stay on this page.",
-                        "",
-                        "<yellow>➜ Click to turn " + (anim ? "off" : "on")), anim), anim ? "anim_on" : "anim_off"), e -> {
+        int slots = pets.slots(data);
+        set(38, ui(Items.icon(Material.BONE, "<#5EE6B0><bold>Your Pets", List.of(
+                "<gray>Pet multi: " + pets.multiText(pets.multi(data)),
+                "<gray>Equipped: <white>" + Math.min(slots, data.equippedPets().size()) + "<dark_gray>/" + slots,
+                "<gray>Storage: <white>" + data.totalPets() + "<dark_gray>/" + pets.maxPets(data)
+                        + (data.totalPets() >= pets.maxPets(data) ? " <red>(full)" : ""),
+                "", "<yellow>Click <gray>to open")), "pets"), e -> {
             click();
-            ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.HATCH_ANIMATION, !anim);
+            new PetMenu(plugin, viewer).open();
+        });
+        List<String> luck = new ArrayList<>();
+        luck.add("<gray>Stronger pets and lucky hatches.");
+        luck.add("");
+        luck.add("<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%");
+        for (int l = 1; l <= 3 && l < pets.levels().size(); l++) {
+            ForgeLevel f = pets.level(l);
+            luck.add("<gray>Chance for " + f.styled(f.name()) + "<gray>: <white>" + pct(pets.hatchChance(data, l)));
+        }
+        luck.add("");
+        luck.add("<yellow>Click <gray>to open");
+        set(39, ui(Items.icon(Material.BLAZE_POWDER, "<#FFD54F><bold>Pet Upgrades", luck), "upgrades"), e -> {
+            click();
+            new PetUpgradeMenu(plugin, viewer, false).open();
+        });
+        boolean auto = AUTO.containsKey(viewer.getUniqueId());
+        set(40, Items.icon(auto ? Material.REDSTONE_TORCH : Material.LEVER, "<white><bold>Auto Hatch: " + state(auto), List.of(
+                "<gray>Keeps hatching <white>x" + autoAmount(data) + " <gray>until you run out",
+                "<gray>of Spirit Pearls or pet storage.",
+                "", "<yellow>Click <gray>to " + (auto ? "stop" : "start")), auto), e -> {
+            click();
+            if (AUTO.containsKey(viewer.getUniqueId())) stopAuto(viewer.getUniqueId());
+            else startAuto();
             redraw();
         });
         boolean merge = data.on(com.abyssalgens.data.Toggle.AUTO_FORGE);
-        set(46, Items.icon(merge ? Material.ANVIL : Material.CHIPPED_ANVIL,
-                merge ? "<green><bold>Auto Merge: ON" : "<red><bold>Auto Merge: OFF", List.of(
-                        "<gray>After every hatch, " + pets.forgeCost() + " of the same pet",
-                        "<gray>merge into 1 of the next level",
-                        "<gray>(Golden, Rainbow, Void ...) by themselves.",
-                        "",
-                        "<yellow>➜ Click to turn " + (merge ? "off" : "on")), merge), e -> {
+        set(41, Items.icon(merge ? Material.ANVIL : Material.CHIPPED_ANVIL, "<white><bold>Auto Merge: " + state(merge), List.of(
+                "<gray>Merges every " + pets.forgeCost() + " of the same pet into",
+                "<gray>1 of the next level after a hatch.",
+                "", "<yellow>Click <gray>to turn " + (merge ? "off" : "on"))), e -> {
             click();
             ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.AUTO_FORGE, !merge);
             if (!merge) {
@@ -169,36 +147,27 @@ public final class EggMenu extends Menu {
             }
             redraw();
         });
-        boolean auto = AUTO.containsKey(viewer.getUniqueId());
-        int autoAmount = autoAmount(data);
-        set(49, Items.icon(auto ? Material.REDSTONE_TORCH : Material.LEVER,
-                auto ? "<green><bold>⟳ Auto Hatch: ON" : "<gold><bold>⟳ Auto Hatch: OFF", List.of(
-                        LINE,
-                        "<gray>Hatches <white>x" + autoAmount + " <gray>over and over with",
-                        "<gray>no delay until you run out of",
-                        "<gray>Spirit Pearls or pet storage.",
-                        "",
-                        "<gray>Tip: click a pet above to <red>auto-delete",
-                        "<gray>it so your storage doesn't fill up.",
-                        LINE,
-                        auto ? "<red>➜ Click to stop" : "<yellow>➜ Click to start"), auto), e -> {
+        boolean anim = data.on(com.abyssalgens.data.Toggle.HATCH_ANIMATION);
+        set(42, ui(Items.icon(anim ? Material.LIME_DYE : Material.GRAY_DYE, "<white><bold>Hatch Animation: " + state(anim), List.of(
+                anim ? "<gray>Pets spin past before you see yours." : "<gray>Hatches instantly on this page.",
+                "", "<yellow>Click <gray>to turn " + (anim ? "off" : "on"))), anim ? "anim_on" : "anim_off"), e -> {
             click();
-            if (AUTO.containsKey(viewer.getUniqueId())) stopAuto(viewer.getUniqueId());
-            else startAuto();
+            ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.HATCH_ANIMATION, !anim);
             redraw();
         });
-        set(51, ui(Items.icon(Material.BLAZE_POWDER, "<gold><bold>Pet Upgrades", List.of(
-                LINE,
-                "<gray>Spend " + PEARL + "Spirit Pearls <gray>on Pet Power",
-                "<gray>and Golden / Rainbow / Void",
-                "<gray>hatch chances.",
-                LINE,
-                "<yellow>➜ Click to open"), true), "upgrades"), e -> {
-            click();
-            new PetUpgradeMenu(plugin, viewer, false).open();
-        });
-        set(53, ui(Items.icon(Material.BARRIER, "<red>Close", List.of()), "close"), e -> viewer.closeInventory());
-        frame();
+        set(44, ui(Items.icon(Material.KNOWLEDGE_BOOK, "<white><bold>How Pets Work", howTo()), "howto"));
+        fill(Material.BLACK_STAINED_GLASS_PANE);
+    }
+
+    private static String state(boolean on) { return on ? "<green>On" : "<red>Off"; }
+
+    /** An arrow to another egg. */
+    private ItemStack flip(PlayerData data, Egg other, String look) {
+        boolean open = plugin.pets().canOpen(data, other);
+        return ui(Items.icon(Material.ARROW, other.tag() + "<bold>" + other.name(), List.of(
+                "<gray>Price: " + PEARL + Format.compact(other.price()),
+                open ? "<green>✔ Unlocked" : "<red>🔒 Prestige " + Format.full(other.prestige()),
+                "", "<yellow>Click <gray>to " + (open ? "switch" : "look inside"))), look);
     }
 
     // ------------------------------------------------------------------ items
@@ -224,176 +193,53 @@ public final class EggMenu extends Menu {
         boolean known = data.discovered(pet.id());
         List<String> lore = new ArrayList<>();
         lore.add(r.tag());
-        lore.add(LINE);
+        lore.add("");
         lore.add("<gray>Boost: " + pets.multiText(pet.multi()));
         lore.add("<gray>Chance: <yellow>" + pct(chance) + " <dark_gray>(" + oneIn(chance) + ")");
-        if (known) {
-            int owned = ownedOf(data, pet);
-            lore.add("<gray>You own: <white>" + owned);
-            for (int l = 1; l < pets.levels().size(); l++) {
-                int n = data.petCount(PetManager.key(pet.id(), l));
-                if (n > 0) {
-                    ForgeLevel f = pets.level(l);
-                    lore.add("<dark_gray> • " + f.styled(f.name()) + " <dark_gray>x" + n + " <gray>(x"
-                            + Format.compact(pets.value(PetManager.key(pet.id(), l))) + ")");
-                }
-            }
-        } else {
-            lore.add("<gray>You own: <white>0");
-        }
-        lore.add(LINE);
-        if (pet.huge()) lore.add("<gradient:#FFD54F:#FF6D00>The rarest pet in this egg!");
-        lore.add(known ? "<dark_gray>Forge 5 into 1 Golden (x3) in /pets." : "<dark_gray>Hatch it to find out what it is!");
+        lore.add("<gray>You own: <white>" + (known ? ownedOf(data, pet) : 0));
         boolean del = data.autoDeletes(pet.id());
         lore.add("");
-        lore.add(del ? "<red><bold>✖ AUTO-DELETE ON" : "<gray>Auto-delete: <white>off");
-        lore.add("<dark_gray>(also its Golden, Rainbow and Void hatches)");
-        lore.add(del ? "<yellow>➜ Click to keep this pet again" : "<yellow>➜ Click to auto-delete it when hatched");
+        lore.add("<gray>Auto-delete: " + (del ? "<red>On" : "<white>Off"));
+        lore.add(del ? "<yellow>Click <gray>to keep this pet again" : "<yellow>Click <gray>to delete it whenever it hatches");
         String name = del ? "<red><st>" : "";
-        if (!known) {
-            return ui(Items.icon(Material.GRAY_DYE, r.styled("<bold>" + name + "???"), lore, false), "unknown");
-        }
-        ItemStack item = Items.icon(del ? Material.BARRIER : pet.icon(), r.styled("<bold>" + name + pet.name()), lore, pet.huge());
-        if (del) return item;
-        return plugin.models().apply(item, plugin.models().petIcon(pet.id()));
-    }
-
-    /** A pane in the rarity's colour; the stack size shows the % chance. */
-    private ItemStack bar(Pet pet, double chance) {
-        PetRarity r = pet.rarity();
-        ItemStack pane = Items.icon(r.pane, r.styled("<bold>" + r.title) + " <dark_gray>• <yellow>" + pct(chance), List.of(
-                "<gray>Each hatch has a <yellow>" + pct(chance) + " <gray>chance",
-                "<gray>to give this pet <dark_gray>(" + oneIn(chance) + ")<gray>.",
-                "",
-                "<dark_gray>The number on this pane is the % chance."), false);
-        pane.setAmount((int) Math.max(1, Math.min(64, Math.round(chance))));
-        return ui(pane, "rarity_" + r.name().toLowerCase(Locale.ROOT));
+        if (!known) return ui(Items.icon(Material.GRAY_DYE, r.styled("<bold>" + name + "???"), lore), "unknown");
+        ItemStack item = Items.icon(del ? Material.BARRIER : pet.icon(), r.styled("<bold>" + name + pet.name()), lore);
+        return del ? item : plugin.models().apply(item, plugin.models().petIcon(pet.id()));
     }
 
     private List<String> howTo() {
-        int forge = plugin.pets().forgeCost();
         List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<#FFD54F>1. Hatch <gray>- click a <white>Hatch <gray>button below.");
-        lore.add("<gray>   Each hatch costs " + PEARL + "Spirit Pearls <gray>and gives");
-        lore.add("<gray>   1 random pet from this egg.");
-        lore.add("<#FFD54F>2. Equip <gray>- your first pets go on by");
-        lore.add("<gray>   themselves. Swap them in <white>/pets<gray>.");
-        lore.add("<#FFD54F>3. Boost <gray>- every equipped pet adds its");
-        lore.add("<gray>   multi, and the total multiplies your");
-        lore.add("<gray>   <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>. They follow you too!");
-        lore.add("<#FFD54F>4. Forge <gray>- " + forge + " of the same pet make 1 of");
-        StringBuilder chain = new StringBuilder("<gray>   the next level: ");
-        List<ForgeLevel> levels = plugin.pets().levels();
-        for (int l = 1; l < levels.size(); l++) {
-            if (l > 1) chain.append("<dark_gray> → ");
-            chain.append(levels.get(l).styled(levels.get(l).name()));
-            if (l == 2 && levels.size() > 3) {
-                lore.add(chain.toString());
-                chain = new StringBuilder("<gray>  ");
-            }
-        }
-        lore.add(chain.toString());
-        lore.add("<#FFD54F>5. Clean up <gray>- delete pets you don't need");
-        lore.add("<gray>   in <white>/pets <gray>→ <red>Delete Pets<gray>.");
-        lore.add(LINE);
-        lore.add("<gray>Better eggs unlock as you <white>prestige<gray>.");
+        lore.add("<#FFD54F>1. <gray>Hatch eggs with " + PEARL + "Spirit Pearls<gray>.");
+        lore.add("<#FFD54F>2. <gray>Equip your best pets in <white>/pets<gray>. They boost");
+        lore.add("<gray>    your <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>.");
+        lore.add("<#FFD54F>3. <gray>Forge " + plugin.pets().forgeCost() + " of the same pet into 1 stronger one.");
+        lore.add("");
+        lore.add("<gray>Better eggs unlock as you prestige.");
         return lore;
     }
 
-    private ItemStack luckIcon(PlayerData data) {
-        PetManager pets = plugin.pets();
-        List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<gray>Every pet you hatch can come out");
-        lore.add("<gray>already forged:");
-        for (int l = 1; l <= 3 && l < pets.levels().size(); l++) {
-            ForgeLevel f = pets.level(l);
-            lore.add(" " + f.styled(f.name()) + " <dark_gray>(x" + Format.compact(f.multiplier()) + ") <gray>- <white>"
-                    + pct(pets.hatchChance(data, l)) + " <gray>chance");
-        }
-        lore.add("");
-        lore.add("<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "% <gray>to all pets");
-        lore.add(LINE);
-        lore.add("<yellow>➜ Click to raise them in Pet Upgrades");
-        return ui(Items.icon(Material.GOLD_INGOT, "<gradient:#FFD54F:#FF80AB><bold>Lucky Hatches", lore, true), "luck");
-    }
-
-    private ItemStack petsIcon(PlayerData data) {
-        PetManager pets = plugin.pets();
-        int slots = pets.slots(data);
-        List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<gray>Pet multi: " + pets.multiText(pets.multi(data)));
-        lore.add("<gray>Pets equipped: <white>" + Math.min(slots, data.equippedPets().size()) + "<dark_gray>/" + slots);
-        int max = pets.maxPets(data);
-        lore.add("<gray>Pet storage: <white>" + data.totalPets() + "<dark_gray>/" + max
-                + (data.totalPets() >= max ? " <red>(full!)" : ""));
-        if (data.totalPets() >= max) lore.add("<gray>Forge or delete pets, or get a rank for more room. <dark_gray>(/store)");
-        lore.add(LINE);
-        lore.add("<yellow>➜ Click to open <white>/pets");
-        return ui(Items.icon(Material.NAME_TAG, "<#5EE6B0><bold>Your Pets", lore, false), "pets");
-    }
-
-    private ItemStack nextEggIcon(PlayerData data) {
-        PetManager pets = plugin.pets();
-        Egg next = null;
-        for (Egg e : pets.eggs()) {
-            if (!pets.canOpen(data, e)) { next = e; break; }
-        }
-        if (next == null) {
-            return ui(Items.icon(Material.NETHER_STAR, "<gradient:#FFD54F:#FF80AB><bold>Every egg unlocked!", List.of(
-                    LINE, "<gray>You can hatch from all", "<gray>" + pets.eggs().size() + " eggs. Nice!", LINE), true), "all_unlocked");
-        }
-        Pet best = null;
-        for (Pet p : next.pets()) if (!p.huge() && (best == null || p.multi() > best.multi())) best = p;
-        return lockedEggIcon(next, "<gray>Next egg: " + next.tag() + "<bold>" + next.name(), List.of(
-                LINE,
-                "<gray>Unlocks at Prestige <white>" + Format.full(next.prestige()),
-                "<gray>You need <yellow>" + Format.full(next.prestige() - data.prestige()) + " <gray>more prestiges.",
-                "",
-                "<gray>Price: " + PEARL + Format.compact(next.price()) + " Spirit Pearls",
-                best == null ? "" : "<gray>Best pet: " + pets.multiText(best.multi()),
-                LINE));
-    }
-
-    private ItemStack hatchButton(PlayerData data, int n, boolean open, boolean anim) {
+    private ItemStack hatchButton(PlayerData data, int n, boolean open) {
         double cost = egg.price() * n;
         boolean pass = n < 9 || plugin.store().canHatch9(data);
         boolean afford = data.has(Currency.PEARLS, cost);
-        boolean ok = open && pass && afford;
         List<String> lore = new ArrayList<>();
-        lore.add(LINE);
-        lore.add("<gray>Cost: " + PEARL + Format.compact(cost) + " Spirit Pearls");
-        lore.add("<gray>You get: <white>" + n + " random pet" + (n == 1 ? "" : "s"));
-        lore.add(anim ? "<gray>Watch the egg crack open!" : "<gray>Hatches instantly (animation off).");
-        if (n >= 9) {
-            lore.add(pass ? "<green>✔ 9x Egg Hatch" : "<gold>Needs the <white>9x Egg Hatch</white> gamepass");
-            if (!pass) lore.add("<gold>or the " + plugin.store().hatch9RankName() + " <gold>rank and up <gray>(/store)");
+        lore.add("<gray>Cost: " + (afford ? PEARL : "<red>◉ ") + Format.compact(cost));
+        lore.add("");
+        if (!open) {
+            lore.add("<red>🔒 Unlocks at Prestige " + Format.full(egg.prestige()));
+        } else if (!pass) {
+            lore.add("<red>🔒 Needs the 9x Egg Hatch gamepass");
+            lore.add("<gray>or the " + plugin.store().hatch9RankName() + " <gray>rank and up. <dark_gray>(/store)");
+        } else if (!afford) {
+            lore.add("<red>✘ You need ◉ " + Format.compact(cost - data.get(Currency.PEARLS)) + " more");
+        } else {
+            lore.add("<yellow>Click <gray>to hatch");
         }
-        lore.add(LINE);
-        if (!open) lore.add("<red>🔒 Unlocks at Prestige " + Format.full(egg.prestige()));
-        else if (!pass) lore.add("<red>Locked: <gray>/store");
-        else if (!afford) lore.add("<red>You need " + PEARL + Format.compact(cost - data.get(Currency.PEARLS)) + " <red>more Spirit Pearls");
-        else lore.add("<yellow>➜ Click to hatch!");
-        ItemStack button = ok ? eggIcon(egg, "<gradient:#FFD54F:#FF80AB><bold>✦ Hatch x" + n + " ✦", lore, true)
-                : !open ? lockedEggIcon(egg, "<red><bold>✦ Hatch x" + n + " ✦", lore)
-                : ui(Items.icon(Material.BARRIER, "<red><bold>✦ Hatch x" + n + " ✦", lore, false), "cancel");
+        boolean ok = open && pass && afford;
+        ItemStack button = !open ? lockedEggIcon(egg, "<red><bold>Hatch x" + n, lore)
+                : eggIcon(egg, (ok ? "<green>" : "<red>") + "<bold>Hatch x" + n, lore, false);
         button.setAmount(n);
         return button;
-    }
-
-    /** Purple and magenta frame (the Dragon Egg's colours) around a dark middle. */
-    private void frame() {
-        if (!decorative()) return;
-        Material[] edge = {Material.PURPLE_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS_PANE};
-        for (int slot = 0; slot < 54; slot++) {
-            int row = slot / 9, col = slot % 9;
-            boolean border = row == 0 || row == 5 || col == 0 || col == 8;
-            if (!border || getInventory().getItem(slot) != null) continue;
-            set(slot, Items.filler(edge[(row + col) % edge.length]));
-        }
-        fill(Material.BLACK_STAINED_GLASS_PANE);
     }
 
     // ------------------------------------------------------------------ helpers

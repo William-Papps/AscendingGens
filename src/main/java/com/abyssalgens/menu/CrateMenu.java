@@ -9,21 +9,22 @@ import com.abyssalgens.util.Text;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * /crates: one button per key type. Left = open 1, shift-left = open 10, shift-right = open all, right = preview.
- * Shows each crate's rewards with their chances, your active potions and your seasonal ranks.
+ * The tooltip names the best prize; every prize with its chance is on the preview page (right-click).
  */
 public final class CrateMenu extends Menu {
 
-    private static final int[] KEY_SLOTS = {11, 12, 13, 14, 15, 20, 21, 22, 23, 24};
-    private static final String LINE = "<dark_gray><strikethrough>                              </strikethrough>";
+    /** The first row that fits every key, centred; more than seven keys use the row below. */
+    private static final int PER_ROW = 7;
 
     public CrateMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 4, Text.parse("<gradient:#FFD740:#7C4DFF><bold>Crates"));
+        super(plugin, viewer, 4, Text.parse("Crates"));
     }
 
     @Override
@@ -33,85 +34,78 @@ public final class CrateMenu extends Menu {
         Crates crates = plugin.crates();
 
         List<Crates.Key> keys = crates.keys();
-        for (int i = 0; i < keys.size() && i < KEY_SLOTS.length; i++) {
+        for (int i = 0; i < keys.size() && i < PER_ROW * 2; i++) {
             Crates.Key key = keys.get(i);
+            int row = i / PER_ROW, inRow = Math.min(PER_ROW, keys.size() - row * PER_ROW);
             long owned = data.keys(key.id());
             List<String> lore = new ArrayList<>();
-            lore.add(LINE);
             for (String line : key.about()) lore.add(line);
-            lore.add("<gray>You have: <white>" + Format.full(owned));
+            if (!key.about().isEmpty()) lore.add("");
+            lore.add("<gray>Your keys: " + (owned > 0 ? "<green>" : "<red>") + Format.full(owned));
+            lore.add("<gray>Best prize: " + crates.describe(rarest(key)));
             lore.add("");
-            lore.add("<gray>Rewards:");
-            int shown = 0;
-            for (Crates.Prize p : key.prizes()) {
-                if (shown++ >= 12) {
-                    lore.add(" <dark_gray>... and " + (key.prizes().size() - 12) + " more (right-click)");
-                    break;
-                }
-                double pct = p.weight() / key.totalWeight() * 100;
-                lore.add(" <dark_gray>▪ " + crates.describe(p) + " <dark_gray>" + pct(pct));
+            if (owned > 0) {
+                lore.add("<yellow>Left-click <gray>open 1");
+                if (owned > 1) lore.add("<yellow>Shift-click <gray>open " + Format.full(Math.min(10, owned)));
+                if (owned > 10) lore.add("<yellow>Shift-right-click <gray>open " + Format.full(Math.min(1000, owned)));
+            } else {
+                lore.add(key.storePrice() > 0 ? "<red>✘ No keys <gray>(sold in /store)" : "<red>✘ No keys <gray>(the Key Finder enchant finds them)");
             }
-            lore.add(LINE);
-            lore.add(owned > 0 ? "<yellow>➜ <gray>Left <white>open 1 <dark_gray>· <gray>Shift-left <white>10 <dark_gray>· <gray>Shift-right <white>all"
-                    : key.storePrice() > 0 ? "<red>No keys. <gray>Buy them in <white>/store <gray>(Celestial Jade tab)."
-                    : "<red>No keys. <gray>Get Key Finder enchants (Omnitool → Keys)!");
-            lore.add("<aqua>➜ Right-click to preview the prizes");
-            set(KEY_SLOTS[i], Items.icon(key.icon(), key.styled() + (owned > 0 ? " <white>x" + Format.full(owned) : ""), lore, owned > 0),
-                    e -> open(key, e));
+            lore.add("<yellow>Right-click <gray>see every prize");
+            ItemStack icon = look(Items.icon(key.icon(), key.styled(), lore, owned > 0 && !plugin.models().packOn()), key);
+            icon.setAmount((int) Math.max(1, Math.min(64, owned)));
+            set(10 + row * 9 + (PER_ROW - inRow) / 2 + i % PER_ROW, icon, e -> open(key, e));
         }
 
         // ---- active potions ----
         List<String> potions = new ArrayList<>();
-        potions.add(LINE);
         long now = System.currentTimeMillis();
         List<PlayerData.Potion> active = data.potions();
-        if (active.isEmpty()) potions.add("<dark_gray>No active potions.");
+        if (active.isEmpty()) potions.add("<gray>None right now.");
         for (PlayerData.Potion p : active) {
             long secs = (p.ends() - now) / 1000;
-            potions.add(" " + Crates.potionName(p.reward(), p.multi()) + " <dark_gray>" + (secs / 60) + "m " + (secs % 60) + "s");
+            potions.add(Crates.potionName(p.reward(), p.multi()) + " <gray>" + (secs / 60) + "m " + (secs % 60) + "s");
         }
         potions.add("");
-        potions.add("<gray>Only the strongest potion of each");
-        potions.add("<gray>reward counts. Same potion = more time.");
-        potions.add(LINE);
-        potions.add("<yellow>➜ Click for your Booster Backpack");
-        set(30, Items.icon(Material.POTION, "<#FF80AB><bold>Active Potions", potions, !active.isEmpty()), ev -> {
+        potions.add("<gray>The strongest of each reward counts.");
+        potions.add("");
+        potions.add("<yellow>Click <gray>to open your Booster Backpack");
+        set(30, plugin.models().apply(Items.icon(Material.POTION, "<#FF80AB><bold>Active Potions", potions),
+                plugin.models().crateItem("menu_boosters")), ev -> {
             click();
             new BoosterBackpackMenu(plugin, viewer).open();
         });
 
-        // ---- seasonal ranks ----
-        // seasonal ranks = real ranks for 1 week
+        // ---- seasonal ranks = real ranks for 1 week ----
         List<String> season = new ArrayList<>();
-        season.add(LINE);
-        season.add("<gray>Crates can give you a real rank");
-        season.add("<gray>(Disciple ... Emperor) for <white>1 week<gray>.");
-        season.add("<gray>Winning the same one again adds a week.");
+        season.add("<gray>Crates can give you a real rank for");
+        season.add("<gray>1 week. The same one again adds a week.");
         season.add("");
         var store = plugin.store();
         var perm = store.permanentRank(data);
-        season.add("<gray>Your rank: " + (perm == null ? "<dark_gray>none" : perm.styled()));
-        var temp = data.tempRanks();
-        season.add("<gray>From crates:");
-        if (temp.isEmpty()) season.add(" <dark_gray>none right now");
-        for (var e : temp.entrySet()) {
+        season.add("<gray>Your own rank: " + (perm == null ? "<white>none" : perm.styled()));
+        for (var e : data.tempRanks().entrySet()) {
             var r = store.rank(e.getKey());
-            if (r != null) season.add(" <dark_gray>▪ " + r.styled() + " <gray>" + Crates.timeLeft(e.getValue() - now) + " left");
+            if (r != null) season.add("<gray>From crates: " + r.styled() + " <gray>(" + Crates.timeLeft(e.getValue() - now) + " left)");
         }
         var showing = store.rank(data);
-        season.add("");
-        season.add("<gray>Counting now: " + (showing == null ? "<dark_gray>none" : showing.styled())
-                + " <dark_gray>(the best one)");
-        season.add(LINE);
-        set(32, Items.icon(Material.NETHER_STAR, "<gradient:#B3E5FC:#7C4DFF><bold>Seasonal Ranks", season, !temp.isEmpty()));
+        if (showing != null) season.add("<gray>Counting now: " + showing.styled());
+        set(32, plugin.models().apply(Items.icon(Material.NAME_TAG, "<#FFD54F><bold>Seasonal Ranks", season),
+                plugin.models().crateItem("menu_ranks")));
 
         fill(Material.PURPLE_STAINED_GLASS_PANE);
     }
 
-    private static String pct(double pct) {
-        if (pct >= 10) return Format.full(Math.round(pct)) + "%";
-        if (pct >= 1) return Format.full(Math.round(pct * 10) / 10.0) + "%";
-        return Format.full(Math.round(pct * 100) / 100.0) + "%";
+    /** The prize with the smallest chance: what players open the crate for. */
+    private static Crates.Prize rarest(Crates.Key key) {
+        Crates.Prize best = null;
+        for (Crates.Prize p : key.prizes()) if (best == null || p.weight() <= best.weight()) best = p;
+        return best;
+    }
+
+    /** The key's picture in its colour (abyssal:crate_key_<id>); its own item for keys the pack has no picture for. */
+    private ItemStack look(ItemStack item, Crates.Key key) {
+        return plugin.models().apply(item, plugin.models().crateKey(key.id()));
     }
 
     private void open(Crates.Key key, InventoryClickEvent e) {

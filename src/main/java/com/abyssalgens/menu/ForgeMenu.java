@@ -97,11 +97,11 @@ public final class ForgeMenu extends Menu {
                         "<dark_gray>2 rings fuse into 1.")), rings.ui("forge_slot")));
             }
         }
-        set(9, Items.filler(Material.ORANGE_STAINED_GLASS_PANE));
-        set(10, Items.filler(Material.ORANGE_STAINED_GLASS_PANE));
-        set(12, Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<#FFD54F><bold>+", List.of("<gray>Both rings add together"), false));
-        set(14, Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<#FFD54F><bold>→", List.of("<gray>Fuse them on the anvil"), false));
-        set(17, Items.filler(Material.ORANGE_STAINED_GLASS_PANE));
+        set(9, pane(Material.ORANGE_STAINED_GLASS_PANE));
+        set(10, pane(Material.ORANGE_STAINED_GLASS_PANE));
+        set(12, look(Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<#FFD54F><bold>+", List.of("<gray>Both rings add together"), false), plugin.rings().ui("plus")));
+        set(14, look(Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<#FFD54F><bold>→", List.of("<gray>Fuse them on the anvil"), false), plugin.rings().ui("arrow")));
+        set(17, pane(Material.ORANGE_STAINED_GLASS_PANE));
 
         // ---- forge button + what you'd get ----
         Rings.ForgePlan plan = rings.plan(data, inputs);
@@ -166,7 +166,7 @@ public final class ForgeMenu extends Menu {
         }
 
         // ---- bottom bar ----
-        ItemStack bar = Items.filler(Material.ORANGE_STAINED_GLASS_PANE);
+        ItemStack bar = pane(Material.ORANGE_STAINED_GLASS_PANE);
         for (int s = 45; s < 54; s++) set(s, bar);
         if (page > 0) {
             set(45, look(Items.icon(Material.ARROW, "<#5EE6B0><bold>← Previous page", List.of("<gray>Page " + page + "/" + pages)),

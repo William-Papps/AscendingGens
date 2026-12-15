@@ -42,6 +42,10 @@ def G(name, *h):
 
 
 def build(asset_id, category, fn, animation=None, frames=0, size=64, display=None):
+    import menu_icons
+    if menu_icons.is_flat("ascending", "asset/" + asset_id.replace(".", "/")):
+        return                      # flat 16x16 menu pictures: art/ui/menu_icons.py (run it again after this script:
+        #                             runes, emblems and companions are 3D in the world and flat in menus)
     name = asset_id.replace(".", "_")
     t = ToolBuilder(name, os.path.join(HERE, category), kind="icon", size=size)
     anim = fn(t)

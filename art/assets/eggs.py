@@ -217,6 +217,9 @@ def egg_ids():
 
 
 def finish(t, path, anim):
+    import menu_icons
+    if menu_icons.is_flat("abyssal", path):
+        return                      # flat 16x16 menu pictures: art/ui/menu_icons.py
     a, f = anim if anim else (None, 0)
     t.finish(PACK, "abyssal", path, animation=a, frames=f, display=ICON)
 

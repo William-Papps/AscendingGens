@@ -33,7 +33,7 @@ public final class PetMenu extends Menu {
     private int slotPage;
 
     public PetMenu(AbyssalGens plugin, Player viewer) {
-        super(plugin, viewer, 6, plugin.models().gui().title("pets", "Your Pets"), Text.parse("<gradient:#7DF0C4:#B388FF><bold>Your Pets"));
+        super(plugin, viewer, 6, plugin.models().gui().title("pets", "Your Pets"), Text.parse("Your Pets"));
     }
 
     @Override
@@ -61,23 +61,18 @@ public final class PetMenu extends Menu {
         // ---- the pet slots: 8 cells, a second page (slots 9-14) once a rank gives more than 8 ----
         int slots = pets.slots(data);
         List<String> equipped = data.equippedPets();
-        int free = pets.freeSlots();
-        int rankSlots = pets.rankSlots(data);
         // once the first 8 cells are all open, a second page shows slots 9-14 (rank slots)
         boolean twoPages = slots >= SLOT_CELLS;
         if (!twoPages) slotPage = 0;
         List<String> slotLore = new ArrayList<>();
-        slotLore.add("<gray>Using <white>" + Math.min(equipped.size(), slots) + "<dark_gray>/" + slots);
-        if (rankSlots > 0) slotLore.add("<gray>Your rank adds <white>+" + rankSlots + " <gray>slots.");
+        slotLore.add("<gray>Using: <white>" + Math.min(equipped.size(), slots) + "<dark_gray>/" + slots);
+        slotLore.add("<gray>Pet multi: " + pets.multiText(pets.multi(data)));
         slotLore.add("");
-        slotLore.add("<gray>" + free + " slots are free. Buy more");
-        slotLore.add("<gray>(up to " + PetManager.BUY_SLOTS + ") in the <gold>/store <gray>with <#FFD54F>Celestial Jade<gray>.");
-        slotLore.add("<gray>Ranks add up to <white>+" + (PetManager.MAX_SLOTS - PetManager.BUY_SLOTS) + " <gray>more.");
+        slotLore.add("<gray>Get more slots in the <white>/store<gray>.");
         if (twoPages) {
-            slotLore.add("");
             String first = "1-" + SLOT_CELLS, second = (SLOT_CELLS + 1) + "-" + PetManager.MAX_SLOTS;
-            slotLore.add("<gray>Showing slots <white>" + (slotPage == 0 ? first : second));
-            slotLore.add("<yellow>➜ Click for slots " + (slotPage == 0 ? second : first));
+            slotLore.add("");
+            slotLore.add("<yellow>Click <gray>for slots " + (slotPage == 0 ? second : first));
         }
         ItemStack slotLabel = ui(Items.icon(Material.NAME_TAG, "<#5EE6B0><bold>Pet Slots", slotLore), "slots");
         if (twoPages) set(36, slotLabel, e -> { slotPage = 1 - slotPage; click(); redraw(); });
@@ -91,92 +86,53 @@ public final class PetMenu extends Menu {
                     ItemStack icon = icon(key, List.of(
                             "<gray>Multi: " + pets.multiText(pets.value(key)),
                             "",
-                            "<yellow>Click to unequip"), true);
+                            "<yellow>Click <gray>to unequip"), false);
                     set(slot, icon, e -> {
                         data.unequipPet(key);
                         changed();
                     });
                 } else {
                     set(slot, ui(Items.icon(Material.LIME_STAINED_GLASS_PANE, "<green>Empty Slot", List.of(
-                            "<gray>Left-click a pet above to equip it.")), "slot_empty"));
+                            "<gray>Click a pet above to equip it.")), "slot_empty"));
                 }
             } else if (s >= PetManager.BUY_SLOTS || (s == slots && pets.nextSlotPrice(data) < 0)) {
                 // past the 8 you can buy: only a rank opens these
-                set(slot, ui(Items.icon(Material.PURPLE_STAINED_GLASS_PANE, "<light_purple>🔒 Rank Slot " + (s + 1), List.of(
-                        "<gray>Store ranks give extra pet slots",
-                        "<gray>(Disciple +2 ... Emperor +6).",
+                set(slot, ui(Items.icon(Material.PURPLE_STAINED_GLASS_PANE, "<red>🔒 Rank Slot", List.of(
+                        "<gray>Ranks give extra pet slots.",
                         "",
-                        "<yellow>Click to see the ranks")), "slot_locked"), e -> {
+                        "<yellow>Click <gray>to see the ranks")), "slot_locked"), e -> {
                     click();
                     new StoreMenu(plugin, viewer, StoreMenu.Tab.RANKS).open();
                 });
             } else if (s == slots) {
                 int price = pets.nextSlotPrice(data);
-                set(slot, ui(Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<gold><bold>🔒 Slot " + (s + 1), List.of(
-                        "<gray>Buy it in the <gold>/store <gray>(Gamepasses tab)",
-                        "<gray>for <#FFD54F>⛃ " + Format.full(price) + " Celestial Jade<gray>.",
+                set(slot, ui(Items.icon(Material.ORANGE_STAINED_GLASS_PANE, "<gold><bold>Buy Slot " + (s + 1), List.of(
+                        "<gray>Cost: <#FFD54F>✦ " + Format.full(price) + " Celestial Jade",
                         "",
-                        "<yellow>Click to open the store")), "slot_buy"), e -> {
+                        "<yellow>Click <gray>to open the store")), "slot_buy"), e -> {
                     click();
                     new StoreMenu(plugin, viewer, StoreMenu.Tab.GAMEPASSES).open();
                 });
             } else {
-                set(slot, ui(Items.icon(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>🔒 Slot " + (s + 1), List.of(
-                        "<gray>Buy the slots before this one",
-                        "<gray>first, in the <gold>/store<gray>.")), "slot_locked"));
+                set(slot, ui(Items.icon(Material.GRAY_STAINED_GLASS_PANE, "<red>🔒 Slot " + (s + 1), List.of(
+                        "<gray>Buy the slot before this one first.")), "slot_locked"));
             }
         }
 
         // ---- controls ----
         if (page > 0) set(45, ui(Items.icon(Material.ARROW, "<white>Previous Page", List.of()), "prev"), e -> { page--; click(); redraw(); });
         if (page < pages - 1) set(53, ui(Items.icon(Material.ARROW, "<white>Next Page", List.of()), "next"), e -> { page++; click(); redraw(); });
-        set(46, ui(Items.icon(data.hidePets() ? Material.ENDER_EYE : Material.ENDER_PEARL,
-                data.hidePets() ? "<red><bold>Show My Pets: OFF" : "<green><bold>Show My Pets: ON",
-                List.of("<gray>Your best equipped pets follow you.", "<gray>Hide other players' pets in <white>/toggles<gray>.",
-                        "", "<yellow>➜ Click to turn " + (data.hidePets() ? "on" : "off"))), data.hidePets() ? "show_off" : "show_on"), e -> {
-            ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.PETS, data.hidePets());
-            click();
-            redraw();
-        });
-        set(50, ui(Items.icon(Material.LAVA_BUCKET, "<red><bold>Delete Pets", List.of(
-                "<gray>Get rid of pets you don't need:",
-                "<gray> • pick pets one by one",
-                "<gray> • all of a rarity (all Commons ...)",
-                "<gray> • every pet below a multi you type",
-                "",
-                "<gray>Equipped pets are always kept.",
-                "<gray>You confirm before anything is deleted.",
-                "", "<yellow>➜ Click to open")), "delete"), e -> {
-            click();
-            new PetDeleteMenu(plugin, viewer).open();
-        });
-        set(47, ui(Items.icon(Material.DIAMOND, "<aqua><bold>Equip Best", List.of(
-                "<gray>Fills your slots with your", "<gray>strongest pets."), false), "equip_best"), e -> {
+        set(46, ui(Items.icon(Material.DIAMOND, "<green><bold>Equip Best", List.of(
+                "<gray>Fills your slots with your strongest pets.", "", "<yellow>Click <gray>to equip")), "equip_best"), e -> {
             pets.equipBest(data);
             viewer.playSound(viewer.getLocation(), Sound.ITEM_ARMOR_EQUIP_DIAMOND, 0.7f, 1.2f);
             changed();
         });
-        set(48, ui(Items.icon(Material.BLAZE_POWDER, "<gold><bold>Pet Upgrades", List.of(
-                "<gray>Pet Power and Golden / Rainbow /",
-                "<gray>Void hatch chances, for <#C77DFF>◉ Spirit Pearls<gray>.",
-                "", "<yellow>➜ Click to open"), true), "upgrades"), e -> {
-            click();
-            new PetUpgradeMenu(plugin, viewer, true).open();
+        set(47, ui(Items.icon(Material.BARRIER, "<white><bold>Unequip All", List.of("<yellow>Click <gray>to unequip every pet")), "unequip_all"), e -> {
+            data.unequipAllPets();
+            changed();
         });
-        double multi = pets.multi(data);
-        set(49, ui(Items.icon(Material.NETHER_STAR, "<gradient:#7DF0C4:#B388FF><bold>Pet Multi x" + Format.compact(multi), List.of(
-                "<gray>Boosts <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>.",
-                "<gray>Equipped pets add together, then",
-                "<gray>multiply with all your other multis.",
-                "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",
-                "",
-                "<gray>Pet Storage: <white>" + data.totalPets() + "<dark_gray>/" + pets.maxPets(data)
-                        + (data.totalPets() >= pets.maxPets(data) ? " <red>(full)" : ""),
-                "<dark_gray>Ranks store more pets (/store).",
-                "",
-                "<dark_gray>Left-click: equip  •  Right-click: unequip",
-                "<dark_gray>Shift-click: forge " + pets.forgeCost() + " into 1"), true), "multi"));
-        set(51, ui(Items.icon(Material.ANVIL, "<gold><bold>Forge All", forgeLore(), false), "forge"), e -> {
+        set(48, ui(Items.icon(Material.ANVIL, "<gold><bold>Forge All", forgeLore(), false), "forge"), e -> {
             int forged = pets.forgeAll(data);
             if (forged == 0) {
                 deny();
@@ -187,9 +143,30 @@ public final class PetMenu extends Menu {
             Text.send(plugin, viewer, "<gold>Forged <n> times<gray> and equipped your best pets.", Text.ph("n", forged));
             changed();
         });
-        set(52, ui(Items.icon(Material.BARRIER, "<red>Unequip All", List.of()), "unequip_all"), e -> {
-            data.unequipAllPets();
-            changed();
+        set(49, ui(Items.icon(Material.NETHER_STAR, "<#5EE6B0><bold>Pet Multi: x" + Format.compact(pets.multi(data)), List.of(
+                "<gray>Multiplies your <#4FC3F7>Qi <gray>and <#3DDC84>Spirit Stones<gray>.",
+                "",
+                "<gray>Pet Power: <white>+" + Format.compact((pets.powerFactor(data) - 1) * 100) + "%",
+                "<gray>Storage: <white>" + data.totalPets() + "<dark_gray>/" + pets.maxPets(data)
+                        + (data.totalPets() >= pets.maxPets(data) ? " <red>(full)" : ""))), "multi"));
+        set(50, ui(Items.icon(Material.BLAZE_POWDER, "<#FFD54F><bold>Pet Upgrades", List.of(
+                "<gray>Stronger pets and lucky hatches,", "<gray>for <#C77DFF>◉ Spirit Pearls<gray>.", "", "<yellow>Click <gray>to open")), "upgrades"), e -> {
+            click();
+            new PetUpgradeMenu(plugin, viewer, true).open();
+        });
+        boolean shown = !data.hidePets();
+        set(51, ui(Items.icon(shown ? Material.ENDER_PEARL : Material.ENDER_EYE, "<white><bold>Show My Pets: " + (shown ? "<green>On" : "<red>Off"),
+                List.of("<gray>Your best equipped pets follow you.", "", "<yellow>Click <gray>to turn " + (shown ? "off" : "on"))),
+                shown ? "show_on" : "show_off"), e -> {
+            ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.PETS, data.hidePets());
+            click();
+            redraw();
+        });
+        set(52, ui(Items.icon(Material.LAVA_BUCKET, "<red><bold>Delete Pets", List.of(
+                "<gray>Pick pets to delete. Equipped ones are",
+                "<gray>kept, and you confirm first.", "", "<yellow>Click <gray>to open")), "delete"), e -> {
+            click();
+            new PetDeleteMenu(plugin, viewer).open();
         });
         fill(Material.BLACK_STAINED_GLASS_PANE);
     }
@@ -213,8 +190,7 @@ public final class PetMenu extends Menu {
         Pet pet = pets.pet(PetManager.petId(key));
         if (pet != null) {
             lore.add(pet.rarity().tag());
-            var egg = pets.egg(pet.eggId());
-            if (egg != null) lore.add("<dark_gray>From the " + egg.name());
+            lore.add("");
         }
         lore.add("<gray>Multi: " + pets.multiText(pets.value(key)));
         lore.add("<gray>Owned: <white>" + count + (equipped > 0 ? " <green>(" + equipped + " equipped)" : ""));
@@ -223,21 +199,21 @@ public final class PetMenu extends Menu {
         if (equipped > 0) lore.add("<yellow>Right-click <gray>to unequip");
         if (lvl < pets.levels().size() - 1) {
             ForgeLevel next = pets.level(lvl + 1);
-            lore.add((count >= pets.forgeCost() ? "<gold>" : "<dark_gray>") + "Shift-click <gray>to forge " + pets.forgeCost()
-                    + " → 1 " + next.styled(next.name()) + " <dark_gray>(" + count + "/" + pets.forgeCost() + ")");
+            lore.add(count >= pets.forgeCost() ? "<yellow>Shift-click <gray>to forge " + pets.forgeCost() + " into 1 " + next.styled(next.name())
+                    : "<dark_gray>" + count + "/" + pets.forgeCost() + " to forge " + next.name());
         } else {
-            lore.add("<light_purple>Max forge level!");
+            lore.add("<gold>✔ Max forge level");
         }
         ItemStack item = icon(key, lore, equipped > 0);
         item.setAmount(Math.max(1, Math.min(64, count)));
         return item;
     }
 
-    private ItemStack icon(String key, List<String> lore, boolean glow) {
+    private ItemStack icon(String key, List<String> lore, boolean equipped) {
         Pet pet = plugin.pets().pet(PetManager.petId(key));
         Material m = pet == null ? Material.BARRIER : pet.icon();
-        return plugin.models().apply(Items.icon(m, plugin.pets().display(key), lore, glow || (pet != null && pet.huge())),
-                pet == null ? null : plugin.models().petIcon(pet.id()));
+        return plugin.models().apply(Items.icon(m, plugin.pets().display(key), lore, equipped),
+                pet == null ? null : plugin.models().petIcon(pet.id(), equipped ? "on" : null));
     }
 
     private ItemStack ui(ItemStack item, String name) {

@@ -112,8 +112,8 @@ public final class RingZoneMenu extends Menu {
         }
 
         // ---- what this zone gives ----
-        set(37, Items.icon(Material.MAGENTA_STAINED_GLASS_PANE, rings.zoneTag(current) + "<bold>Zone " + current + " rings",
-                List.of("<gray>What you can find right now ⟶"), false));
+        set(37, plugin.models().apply(Items.icon(Material.MAGENTA_STAINED_GLASS_PANE, rings.zoneTag(current) + "<bold>Zone " + current + " rings",
+                List.of("<gray>What you can find right now:")), rings.zoneModel(current, true)));
         for (int i = 0; i < TYPE_SLOTS.length; i++) {
             RingType t = RingType.values()[i];
             Rings.Zone z = rings.zone(current);
@@ -123,11 +123,9 @@ public final class RingZoneMenu extends Menu {
                     + " <gray>mines");
             set(TYPE_SLOTS[i], rings.previewIcon(t, current, extra));
         }
-        set(43, Items.icon(Material.MAGENTA_STAINED_GLASS_PANE, rings.zoneTag(current) + "<bold>Zone " + current + " rings",
-                List.of("<gray>⟵ What you can find right now"), false));
 
         // ---- bottom bar ----
-        ItemStack bar = Items.filler(Material.MAGENTA_STAINED_GLASS_PANE);
+        ItemStack bar = pane(Material.MAGENTA_STAINED_GLASS_PANE);
         for (int s = 45; s < 54; s++) set(s, bar);
         set(45, plugin.models().apply(Items.icon(Material.GOLD_NUGGET, "<#E879F9><bold>← Your Rings", List.of(
                 "<gray>Equip the rings you found.", "", "<#2FBF8A>Click <gray>to open")), rings.ui("info")), e -> {

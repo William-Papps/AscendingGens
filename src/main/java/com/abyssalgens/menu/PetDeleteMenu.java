@@ -170,7 +170,7 @@ public final class PetDeleteMenu extends Menu {
         String name = (mark > 0 ? "<red>✖ </red>" : "") + pets.display(key);
         Material m = pet == null ? Material.BARRIER : pet.icon();
         ItemStack item = Items.icon(m, name, lore, mark > 0);
-        if (pet != null) plugin.models().apply(item, plugin.models().petIcon(pet.id()));
+        if (pet != null) plugin.models().apply(item, plugin.models().petIcon(pet.id(), mark > 0 ? "x" : null));
         item.setAmount(Math.max(1, Math.min(64, mark > 0 ? mark : count)));
         return item;
     }

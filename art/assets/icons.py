@@ -23,6 +23,8 @@ from props import Sub, tone, GOLD, SILVER, JADE, WHITE_JADE, RED, GLOW, PAPER, L
 from forge import G, M, NIGHT             # noqa: E402
 
 PACK = ROOT / "resourcepack" / "pack"
+sys.path.insert(0, str(ROOT / "art" / "ui"))
+import menu_icons                         # noqa: E402
 OUT = os.path.join(HERE, "icons")
 DONE = []
 
@@ -37,6 +39,8 @@ def glow(name, hexs):
 
 
 def build(category, path, fn, size=128):
+    if menu_icons.is_flat("abyssal", path):
+        return                      # flat 16x16 menu pictures: art/ui/menu_icons.py
     t = ToolBuilder(path.replace("/", "_"), os.path.join(OUT, category), kind="icon", size=size)
     anim = fn(Sub(t), t)
     a, f = anim if anim else (None, 0)

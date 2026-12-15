@@ -53,20 +53,24 @@ def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
-def load_grids():
-    out, cur = {}, None
-    for n, line in enumerate((HERE / "enchant_grids.txt").read_text(encoding="utf-8").splitlines(), 1):
+def load_grids(path=HERE / "enchant_grids.txt"):
+    out, cur, mirror = {}, None, False
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = line.rstrip()
         if not line or line.startswith("#"):
             continue
         if line.startswith("="):
             _, name, *ramps = line.split()
+            mirror = ramps[-1] == "~"             # only the left half is drawn: a symmetric face
+            ramps = ramps[:-1] if mirror else ramps
             cur = out[name] = {"ramps": ramps, "rows": [], "top": []}
             continue
         key = "top" if line.startswith("+") else "rows"
         row = line.lstrip("+")
         if len(row) > 14 or any(c != "." and c != "k" and c not in CHARS for c in row):
-            raise SystemExit(f"enchant_grids.txt:{n}: bad row '{row}' ({len(row)} wide)")
+            raise SystemExit(f"{path.name}:{n}: bad row '{row}' ({len(row)} wide)")
+        if mirror:
+            row = row.ljust(7, ".") + row.ljust(7, ".")[::-1]
         cur[key].append(row.ljust(14, "."))
     for name, g in out.items():
         if len(g["rows"]) > 14 or len(g["top"]) > 14:
@@ -114,7 +118,8 @@ def ring(img):
     return out
 
 
-DIGITS = {"+": "... .#. ### .#. ...", "0": "### #.# #.# #.# ###", "1": ".#. ##. .#. .#. ###",
+DIGITS = {"3": "### ..# .## ..# ###", "4": "#.# #.# ### ..# ..#", "6": "### #.. ### #.# ###",
+          "7": "### ..# ..# ..# ..#", "8": "### #.# ### #.# ###", "9": "### #.# ### ..# ###", "+": "... .#. ### .#. ...", "0": "### #.# #.# #.# ###", "1": ".#. ##. .#. .#. ###",
           "2": "### ..# ### #.. ###", "5": "### #.. ### ..# ###"}
 
 

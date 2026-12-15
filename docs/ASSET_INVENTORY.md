@@ -27,6 +27,7 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Asset | Files | Generator / source | Status |
 |---|---:|---|---|
 | Enchant icons (`ench_<id>` + `_ready`, `_max`, `_locked`; the 52 enchants in `enchants.yml`) | 52 | `art/ui/enchant_icons.py`, `art/ui/enchant_grids.txt` | **original flat 16x16 pixel art (2026-12-15), ready for owner review**: also the technique icons; review sheets in `visual-review/enchant-shop/` |
+| Every other menu icon (main menu, crates, vouchers, pets, eggs, milestones, rings, Domain Top, perks, Ascension systems) | 734 | `art/ui/menu_icons.py`, `menu_grids.txt`, `pet_grids.txt` | **flat 16x16 or the vanilla item (2026-12-15), ready for owner review**: replaces the 3D icons listed below for the same items; review sheets in `visual-review/menus/` |
 | Enchant shop buttons (`shop_*`) | 28 | `art/ui/enchant_icons.py` | **original flat 16x16 (2026-12-15)**: tool tabs, +n buttons, Max, Prestige, badges |
 | Legacy enchant icons (`ench_*` of enchants that no longer exist) | 100 | `art/assets/icons.py` enchants | unused: no menu shows them |
 | Perk cards and ability badges (`perk_*`, `ability_*`) | 46 + 6 | `art/assets/icons.py` perks, buttons | **original 3D (2026-12-14)**: school medallions with emblems |
