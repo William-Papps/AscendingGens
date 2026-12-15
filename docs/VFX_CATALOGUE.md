@@ -94,15 +94,15 @@ Everything stands on the water surface where the line went in (`RodFx.surface`).
   replaced plays again. A phoenix cry, a void collapse and a water surge would be the next candidates.
 * **Golden dragon (Dragon Gate Carp)** reads bronze rather than gold. The client darkens flank and belly faces
   of every display, and darkened yellow is brown. A warmer palette and rolling its back outward
-  (`Serpent.backOutward`) helped; it is still the least convincing of the three dragons. Next thing to try: a
+  (`Serpent.backOutward`, also used by the river dragon) helped; it is still the least convincing of the three
+  dragons. Next thing to try: a
   body built from lit planes (scales as bright "up" quads) instead of boxes.
 * **Phantom Step** was moved ahead of the feet after it proved invisible in first person; not re-captured since.
 * **Fox, fish, koi, moon, gate** are painted sprites, not rigs. They read well at their size and duration; a rigged
   fox or carp would be the next step up.
 * **Everyday effects** were checked from a standing first-person pose three blocks from the target (nothing
   blocks the view; particles are no longer sent into the viewer's own face). Still owed: playing them at real
-  proc rates while mining, farming and fishing, for repetition and sound fatigue. Echo's third ripple is large
-  at that distance and may want trimming.
+  proc rates while mining, farming and fishing, for repetition and sound fatigue.
 * **Mastery stages** (0–3 scale the set pieces up) were only viewed at stage 0.
 
 ## Viewer settings, budgets, cleanup
@@ -131,15 +131,16 @@ Everything stands on the water surface where the line went in (`RodFx.surface`).
 | Priority in a player's budget | wind slash, wolves, sword formation, then Dragon's Descent | the dragon played; the wolves (least important) made room |
 | Caster quits during an ultimate | `kick` two seconds in | no effect, no counted entity, no display entity left |
 | Server stops during an ultimate | `stop` three seconds in, restart | no warning on disable, no display entity after the restart, orphan sweep found nothing |
-| Quality tiers | `fx_batch` at Minimal and at Standard, eight set pieces | every technique keeps its main shape at Minimal; Standard adds debris, embers, secondary rings |
+| Quality tiers | `fx_batch` at Minimal for all 43 techniques, at Standard for eight set pieces | every technique keeps its main shape at Minimal (Prospector and Qi Seedling showed only dust and were fixed: one shard, the sprout); Standard adds debris, embers, secondary rings |
+| Mastery stage 3 | Dragon's Descent, Sword Formation, Golden Lotus, Phoenix Rebirth, River Dragon | all play complete at the larger scale |
+| First person | standing three blocks from the target, ten everyday effects | nothing blocks the view; near-camera particle blobs removed |
 
 Not exercised: a world unloading under a playing effect (the handler cancels that world's effects; the dev server
 has one world), real multi-client load, and client frame rate, which was only watched, not measured.
 
 ## Continuation point
 
-1. Review the tier sheets (`py dev/fx_batch.py` after `/fx quality minimal|standard`) for the techniques outside
-   the eight that were checked.
+1. Standard-tier sheets for the techniques outside the eight that were checked (Minimal is done for all).
 2. Play the everyday effects at real proc rates while mining, farming and fishing; load test with bots
    (`dev/devenv.py bots <n>`, `e2e load`) while watching `/fx stats` and the client's frame rate.
 3. Sound pass (see above).

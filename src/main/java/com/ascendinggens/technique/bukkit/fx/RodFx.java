@@ -641,6 +641,7 @@ public final class RodFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.ENTITY_ENDER_DRAGON_GROWL, w, 1.6f, 1.0f);
                     Serpent s = SpiritDragon.fly(fx, "dragon_azure", w, path, new Vector3d(f).negate(), travel, scale, segs, roar, 2)
+                            .backOutward(0.7f)                                  // the pale back to the shore, not the dark belly
                             .onEmerge((part, at) -> {
                                 fx.particle(Particle.SPLASH, w.clone().add(at.x, at.y + 0.3, at.z), 10, 0.6, 0.3, 0.6, 0.2, null, Quality.REDUCED);
                                 if (part % 4 == 0) Vfx.shockwave(fx, SOFT, w.clone().add(0, 0.06, 0), Quality.REDUCED, 2f, 9f * k, 8);

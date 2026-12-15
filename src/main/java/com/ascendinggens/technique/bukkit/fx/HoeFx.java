@@ -57,7 +57,7 @@ public final class HoeFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_AZALEA_LEAVES_BREAK, g, 0.5f, 1.5f);
                     fx.sound(Sound.BLOCK_NOTE_BLOCK_FLUTE, g, 0.35f, 1.41f);
-                    sprout(fx, g, Quality.REDUCED, 1.0f, 0, 13, ph);
+                    sprout(fx, g, Quality.MINIMAL, 1.0f, 0, 13, ph);      // the sprout is the feedback: Minimal keeps it, without the motes
                     fx.particle(Particle.DUST, g.clone().add(0, 0.4, 0), q(ctx, 3, 2, 4), 0.2, 0.25, 0.2, 0, leaf, Quality.MINIMAL);
                 })
                 .at(Stage.MANIFESTATION, 4, Quality.REDUCED, (ctx, t) -> {

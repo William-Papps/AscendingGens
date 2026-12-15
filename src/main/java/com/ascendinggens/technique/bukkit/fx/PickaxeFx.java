@@ -50,14 +50,14 @@ public final class PickaxeFx {
                     WorldFx fx = w(ctx);
                     fx.sound(Sound.BLOCK_AMETHYST_CLUSTER_BREAK, from, 0.5f, 1.5f);
                     Vfx.flash(fx, GLINT, from, Quality.REDUCED, 1.0f, 3);
-                    int n = q(ctx, 3, 2, 0);
+                    int n = q(ctx, 3, 2, 1);                                    // Minimal keeps one shard: the shape is the feedback
                     for (int i = 0; i < n; i++) {
                         float ang = a0 + TAU * i / 3, hx = (float) Math.cos(ang) * 0.75f, hz = (float) Math.sin(ang) * 0.75f, hy = 0.75f + 0.2f * i;
                         int leave = 7 + i * 2;                                  // they go one after another
                         float tx = (float) (to.getX() - from.getX()), ty = (float) (to.getY() - from.getY()), tz = (float) (to.getZ() - from.getZ());
                         Curve out = Curve.from(0).to(4, 1, Ease.OUT_BACK).build();
                         Curve in = Curve.from(0).to(leave, 0).to(15, 1, Ease.IN_CUBIC).build();
-                        fx.sprite(SHARD, from, Quality.REDUCED, Display.Billboard.FIXED, 15, 1, (age, m) -> {
+                        fx.sprite(SHARD, from, i == 0 ? Quality.MINIMAL : Quality.REDUCED, Display.Billboard.FIXED, 15, 1, (age, m) -> {
                             float o = out.f(age), u = in.f(age), s = 1 - 0.5f * u;
                             m.translate(hx * o * (1 - u) + tx * u, hy * o * (1 - u) + ty * u, hz * o * (1 - u) + tz * u)
                                     .rotateY(age * 0.9f).scale(0.6f * s, 1.0f * s, 0.6f * s);
@@ -137,7 +137,7 @@ public final class PickaxeFx {
         Location c = cast.target();
         Location g = Vfx.ground(c).add(0, 0.04, 0);
         Particle.DustOptions pale = dust(0xD8E4F6, 0.7f);
-        float[] vol = {0.5f, 0.3f, 0.16f}, size = {2.4f, 3.8f, 5.2f};
+        float[] vol = {0.5f, 0.3f, 0.16f}, size = {1.8f, 2.8f, 3.8f};
         Choreography.Builder b = Choreography.builder("echo")
                 .stage(Stage.ANTICIPATION, 0).stage(Stage.MANIFESTATION, 12).stage(Stage.IMPACT, 1).stage(Stage.AFTERMATH, 6);
         for (int i = 0; i < 3; i++) {
