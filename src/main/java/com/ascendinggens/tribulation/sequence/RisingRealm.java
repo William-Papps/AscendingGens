@@ -35,7 +35,7 @@ public final class RisingRealm implements Sequence {
         Random rnd = new Random();
         int waves = Math.max(1, Math.min(10, s.waves)), strike = 70 + waves * 11 + 14, end = strike + 100;
         Location sky = s.stage(11, SKY, 0), hub = s.stage(0, 6, 0);
-        Score score = new Score("rising_" + s.realm.key(), 70, strike, strike + 12, end).reveal(strike + 14);
+        Score score = new Score("rising_" + s.realm.key(), 70, strike, strike + 12, end).reveal(glyphLands(strike + 6, 1, 34));
         score.at(0, fx(fx -> {
             fx.sound("fx.tribulation.thunder", sky, 1f, 0.8f);
             storm(fx, s, sky, 108, strike + 14, 60, rnd);

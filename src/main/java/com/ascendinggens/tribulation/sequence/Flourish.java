@@ -24,7 +24,7 @@ public final class Flourish implements Sequence {
     public Score compose(Scene s) {
         Random rnd = new Random();
         double up = s.cramped ? 2 : 3.4, size = s.cramped ? 1.9 : 3.6;
-        Score score = new Score("flourish", 8, 14, 22, 66).reveal(14);
+        Score score = new Score("flourish", 8, 14, 22, 66).reveal(glyphLands(0, 1, 22));
         score.at(0, fx(fx -> {
             fx.sound("fx.breakthrough.rise", s.feet, 0.8f, 1.2f);
             Light.of(fx, "vfx.trib.sigil_inner").at(s.at(0, 0.08, 0)).flat().color(s.color).spin(1.5f, 0).life(50).step(3)

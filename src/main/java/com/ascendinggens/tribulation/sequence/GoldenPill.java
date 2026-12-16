@@ -44,7 +44,7 @@ public final class GoldenPill implements Sequence {
     public Score compose(Scene s) {
         Random rnd = new Random();
         Location hub = s.stage(0, HUB, 0), sky = s.stage(13, SKY, 0);
-        Score score = new Score("golden_pill", TRIAL, NOVA, RESOLVE, END).reveal(NOVA + 14);
+        Score score = new Score("golden_pill", TRIAL, NOVA, RESOLVE, END).reveal(glyphLands(NOVA + 8, 1, 40));
 
         // --- the furnace is lit
         score.at(0, fx(fx -> {

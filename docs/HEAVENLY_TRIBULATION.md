@@ -25,7 +25,8 @@ A bulk prestige that passes several realms plays only the highest one.
 | any, short version | `Flourish` (3.3 s) | The character is written, one ring | the realm's |
 
 Every realm shares one signature: **ink spreads in the air, heaven writes the realm's character in it stroke by stroke,
-and the character flies into the cultivator.**
+and the character flies into the cultivator. Only then is the realm named** (the reveal, `Stagecraft.glyphLands`): the title
+has the same place on the screen and would cover the character.
 
 Every sequence has three acts: anticipation (energy gathers), breakthrough (the trial and its strike), resolution (the new
 realm is revealed and celebrated).
@@ -161,11 +162,13 @@ of it: the stage does not follow the camera.
 
 ## Merging
 
-Dry-run merges on 2026-12-16: none with `visual-overhaul` or `main`.
+Dry-run merges on 2026-12-16: no conflicts with `visual-overhaul` or `main`. The merge with `feature/story-ui` was also done
+once for real in a throwaway checkout by the rules below: it built, all tests passed, and its realm notification (emblem and
+name on the crosshair) was looked at in the game together with the ceremonies.
 
 | Branch | What to do |
 |---|---|
-| `feature/story-ui`, `feature/sect-wars`, `feature/arc-trials` | This branch carries an early copy of the shared story UI contract (commit be4cdc2f). In `present/`, `storyui/`, `STORY_UI_API.md`, `ui-palette.yml` and `StageQueueTest` take **their** version. The calls used here (`StoryUi.breakthrough`, `Presentation.hold/release`, `Priority.TRIBULATION`) exist there |
+| `feature/story-ui`, `feature/sect-wars`, `feature/arc-trials` | This branch carries an early copy of the shared story UI contract (commit be4cdc2f). The final one is in `feature/story-ui` (its `STORY_UI_HANDOVER.md`). In `present/`, `storyui/`, `STORY_UI_API.md`, `ui-palette.yml` and `StageQueueTest` take **their** version. In `Leveling` keep their `restackBar` and `hidesPrestigeBar`. The calls used here (`StoryUi.breakthrough`, `Presentation.hold/release`, `Priority.TRIBULATION`) exist there |
 | `feature/arc-trials` | `FxPrefs`, `FxCommand`: both add a setting; keep both |
 | `feature/chronicle-engine`, `feature/shattered-heaven-story` | `Realms`: keep this branch's version and add their two events. `PrestigeChange` goes at the top of `onPrestige`. `RealmBreakthrough` goes in `breakthrough`, with `Math.max(90, ticks + 90)` as its length, `ticks` being what `tribulations().breakthrough(...)` returns. `trialTicks` is no longer needed |
 

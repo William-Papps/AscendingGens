@@ -37,7 +37,7 @@ public final class FirstBreath implements Sequence {
     public Score compose(Scene s) {
         Random rnd = new Random();
         Location heart = s.stage(0, 2.8, 0);
-        Score score = new Score("first_breath", 62, OPEN, 104, END).reveal(OPEN + 22);
+        Score score = new Score("first_breath", 62, OPEN, 104, END).reveal(glyphLands(OPEN + 10, 1, 34));
 
         // --- breathing in
         score.at(0, fx(fx -> {

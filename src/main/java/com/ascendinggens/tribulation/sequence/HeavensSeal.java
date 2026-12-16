@@ -46,7 +46,7 @@ public final class HeavensSeal implements Sequence {
     public Score compose(Scene s) {
         Random rnd = new Random();
         Location sky = s.stage(12, SKY, 0);
-        Score score = new Score("heavens_seal", WAVES, HIT, SHATTER, END).reveal(SHATTER + 8);
+        Score score = new Score("heavens_seal", WAVES, HIT, SHATTER, END).reveal(glyphLands(SHATTER + 2, 1, 38));
 
         // --- the ground remembers it was a mountain
         score.at(0, fx(fx -> {

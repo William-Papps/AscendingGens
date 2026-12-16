@@ -236,6 +236,12 @@ public final class Stagecraft {
     // ------------------------------------------------------------------ heaven's handwriting
 
     /**
+     * When a character begun at {@code start} reaches the cultivator. That is the moment to reveal the realm: until then
+     * the character has the middle of the screen, and the title would cover it.
+     */
+    public static int glyphLands(int start, int each, int hold) { return start + 12 * each + hold + 12; }
+
+    /**
      * Heaven writes the realm's character, stroke by stroke, then it folds up and flies into the cultivator: the one
      * moment every realm shares.
      *
