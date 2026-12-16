@@ -28,7 +28,7 @@ import java.util.UUID;
 public final class FxCommand implements TabExecutor {
 
     private static final List<String> LEVELS = List.of("cinematic", "standard", "minimal", "off");
-    private static final String USAGE = "Use /fx quality|own|others <cinematic|standard|minimal|off>, /fx flash <on|off>, /fx volume <0-100>";
+    private static final String USAGE = "Use /fx quality|own|others <cinematic|standard|minimal|off>, /fx flash <on|off>, /fx volume <0-100>, /fx breakthrough <full|short|off>";
 
     private final FxDriver driver;
 
@@ -79,6 +79,17 @@ public final class FxCommand implements TabExecutor {
                 driver.prefs(p.getUniqueId()).reduceFlash = args[1].equalsIgnoreCase("off");
                 driver.prefsChanged(p.getUniqueId());
                 show(p);
+            }
+            case "breakthrough" -> {
+                if (!(sender instanceof Player p)) return playersOnly(sender);
+                for (FxPrefs.Ceremony c : FxPrefs.Ceremony.values()) {
+                    if (args.length < 2 || !args[1].equalsIgnoreCase(c.name())) continue;
+                    driver.prefs(p.getUniqueId()).ceremony = c;
+                    driver.prefsChanged(p.getUniqueId());
+                    show(p);
+                    return true;
+                }
+                p.sendMessage("Use /fx breakthrough full|short|off (your own realm breakthroughs)");
             }
             case "volume" -> {
                 if (!(sender instanceof Player p)) return playersOnly(sender);
@@ -134,7 +145,7 @@ public final class FxCommand implements TabExecutor {
         FxPrefs s = driver.prefs(p.getUniqueId());
         p.sendMessage("Technique animations (rewards never depend on these):");
         p.sendMessage("  Your own: " + level(s.own, s.ownOff) + "   Other players': " + level(s.others, s.othersOff));
-        p.sendMessage("  Flashes: " + (s.reduceFlash ? "reduced" : "on") + "   Sound: " + Math.round(s.volume * 100) + "%");
+        p.sendMessage("  Flashes: " + (s.reduceFlash ? "reduced" : "on") + "   Sound: " + Math.round(s.volume * 100) + "%   Breakthroughs: " + s.ceremony.name().toLowerCase(Locale.ROOT));
         p.sendMessage("  " + USAGE);
     }
 
@@ -157,14 +168,15 @@ public final class FxCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             return sender.hasPermission("ascendinggens.fx.admin")
-                    ? List.of("quality", "own", "others", "flash", "volume", "stats", "test")
-                    : List.of("quality", "own", "others", "flash", "volume");
+                    ? List.of("quality", "own", "others", "flash", "volume", "breakthrough", "stats", "test")
+                    : List.of("quality", "own", "others", "flash", "volume", "breakthrough");
         }
         if (args.length == 2) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
                 case "quality": return LEVELS;
                 case "own", "others": return List.of("cinematic", "standard", "minimal", "off", "default");
                 case "flash": return List.of("on", "off");
+                case "breakthrough": return List.of("full", "short", "off");
                 case "volume": return List.of("100", "50", "0");
                 default: return List.of();
             }

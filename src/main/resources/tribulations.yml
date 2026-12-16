@@ -1,9 +1,9 @@
 # =========================================================
 #              ASCENDINGGENS - Heavenly Tribulations
 # Entering a major realm (from `from-realm-index` on; 0 = Mortal, 2 = Foundation Establishment) is a tribulation:
-# a storm gathers, lightning waves strike around you, a heavenly beam descends. Surviving grants a Tribulation
-# Blessing; players nearby who witness it get a share. Lightning is visual only. Assets: fx.tribulation.* (assets.yml).
-# Preview: /showroom tribulation play <realm>
+# heaven strikes, you endure, the new realm is revealed. Surviving grants a Tribulation Blessing; players nearby who
+# witness it get a share. Lightning is visual only. Assets: vfx.trib.* (assets.yml). How the ceremonies are built:
+# docs/HEAVENLY_TRIBULATION.md. Preview: /showroom tribulation play|spectate|small <realm>
 # =========================================================
 # PROVISIONAL numbers.
 
@@ -15,10 +15,24 @@ from-realm-index: 2
 waves:
   base: 2            # waves at the first tribulation realm
   per-realm: 1       # +1 wave per realm above it (Divinity: 8)
-  ticks-between: 16
 
 blessing:
   per-realm: 0.15    # +15% rewards per tribulation realm reached (Foundation +15%, Core +30% ... Divinity +105%)
   seconds: 120
   witness-share: 0.25
   witness-radius: 24
+
+# What players see. None of this changes rewards. Each player also chooses for themselves:
+# /fx breakthrough full|short|off, /fx own|others <quality>, /fx flash off, /fx volume.
+presentation:
+  enabled: true      # false: a bell and the title, no ceremony
+  density: 1.0       # 0.2-1.5: how many motes, raindrops, petals and clouds (the large pieces always stay)
+  dark-sky: true     # dusk falls during a tribulation, only for that player; never changes the world
+  leash: 48          # blocks the player may walk away before the ceremony ends early
+  spectators:
+    radius: 48       # who else sees it (0 = nobody)
+    quality: REDUCED # the most they see of it: FULL, REDUCED or MINIMAL
+  small:
+    stage-up: true   # a second of light at the feet for a new stage within a realm
+    prestige: true   # a small ring for an ordinary prestige by hand (never for auto prestige)
+  sequences: {}      # another sequence for a realm, e.g. nascent_soul: golden_pill

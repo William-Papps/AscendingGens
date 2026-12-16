@@ -39,7 +39,9 @@ public final class Actor implements WorldFx.Ticker {
     private int age;
     private boolean started, done;
     private Runnable onEnd;
-    private org.bukkit.Location carry;
+    private java.util.function.Supplier<org.bukkit.Location> carry;
+    private java.util.function.IntFunction<ItemStack> look;
+    private ItemStack shown;
     private final Vector3f offset = new Vector3f();
 
     Actor(WorldFx fx, Display display, int life, int step, Motion motion) {
@@ -75,7 +77,22 @@ public final class Actor implements WorldFx.Ticker {
      * (each viewer would see it fly a different way).
      */
     Actor carry(org.bukkit.Location anchor) {
-        this.carry = anchor.clone();
+        org.bukkit.Location fixed = anchor.clone();
+        return carry(() -> fixed);
+    }
+
+    /** As above, with an anchor that moves (a light that stays with a player). */
+    Actor carry(java.util.function.Supplier<org.bukkit.Location> anchor) {
+        this.carry = anchor;
+        return this;
+    }
+
+    /**
+     * The item shown at each age, asked every tick and only sent when it is another one than before (compared by
+     * identity, so hand out shared items): flipbooks and fades of {@link Light}.
+     */
+    Actor look(java.util.function.IntFunction<ItemStack> look) {
+        this.look = look;
         return this;
     }
 
@@ -114,6 +131,13 @@ public final class Actor implements WorldFx.Ticker {
         if (!swaps.isEmpty() && display instanceof ItemDisplay id) {
             for (Swap s : swaps) if (s.age == age) id.setItemStack(s.item);
         }
+        if (look != null && display instanceof ItemDisplay id) {
+            ItemStack now = look.apply(age);
+            if (now != shown) {
+                id.setItemStack(now);
+                shown = now;
+            }
+        }
         if (age % step == 0) {
             int span = Math.min(step, life - age);
             motion.at(age + span, m.identity());
@@ -121,7 +145,7 @@ public final class Actor implements WorldFx.Ticker {
                 m.getTranslation(offset);
                 m.setTranslation(0, 0, 0);
                 display.setTeleportDuration(span);
-                display.teleport(carry.clone().add(offset.x, offset.y, offset.z));
+                display.teleport(carry.get().clone().add(offset.x, offset.y, offset.z));
             }
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(span);

@@ -962,6 +962,79 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.rig.dragon_gold.leg_r` | Dragon Gate Carp: the carp become a golden dragon: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon_gold.foot_r` | Dragon Gate Carp: the carp become a golden dragon: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon_gold.tail` | Dragon Gate Carp: the carp become a golden dragon: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_gold.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.head` | Core Formation breakthrough: the dragon of the storm: bone `head` | rig bone (41 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.jaw` | Core Formation breakthrough: the dragon of the storm: bone `jaw` | rig bone (8 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.whisker_l` | Core Formation breakthrough: the dragon of the storm: bone `whisker_l` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.whisker_l2` | Core Formation breakthrough: the dragon of the storm: bone `whisker_l2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.whisker_r` | Core Formation breakthrough: the dragon of the storm: bone `whisker_r` | rig bone (1 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.whisker_r2` | Core Formation breakthrough: the dragon of the storm: bone `whisker_r2` | rig bone (2 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.seg_n` | Core Formation breakthrough: the dragon of the storm: bone `seg_n` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.seg_a` | Core Formation breakthrough: the dragon of the storm: bone `seg_a` | rig bone (3 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.seg_b` | Core Formation breakthrough: the dragon of the storm: bone `seg_b` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.leg_l` | Core Formation breakthrough: the dragon of the storm: bone `leg_l` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.foot_l` | Core Formation breakthrough: the dragon of the storm: bone `foot_l` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.leg_r` | Core Formation breakthrough: the dragon of the storm: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.foot_r` | Core Formation breakthrough: the dragon of the storm: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.rig.dragon_storm.tail` | Core Formation breakthrough: the dragon of the storm: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
+| `vfx.trib.glow` | Soft glow, any colour | light quad, 96x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.orb` | Bright mote with a white heart, any colour | light quad, 64x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glint` | Four-pointed glint, any colour | light quad, 64x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.beam` | Column of light, any colour | light post, 64x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.rays` | Fan of light shafts, any colour | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.ring` | Thin ring of light, any colour | light quad, 192x192 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.ripple` | Rings on water, any colour | light quad, 192x192 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.wall` | Shockwave: a ring-shaped wall of light, any colour | light tube, 512x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.streak` | Rushing thread of energy (head at +X), any colour | light quad, 192x24 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.rain` | Streak of rain or falling light, any colour | light quad, 16x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.swirl` | Energy winding in to a centre, any colour | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.canopy` | Storm over a tribulation (seen from below) | light quad, 320x320 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.canopy_lit` | The storm lit from inside, any colour | light quad, 320x320 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.ink` | Ink spreading in the air behind heaven's handwriting (dark, takes no colour) | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.sigil_outer` | Heavenly formation, inscribed outer ring, any colour | light quad, 384x384 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.sigil_inner` | Heavenly formation, inner star, any colour | light quad, 320x320 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.breath_circle` | Qi Awakening: lotus on the ground | light quad, 384x384 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.earth_array` | Foundation: the array under the pillars | light quad, 448x448 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.seal_print` | Foundation: the print of the great seal | light quad, 320x320 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.chain` | Chain of light along X, any colour | light quad, 256x32 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.mandala_outer` | Core Formation: burning inscribed wheel | light quad, 448x448 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.mandala_mid` | Core Formation: lotus lattice | light quad, 384x384 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.mandala_inner` | Core Formation: sun blades | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.halo` | Core Formation: halo behind the cultivator | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.bolt_0` | Lightning from the sky, any colour | light post, 160x480 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.bolt_1` | Lightning from the sky, any colour | light post, 160x480 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.bolt_2` | Lightning from the sky, any colour | light post, 160x480 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.bolt_3` | Lightning from the sky, any colour | light post, 160x480 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.arc_0` | Electric arc along X, any colour | light quad, 256x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.smoke_0` | Bank of storm cloud (dark, takes no colour) | light quad, 128x128 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.puff_0` | Puff of mist, storm or smoke, any colour | light quad, 96x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.arc_1` | Electric arc along X, any colour | light quad, 256x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.smoke_1` | Bank of storm cloud (dark, takes no colour) | light quad, 128x128 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.puff_1` | Puff of mist, storm or smoke, any colour | light quad, 96x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.arc_2` | Electric arc along X, any colour | light quad, 256x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.smoke_2` | Bank of storm cloud (dark, takes no colour) | light quad, 128x128 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.puff_2` | Puff of mist, storm or smoke, any colour | light quad, 96x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.flames` | Aura: a ring of flames, any colour | light tube, 256x96 px, tint = colour x opacity, loops 6 frames x 2 ticks | GLOWSTONE_DUST | delivered |
+| `vfx.trib.sun` | Core Formation: the burning pill | light quad, 112x112 px, tint = colour x opacity, loops 8 frames x 2 ticks | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_qi` | Heaven's handwriting: Qi Awakening (breath), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_ji` | Heaven's handwriting: Foundation Establishment (foundation), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_dan` | Heaven's handwriting: Core Formation (elixir), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_ying` | Heaven's handwriting: Nascent Soul (infant), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_ling` | Heaven's handwriting: Spirit Ascension (spirit), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_xian` | Heaven's handwriting: Immortal (immortal), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_tian` | Heaven's handwriting: Celestial Sovereign (heaven), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glyph_shen` | Heaven's handwriting: Divinity (god), any colour | light quad, 160x160 px, tint = colour x opacity, flipbook `_0.._11` | GLOWSTONE_DUST | delivered |
+| `vfx.trib.petal` | Qi Awakening: one petal of the great lotus | light model, 6 bent strips, 1.5 blocks long and 0.75 wide, root at the origin, tint = opacity | PINK_PETALS | delivered |
+| `vfx.trib.crane_body` | Spirit crane: body | light plane along Z (beak +Z), 2 blocks long, tint = opacity | FEATHER | delivered |
+| `vfx.trib.crane_wing_in` | Spirit crane: inner wing | light plane, hinge at the origin, 0.875 blocks along +X, leading edge +Z, tint = opacity | FEATHER | delivered |
+| `vfx.trib.crane_wing_out` | Spirit crane: outer wing | light plane, hinge at the origin, 1.250 blocks along +X, leading edge +Z, tint = opacity | FEATHER | delivered |
+| `vfx.rig.trib_pillar.body` | Foundation breakthrough: earth pillar: bone `body` | rig bone (9 elements, shared 512px texture `vfx/rig/trib_pillar.png`) | POLISHED_DEEPSLATE | delivered |
+| `vfx.rig.trib_pillar.script` | Foundation breakthrough: earth pillar: bone `script` | rig bone (4 elements, shared 512px texture `vfx/rig/trib_pillar.png`) | POLISHED_DEEPSLATE | delivered |
+| `vfx.rig.trib_seal.body` | Foundation breakthrough: the great seal of heaven: bone `body` | rig bone (10 elements, shared 1024px texture `vfx/rig/trib_seal.png`) | EMERALD_BLOCK | delivered |
+| `vfx.rig.trib_seal.beast` | Foundation breakthrough: the great seal of heaven: bone `beast` | rig bone (26 elements, shared 1024px texture `vfx/rig/trib_seal.png`) | EMERALD_BLOCK | delivered |
+| `vfx.rig.trib_seal.script` | Foundation breakthrough: the great seal of heaven: bone `script` | rig bone (1 elements, shared 1024px texture `vfx/rig/trib_seal.png`) | EMERALD_BLOCK | delivered |
+| `vfx.rig.trib_shard.s0` | Foundation breakthrough: pieces of the great seal: bone `s0` | rig bone (3 elements, shared 256px texture `vfx/rig/trib_shard.png`) | EMERALD | delivered |
+| `vfx.rig.trib_shard.s1` | Foundation breakthrough: pieces of the great seal: bone `s1` | rig bone (2 elements, shared 256px texture `vfx/rig/trib_shard.png`) | EMERALD | delivered |
+| `vfx.rig.trib_shard.s2` | Foundation breakthrough: pieces of the great seal: bone `s2` | rig bone (2 elements, shared 256px texture `vfx/rig/trib_shard.png`) | EMERALD | delivered |
 | `vfx.rig.swords.jian` | Thousand Sword Formation: bone `jian` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
 | `vfx.rig.swords.blade` | Thousand Sword Formation: bone `blade` | rig bone (9 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |
 | `vfx.rig.swords.needle` | Thousand Sword Formation: bone `needle` | rig bone (10 elements, shared 512px texture `vfx/rig/swords.png`, dissolve `_f1.._f3`) | IRON_SWORD | delivered |

@@ -1,6 +1,7 @@
 package com.ascendinggens.realm.bukkit;
 
 import com.abyssalgens.AbyssalGens;
+import com.ascendinggens.fx.bukkit.FxPrefs;
 import com.ascendinggens.realm.Realm;
 import com.ascendinggens.realm.RealmLadder;
 import com.ascendinggens.showroom.Showroom;
@@ -15,14 +16,14 @@ public final class RealmShowroom {
         RealmLadder ladder = plugin.realms().ladder();
         String keys = "<" + String.join("|", ladder.realms().stream().map(Realm::key).toList()) + "|all>";
 
-        showroom.register("realm", "breakthrough", "Play the breakthrough into a realm (all = every realm, 6 s apart)",
+        showroom.register("realm", "breakthrough", "Play the breakthrough into a realm (all = every realm, 18 s apart)",
                 (p, a) -> {
                     RealmLadder l = plugin.realms().ladder();
                     String key = a.length > 0 ? a[0] : "qi_awakening";
                     if (key.equalsIgnoreCase("all")) {
                         for (int i = 0; i < l.size(); i++) {
                             Realm r = l.realm(i);
-                            Bukkit.getScheduler().runTaskLater(plugin, () -> preview(plugin, p, r), i * 120L);
+                            Bukkit.getScheduler().runTaskLater(plugin, () -> preview(plugin, p, r), i * 360L);
                         }
                         return;
                     }
@@ -43,11 +44,6 @@ public final class RealmShowroom {
     }
 
     private static void preview(AbyssalGens plugin, Player p, Realm r) {
-        if (!p.isOnline()) return;
-        RealmLadder l = plugin.realms().ladder();
-        // staged 6 blocks in front of the viewer, on the ground, so the whole animation is in view
-        org.bukkit.Location ahead = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(6));
-        ahead.setY(p.getLocation().getY());
-        plugin.realms().breakthrough(p, r, 1, l.at(r.prestige()), false, ahead);
+        if (p.isOnline() && plugin.realms().ladder().indexOf(r.key()) > 0) plugin.tribulations().preview(p, r, FxPrefs.Ceremony.FULL);
     }
 }

@@ -5,61 +5,55 @@ import com.abyssalgens.config.ConfigFile;
 import com.abyssalgens.data.PlayerData;
 import com.abyssalgens.util.Format;
 import com.abyssalgens.util.Text;
-import com.ascendinggens.fx.Choreography;
-import com.ascendinggens.fx.Quality;
-import com.ascendinggens.fx.Stage;
-import com.ascendinggens.fx.bukkit.WorldFx;
+import com.ascendinggens.assets.Assets;
+import com.ascendinggens.fx.bukkit.FxPrefs;
 import com.ascendinggens.modifier.Modifier;
 import com.ascendinggens.realm.Realm;
 import com.ascendinggens.showroom.Showroom;
+import com.ascendinggens.storyui.StoryUi;
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static com.ascendinggens.technique.bukkit.FxKit.*;
-
 /**
- * Heavenly Tribulations (tribulations.yml): the breakthrough into a major realm. A storm gathers, lightning waves
- * strike around the cultivator (more waves for higher realms), formation rings lock, a heavenly beam descends and a
- * transformation burst ends it. Surviving grants a Tribulation Blessing (temporary additive reward bonus, group
+ * Heavenly Tribulations (tribulations.yml): the rules of the breakthrough into a major realm. What it looks like is up to
+ * {@link Ceremonies} and the sequences. Enduring one grants a Tribulation Blessing (temporary additive reward bonus, group
  * "blessing"); players within the witness radius receive a share. Lightning is visual only (no damage, no fire).
  */
 public final class Tribulations {
 
     private final AbyssalGens plugin;
-    private int fromRealm = 2, wavesBase = 2, wavesPerRealm = 1, waveTicks = 16;
+    private final Ceremonies ceremonies;
+    private int fromRealm = 2, wavesBase = 2, wavesPerRealm = 1;
     private double blessingPerRealm = 0.15, witnessShare = 0.25, witnessRadius = 24;
     private int blessingSeconds = 120;
     /** player -> {bonus fraction, until epoch ms} */
     private final Map<UUID, double[]> blessings = new ConcurrentHashMap<>();
 
-    public Tribulations(AbyssalGens plugin) { this.plugin = plugin; }
+    public Tribulations(AbyssalGens plugin) {
+        this.plugin = plugin;
+        this.ceremonies = new Ceremonies(plugin);
+    }
 
     public void load() {
         YamlConfiguration y = new ConfigFile(plugin, "tribulations.yml").loadVersioned();
         fromRealm = y.getInt("from-realm-index", 2);
         wavesBase = y.getInt("waves.base", 2);
         wavesPerRealm = y.getInt("waves.per-realm", 1);
-        waveTicks = Math.max(8, y.getInt("waves.ticks-between", 16));
         blessingPerRealm = y.getDouble("blessing.per-realm", 0.15);
         blessingSeconds = y.getInt("blessing.seconds", 120);
         witnessShare = y.getDouble("blessing.witness-share", 0.25);
         witnessRadius = y.getDouble("blessing.witness-radius", 24);
+        ceremonies.load(y);
     }
 
     public void start() {
+        ceremonies.start();
         plugin.multipliers().engine().register((data, stat, activity, out) -> {
             if (data == null || stat.equals("generator_value") || stat.equals("proc_chance")) return;
             double[] b = blessings.get(data.uuid());
@@ -69,20 +63,31 @@ public final class Tribulations {
         });
     }
 
-    /** True if entering this realm is a tribulation (else the plain breakthrough plays). */
+    /** True if entering this realm is a tribulation: heaven strikes, and enduring it is blessed. */
     public boolean isTribulation(int realmIndex) { return realmIndex >= fromRealm; }
 
     public int waves(int realmIndex) { return wavesBase + wavesPerRealm * Math.max(0, realmIndex - fromRealm); }
 
-    /** Runs a tribulation for a player at a location; grants blessings when it completes (unless preview). */
-    public void trial(Player p, Realm realm, int realmIndex, Location at, boolean preview) {
-        int waves = waves(realmIndex);
-        Choreography c = choreography(realm, waves, at);
-        plugin.fx().play(c, p, at, true);
-        int total = c.totalTicks();
-        if (preview) return;
-        Bukkit.getScheduler().runTaskLater(plugin, () -> bless(p, realm, realmIndex), total);
+    /**
+     * Plays the breakthrough into a realm and, for a tribulation realm, grants the blessing once it is endured. The
+     * blessing never depends on what the player sees: with the animation off it simply comes three seconds later.
+     *
+     * @param reveal title, chat and announcement: run once, at the ceremony's reveal, or now if nothing plays
+     * @return ticks until the reveal (0 = it was shown at once)
+     */
+    public int breakthrough(Player p, Realm realm, int realmIndex, Runnable reveal) {
+        int at = ceremonies.begin(p, realm, waves(realmIndex), null, reveal);
+        if (at < 0) {
+            Assets.get().play(p, "fx.breakthrough.bell", 1f, 1f);
+            reveal.run();
+        }
+        if (isTribulation(realmIndex)) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> bless(p, realm, realmIndex), at < 0 ? 60 : at + 30L);
+        }
+        return Math.max(0, at);
     }
+
+    public Ceremonies ceremonies() { return ceremonies; }
 
     private void bless(Player p, Realm realm, int realmIndex) {
         if (!p.isOnline()) return;
@@ -107,80 +112,36 @@ public final class Tribulations {
         if (d != null) plugin.multipliers().invalidate(d);
     }
 
-    // ------------------------------------------------------------------ the choreography
-
-    Choreography choreography(Realm realm, int waves, Location origin) {
-        int rgb = Integer.parseInt(realm.color().replace("#", ""), 16);
-        var col = dust(rgb, 1.3f);
-        var storm = dust(0x3A3550, 1.6f);
-        int manifest = waves * waveTicks;
-        return Choreography.builder("tribulation_" + realm.key())
-                .stage(Stage.ANTICIPATION, 50)
-                .stage(Stage.MANIFESTATION, manifest)
-                .stage(Stage.IMPACT, 8)
-                .stage(Stage.AFTERMATH, 40)
-                // the storm gathers: a dark vortex above, wind, thunder rolls
-                .at(Stage.ANTICIPATION, 0, (ctx, t) -> {
-                    WorldFx fx = w(ctx);
-                    fx.sound("fx.tribulation.thunder", fx.origin(), 1f, 1f);
-                    fx.sound(Sound.ITEM_ELYTRA_FLYING, fx.origin(), 0.4f, 0.5f);
-                })
-                .during(Stage.ANTICIPATION, 0, 49, 2, Quality.MINIMAL, (ctx, t) -> {
-                    WorldFx fx = w(ctx);
-                    Location sky = fx.origin().add(0, 14, 0);
-                    ring(fx, sky, 6 - t * 0.06, q(ctx, 28, 16, 8), t * 0.18, Particle.DUST, storm);
-                    ring(fx, sky.clone().add(0, -1, 0), 4 - t * 0.04, q(ctx, 20, 10, 6), -t * 0.25, Particle.CLOUD, null);
-                    if (t % 10 == 0) fx.particle(Particle.DUST, fx.origin().add(0, 0.2 + t * 0.05, 0), q(ctx, 10, 5, 2), 1.2, 0, col);
-                })
-                .at(Stage.ANTICIPATION, 30, (ctx, t) -> w(ctx).sound(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, w(ctx).origin(), 1f, 0.7f))
-                // the waves: each wave strikes a ring of bolts closing in, the last strikes the cultivator
-                .during(Stage.MANIFESTATION, 0, manifest - 1, waveTicks, Quality.MINIMAL, (ctx, t) -> {
-                    WorldFx fx = w(ctx);
-                    int wave = t / waveTicks + 1;
-                    double r = Math.max(0, 6 - wave * (6.0 / waves));
-                    int bolts = wave == waves ? 1 : Math.min(6, 2 + wave);
-                    for (int i = 0; i < bolts; i++) {
-                        double a = Math.PI * 2 * i / bolts + wave;
-                        Location hit = fx.origin().add(Math.cos(a) * r, 0, Math.sin(a) * r);
-                        if (hit.getWorld() != null) hit.getWorld().strikeLightningEffect(hit);
-                        bolt(fx, hit.clone().add(0, 14, 0), hit, 8, 1.2, wave * 17L + i, Particle.DUST, col);
-                    }
-                    fx.sound(Sound.ENTITY_LIGHTNING_BOLT_IMPACT, fx.origin(), 1f, 0.8f + wave * 0.05f);
-                    ring(fx, fx.origin().add(0, 0.1, 0), 1.5 + wave * 0.3, q(ctx, 24, 12, 6), 0, Particle.DUST, col);
-                })
-                .during(Stage.MANIFESTATION, 0, manifest - 1, 3, Quality.REDUCED, (ctx, t) ->
-                        w(ctx).particle(Particle.ELECTRIC_SPARK, w(ctx).origin().add(0, 1, 0), q(ctx, 6, 3, 0), 0.8, 0.05))
-                // the heavenly beam and the transformation
-                .at(Stage.IMPACT, 0, (ctx, t) -> {
-                    WorldFx fx = w(ctx);
-                    fx.sound(Sound.BLOCK_BEACON_ACTIVATE, fx.origin(), 1f, 0.6f);
-                    fx.sound(Sound.UI_TOAST_CHALLENGE_COMPLETE, fx.origin(), 1f, 0.8f);
-                    fx.particle(Particle.FLASH, fx.origin().add(0, 1, 0), 1, 0, 0, Color.WHITE);
-                    line(fx, fx.origin().add(0, 20, 0), fx.origin(), 0.2, Particle.END_ROD, null);
-                    ItemDisplay seal = item(fx, fx.origin().add(0, 0.05, 0), "fx.tribulation.formation", of(new Vector3f(), new Quaternionf().rotateX((float) Math.toRadians(90)), 0.01f), Display.Billboard.FIXED);
-                    if (seal != null) {
-                        fx.group("seal").add(seal);
-                        move(seal, 8, of(new Vector3f(), new Quaternionf().rotateX((float) Math.toRadians(90)).rotateZ((float) Math.PI), 5f));
-                    }
-                })
-                .during(Stage.IMPACT, 0, 7, 1, Quality.MINIMAL, (ctx, t) ->
-                        sphere(w(ctx), w(ctx).origin().add(0, 1, 0), 1 + t * 0.6, q(ctx, 50, 26, 12), Particle.DUST, col))
-                .at(Stage.AFTERMATH, 10, (ctx, t) -> {
-                    for (var e : w(ctx).group("seal")) move((Display) e, 24, of(new Vector3f(), new Quaternionf().rotateX((float) Math.toRadians(90)), 0.01f));
-                })
-                .during(Stage.AFTERMATH, 0, 39, 4, Quality.REDUCED, (ctx, t) ->
-                        w(ctx).particle(Particle.END_ROD, w(ctx).origin().add(0, 2, 0), q(ctx, 6, 3, 0), 2, 0.01))
-                .build();
-    }
+    // ------------------------------------------------------------------ previews
 
     public void registerShowroom(Showroom showroom) {
-        showroom.register("tribulation", "play", "Play the tribulation of a realm 8 blocks ahead (no blessing)", (p, a) -> {
-            var l = plugin.realms().ladder();
-            int i = a.length > 0 ? l.indexOf(a[0]) : 2;
-            if (i < 0) throw new IllegalArgumentException("unknown realm");
-            Location at = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(8));
-            trial(p, l.realm(i), i, at, true);
-            p.sendActionBar(Text.parse("<" + l.realm(i).color() + ">Tribulation of " + l.realm(i).name() + " · " + waves(i) + " waves"));
-        }, "<" + String.join("|", plugin.realms().ladder().realms().stream().map(Realm::key).toList()) + ">");
+        String realms = "<" + String.join("|", plugin.realms().ladder().realms().stream().skip(1).map(Realm::key).toList()) + ">";
+        showroom.register("tribulation", "play", "Your own breakthrough ceremony into a realm (no blessing)", (p, a) -> {
+            preview(p, realm(a), a.length > 1 && a[1].equalsIgnoreCase("short") ? FxPrefs.Ceremony.SHORT : FxPrefs.Ceremony.FULL);
+        }, realms + " [full|short]");
+        showroom.register("tribulation", "spectate", "The same as a bystander sees it, 10 blocks ahead", (p, a) -> {
+            Realm r = realm(a);
+            Location at = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(10));
+            at.setYaw(p.getLocation().getYaw() - 90);
+            if (!ceremonies.standIn(at, r, waves(index(r)))) p.sendMessage("Nothing played: effects are off (/fx) or no room.");
+        }, realms);
+        showroom.register("tribulation", "small", "The light for a new stage or an ordinary prestige", (p, a) ->
+                ceremonies.small(p, realm(a), a.length < 2 || !a[1].equalsIgnoreCase("prestige")), realms + " [stage|prestige]");
+        showroom.register("tribulation", "stop", "Cut every running ceremony short (tests the cleanup)", (p, a) -> ceremonies.stopAll(), "");
+    }
+
+    /** The ceremony and its title, with no reward, chat or announcement. */
+    public void preview(Player p, Realm r, FxPrefs.Ceremony style) {
+        int at = ceremonies.begin(p, r, waves(index(r)), style, () -> StoryUi.get().breakthrough(p, r));
+        if (at < 0) p.sendMessage("Nothing played: effects are off (/fx) or no room.");
+    }
+
+    private int index(Realm r) { return plugin.realms().ladder().indexOf(r.key()); }
+
+    private Realm realm(String[] a) {
+        var l = plugin.realms().ladder();
+        int i = a.length > 0 ? l.indexOf(a[0]) : 1;
+        if (i < 1) throw new IllegalArgumentException(i == 0 ? "Mortal is where everyone starts" : "unknown realm");
+        return l.realm(i);
     }
 }

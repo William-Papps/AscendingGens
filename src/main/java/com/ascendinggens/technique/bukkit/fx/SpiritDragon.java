@@ -15,7 +15,7 @@ import org.joml.Vector3d;
  * dragon that is not Dragon's Descent itself (the river dragon, the carp become a dragon). The colour is the rig:
  * {@code dragon} (jade), {@code dragon_azure}, {@code dragon_gold}.
  */
-final class SpiritDragon {
+public final class SpiritDragon {
     private SpiritDragon() {}
 
     static final double HEAD_LENGTH = 2.25, SPACING = 0.75;
@@ -26,12 +26,12 @@ final class SpiritDragon {
     }
 
     /** Blocks from the head's pivot to the tip of the snout. */
-    static double reach(float scale) {
+    public static double reach(float scale) {
         return HEAD_LENGTH * HEAD_SCALE * scale;
     }
 
     /** Blocks from the head's pivot to the end of the tail (with a little to spare). */
-    static double body(float scale, int segments) {
+    public static double body(float scale, int segments) {
         double body = 0.25 * scale;
         for (int i = 0; i < segments; i++) body += SPACING * scale * girth(i / (double) Math.max(1, segments - 1));
         return body + 2.5 * scale;
@@ -43,7 +43,7 @@ final class SpiritDragon {
      *               whole body leaves through its last
      * @param roar   0..1 over time: how wide the roar clip is open (null: never)
      */
-    static Serpent fly(WorldFx fx, String rigName, Location anchor, Path3 path, Vector3d hint, Curve travel, float scale, int segments, Curve roar, int step) {
+    public static Serpent fly(WorldFx fx, String rigName, Location anchor, Path3 path, Vector3d hint, Curve travel, float scale, int segments, Curve roar, int step) {
         Rig rig = Rigs.get(rigName);
         int fore = Math.max(1, segments / 4), hind = Math.max(fore + 2, segments * 2 / 3);
         Serpent.Layout layout = new Serpent.Layout()

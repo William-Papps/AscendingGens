@@ -142,9 +142,24 @@ public final class FxDriver implements Listener {
         return play(choreography, owner, at, priority, withoutViewers, prefs -> true);
     }
 
+    /** Decides who watches an effect, and how well. */
+    @FunctionalInterface
+    public interface Audience {
+        /**
+         * @param standard the quality this player would get by the usual rules (their settings, distance, server load)
+         * @return the quality they get, or null to leave them out
+         */
+        Quality admit(Player player, FxPrefs prefs, boolean owner, double distance, Quality standard);
+    }
+
     /** {@code wanted} leaves out viewers whose own settings say they don't want this particular effect. */
     public WorldFx play(Choreography choreography, Player owner, Location at, int priority, boolean withoutViewers,
                         Predicate<FxPrefs> wanted) {
+        return play(choreography, owner, at, priority, withoutViewers, (p, prefs, mine, d, q) -> wanted.test(prefs) ? q : null);
+    }
+
+    /** As above, with a rule of its own for who watches (ceremonies). Players who turned effects off are never asked. */
+    public WorldFx play(Choreography choreography, Player owner, Location at, int priority, boolean withoutViewers, Audience audience) {
         if (!enabled || at.getWorld() == null) return null;
         UUID ownerId = owner == null ? null : owner.getUniqueId();
         double range = priority >= 90 ? ultimateViewDistance : viewDistance;
@@ -156,12 +171,14 @@ public final class FxDriver implements Listener {
             if (d2 > range * range) continue;
             FxPrefs prefs = prefsSource.apply(p.getUniqueId());
             boolean mine = p.getUniqueId().equals(ownerId);
-            if ((mine ? prefs.ownOff : prefs.othersOff) || !wanted.test(prefs)) continue;
+            if (mine ? prefs.ownOff : prefs.othersOff) continue;
             Quality q = mine ? prefs.own : prefs.others;
             if (q == null) q = defaultQuality;
             // far away the small layers can't be seen anyway: one level lower (never for the caster)
             if (!mine && d2 > detailDistance * detailDistance && q != Quality.MINIMAL) q = Quality.values()[q.ordinal() - 1];
             if (q.ordinal() > cap.ordinal()) q = cap;
+            q = audience.admit(p, prefs, mine, Math.sqrt(d2), q);
+            if (q == null) continue;
             viewers.add(new WorldFx.Viewer(p, q, prefs.reduceFlash, prefs.volume));
             if (best == null || q.ordinal() > best.ordinal()) best = q;
         }

@@ -17,6 +17,8 @@ import phoenix     # noqa: E402
 import props       # noqa: E402
 import sprites     # noqa: E402
 import swords      # noqa: E402
+import tribulation  # noqa: E402
+import tribulation_models  # noqa: E402
 from kit import Kit  # noqa: E402
 
 
@@ -31,7 +33,11 @@ def main():
     dragon.build(kit, "dragon_azure", "Call of the River Dragon: the azure river dragon").render("dragon_azure_head.png", yaw=40, pitch=18, zoom=None)
     dragon.set_palette(**dragon.GOLDEN)
     dragon.build(kit, "dragon_gold", "Dragon Gate Carp: the carp become a golden dragon").render("dragon_gold_head.png", yaw=40, pitch=18, zoom=None)
+    dragon.set_palette(**tribulation_models.STORM_DRAGON)
+    dragon.build(kit, "dragon_storm", "Core Formation breakthrough: the dragon of the storm").render("dragon_storm_head.png", yaw=40, pitch=18, zoom=None)
+    tribulation_models.relight_rig("dragon_storm", 0.92)
     dragon.set_palette()
+    tribulation_models.previews(tribulation.build(kit))
     swords.previews(swords.build(kit))
     phoenix.previews(phoenix.build(kit))
     kit.finish()

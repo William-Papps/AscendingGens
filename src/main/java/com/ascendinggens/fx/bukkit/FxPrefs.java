@@ -12,6 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
  *   default; {@link #ownOff} / {@link #othersOff} hide them completely);</li>
  *   <li>{@link #reduceFlash}: no full-screen flashes and no flash sprites;</li>
  *   <li>{@link #volume}: 0..1 on every technique sound (0 mutes them);</li>
+ *   <li>{@link #ceremony}: your own realm breakthroughs in full, as a short flourish, or not at all;</li>
  *   <li>{@link #enchantsOff} / {@link #enchantOff}: enchant animations switched off in the enchant menu, all of them or
  *   single enchants (your own and other players'). Other effects (breakthroughs ...) are not affected.</li>
  * </ul>
@@ -22,6 +23,11 @@ public final class FxPrefs {
     public boolean ownOff, othersOff, reduceFlash;
     public float volume = 1f;
     public boolean enchantsOff;
+    public Ceremony ceremony = Ceremony.FULL;
+
+    /** How much of their own realm breakthroughs a player wants to see. */
+    public enum Ceremony { FULL, SHORT, OFF }
+
     /** Enchant ids whose animation is off. */
     public final java.util.Set<String> enchantOff = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -46,6 +52,7 @@ public final class FxPrefs {
             p.volume = (float) Math.max(0, Math.min(1, in.getDouble("volume", 1)));
             p.enchantsOff = in.getBoolean("enchants-off", false);
             p.enchantOff.addAll(in.getStringList("enchant-off"));
+            for (Ceremony c : Ceremony.values()) if (c.name().equalsIgnoreCase(in.getString("ceremony", ""))) p.ceremony = c;
             return p;
         }
 
@@ -56,6 +63,7 @@ public final class FxPrefs {
             if (s.othersOff) out.set("others-off", true);
             if (s.reduceFlash) out.set("reduce-flash", true);
             if (s.volume < 0.999f) out.set("volume", (double) s.volume);
+            if (s.ceremony != Ceremony.FULL) out.set("ceremony", s.ceremony.name());
             if (s.enchantsOff) out.set("enchants-off", true);
             if (!s.enchantOff.isEmpty()) out.set("enchant-off", s.enchantOff.stream().sorted().toList());
         }

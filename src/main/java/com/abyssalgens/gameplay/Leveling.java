@@ -257,8 +257,10 @@ public final class Leveling implements Listener {
             plugin.islands().syncSlots(player);
         }
 
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, auto ? 0.5f : 1f, 1f);
-        player.showTitle(Title.title(
+        // a breakthrough ceremony has the screen and shows the new realm itself
+        boolean ceremony = plugin.realms() != null && plugin.realms().ceremony(player, start, p);
+        if (!ceremony) player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, auto ? 0.5f : 1f, 1f);
+        if (!ceremony) player.showTitle(Title.title(
                 Text.parse("<gradient:#7DF0C4:#B388FF:#F2C14E><bold>PRESTIGE <p>", Text.ph("p", Format.full(p))),
                 Text.parse(done > 1 ? "<gray>+<white><n><gray> prestiges · rewards <white>x<mult>"
                                 : "<gray>All rewards are now <white>x<mult>",
