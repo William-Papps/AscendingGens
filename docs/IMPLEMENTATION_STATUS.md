@@ -13,6 +13,14 @@ players'. Titles (Overcharge, Jackpot) and proc chimes stay under `/toggles`. Sh
 Checked with unit tests and a headless bot on a throwaway server (mining for 60 s: 440 effect displays with
 animations on, 0 with all off). Not yet looked at in a client.
 
+## Earnings action bar (2026-12-16)
+
+While mining, farming and fishing the action bar shows balance and per-minute gain (last 60 s) of everything earned,
+e.g. `10Td Qi (+2.95M/min) | 5M Insight (+5M/min)` (`com.ascendinggens.hud`), then momentum, running effects and the
+fishing / AFK tag. No prestige progress (it stays on the boss bar). The enchant proc chat line is now off by default
+(`Toggle.PROC_MESSAGES`), and so is the 60 s summary chat line (`Toggle.SUMMARY`). Checked in a client on AFK mining and farming; the
+between-catches refresh while auto fishing has not been looked at.
+
 ## Phase 1 — Complete Core Identity
 
 | Requirement | Status | Evidence / notes |

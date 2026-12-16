@@ -2,13 +2,13 @@ package com.abyssalgens.data;
 
 import org.bukkit.Material;
 
-/** Personal on/off settings (/toggles). Everything is on by default. */
+/** Personal on/off settings (/toggles). Most are on by default. */
 public enum Toggle {
-    SUMMARY(Material.CLOCK, "60s Earnings Summary", "A chat summary of the Spirit Stones, Qi and", "Spirit Pearls you earned every 60 seconds."),
+    SUMMARY(false, Material.CLOCK, "60s Earnings Summary", "A chat summary of the Spirit Stones, Qi and", "Spirit Pearls you earned every 60 seconds.", "Off by default."),
     LEVEL_UP(Material.EXPERIENCE_BOTTLE, "Level Up Messages", "A message and sound when you level up."),
-    PROC_MESSAGES(Material.ENCHANTED_BOOK, "Enchant Proc Messages", "A chat line when your enchants proc,", "showing how much each one gave you.", "Also in the enchant menu (the bell), where", "you can turn single enchants off too."),
+    PROC_MESSAGES(false, Material.ENCHANTED_BOOK, "Enchant Proc Messages", "A chat line when your enchants proc,", "showing how much each one gave you.", "Also in the enchant menu (the bell), where", "you can turn single enchants off too.", "Off by default."),
     PROC_SOUNDS(Material.AMETHYST_SHARD, "Proc Sounds", "The chime when an enchant procs."),
-    ACTION_BAR(Material.NAME_TAG, "Reward Action Bar", "The +Spirit Stones / +Qi line above your", "hotbar while you mine, farm and fish."),
+    ACTION_BAR(Material.NAME_TAG, "Reward Action Bar", "What you have and earn per minute, above", "your hotbar while you mine, farm and fish."),
     PETS(Material.SNIFFER_EGG, "Show My Pets", "Your equipped pets follow you around.", "Off = hide your pets."),
     OTHER_PETS(Material.ENDER_EYE, "Show Other Players' Pets", "See the pets that follow other players.", "Off = hide everyone else's pets (less clutter", "and smoother in busy places)."),
     PRESTIGE_BROADCASTS(Material.NETHER_STAR, "Prestige Announcements", "See when other players prestige."),
