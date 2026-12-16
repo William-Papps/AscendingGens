@@ -128,12 +128,10 @@ public final class RewardEngine implements Listener {
     private final Map<UUID, Integer> lastBar = new HashMap<>();
     private final Map<UUID, Live> live = new HashMap<>();
     private final ProcMessages procLines;
-    private final com.ascendinggens.hud.EarnBar earnBar = new com.ascendinggens.hud.EarnBar();
 
     public RewardEngine(AbyssalGens plugin) {
         this.plugin = plugin;
         this.procLines = new ProcMessages(plugin);
-        Bukkit.getScheduler().runTaskTimer(plugin, this::refreshBars, 40, 40);
     }
 
     /** 19C: the per-enchant proc chat lines. */
@@ -147,7 +145,6 @@ public final class RewardEngine implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         live.remove(event.getPlayer().getUniqueId());
         lastBar.remove(event.getPlayer().getUniqueId());
-        earnBar.forget(event.getPlayer().getUniqueId());
     }
 
     /** CHARGE meter of this enchant, 0..1 (for menus). */
@@ -951,7 +948,6 @@ public final class RewardEngine implements Listener {
         } else if (!roll.procs.isEmpty() && sounds) {
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.6f, 1.4f);
         }
-        earnBar.record(player.getUniqueId(), gained);
         if (!plugin.gameplay().actionbar || !data.on(Toggle.ACTION_BAR)) return;
         // at most one action bar every 3 ticks per player (AFK pads and fast mining pay many times a second);
         // one with procs always shows
@@ -959,37 +955,65 @@ public final class RewardEngine implements Listener {
         Integer last = lastBar.get(player.getUniqueId());
         if (roll.procs.isEmpty() && last != null && now - last < 3 && now >= last) return;
         lastBar.put(player.getUniqueId(), now);
-        // after the currencies: momentum, running OVERCHARGE / CHARGE effects and the fishing / AFK tag
-        net.kyori.adventure.text.TextComponent.Builder bar = net.kyori.adventure.text.Component.text()
-                .append(earnBar.line(player.getUniqueId(), data));
-        if (roll.momentum > 1.0001) {
-            bar.append(SPACES).append(net.kyori.adventure.text.Component.text(
-                    "⚡x" + Format.compact(Math.floor(roll.momentum * 100) / 100), MOMENTUM));
+        // 28A: built straight from components (this runs many times a second per player): only a fishing / AFK tag
+        // (and what follows it, in case the tag leaves a style open) still goes through MiniMessage
+        net.kyori.adventure.text.TextComponent.Builder bar = net.kyori.adventure.text.Component.text();
+        boolean empty = true;
+        for (Map.Entry<Reward, Double> e : gained.entrySet()) {
+            Reward r = e.getKey();
+            if (!empty) bar.append(SPACES);
+            bar.append(net.kyori.adventure.text.Component.text("+" + Format.compact(e.getValue()) + " " + r.symbol(), color(r)));
+            empty = false;
         }
-        if (!roll.effects.isEmpty()) {
-            bar.append(SPACES).append(net.kyori.adventure.text.Component.text("▲" + String.join(" ▲", roll.effects), EFFECT));
+        String momentum = roll.momentum > 1.0001 ? "⚡x" + Format.compact(Math.floor(roll.momentum * 100) / 100) : null;
+        // economy overhaul: running OVERCHARGE / CHARGE effects
+        String effects = roll.effects.isEmpty() ? null : "▲" + String.join(" ▲", roll.effects);
+        if (roll.tag != null && !roll.tag.isEmpty()) {
+            StringBuilder rest = new StringBuilder(roll.tag);
+            if (momentum != null) rest.append("  <#FF9E40>").append(momentum);
+            if (effects != null) rest.append("  <#FFEA00>").append(effects);
+            if (!roll.procs.isEmpty()) {
+                rest.append("  <dark_gray>[<#B388FF>").append(String.join("<dark_gray>, <#B388FF>", roll.procs)).append("<dark_gray>]");
+            }
+            if (!empty) bar.append(SPACES);
+            bar.append(Text.parseFresh(rest.toString()));
+        } else {
+            if (momentum != null) {
+                if (!empty) bar.append(SPACES);
+                bar.append(net.kyori.adventure.text.Component.text(momentum, MOMENTUM));
+                empty = false;
+            }
+            if (effects != null) {
+                if (!empty) bar.append(SPACES);
+                bar.append(net.kyori.adventure.text.Component.text(effects, EFFECT));
+                empty = false;
+            }
+            if (!roll.procs.isEmpty()) {
+                if (!empty) bar.append(SPACES);
+                bar.append(net.kyori.adventure.text.Component.text("[", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+                for (int i = 0; i < roll.procs.size(); i++) {
+                    if (i > 0) bar.append(net.kyori.adventure.text.Component.text(", ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+                    bar.append(Text.parse("<#B388FF>" + roll.procs.get(i))); // enchant names are fixed text: parsed once
+                }
+                bar.append(net.kyori.adventure.text.Component.text("]", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY));
+            }
         }
-        if (roll.tag != null && !roll.tag.isEmpty()) bar.append(SPACES).append(Text.parseFresh(roll.tag));
         player.sendActionBar(bar.build());
-    }
-
-    /**
-     * Keeps the earnings on screen between slow payments (auto fishing pays every few seconds): for 10s after the
-     * last one, while the Omnitool is still in hand. Never faster than the bar fades, so it doesn't fight other messages.
-     */
-    private void refreshBars() {
-        int now = Bukkit.getCurrentTick();
-        for (Map.Entry<UUID, Integer> e : lastBar.entrySet()) {
-            int age = now - e.getValue();
-            if (age < 40 || age > 200) continue;
-            Player player = Bukkit.getPlayer(e.getKey());
-            if (player == null || !plugin.tools().isHolding(player)) continue;
-            PlayerData data = plugin.data().get(e.getKey());
-            if (data != null && data.on(Toggle.ACTION_BAR)) player.sendActionBar(earnBar.line(e.getKey(), data));
-        }
     }
 
     private static final net.kyori.adventure.text.Component SPACES = net.kyori.adventure.text.Component.text("  ");
     private static final net.kyori.adventure.text.format.TextColor MOMENTUM = net.kyori.adventure.text.format.TextColor.color(0xFF9E40);
     private static final net.kyori.adventure.text.format.TextColor EFFECT = net.kyori.adventure.text.format.TextColor.color(0xFFEA00);
+    private final Map<Reward, net.kyori.adventure.text.format.TextColor> colors = new EnumMap<>(Reward.class);
+
+    /** The colour in a reward's tag ("<#3DDC84>" or a named colour). */
+    private net.kyori.adventure.text.format.TextColor color(Reward r) {
+        return colors.computeIfAbsent(r, k -> {
+            String tag = k.tag();
+            String inner = tag.length() > 2 ? tag.substring(1, tag.length() - 1) : "";
+            net.kyori.adventure.text.format.TextColor c = net.kyori.adventure.text.format.TextColor.fromHexString(inner);
+            if (c == null) c = net.kyori.adventure.text.format.NamedTextColor.NAMES.value(inner);
+            return c != null ? c : net.kyori.adventure.text.format.NamedTextColor.WHITE;
+        });
+    }
 }
