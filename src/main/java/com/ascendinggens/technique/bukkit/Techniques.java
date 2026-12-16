@@ -157,14 +157,20 @@ public final class Techniques implements Listener {
             }
             plugin.profiles().markDirty(player.getUniqueId());
         }
-        TechniqueThrottle.Trigger chosen = throttle.choose(player.getUniqueId(), triggers, Bukkit.getCurrentTick());
+        // animations the player switched off don't take the action's one slot from those they still want; if all of
+        // them are off it is still chosen, for the players watching
+        var prefs = plugin.fx().prefs(player.getUniqueId());
+        List<TechniqueThrottle.Trigger> wanted = triggers.stream().filter(t -> prefs.animates(t.technique().enchant())).toList();
+        TechniqueThrottle.Trigger chosen = throttle.choose(player.getUniqueId(), wanted.isEmpty() ? triggers : wanted,
+                Bukkit.getCurrentTick());
         if (chosen == null) return;
         playCount.merge(chosen.technique().id(), 1L, Long::sum);
         Location target = center != null ? center : passive ? null : bobber(player);
         if (target == null) target = player.getLocation().add(player.getLocation().getDirection().setY(0).normalize().multiply(3));
         Fired f = source.get(chosen.technique());
         play(new TechniqueCast(chosen.technique(), player, target, player.getLocation().getDirection(), f.magnitude(),
-                stage(mastery(player.getUniqueId(), chosen.technique().id()))), f.radius());
+                stage(mastery(player.getUniqueId(), chosen.technique().id()))), f.radius(), true,
+                p -> p.animates(chosen.technique().enchant()));
     }
 
     /** Where the player's line is in the water, or null when they aren't fishing. */
@@ -174,13 +180,14 @@ public final class Techniques implements Listener {
                 : plugin.autoFishing().hook(player);
     }
 
-    /** Plays a technique's choreography (also used by the showroom). */
+    /** Plays a technique's choreography for the showroom: a preview, so enchant animation settings don't hide it. */
     public void play(TechniqueCast cast, double radius) {
-        play(cast, radius, true);
+        play(cast, radius, true, p -> true);
     }
 
     /** {@code owned} false plays it as somebody else's technique: the caster's own budget and settings don't apply. */
-    private void play(TechniqueCast cast, double radius, boolean owned) {
+    private void play(TechniqueCast cast, double radius, boolean owned,
+                      java.util.function.Predicate<com.ascendinggens.fx.bukkit.FxPrefs> wanted) {
         Choreography c = com.ascendinggens.technique.bukkit.fx.TechniqueFx.create(cast, radius);
         if (c == null) {
             String seq = sequenceOf.get(cast.technique().id());
@@ -188,12 +195,17 @@ public final class Techniques implements Listener {
         }
         if (c != null) {
             int prio = cast.technique().priority();
-            plugin.fx().play(c, owned ? cast.caster() : null, cast.target(), prio, false);
+            plugin.fx().play(c, owned ? cast.caster() : null, cast.target(), prio, false, wanted);
             // a zither pluck under the technique's own cues: one note, a phrase, or a phrase with a bell by weight
             var assets = com.ascendinggens.assets.Assets.get();
-            if (assets != null && cast.target() != null)
-                assets.play(com.ascendinggens.fx.bukkit.WorldFx.heard(cast.caster(), cast.target()), prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium"
-                        : "technique.proc.small", 0.55f, 1f);
+            if (assets != null && cast.target() != null && cast.target().getWorld() != null) {
+                Location at = com.ascendinggens.fx.bukkit.WorldFx.heard(cast.caster(), cast.target());
+                String key = assets.sound(prio >= 70 ? "technique.proc.large" : prio >= 35 ? "technique.proc.medium" : "technique.proc.small");
+                for (Player p : at.getWorld().getPlayers()) {
+                    if (p.getLocation().distanceSquared(at) > 16 * 16 || !wanted.test(plugin.fx().prefs(p.getUniqueId()))) continue;
+                    p.playSound(at, key, org.bukkit.SoundCategory.PLAYERS, 0.55f, 1f);
+                }
+            }
         }
     }
 
@@ -277,7 +289,7 @@ public final class Techniques implements Listener {
                 Technique t = all.get(i % all.size());
                 double ang = rnd.nextDouble() * Math.PI * 2, r = Math.sqrt(rnd.nextDouble()) * spread;
                 Location at = centre.clone().add(Math.cos(ang) * r, 0, Math.sin(ang) * r).getBlock().getLocation().add(0.5, 0.5, 0.5);
-                play(new TechniqueCast(t, p, at, p.getLocation().getDirection(), 1, 0), 3, false);
+                play(new TechniqueCast(t, p, at, p.getLocation().getDirection(), 1, 0), 3, false, pr -> true);
             }
             p.sendMessage("[fx] " + plugin.fx().stats());
         }, "[count]", "[spread]", "[seed]");

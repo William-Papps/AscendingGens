@@ -25,9 +25,10 @@ import java.util.List;
 
 /**
  * The enchantment shop. Top row: the three tools. Below: every enchant of that tool on one page, in the order it
- * unlocks. Bottom row: the Omnitool's other menus, the filter, proc messages and your Qi.
+ * unlocks. Top right: all enchant animations on / off. Bottom row: the Omnitool's other menus, the filter, proc
+ * messages and your Qi.
  * Left-click = +1 level, shift-click = as many as you can afford, right-click = the upgrade page (amounts, enchant
- * prestige, proc message). Prices, levels and requirements come from {@link Enchant}; this class only shows them.
+ * prestige, proc message, animation). Prices, levels and requirements come from {@link Enchant}; this class only shows them.
  */
 public final class EnchantMenu extends Menu {
 
@@ -65,6 +66,7 @@ public final class EnchantMenu extends Menu {
         if (data == null) return;
         double discount = plugin.rewards().mods(data, mode).discount();
         drawModes(data);
+        drawAnimationButton();
 
         // the order it unlocks (the registry's tier and kind order breaks ties)
         List<Enchant> list = new ArrayList<>(plugin.enchants().enchants(mode));
@@ -275,6 +277,42 @@ public final class EnchantMenu extends Menu {
             } else {
                 ToggleMenu.set(plugin, viewer, com.abyssalgens.data.Toggle.PROC_MESSAGES, !on);
             }
+            redraw();
+        });
+    }
+
+    // ------------------------------------------------------------------ animations
+
+    /** Whether an enchant has anything to animate: a technique, or the area effect of a blast / line / chain. */
+    static boolean hasAnimation(AbyssalGens plugin, Enchant e) {
+        return plugin.fx() != null && (e.kind() == EnchantKind.EXPLOSION || e.kind() == EnchantKind.LAYER
+                || e.kind() == EnchantKind.CHAIN || (plugin.techniques() != null && plugin.techniques().forEnchant(e.id()) != null));
+    }
+
+    /** Every enchant animation on / off; right-click turns this tool's switched-off enchants back on. */
+    private void drawAnimationButton() {
+        if (plugin.fx() == null) return;
+        var prefs = plugin.fx().prefs(viewer.getUniqueId());
+        boolean on = !prefs.enchantsOff;
+        List<String> off = new ArrayList<>();
+        for (Enchant e : plugin.enchants().enchants(mode)) if (prefs.enchantOff.contains(e.id())) off.add(e.id());
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>The effects enchants play when");
+        lore.add("<gray>they trigger, other players' too.");
+        if (!off.isEmpty()) {
+            lore.add("<gray>Turned off for <white>" + off.size() + " <gray>" + mode.display().toLowerCase()
+                    + " enchant" + (off.size() == 1 ? "" : "s") + ".");
+        }
+        if (plugin.fx().isOff(viewer.getUniqueId())) lore.add("<red>All effects are off (/fx on).");
+        lore.add("");
+        lore.add("<yellow>Click <gray>to turn all " + (on ? "off" : "on"));
+        if (!off.isEmpty()) lore.add("<yellow>Right-click <gray>to reset single enchants");
+        set(8, Items.icon(on ? Material.FIREWORK_ROCKET : Material.GRAY_DYE,
+                "<white><bold>Animations: " + (on ? "<green>On" : "<red>Off"), lore), e -> {
+            click();
+            if (e.isRightClick() && !off.isEmpty()) off.forEach(prefs.enchantOff::remove);
+            else prefs.enchantsOff = on;
+            plugin.fx().prefsChanged(viewer.getUniqueId());
             redraw();
         });
     }

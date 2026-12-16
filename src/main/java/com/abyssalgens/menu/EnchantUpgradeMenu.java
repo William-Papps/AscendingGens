@@ -17,12 +17,12 @@ import java.util.List;
 
 /**
  * Phase 12B: the upgrade page of one enchant (right-click it in the shop). Its full description on top, then +1 to
- * +250 levels and Max, its prestige and its proc message. Back returns to the shop as it was (same tool and filter).
+ * +250 levels and Max, its prestige, its proc message and its animation. Back returns to the shop as it was (same tool and filter).
  */
 public final class EnchantUpgradeMenu extends Menu {
 
     private static final int[] AMOUNTS = {1, 5, 10, 25, 50, 100, 250};
-    private static final int FIRST_AMOUNT = 10, MAX_SLOT = 22, PRESTIGE_SLOT = 20, PROC_SLOT = 24;
+    private static final int FIRST_AMOUNT = 10, MAX_SLOT = 22, PRESTIGE_SLOT = 20, PROC_SLOT = 24, ANIMATION_SLOT = 31;
 
     private final Enchant enchant;
     private final EnchantMenu shop;
@@ -71,6 +71,7 @@ public final class EnchantUpgradeMenu extends Menu {
 
         drawPrestige(data, level, tokens);
         drawProcToggle(data);
+        drawAnimationToggle();
 
         set(27, Items.icon(Material.ARROW, "<white>Back to Enchants", List.of()), ev -> {
             click();
@@ -129,6 +130,27 @@ public final class EnchantUpgradeMenu extends Menu {
                 "<white><bold>Proc Message: " + (muted ? "<red>Off" : "<green>On"), lore), ev -> {
             click();
             data.procMuted(e.id(), !muted);
+            redraw();
+        });
+    }
+
+    private void drawAnimationToggle() {
+        Enchant e = enchant;
+        if (!EnchantMenu.hasAnimation(plugin, e)) return;
+        var prefs = plugin.fx().prefs(viewer.getUniqueId());
+        boolean off = prefs.enchantOff.contains(e.id());
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>The effect this enchant plays");
+        lore.add("<gray>when it triggers.");
+        if (prefs.enchantsOff) lore.add("<red>All enchant animations are off (in the shop).");
+        lore.add("");
+        lore.add("<yellow>Click <gray>to turn " + (off ? "on" : "off"));
+        set(ANIMATION_SLOT, Items.icon(off ? Material.GRAY_DYE : Material.FIREWORK_ROCKET,
+                "<white><bold>Animation: " + (off ? "<red>Off" : "<green>On"), lore), ev -> {
+            click();
+            if (off) prefs.enchantOff.remove(e.id());
+            else prefs.enchantOff.add(e.id());
+            plugin.fx().prefsChanged(viewer.getUniqueId());
             redraw();
         });
     }

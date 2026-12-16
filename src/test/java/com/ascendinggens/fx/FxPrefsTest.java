@@ -67,6 +67,26 @@ class FxPrefsTest {
     }
 
     @Test
+    void enchantAnimationsSwitchOffOneByOneOrAllAtOnce(@TempDir Path dir) {
+        UUID id = UUID.randomUUID();
+        ProfileStore a = store(dir);
+        assertTrue(a.state(id, FxPrefs.COMPONENT).animates("explosive"));
+        a.edit(id, FxPrefs.COMPONENT, p -> p.enchantOff.add("explosive"));
+        a.saveAll();
+
+        ProfileStore b = store(dir);
+        FxPrefs p = b.state(id, FxPrefs.COMPONENT);
+        assertFalse(p.animates("explosive"));
+        assertTrue(p.animates("shockwave"));
+        b.edit(id, FxPrefs.COMPONENT, s -> s.enchantsOff = true);
+        b.saveAll();
+
+        p = store(dir).state(id, FxPrefs.COMPONENT);
+        assertFalse(p.animates("shockwave"));
+        assertFalse(p.ownOff, "other effects are not switched off");
+    }
+
+    @Test
     void playerFacingNamesParse() {
         assertEquals(Quality.FULL, Quality.parse("cinematic", null));
         assertEquals(Quality.REDUCED, Quality.parse("Standard", null));

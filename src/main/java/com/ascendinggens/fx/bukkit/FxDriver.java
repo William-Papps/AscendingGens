@@ -27,6 +27,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * The Bukkit side of the spiritual technique animation framework: ticks the {@link FxRuntime}, owns the entity and
@@ -138,6 +139,12 @@ public final class FxDriver implements Listener {
      *                 whole entity budget; everyday procs stop spawning displays when the budget is 60% used.
      */
     public WorldFx play(Choreography choreography, Player owner, Location at, int priority, boolean withoutViewers) {
+        return play(choreography, owner, at, priority, withoutViewers, prefs -> true);
+    }
+
+    /** {@code wanted} leaves out viewers whose own settings say they don't want this particular effect. */
+    public WorldFx play(Choreography choreography, Player owner, Location at, int priority, boolean withoutViewers,
+                        Predicate<FxPrefs> wanted) {
         if (!enabled || at.getWorld() == null) return null;
         UUID ownerId = owner == null ? null : owner.getUniqueId();
         double range = priority >= 90 ? ultimateViewDistance : viewDistance;
@@ -149,7 +156,7 @@ public final class FxDriver implements Listener {
             if (d2 > range * range) continue;
             FxPrefs prefs = prefsSource.apply(p.getUniqueId());
             boolean mine = p.getUniqueId().equals(ownerId);
-            if (mine ? prefs.ownOff : prefs.othersOff) continue;
+            if ((mine ? prefs.ownOff : prefs.othersOff) || !wanted.test(prefs)) continue;
             Quality q = mine ? prefs.own : prefs.others;
             if (q == null) q = defaultQuality;
             // far away the small layers can't be seen anyway: one level lower (never for the caster)

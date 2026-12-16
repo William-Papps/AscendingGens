@@ -4,6 +4,15 @@ Progress against [`FEATURE_ROADMAP.md`](FEATURE_ROADMAP.md). Update this file wi
 
 _Last updated: 2026-12-13 (realms milestone)_
 
+## Enchant animation switches (2026-12-16)
+
+Per player, saved in `fx_prefs` (kept across seasons). The enchant shop's top-right button switches every enchant
+animation off (right-click resets single enchants); each enchant's upgrade page (right-click it) switches its own.
+They cover the technique animation with its sounds and the blast / line particles and sounds, your own and other
+players'. Titles (Overcharge, Jackpot) and proc chimes stay under `/toggles`. Showroom previews ignore them.
+Checked with unit tests and a headless bot on a throwaway server (mining for 60 s: 440 effect displays with
+animations on, 0 with all off). Not yet looked at in a client.
+
 ## Phase 1 — Complete Core Identity
 
 | Requirement | Status | Evidence / notes |
