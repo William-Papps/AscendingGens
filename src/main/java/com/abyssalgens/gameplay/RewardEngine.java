@@ -970,7 +970,7 @@ public final class RewardEngine implements Listener {
             bar.append(SPACES).append(net.kyori.adventure.text.Component.text("▲" + String.join(" ▲", roll.effects), EFFECT));
         }
         if (roll.tag != null && !roll.tag.isEmpty()) bar.append(SPACES).append(Text.parseFresh(roll.tag));
-        player.sendActionBar(bar.build());
+        if (!com.ascendinggens.present.Presentation.noteShowing(player)) player.sendActionBar(bar.build());
     }
 
     /**
@@ -985,7 +985,7 @@ public final class RewardEngine implements Listener {
             Player player = Bukkit.getPlayer(e.getKey());
             if (player == null || !plugin.tools().isHolding(player)) continue;
             PlayerData data = plugin.data().get(e.getKey());
-            if (data != null && data.on(Toggle.ACTION_BAR)) player.sendActionBar(earnBar.line(e.getKey(), data));
+            if (data != null && data.on(Toggle.ACTION_BAR) && !com.ascendinggens.present.Presentation.noteShowing(player)) player.sendActionBar(earnBar.line(e.getKey(), data));
         }
     }
 

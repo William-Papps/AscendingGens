@@ -109,6 +109,7 @@ public final class AbyssalGens extends JavaPlugin {
     /** AscendingGens: spiritual technique animation framework. */
     private com.ascendinggens.fx.bukkit.FxDriver fx;
     private com.ascendinggens.assets.Assets assets;
+    private com.ascendinggens.present.Presentation presentation;
     private com.ascendinggens.profile.Profiles profiles;
     private com.ascendinggens.core.ActionBus bus;
     private com.ascendinggens.realm.bukkit.Realms realms;
@@ -412,6 +413,10 @@ public final class AbyssalGens extends JavaPlugin {
         // AscendingGens: central asset registry (every replaceable visual by ID, docs/ASSET_SPECIFICATION.md)
         assets = new com.ascendinggens.assets.Assets(getLogger(), () -> models.packOn());
         assets.load(this);
+        // AscendingGens: the one owner of story titles, the story boss bar and notes (docs/STORY_UI_STYLE.md)
+        presentation = new com.ascendinggens.present.Presentation(this);
+        presentation.start();
+        new com.ascendinggens.storyui.StoryUi(this, presentation);
         // AscendingGens: cultivation realms on top of prestige (/realm)
         realms = new com.ascendinggens.realm.bukkit.Realms(this);
         realms.load();
@@ -521,6 +526,7 @@ public final class AbyssalGens extends JavaPlugin {
         if (abilities != null) abilities.stop();
         if (trophies != null) trophies.stop();
         if (cosmetics != null) cosmetics.stop();
+        if (presentation != null) presentation.stop();
         if (leveling != null) leveling.shutdown();
         if (followers != null) followers.stop();
         if (petEggs != null) petEggs.shutdown();

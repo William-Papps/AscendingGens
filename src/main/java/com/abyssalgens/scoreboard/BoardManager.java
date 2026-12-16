@@ -144,6 +144,9 @@ public final class BoardManager {
         }
     }
 
+    /** True once this player's game said the pack is loaded (other glyph interfaces ask here too). */
+    public boolean packLoaded(Player player) { return packLoaded.contains(player.getUniqueId()); }
+
     /** 45: on quit, forget whether this player had the pack. */
     public void forget(Player player) {
         packLoaded.remove(player.getUniqueId());

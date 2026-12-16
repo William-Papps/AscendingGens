@@ -330,7 +330,7 @@ public final class Leveling implements Listener {
             player.setExp((float) Math.max(0, Math.min(0.999, data.xp() / xpForNext(data))));
         }
         BossBar bar = bars.get(player.getUniqueId());
-        if (!s().progressBar) {
+        if (!s().progressBar || com.ascendinggens.present.Presentation.hidesPrestigeBar(player)) {
             if (bar != null) {
                 player.hideBossBar(bar);
                 bars.remove(player.getUniqueId());
