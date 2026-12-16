@@ -100,17 +100,15 @@ Animations are choreographed in code (`com.ascendinggens.fx`: anticipation → m
 use display entities whose look comes from these assets. Timings, paths and scales are fixed by the code; the art
 must fit the sizes given.
 
-### Heavenly Tribulation (entering Foundation Establishment or higher) — `com.ascendinggens.tribulation.Tribulations`
+### Breakthrough ceremonies and Heavenly Tribulations (entering a new realm) — `com.ascendinggens.tribulation`
 
-Anticipation 2.5 s: a dark vortex gathers 14 blocks up. Manifestation: 2–8 waves (16 ticks apart) of lightning
-(vanilla lightning effect + particle bolts) closing in, the last on the cultivator. Impact 0.4 s: heavenly beam, flash,
-the formation seal expands. Aftermath 2 s. Previews: `/showroom tribulation play <realm>`.
+Sequences, timing, stage sizes and the rules for new ones: [`HEAVENLY_TRIBULATION.md`](HEAVENLY_TRIBULATION.md). Their art
+is `vfx.trib.*`, `vfx.rig.trib_*` and `vfx.rig.dragon_storm.*` in the VFX library below: light texels (pure light,
+coloured and faded by the item's tint), every sprite one block big and scaled by the code. Previews:
+`/showroom tribulation play|spectate|small <realm>`.
 
-### Breakthrough (entering a new realm) — `com.ascendinggens.realm.bukkit.BreakthroughFx`
-
-Total 4.5 s. Anticipation 1.5 s: qi motes spiral in around the player. Manifestation 1.5 s: the seal rises from the
-ground under the player and turns; a pillar of light grows upward. Impact 0.25 s: flash, burst, sound. Aftermath
-1.25 s: the pillar thins and fades, the seal sinks; everything is removed.
+The three older IDs below are no longer used by the ceremonies. They stay registered because the pack and other
+previews refer to them.
 
 | ID | Purpose | Format | Placeholder | Status |
 |---|---|---|---|---|
@@ -976,7 +974,7 @@ Sprites and rig bones of the cinematic enchantment effects, built by `art/vfx/bu
 | `vfx.rig.dragon_storm.leg_r` | Core Formation breakthrough: the dragon of the storm: bone `leg_r` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon_storm.foot_r` | Core Formation breakthrough: the dragon of the storm: bone `foot_r` | rig bone (5 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
 | `vfx.rig.dragon_storm.tail` | Core Formation breakthrough: the dragon of the storm: bone `tail` | rig bone (4 elements, shared 512px texture `vfx/rig/dragon_storm.png`, dissolve `_f1.._f3`) | DRAGON_HEAD | delivered |
-| `vfx.trib.glow` | Soft glow, any colour | light quad, 96x96 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
+| `vfx.trib.glow` | Soft glow, any colour | light quad, 256x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
 | `vfx.trib.orb` | Bright mote with a white heart, any colour | light quad, 64x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
 | `vfx.trib.glint` | Four-pointed glint, any colour | light quad, 64x64 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |
 | `vfx.trib.beam` | Column of light, any colour | light post, 64x256 px, tint = colour x opacity | GLOWSTONE_DUST | delivered |

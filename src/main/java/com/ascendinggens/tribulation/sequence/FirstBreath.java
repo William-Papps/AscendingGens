@@ -180,7 +180,10 @@ public final class FirstBreath implements Sequence {
             if (made) return true;
             made = true;
             Curve alpha = fade(1, 6, LIFE, 22);
-            part("vfx.trib.crane_body", alpha, (age, m) -> place(age, m));
+            part("vfx.trib.crane_body", alpha, (age, m) -> {
+                place(age, m);
+                m.scale(2.1f, 1.9f, 1.25f);
+            });
             for (int side = 1; side >= -1; side -= 2) {
                 int sd = side;
                 part("vfx.trib.crane_wing_in", alpha, (age, m) -> {

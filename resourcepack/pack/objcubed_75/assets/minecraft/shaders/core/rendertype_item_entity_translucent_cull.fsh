@@ -30,7 +30,8 @@ void main() {
         vec3 hue = tint.rgb / max(strength, 0.004);
         float core = smoothstep(0.90, 1.0, min(texel.r, min(texel.g, texel.b)));
         color = vec4(texel.rgb * mix(hue, vec3(1.0), core * 0.85), float(a + 3) / 256.0 * strength) * ColorModulator;
-        if (color.a < 0.02) {
+        // too faint to see, but it would still write depth and cut holes in clouds and lights drawn after it
+        if (color.a < 0.05) {
             discard;
         }
     } else {

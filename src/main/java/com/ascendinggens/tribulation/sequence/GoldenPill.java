@@ -38,7 +38,7 @@ public final class GoldenPill implements Sequence {
 
     @Override public double height() { return 14; }
 
-    @Override public int[] night() { return new int[]{6, NOVA}; }
+    @Override public int dusk() { return 6; }
 
     @Override
     public Score compose(Scene s) {
@@ -59,7 +59,7 @@ public final class GoldenPill implements Sequence {
             score.at(new int[]{12, 28, 46}[i], fx(fx -> {
                 fx.sound(Sound.ITEM_FIRECHARGE_USE, hub, 1.2f, 0.6f + k * 0.12f);
                 fx.sound("fx.gong", hub, 0.9f, 0.7f + k * 0.15f);
-                burst(fx, hub, MOLTEN, 7 + k * 4, 10);
+                burst(fx, s.stage(4, HUB, 0), MOLTEN, 12 + k * 6, 10);
             }));
         }
         // nine streams
@@ -107,10 +107,13 @@ public final class GoldenPill implements Sequence {
 
         // --- the core swallows the storm
         score.at(PIERCE, fx(fx -> {
-            column(fx, s.stage(3, 0, 0), WARM, 6, SKY * 2, 22, true);
+            // behind even the giant ring: its faint edges would cut whatever stands behind it
+            column(fx, s.stage(9, 0, 0), WARM, 9, SKY * 2, 16, true);
             fx.sound(Sound.BLOCK_END_PORTAL_SPAWN, hub, 0.6f, 1.3f);
             fx.sound("vfx.sound.impact", hub, 1.1f, 0.8f);
-            burst(fx, hub, WARM, 14, 8);
+            burst(fx, s.stage(4, HUB, 0), WARM, 20, 8);
+            // the column is lightning too, but heaven's own gold
+            for (int i = 0; i < 4; i++) bolt(fx, s.stage(8 - i * 0.2, 0, (i - 1.5) * 3), GOLD, SKY + 1, 1.3, rnd);
         }));
         // one held breath: everything is drawn in, no sound
         score.at(STILL, fx(fx -> {
@@ -128,10 +131,10 @@ public final class GoldenPill implements Sequence {
         }));
         score.at(NOVA + 46, fx(fx -> {
             // the pill leaves the wheel and sinks into the cultivator
-            Vector3f d0 = s.stage(-1.2, HUB - 5.4, 0).toVector().subtract(s.chest().toVector()).toVector3f();
+            Vector3f d0 = s.stage(-4.4, HUB - 5.4, 0).toVector().subtract(s.chest().toVector()).toVector3f();
             Curve u = Curve.from(0).to(22, 1, Ease.IN_OUT_CUBIC).build();
             Light.Move path = (age, v) -> v.set(d0).mul(1 - u.f(age)).add(0, (float) Math.sin(Math.PI * u.f(age)) * 2.2f, 0);
-            Curve size = Curve.from(2.2).to(16, 1.2).to(22, 0.3, Ease.IN_QUAD).build();
+            Curve size = Curve.from(2.2).to(10, 1.2, Ease.IN_OUT_SINE).to(17, 0.5).to(22, 0.2).build();
             Light.of(fx, "vfx.trib.sun").follow(s::chest).life(22).step(1).size(size).move(path).show();
             Light.of(fx, "vfx.trib.glow").follow(s::chest).color(MOLTEN).life(22).step(1).size(Curve.from(7).to(22, 2.5).build()).alpha(0.8).move(path).show();
             fx.sound(Sound.BLOCK_BEACON_POWER_SELECT, hub, 1f, 1.2f);
@@ -157,6 +160,8 @@ public final class GoldenPill implements Sequence {
         ring(fx, s, hub, "vfx.trib.mandala_inner", 12, 7, -1.1f, -0.9, life);
         ring(fx, s, hub, "vfx.trib.mandala_mid", 28, 11.8, 0.65f, 0.1, life);
         ring(fx, s, hub, "vfx.trib.mandala_outer", 46, 17.6, -0.35f, 1.1, life);
+        // and far behind it, half sunk in the earth, a ring too large to take in at a glance
+        ring(fx, s, hub, "vfx.trib.sigil_outer", 66, 31, 0.16f, 7, life);
         glow(fx, s.stage(3, HUB, 0), MOLTEN, Curve.from(6).to(60, 24, Ease.OUT_QUAD).hold(STILL).to(NOVA, 9, Ease.IN_QUAD).to(NOVA + 5, 30, Ease.OUT_QUAD).build(),
                 Curve.from(0).to(60, 0.45).hold(STILL).to(NOVA, 0.3).to(NOVA + 2, 0.9).to(NOVA + 26, 0, Ease.OUT_QUAD).build(), NOVA + 26);
     }
@@ -165,7 +170,7 @@ public final class GoldenPill implements Sequence {
         Curve sz = Curve.from(0.05).hold(lit).to(lit + 12, size, Ease.OUT_BACK).hold(STILL).to(NOVA, size * 0.62, Ease.IN_QUAD).to(NOVA + 14, size * 1.9, Ease.OUT_QUART).to(life, size * 2.1).build();
         Curve a = Curve.from(0).hold(lit).to(lit + 4, 1).hold(NOVA).to(life, 0, Ease.OUT_QUAD).build();
         // it opens face on, then leans a little so its depth shows; every wave that hits it makes it shudder
-        Light.of(fx, asset).at(hub).life(life).step(2).alpha(a).motion((age, m) -> {
+        Light.of(fx, asset).at(hub).color(asset.endsWith("sigil_outer") ? MOLTEN : WHITE).life(life).step(2).alpha(a).motion((age, m) -> {
             float lean = 0.16f * (float) Ease.IN_OUT_SINE.at((age - lit) / 60.0), sway = (float) Math.sin(age * 0.03) * 0.07f;
             float shake = age > TRIAL && age < PIERCE ? (float) Math.sin(age * 2.1 + size) * 0.06f : 0;
             float z = sz.f(age);
@@ -177,10 +182,12 @@ public final class GoldenPill implements Sequence {
     private static void core(WorldFx fx, Scene s, Location hub) {
         int t0 = 52, life = NOVA + 46 - t0;
         Curve size = Curve.from(0.1).to(10, 0.8, Ease.OUT_BACK).to(26, 1.2).to(40, 1.7).to(52, 2.2).to(61, 2.8, Ease.OUT_QUAD).hold(TRIAL - t0).to(PIERCE - t0, 2.3)
-                .to(STILL - t0, 3.4, Ease.OUT_BACK).to(NOVA - t0 - 1, 0.9, Ease.IN_CUBIC).to(NOVA - t0 + 6, 5, Ease.OUT_BACK).hold(NOVA - t0 + 12).to(life, 2.2, Ease.IN_OUT_CUBIC).build();
-        Curve drop = Curve.from(0).hold(NOVA - t0 + 4).to(life, -5.4, Ease.IN_OUT_CUBIC).build();
+                .to(STILL - t0, 3.4, Ease.OUT_BACK).to(NOVA - t0 - 1, 0.9, Ease.IN_CUBIC).to(NOVA - t0 + 4, 4.6, Ease.OUT_BACK).to(NOVA - t0 + 16, 2, Ease.IN_OUT_CUBIC).to(life, 2.2).build();
+        // born, it comes forward out of the light and sinks at once: the character is written above it
+        Curve drop = Curve.from(0).hold(NOVA - t0 + 1).to(NOVA - t0 + 15, -5.4, Ease.OUT_CUBIC).build();
+        Curve near = Curve.from(-1.2).hold(NOVA - t0 - 1).to(NOVA - t0 + 8, -4.4, Ease.OUT_CUBIC).build();
         Light.Move move = (age, v) -> {
-            Vector3f f = s.dir(-1.2, drop.f(age), 0);
+            Vector3f f = s.dir(near.f(age), drop.f(age), 0);
             v.set(f);
         };
         Light.of(fx, "vfx.trib.glow").at(hub).color(MOLTEN).life(life).step(2).size(Curve.from(1).to(61, 8).hold(NOVA - t0).to(NOVA - t0 + 6, 15, Ease.OUT_QUAD).to(life, 7).build())
@@ -210,8 +217,8 @@ public final class GoldenPill implements Sequence {
             if (b == null) b = Path3.through(p.x, p.y, p.z);
             else b.then(p.x, p.y, p.z);
         }
-        Vector3f near = world(anchor, s.dir(-8, HUB + 0.5, 4)), core = world(anchor, s.dir(-1.2, HUB, 0));
-        b.then(near.x, near.y, near.z).then(core.x, core.y, core.z);
+        Vector3f wide = world(anchor, s.dir(-6, HUB + 2.5, -8.5)), near = world(anchor, s.dir(-7.5, HUB + 1.6, -2.5)), core = world(anchor, s.dir(-1.2, HUB, 0));
+        b.then(wide.x, wide.y, wide.z).then(near.x, near.y, near.z).then(core.x, core.y, core.z);
         Path3 path = b.build();
         float scale = 1.7f;
         int segments = 24, flight = PIERCE - DRAGON;
@@ -251,16 +258,16 @@ public final class GoldenPill implements Sequence {
         fx.sound(Sound.ENTITY_GENERIC_EXPLODE, hub, 1.2f, 0.6f);
         fx.sound(Sound.BLOCK_BEACON_ACTIVATE, hub, 1.4f, 0.6f);
         fx.sound("fx.gong", hub, 1.6f, 0.5f);
-        burst(fx, hub, WARM, 34, 16);
+        burst(fx, s.stage(5, HUB, 0), WARM, 46, 18);
         wave(fx, s.focus, GOLD, 56, 6, 28, Quality.MINIMAL);
         wave(fx, s.focus, MOLTEN, 38, 4, 32, Quality.REDUCED);
         for (int i = 0; i < 3; i++) {
             // rings thrown out of the hub in three planes, like a bell struck
             Quaternionf q = s.toOwner().rotateX(new float[]{0, 1.1f, -1.1f}[i]);
-            Light.of(fx, "vfx.trib.ring").at(hub).turned(q).tier(i == 0 ? Quality.MINIMAL : Quality.REDUCED).color(i == 0 ? WARM : GOLD).life(22).step(1)
-                    .size(Curve.from(3).to(22, 34 - i * 5, Ease.OUT_CUBIC).build()).alpha(decay(1, 6, 22)).show();
+            Light.of(fx, "vfx.trib.ring").at(s.stage(i == 0 ? 2 : 4, HUB, 0)).turned(q).tier(i == 0 ? Quality.MINIMAL : Quality.REDUCED).color(i == 0 ? WARM : GOLD).life(16).step(1)
+                    .size(Curve.from(3).to(16, 34 - i * 5, Ease.OUT_CUBIC).build()).alpha(decay(1, 5, 16)).show();
         }
-        rays(fx, hub, GOLD, Curve.from(8).to(16, 30, Ease.OUT_CUBIC).build(), fade(0.95, 2, 84, 56), 84, 0.35f);
+        rays(fx, s.stage(6, HUB, 0), GOLD, Curve.from(8).to(16, 30, Ease.OUT_CUBIC).build(), fade(0.95, 2, 84, 56), 84, 0.35f);
         for (int i = 0; i < s.n(34); i++) {
             // sparks of the wheel
             Vector3f d = new Vector3f(rnd.nextFloat() - 0.5f, rnd.nextFloat() - 0.35f, rnd.nextFloat() - 0.5f).normalize(7 + rnd.nextFloat() * 10);

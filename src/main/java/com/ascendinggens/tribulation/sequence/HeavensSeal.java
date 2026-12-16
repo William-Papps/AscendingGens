@@ -40,7 +40,7 @@ public final class HeavensSeal implements Sequence {
 
     @Override public double height() { return 11; }
 
-    @Override public int[] night() { return new int[]{14, SHATTER}; }
+    @Override public int dusk() { return 14; }
 
     @Override
     public Score compose(Scene s) {

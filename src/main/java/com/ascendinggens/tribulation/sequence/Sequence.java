@@ -20,8 +20,8 @@ public interface Sequence {
 
     Score compose(Scene scene);
 
-    /** From which tick to which the sky darkens for the cultivator (only on their own screen), or null. */
-    default int[] night() { return null; }
+    /** The tick at which dusk begins to fall for the cultivator (day returns after the reveal), or -1: the sky stays. */
+    default int dusk() { return -1; }
 
     /** A cue that needs no tick count. */
     static Cue.Action fx(java.util.function.Consumer<WorldFx> body) { return (ctx, t) -> body.accept(w(ctx)); }

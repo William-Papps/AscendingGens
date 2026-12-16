@@ -85,7 +85,7 @@ wide × (114 + 18 × rows) tall), and the slot maps are listed per system in the
 * **Code choreographies** (`fx/`): four stages — anticipation, manifestation, impact, aftermath — with per-stage
   durations, three quality levels (MINIMAL, REDUCED, FULL; players and load can lower them), budgets for active
   effects / display entities / particles, an activation guard, guaranteed cleanup and an orphan sweep.
-  Examples: `BreakthroughFx`, `Tribulations`, `DragonsDescentFx` (flight path, evolution stages).
+  Examples: `tribulation.sequence.GoldenPill`, `DragonsDescentFx` (flight path, evolution stages).
 * **Data-driven sequences** (`fx-sequences.yml`): cue lists (spawn model, move, particles, sound, light, remove) with
   timings, colours, scales, sounds and asset IDs in YAML. 12 techniques use them; new ones need no code.
 * Models are display entities built from asset IDs, scaled and rotated with client interpolation. Model each at a

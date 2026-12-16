@@ -119,9 +119,11 @@ public final class Tribulations {
         showroom.register("tribulation", "play", "Your own breakthrough ceremony into a realm (no blessing)", (p, a) -> {
             preview(p, realm(a), a.length > 1 && a[1].equalsIgnoreCase("short") ? FxPrefs.Ceremony.SHORT : FxPrefs.Ceremony.FULL);
         }, realms + " [full|short]");
-        showroom.register("tribulation", "spectate", "The same as a bystander sees it, 10 blocks ahead", (p, a) -> {
+        showroom.register("tribulation", "spectate", "The same as a bystander sees it, 16 blocks ahead", (p, a) -> {
             Realm r = realm(a);
-            Location at = p.getLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(10));
+            // ahead and to the right, facing left: cultivator and set piece both stand in the viewer's picture
+            var ahead = p.getLocation().getDirection().setY(0).normalize();
+            Location at = p.getLocation().add(ahead.clone().multiply(16)).add(-ahead.getZ() * 8, 0, ahead.getX() * 8);
             at.setYaw(p.getLocation().getYaw() - 90);
             if (!ceremonies.standIn(at, r, waves(index(r)))) p.sendMessage("Nothing played: effects are off (/fx) or no room.");
         }, realms);

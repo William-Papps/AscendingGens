@@ -38,7 +38,7 @@ public final class Ceremonies {
 
     private static final String HOLD = "tribulation";
     /** The time of day a tribulation brings: the sun is gone, the sky is deep, the ground can still be seen. */
-    private static final long DUSK = 12_900;
+    private static final long DUSK = 12_750;
 
     private static final class Running {
         WorldFx fx;
@@ -157,16 +157,15 @@ public final class Ceremonies {
      * there is nothing to darken, so nothing happens.
      */
     private void dusk(Score score, Sequence seq, Player owner) {
-        int[] n = seq.night();
-        if (!darkSky || owner == null || n == null) return;
+        int from = seq.dusk(), out = Math.min(score.revealTick() + 30, score.length() - 46);
+        if (!darkSky || owner == null || from < 0 || out < from + 57) return;
         long day = owner.getWorld().getTime();
         if (day > DUSK - 600 || owner.getPlayerTimeOffset() != 0 || !owner.isPlayerTimeRelative()) return;
-        int out = Math.min(n[1], score.length() - 46);
-        Curve sky = Curve.from(n[0], 0).to(n[0] + 56, 1, Ease.IN_OUT_SINE).hold(out).to(out + 44, 0, Ease.IN_OUT_SINE).build();
-        score.at(n[0], (ctx, t) -> ctx.onCleanup(owner::resetPlayerTime));
-        score.every(n[0], out + 44, 1, Quality.MINIMAL, (ctx, t) -> {
-            int now = n[0] + t;
-            if (now > n[0] + 58 && now < out && now % 20 != 0) return;
+        Curve sky = Curve.from(from, 0).to(from + 56, 1, Ease.IN_OUT_SINE).hold(out).to(out + 44, 0, Ease.IN_OUT_SINE).build();
+        score.at(from, (ctx, t) -> ctx.onCleanup(owner::resetPlayerTime));
+        score.every(from, out + 44, 1, Quality.MINIMAL, (ctx, t) -> {
+            int now = from + t;
+            if (now > from + 58 && now < out && now % 20 != 0) return;
             owner.setPlayerTime(Math.round(day + (DUSK - day) * sky.at(now)), false);
         });
     }

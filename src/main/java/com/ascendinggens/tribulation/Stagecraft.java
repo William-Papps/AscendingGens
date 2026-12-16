@@ -54,7 +54,7 @@ public final class Stagecraft {
     /** A shockwave: a wall of light running outwards, high at first, sinking as it goes. */
     public static void wave(WorldFx fx, Location at, int rgb, double diameter, double height, int life, Quality tier) {
         Curve d = Curve.from(1).to(life, diameter, Ease.OUT_CUBIC).build(), h = Curve.from(height * 0.4).to(life * 0.25, height, Ease.OUT_QUAD).to(life, height * 0.15, Ease.IN_QUAD).build();
-        Light.of(fx, "vfx.trib.wall").at(at.clone().add(0, 0.02, 0)).tier(tier).color(rgb).life(life).step(1).alpha(decay(0.95, life / 3, life))
+        Light.of(fx, "vfx.trib.wall").at(at.clone().add(0, 0.02, 0)).tier(tier).color(rgb).life(life).step(1).alpha(decay(0.8, life / 3, life))
                 .motion((age, m) -> m.rotateY(age * 0.012f).scale(d.f(age), h.f(age), d.f(age))).show();
     }
 
@@ -136,7 +136,7 @@ public final class Stagecraft {
         // banks of cloud roll in around the edge, low over the land
         int n = s.n(13);
         for (int i = 0; i < n; i++) {
-            float a0 = TAU * (i + rnd.nextFloat() * 0.6f) / n, r = (float) (diameter * (0.36 + rnd.nextFloat() * 0.12)), dy = -2 - rnd.nextFloat() * 7;
+            float a0 = TAU * (i + rnd.nextFloat() * 0.6f) / n, r = (float) (diameter * (0.45 + rnd.nextFloat() * 0.12)), dy = -3 - rnd.nextFloat() * 7;
             double size2 = diameter * (0.24 + rnd.nextFloat() * 0.12);
             int in = 20 + rnd.nextInt(Math.max(1, gather));
             Light.of(fx, "vfx.trib.smoke_" + rnd.nextInt(3)).at(at).tier(i % 3 == 0 ? Quality.REDUCED : Quality.FULL).life(life).step(5)

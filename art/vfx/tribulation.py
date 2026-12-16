@@ -69,7 +69,7 @@ def rings(F, *specs):
 
 # ====================================================================== neutral pieces
 def glow():
-    c = Field(96)
+    c = Field(256)
     r = np.hypot(c.X, c.Y)
     c.put(np.clip(1 - r, 0, 1) ** 2.4 * 0.95)
     return c.neutral(white=0.9)
@@ -303,8 +303,8 @@ def smoke(seed):
     rnd = P.Rand(seed * 29 + 5)
     dens = np.zeros(c.X.shape)
     for _ in range(15):
-        a, rr = rnd.range(0, TAU), rnd.range(0.0, 0.5)
-        cx, cy, s = math.cos(a) * rr * 1.25, math.sin(a) * rr * 0.72, rnd.range(0.2, 0.46)
+        a, rr = rnd.range(0, TAU), rnd.range(0.0, 0.46)
+        cx, cy, s = math.cos(a) * rr * 1.3, math.sin(a) * rr * 0.72, rnd.range(0.2, 0.46)
         dens = np.maximum(dens, np.clip(1 - np.hypot(c.X - cx, c.Y - cy) / s, 0, 1) ** 0.6)
     n = P.fbm(c.X * 3.4 + seed * 11 + 20, c.Y * 3.4 + 20, seed + 3, 5)
     dens = np.clip(dens * 1.45 - (1 - n) * 0.8, 0, 1)

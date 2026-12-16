@@ -39,8 +39,7 @@ class SequencesTest {
         assertEquals(s.length(), s.build().totalTicks());
         assertTrue(s.revealTick() >= s.strikeTick(), r.key() + ": the name comes before the strike");
         assertTrue(s.length() <= 360, r.key() + ": " + s.length() + " ticks is too long for somebody who wants to mine");
-        int[] night = seq.night();
-        if (night != null) assertTrue(night[0] >= 0 && night[0] + 56 < Math.min(night[1], s.length() - 46), r.key() + ": no time for dusk");
+        if (seq.dusk() >= 0) assertTrue(seq.dusk() + 57 <= Math.min(s.revealTick() + 30, s.length() - 46), r.key() + ": no time for dusk");
     }
 
     @Test
