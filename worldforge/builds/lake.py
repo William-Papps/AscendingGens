@@ -3,7 +3,7 @@
 FIXED BY THE GAME (never move; see docs/world/WORLD_REPLACEMENT.md)
   lake          about radius 50 round (0, -600), water surface at y=100 (as before), inside the "pond" region
                 x -60..60, y 92..104, z -660..-540 where fishing counts
-  plaza         (0, -528), warp (0.5, 101, -523.5) looking north, NPC stand (5, -528), Pet Egg altar (-5, 101, -528)
+  plaza         (0, -528), warp (0.5, 101, -523.5) looking north, NPC (5, -528) on the plain paving, Pet Egg altar (-5, 101, -528)
   dock          x -1..1, z -566..-535, planks at y=100
 
 MASTERPLAN
@@ -178,7 +178,6 @@ def structures(c, g, T) -> None:
                       "dark_prismarine" if ring == 3 else "polished_andesite" if ring >= 8 else mix(x, 0, z, PAVE))
                 for y in range(FLOOR + 1, FLOOR + 8):
                     c.set(x, y, z, 0)
-    stands.fish(c.frame(px + 5, FLOOR, pz))
     stands.egg_altar(c.frame(px - 5, FLOOR + 1, pz))
     for sx in (-1, 1):
         parts.stone_lantern(c.frame(0, FLOOR + 1, 0), px + sx * 6, pz + 6)

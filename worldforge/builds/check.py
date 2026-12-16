@@ -123,11 +123,13 @@ def fixed(cs) -> list[str]:
     print(f"mine ore columns: {PIT.area}")
     for c, x, z, what in ((mine, 605, 46, "ore selector"), (mine, 595, 46, "ring zones"), (mine, 595, 51, "ring forger"),
                           (farm, -595, 3, "crop selector"), (lake, 5, -528, "fish selector")):
-        got = blocks.name_of(c.get(x, 101, z))
-        if got == "air" or re.search("slab|stairs|carpet|wall|fence", got):
-            p.append(f"{what}: the NPC stands on {got}, not on a full block")
-        for y in (102, 103, 104):
-            expect(c, x, y, z, "air", p, what + " stand")
+        for dx in (-1, 0, 1):                       # flat paving under the NPC and round it, free room above
+            for dz in (-1, 0, 1):
+                got = blocks.name_of(c.get(x + dx, 100, z + dz))
+                if got in ("air", "water") or re.search("slab|stairs|carpet|wall|fence", got):
+                    p.append(f"{what}: ({x + dx},100,{z + dz}) is {got}, not flat ground")
+                for y in (101, 102, 103):
+                    expect(c, x + dx, y, z + dz, "air", p, what)
     expect(treasure, 0, 101, 600, "barrier", p, "case block")
     for c, x, z, what in ((treasure, 0, 606, "case warp"), (mine, 600, 48, "mine warp"), (mine, 600, 56, "afkmine warp"), (farm, -600, 6, "farm warp"),
                           (farm, -716, 0, "afkfarm warp"), (lake, 0, -524, "lake warp")):

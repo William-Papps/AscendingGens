@@ -23,7 +23,7 @@ public server has the new world.
 | Mine | centre (600,0); irregular ore basin `mine.PIT` (11,472 columns), y 86..100 of STONE, region box x 531..670, z -66..47; **bedrock at y=85** (`built()` checks (600,85,0)); warp (600.5, 48.5) yaw 180 |
 | Farm | centre (-600,0); irregular field `farm.FIELD` (x -713..-489, z -110..112) on y=100 ground, crop layer y=101; region box x -716..-484, z -116..116; warp (-599.5, 6.5) yaw 180 |
 | Lake | centre (0,-600), radius 50; region x -60..60, y 92..104, z -660..-540; plaza (0,-528); warp (0.5,-523.5) yaw 180; dock z -566..-535; egg podium (-5,101,-528) |
-| NPC stands (`builds/stands.py`; a full block at y=101 under the NPC) | (605,46) (-595,3) (5,-528) (595,46) (595,51) |
+| NPCs (on the plain paving, feet at y=101; flat ground round them) | (605,46) (-595,3) (5,-528) (595,46) (595,51) |
 | AFK pads | mining (600,63), anvil (607,63), warp (600.5,56.5); farming (-724,0), anvil (-724,-7), warp (-715.5,0.5); pad ±5, area ±10, keep ±12 clear |
 | Containment | barrier ceiling y=200 and walls at ±170 around spawn; world border from the zone extents |
 
@@ -78,7 +78,7 @@ Containment: invisible barrier walls two blocks inside every island rim and the 
 **Offline, before any server sees the world: `py worldforge/builds/check.py`** (must print `ALL CHECKS PASS`):
 
 * the blocks the game depends on: free standing room on the three warp pads, the portal and every warp; the mine
-  marker and the whole stone body of the basin with air above, no plain stone elsewhere in its region box; all five NPC stands; both AFK pads
+  marker and the whole stone body of the basin with air above, no plain stone elsewhere in its region box; flat ground under all five NPCs; both AFK pads
   (carpet, anvil); the farm (32,954 crop blocks in the field, no crop-type block elsewhere in the farm region); the
   lake (7,451 surface blocks at y=100 in the pond region, nothing above), the dock, the case block;
 * containment: a flood fill of everything a player can walk, jump, fall, swim or climb to from each warp never
@@ -178,3 +178,6 @@ dragon egg; new AFK areas. Sheets: `docs/visual-review/world-v2/mine-round3.jpg`
 * **After installing this world over another one, run `/abyss fixzones` once** (the mine's region box is larger).
 * Never hard-kill a server on these worlds without checking the region files: one kill during a chunk save (12-16)
   damaged the copy, which was rebuilt with `sectserver.py world`.
+* Later on 12-16 the owner asked for the selectors to stand on the ground with nothing round them: the five NPC
+  stands are gone (`stands-and-egg.jpg` still shows them; now: `selectors-plain.jpg`) and `SelectorNpcs.standY`
+  places every NPC on the lowest solid ground. After laying this world over one with stands, run `/abyss npcs`.

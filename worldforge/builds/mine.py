@@ -6,7 +6,7 @@ FIXED BY THE GAME (never move; see docs/world/WORLD_REPLACEMENT.md)
                 region is PIT.box; inside that box only plain stone (mine.base-block) is ore, so nothing else there
                 may be plain stone (`no_stray_ore`)
   warp          (600.5, 101, 48.5) looking north over the pit
-  NPC stands    (605,46) ore selector  (595,46) ring zones  (595,51) ring forger
+  NPCs          (605,46) ore selector  (595,46) ring zones  (595,51) ring forger, on the plain paving
   AFK court     the 11x11 mat centred on (600,63), anvil (607,63) facing west, warp (600.5, 56.5)
 
 MASTERPLAN (dx, dz are measured from (600, 0); d = blocks outside the pit's outline)
@@ -223,9 +223,6 @@ def structures(c, g, T, d) -> None:
     parts.wing_hall(c.frame(MX + 84 + ES, FLOOR + T1 + 1, 0, 3))
     # the fixed pieces
     stands.afk_mine(c.frame(MX, FLOOR, 63))
-    stands.ore(c.frame(MX + 5, FLOOR, 46))
-    stands.rings(c.frame(MX - 5, FLOOR, 46, 2))
-    stands.forge(c.frame(MX - 5, FLOOR, 51, 2))
     parts.paifang(c.frame(MX, FLOOR + 1, 82))
     for z in range(54, 78, 8):
         for x in (MX - 20, MX + 20):

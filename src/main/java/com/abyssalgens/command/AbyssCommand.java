@@ -75,7 +75,7 @@ public final class AbyssCommand implements TabExecutor {
                 World world = spawnWorld(sender);
                 if (world == null) return true;
                 SelectorNpcs.spawnDefaults(plugin, world);
-                Text.send(plugin, sender, "<#5EE6B0>Placed the Ore, Crop and Fish Selector NPCs, the Ring Zones NPC and the Ring Forger on their pedestals.");
+                Text.send(plugin, sender, "<#5EE6B0>Placed the Ore, Crop and Fish Selector NPCs, the Ring Zones NPC and the Ring Forger.");
             }
             case "npc" -> moveNpc(sender, args, label);
             case "eggs" -> {

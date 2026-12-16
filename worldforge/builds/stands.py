@@ -1,8 +1,7 @@
-"""The functional pieces players use: the NPC stands, the pet egg's altar and the two AFK courts.
+"""The functional pieces players use: the pet egg's altar and the two AFK courts.
 
 Every piece is drawn in a local frame whose origin is the block the game cares about, at floor level (local y=0 is
-the paving, players stand on y=1). NPC stands: the NPC stands on the full block at (0, 1, 0) and looks toward local
--x; the trade it stands for is built behind it, on local +x.
+the paving, players stand on y=1). The selector NPCs have no stand: they stand on the plaza paving (the owner's wish).
 """
 from __future__ import annotations
 
@@ -11,131 +10,6 @@ import math
 from wf.arch import mix, sides
 from wf.roof import Roof
 import hall as H
-
-
-# ------------------------------------------------------------------ NPC stands
-def dais(f, floor: str, edge: str, step: str, top: str) -> None:
-    """A low round dais, one step up on every side, five across."""
-    for x in range(-3, 4):
-        for z in range(-3, 4):
-            r = math.hypot(x, z)
-            if r <= 3.3:
-                f.set(x, 0, z, edge if r > 2.5 else floor)
-                for y in range(1, 6):
-                    f.set(x, y, z, 0)
-    for x in range(-1, 2):
-        for z in range(-1, 2):
-            f.set(x, 1, z, top)
-    for k in range(-1, 2):
-        f.set(-2, 1, k, f"{step}[facing=east]")
-        f.set(2, 1, k, f"{step}[facing=west]")
-        f.set(k, 1, -2, f"{step}[facing=south]")
-        f.set(k, 1, 2, f"{step}[facing=north]")
-
-
-def _cells(f, cells: dict) -> None:
-    for (x, y, z), b in cells.items():
-        f.set(x, y, z, b)
-
-
-def ore(f) -> None:
-    """The Ore Selector: a vein breaking out of the ground."""
-    dais(f, "deepslate_tiles", "polished_deepslate", "polished_deepslate_stairs", "chiseled_deepslate")
-    f.set(0, 1, 0, "polished_deepslate")
-    heights = {(3, -2): 1, (3, -1): 3, (3, 0): 4, (3, 1): 2, (3, 2): 1, (4, -2): 2, (4, -1): 4, (4, 0): 5, (4, 1): 4,
-               (4, 2): 2, (5, -1): 2, (5, 0): 3, (5, 1): 3}
-    veins = {(3, 2, -1): "deepslate_diamond_ore", (3, 3, 0): "deepslate_gold_ore", (3, 1, 0): "deepslate_emerald_ore",
-             (3, 2, 1): "deepslate_redstone_ore", (4, 4, 0): "deepslate_emerald_ore", (4, 3, 1): "deepslate_lapis_ore",
-             (4, 3, -1): "deepslate_gold_ore", (4, 2, 2): "deepslate_diamond_ore", (4, 1, -2): "deepslate_copper_ore"}
-    for (x, z), h in heights.items():
-        f.set(x, 0, z, "cobbled_deepslate")
-        for y in range(1, h + 1):
-            f.set(x, y, z, veins.get((x, y, z)) or mix(x, y, z, [("cobbled_deepslate", 50), ("deepslate[axis=y]", 35), ("tuff", 15)]))
-    for x, y, z in ((4, 6, 0), (3, 4, -1), (4, 5, 1)):
-        f.set(x, y, z, "amethyst_cluster[facing=up]")
-    f.set(3, 2, 2, "lantern[hanging=false]")
-
-
-def crop(f) -> None:
-    """The Crop Selector: a vine trellis with the harvest at its foot. (No block here may be one the farm region
-    treats as a crop: short grass, moss carpet, hay, packed mud.)"""
-    dais(f, "mud_bricks", "polished_tuff", "mud_brick_stairs", "mud_bricks")
-    f.set(0, 1, 0, "stripped_oak_wood")
-    for z in range(-2, 3):
-        f.set(3, 0, z, "rooted_dirt")
-    for z in (-2, 2):
-        for y in range(1, 5):
-            f.set(3, y, z, "stripped_oak_log[axis=y]")
-    for z in range(-3, 4):
-        f.set(3, 5, z, "stripped_oak_log[axis=z]")
-        f.set(3, 6, z, "flowering_azalea_leaves[persistent=true]" if z % 2 else "azalea_leaves[persistent=true]")
-    for z in (-3, -1, 1, 3):
-        f.set(4, 5, z, "azalea_leaves[persistent=true]")
-        f.set(2, 5, z, "stripped_oak_log[axis=x]") if abs(z) == 1 else None
-    for z in (-1, 0, 1):
-        for y in (3, 4):
-            f.set(3, y, z, "bamboo_fence")
-    _cells(f, {(3, 1, -1): "pumpkin", (3, 1, 0): "melon", (3, 1, 1): "carved_pumpkin[facing=west]", (3, 2, 0): "pumpkin",
-               (4, 1, 1): "melon", (4, 1, -1): "melon", (4, 0, 1): "rooted_dirt", (4, 0, -1): "rooted_dirt",
-               (2, 4, -1): "lantern[hanging=true]", (2, 4, 1): "lantern[hanging=true]"})
-
-
-def fish(f) -> None:
-    """The Fish Selector: a drying frame with the catch line, over a little stone basin."""
-    dais(f, "prismarine_bricks", "polished_andesite", "prismarine_brick_stairs", "prismarine_bricks")
-    f.set(0, 1, 0, "dark_prismarine")
-    for z in range(-2, 3):
-        for x in (3, 4, 5):
-            rim = abs(z) == 2 or x in (3, 5)
-            f.set(x, 0, z, "prismarine_bricks")
-            f.set(x, 1, z, "dark_prismarine_slab" if rim else "water")
-    f.set(4, 0, 0, "sea_lantern")
-    f.set(4, 2, 1, "lily_pad")
-    for z in (-3, 3):
-        f.set(4, 0, z, "polished_andesite")
-        for y in range(1, 6):
-            f.set(4, y, z, "stripped_spruce_log[axis=y]")
-        f.set(4, 6, z, "spruce_slab")
-    for z in range(-4, 5):
-        if abs(z) != 3:
-            f.set(4, 5, z, "stripped_spruce_log[axis=z]")
-    for z, b in ((-1, "lantern[hanging=true]"), (1, "lantern[hanging=true]")):
-        f.set(4, 4, z, b)
-    f.set(4, 4, 0, "iron_chain")
-    f.set(4, 3, 0, "iron_chain")
-
-
-def rings(f) -> None:
-    """Ring Zones: a standing golden ring with a crystal heart."""
-    dais(f, "polished_blackstone_bricks", "gilded_blackstone", "polished_blackstone_brick_stairs", "polished_blackstone_bricks")
-    f.set(0, 1, 0, "chiseled_polished_blackstone")
-    for z in range(-2, 3):
-        f.set(3, 0, z, "polished_blackstone_bricks")
-    _cells(f, {(3, 1, 0): "chiseled_polished_blackstone", (3, 1, -1): "polished_blackstone_brick_stairs[facing=south]",
-               (3, 1, 1): "polished_blackstone_brick_stairs[facing=north]"})
-    for y, z in ((2, -1), (2, 0), (2, 1), (3, -2), (4, -2), (5, -2), (3, 2), (4, 2), (5, 2), (6, -1), (6, 0), (6, 1)):
-        f.set(3, y, z, "gold_block" if (y + z) % 2 else "raw_gold_block")
-    f.set(3, 4, 0, "amethyst_block")
-    f.set(3, 5, 0, "amethyst_cluster[facing=up]")
-    f.set(3, 3, 0, "amethyst_cluster[facing=down]")
-
-
-def forge(f) -> None:
-    """The Ring Forger: a hooded copper hearth."""
-    dais(f, "polished_blackstone_bricks", "polished_andesite", "cut_copper_stairs", "waxed_cut_copper")
-    f.set(0, 1, 0, "waxed_chiseled_copper")
-    for z in range(-1, 2):
-        for x in (3, 4):
-            f.set(x, 0, z, "bricks")
-            f.set(x, 1, z, "bricks")
-    f.set(3, 1, 0, "magma_block")
-    f.set(3, 2, 0, "campfire[lit=true,signal_fire=false]")
-    for y in (2, 3):
-        for x, z in ((3, -1), (3, 1), (4, -1), (4, 0), (4, 1)):
-            f.set(x, y, z, "bricks")
-    _cells(f, {(3, 4, 0): "waxed_cut_copper", (4, 4, 0): "waxed_cut_copper", (3, 4, -1): "waxed_cut_copper_stairs[facing=south]",
-               (4, 4, -1): "waxed_cut_copper_stairs[facing=south]", (3, 4, 1): "waxed_cut_copper_stairs[facing=north]",
-               (4, 4, 1): "waxed_cut_copper_stairs[facing=north]", (4, 5, 0): "brick_wall", (4, 6, 0): "brick_wall"})
 
 
 # ------------------------------------------------------------------ the pet egg's altar (the plugin builds the same)

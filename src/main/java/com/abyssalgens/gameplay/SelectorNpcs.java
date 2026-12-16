@@ -74,12 +74,12 @@ public final class SelectorNpcs implements Listener {
     /** The NPC types, in the order of SpawnBuilder.PEDESTALS. 25B: "rings" is the Ring Zones NPC in the Mine. */
     public static final String[] TYPES = {"ore", "crop", "fish", "rings", "forge"};   // 25C: "forge" = the Ring Forger
 
-    /** The NPCs on their pedestals: in the Mine zone (Ore Selector + Ring Zones), in the Farm zone and by the pond. */
+    /** The NPCs on their spots: in the Mine zone (Ore Selector + Ring Zones), in the Farm zone and by the pond. */
     public static void spawnDefaults(AbyssalGens plugin, World world) {
         for (int i = 0; i < TYPES.length; i++) placeDefault(plugin, world, TYPES[i]);
     }
 
-    /** Puts one NPC on its pedestal, looking at the warp arrival spot. */
+    /** Puts one NPC on its spot, looking at the warp arrival spot. */
     public static Mannequin placeDefault(AbyssalGens plugin, World world, String type) {
         int i = java.util.Arrays.asList(TYPES).indexOf(type);
         int[] p = com.abyssalgens.world.SpawnBuilder.PEDESTALS[i];
@@ -88,16 +88,15 @@ public final class SelectorNpcs implements Listener {
         double dx = look[0] - p[0], dz = look[1] - p[1];
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         if (yaw == 0) yaw = 0.01f; // 0 would mean "face the spawn centre"
-        // the first three always had a pedestal (top at y 101); the Ring Zones one may stand on the plain floor
-        double y = i < 3 ? 102 : standY(world, p[0], p[1]);
+        double y = standY(world, p[0], p[1]);
         return place(plugin, type, new Location(world, p[0] + 0.5, y, p[1] + 0.5, yaw, 0));
     }
 
-    /** The first spot (from y 112 down) with solid ground and two free blocks above it. */
+    /** The lowest spot from the floor up with solid ground and two free blocks: the paving, or an old world's pedestal. */
     private static double standY(World world, int x, int z) {
-        for (int y = 112; y > 90; y--) {
-            var ground = world.getBlockAt(x, y - 1, z);
-            if (ground.getType().isSolid() && world.getBlockAt(x, y, z).isPassable() && world.getBlockAt(x, y + 1, z).isPassable()) return y;
+        for (int y = 101; y < 112; y++) {
+            if (world.getBlockAt(x, y - 1, z).getType().isSolid() && world.getBlockAt(x, y, z).isPassable()
+                    && world.getBlockAt(x, y + 1, z).isPassable()) return y;
         }
         return 101;
     }

@@ -2,7 +2,7 @@
 
 FIXED BY THE GAME (never move; see docs/world/WORLD_REPLACEMENT.md)
   field         FIELD (below), flat: rooted dirt at y=100 with the crop block (short grass) at y=101
-  plaza         at the centre with the fountain; warp (-599.5, 101, 6.5); NPC stand (-595, 3)
+  plaza         at the centre with the fountain; warp (-599.5, 101, 6.5); NPC (-595, 3) on the plain paving
   farm region   x -716..-484, z -116..116 at y=101: inside it short grass, moss carpet, hay and packed mud are
                 crops to the plugin, so none of them is used as decoration there, and FIELD must stay inside it
   AFK court     the 11x11 mat centred on (-724, 0), anvil (-724, -7) facing south, warp (-715.5, 0.5)
@@ -168,7 +168,6 @@ def field(c, g: Grid, D) -> None:
             c.set(x, FLOOR, z, "polished_andesite" if d >= 12.6 else mix(x, 0, z, PAVE))
     for x, z in lamps:
         parts.stone_lantern(c.frame(0, FLOOR + 1, 0), x, z)
-    stands.crop(c.frame(FX + 5, FLOOR, 3))
 
 
 def terraces(c, g: Grid, top, lvl, r_eff, mask) -> None:
