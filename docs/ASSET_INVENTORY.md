@@ -14,7 +14,8 @@ _Counted 2026-12-13 from `resourcepack/pack` (namespace `abyssal`)._
 | Asset | Files | Generator / source | Used by (plugin) | Status |
 |---|---:|---|---|---|
 | Menu backgrounds (perks, enchants, compass ×2, pets, rings ×9, selectors ×3) | 17 | `resourcepack/icons/GuiGen.java` | `util/GuiSkins`, font `abyssal:gui` | **interim** — the inherited layouts and ocean shapes recoloured to jade/gold (commit d7530cd). Each menu needs its own new layout. |
-| Sidebar (logo ×32 frames, 15 panel rows, cap, divider, header) | 50 | `resourcepack/icons/BoardGen.java` | `scoreboard/BoardSkin`, font `abyssal:board` | **interim** — inherited tablet layout re-themed (commit 4e7cd5e). Needs an original logo and sidebar design. |
+| Sidebar logo (32 frames, 154x30) | 32 | `art/ui/sidebar_logo.py` | `scoreboard/BoardSkin`, font `abyssal:board` | **redrawn 2026-12-16, ready for owner review**: jade ASCENDING over gold GENS in hand-drawn pixel capitals, no background or ornaments, one shine per loop. [In game](visual-review/ui/sidebar-logo.png) |
+| Sidebar divider, header and the unused panel rows and cap | 18 | `resourcepack/icons/BoardGen.java` | same | **interim**: only the divider is drawn in game |
 | Main menu buttons (`menu_*`, 52) | 52 | `art/assets/icons.py` menu (props: `art/assets/props.py`) | `menu/MainMenu` | **original 3D (2026-12-14)** |
 | Pet, ring, perk-roll, settings, milestone and Domain-top buttons (`petui_*`, `ringui_*`, `perkui_roll/ticket*`, `gui_*` categories and toggles, `ms_cat/done/ready/claim/credits/overview`, `istop_*` buttons) | 95 | `art/assets/icons.py` buttons | `util/CustomModels` | **original 3D (2026-12-14)** |
 | Interface chrome tied to the textured backgrounds (slot frames, roulette lights and pointers, pity meter, tier pips, milestone step markers, placement numbers, dots) | ~70 | `resourcepack/icons/IconGen.java` | menus | inherited — redesign with the menu backgrounds (interfaces phase) |

@@ -8,11 +8,9 @@ import java.util.*;
 import java.util.List;
 
 /**
- * The textured sidebar. A celestial jade tablet behind the scoreboard: a big animated "ASCENDING GENS" logo in
- * bubble letters (glowing jade letters with a gold rim, gold GENS between two crossed jian swords, rising qi motes, a
- * shine that sweeps across, twinkling stars), a gold-and-jade frame with jade beads down both sides, a starry
- * celestial-purple night sky behind the lines and a gold bottom edge with a lotus pendant and jade drops.
- * AscendingGens palette: jade green, gold, ivory, celestial purple.
+ * The sidebar's pieces: the gold rule of the divider lines, and the older jade tablet (panel rows, cap, header plaque)
+ * that the game no longer draws under text. The "ASCENDING GENS" logo frames are drawn by art/ui/sidebar_logo.py; this
+ * program only lists them in the font.
  *
  * In game everything is a glyph of the font abyssal:board, drawn by the plugin (scoreboard/BoardSkin):
  *  - the sidebar title is the logo (one glyph per animation frame). Its advance fixes the sidebar's width, so the
@@ -30,7 +28,7 @@ public class BoardGen {
     // ================================================================== sizes (GUI pixels)
     /** every glyph is this wide: the box spans the title's width (LW - 4) plus 2 px each side */
     static final int LW = 154;
-    static final int LOGO_H = 42, ROW0_H = 10, ROW_H = 9, ROWS = 15, CAP_H = 17, CAP_UP = 2, FRAMES = 32;
+    static final int LOGO_H = 30, TOP = 42, ROW0_H = 10, ROW_H = 9, ROWS = 15, CAP_H = 17, CAP_UP = 2, FRAMES = 32;
     static final int PANEL_H = ROW0_H + ROW_H * (ROWS - 1);
     /** where the tablet's rounded top edge is in the logo */
     static final int CREST_TOP = 5;
@@ -39,9 +37,7 @@ public class BoardGen {
     static final int GOLD_HI = 0xFFE7A0, GOLD = 0xE2B048, GOLD_MID = 0xB98327, GOLD_LO = 0x7A5418, INK = 0x07040E;
     static final int NAVY = 0x0B0618, INNER = 0x120B26, PEARL = 0xF4EBD9;          // PEARL is the ivory highlight
     static final int JADE_HI = 0xB8F5D8, JADE = 0x3FCB8E, JADE_MID = 0x1E9A68, JADE_LO = 0x0D5E40;
-    static final int CELESTIAL = 0xA57BFF, CELESTIAL_DEEP = 0x5B34B8, BLOSSOM = 0xF6B6CF;
-    static final int[] JADE_LETTER = {0xF0FFF7, 0xA6F2CF, 0x45D69A, 0x1E9E6B, 0x0E5C3F};
-    static final int[] GOLD_LETTER = {0xFFF8D6, 0xFFE17A, 0xF2B93E, 0xC98522, 0x8A5512};
+    static final int CELESTIAL = 0xA57BFF, CELESTIAL_DEEP = 0x5B34B8;
 
     // ================================================================== colour
     static int r(int c) { return (c >> 16) & 255; }
@@ -171,161 +167,7 @@ public class BoardGen {
         A(circ(cx, cy, Math.max(0.6, rad - 0.4)), JADE_HI, 0.55 * a);
         blend((int) Math.round(cx), (int) Math.round(cy), 0xFFFFF4, 0.95 * a);
     }
-    /** a five-petal blossom */
-    static void blossom(double cx, double cy, double rad) {
-        for (int k = 0; k < 5; k++) {
-            double ang = Math.toRadians(-90 + k * 72);
-            P(circ(cx + Math.cos(ang) * rad * 0.62, cy + Math.sin(ang) * rad * 0.62, rad * 0.55), BLOSSOM, false);
-        }
-        set((int) Math.round(cx), (int) Math.round(cy), GOLD_HI);
-    }
-    /** a 4-point twinkle, size 0..3 */
-    static void sparkle(int x, int y, int size) {
-        if (size <= 0) return;
-        blend(x, y, 0xFFFFFF, 1);
-        for (int k = 1; k <= size; k++) {
-            double a = k == size ? 0.45 : 0.85;
-            int c = k == 1 ? 0xFFFBE0 : 0xFFE7A0;
-            blend(x - k, y, c, a); blend(x + k, y, c, a); blend(x, y - k, c, a); blend(x, y + k, c, a);
-        }
-        if (size >= 2) { blend(x - 1, y - 1, 0xFFF6C8, 0.35); blend(x + 1, y - 1, 0xFFF6C8, 0.35); blend(x - 1, y + 1, 0xFFF6C8, 0.35); blend(x + 1, y + 1, 0xFFF6C8, 0.35); }
-    }
-
-    // ================================================================== bubble letters
-    /**
-     * One bubble letter: its skeleton stroked fat with round ends and corners. (x, y) is the letter's top-left,
-     * w x h its size and s the stroke. Only the letters of "ASCENDING GENS" (and the old "ABYSSAL") are drawn.
-     */
-    static Shape letter(char c, double x, double y, double w, double h, double s) {
-        double i = s / 2, L = x + i, R = x + w - i, T = y + i, B = y + h - i, M = y + h / 2, cx = x + w / 2;
-        Path2D.Double p = new Path2D.Double();
-        switch (c) {
-            case 'A' -> {
-                double top = w * 0.13;
-                p.moveTo(L, B); p.lineTo(cx - top, T); p.lineTo(cx + top, T); p.lineTo(R, B);
-                double bar = T + (B - T) * 0.62, k = (B - bar) / (B - T);
-                p.moveTo(L + (cx - top - L) * k, bar); p.lineTo(R - (R - cx - top) * k, bar);
-            }
-            case 'B' -> {
-                double ru = (M - T) / 2, rl = (B - M) / 2;
-                p.moveTo(L, B); p.lineTo(L, T); p.lineTo(R - 1 - ru, T);
-                p.append(new Arc2D.Double(R - 1 - 2 * ru, T, 2 * ru, 2 * ru, 90, -180, Arc2D.OPEN), true);
-                p.lineTo(L, M);
-                p.moveTo(L, M); p.lineTo(R - rl, M);
-                p.append(new Arc2D.Double(R - 2 * rl, M, 2 * rl, 2 * rl, 90, -180, Arc2D.OPEN), true);
-                p.lineTo(L, B);
-            }
-            case 'Y' -> {
-                double j = M + 0.5;
-                p.moveTo(L, T); p.lineTo(cx, j); p.lineTo(R, T);
-                p.moveTo(cx, j); p.lineTo(cx, B);
-            }
-            case 'S' -> {
-                p.append(new Arc2D.Double(L, T, R - L, M - T, 25, 245, Arc2D.OPEN), false);
-                p.append(new Arc2D.Double(L, M, R - L, B - M, 90, -245, Arc2D.OPEN), true);
-            }
-            case 'L' -> { p.moveTo(L, T); p.lineTo(L, B); p.lineTo(R, B); }
-            case 'G' -> {
-                p.append(new Arc2D.Double(L, T, R - L, B - T, 50, 310, Arc2D.OPEN), false);
-                p.lineTo(cx + 0.5, (T + B) / 2);
-            }
-            case 'E' -> {
-                p.moveTo(R, T); p.lineTo(L, T); p.lineTo(L, B); p.lineTo(R, B);
-                p.moveTo(L, M); p.lineTo(R - 1, M);
-            }
-            case 'N' -> { p.moveTo(L, B); p.lineTo(L, T); p.lineTo(R, B); p.lineTo(R, T); }
-            case 'C' -> p.append(new Arc2D.Double(L, T, R - L, B - T, 48, 264, Arc2D.OPEN), false);
-            case 'I' -> { p.moveTo(cx, T); p.lineTo(cx, B); }
-            case 'D' -> {
-                double r = (R - L) * 0.62;
-                p.moveTo(L, T); p.lineTo(R - r, T); p.quadTo(R, T, R, T + r); p.lineTo(R, B - r);
-                p.quadTo(R, B, R - r, B); p.lineTo(L, B); p.closePath();
-            }
-            default -> throw new IllegalArgumentException("no bubble letter for " + c);
-        }
-        return stroke(p, s);
-    }
-
-    record Word(boolean[] body, int top, int height) {}
-
-    /** lays out a word centred on the glyph, letters `gap` apart; widths per letter */
-    static Word word(String text, double[] widths, double y, double h, double s, double gap) {
-        double total = gap * (text.length() - 1);
-        for (double w : widths) total += w;
-        double x = Math.floor((LW - total) / 2);
-        Area all = new Area();
-        for (int i = 0; i < text.length(); i++) {
-            all.add(new Area(letter(text.charAt(i), x, y, widths[i], h, s)));
-            x += widths[i] + gap;
-        }
-        return new Word(M(all), (int) Math.round(y), (int) Math.round(h));
-    }
-
-    /** distance (px, round) from every pixel to the nearest pixel of the mask, up to max */
-    static double[] distance(boolean[] m, int max) {
-        double[] d = new double[W * H];
-        Arrays.fill(d, 99);
-        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-            if (!m[y * W + x]) continue;
-            for (int dy = -max; dy <= max; dy++) for (int dx = -max; dx <= max; dx++) {
-                int xx = x + dx, yy = y + dy;
-                if (!inside(xx, yy)) continue;
-                double v = Math.sqrt(dx * dx + dy * dy);
-                if (v < d[yy * W + xx]) d[yy * W + xx] = v;
-            }
-        }
-        return d;
-    }
-
-    /**
-     * Paints a word in bubble-letter style: a soft glow, a drop shadow, a dark rim, a coloured outer rim and another
-     * dark line, then the body with a top-to-bottom ramp, a glossy top edge and a sheen band (shine = band position
-     * along x + y/2, or NaN for none).
-     */
-    static void paintWord(Word w, int[] fill, int rim, int glow, double glowA, double shine) {
-        boolean[] m = w.body();
-        double[] d = distance(m, 9);
-        // glow and drop shadow on what's behind
-        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-            double v = d[y * W + x];
-            if (v <= 3.2) continue;
-            if (glowA > 0 && v <= 9 && opaque(x, y)) blend(x, y, glow, glowA * Math.pow(1 - (v - 3.2) / 5.8, 2));
-            if (in(m, x - 1, y - 2) || in(m, x - 2, y - 3)) shade(x, y, -0.45);
-        }
-        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-            double v = d[y * W + x];
-            if (v == 0 || v > 3.2) continue;
-            if (v <= 1.0) set(x, y, NAVY);
-            else if (v <= 2.25) {
-                double t = (y - w.top()) / (double) w.height();
-                int c = t < 0.2 ? sh(rim, 0.35) : t < 0.55 ? rim : t < 0.85 ? sh(rim, -0.22) : sh(rim, -0.42);
-                set(x, y, c);
-            } else set(x, y, INK);
-        }
-        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-            if (!m[y * W + x]) continue;
-            double t = (y - w.top()) / (double) Math.max(1, w.height() - 1);
-            int c = ramp(fill, t);
-            boolean up = !in(m, x, y - 1), up2 = !in(m, x, y - 2), left = !in(m, x - 1, y);
-            boolean down = !in(m, x, y + 1), right = !in(m, x + 1, y);
-            if (up) c = mix(c, 0xFFFFFF, 0.7);
-            else if (up2) c = mix(c, 0xFFFFFF, 0.28);
-            else if (left) c = mix(c, 0xFFFFFF, 0.22);
-            if (down) c = sh(c, -0.32);
-            else if (right) c = sh(c, -0.14);
-            // tiny specular dots, as on a wet sticker
-            if (!up && !up2 && t < 0.45 && hash(x, y, 91) < 0.05) c = mix(c, 0xFFFFFF, 0.6);
-            if (!Double.isNaN(shine)) {
-                double k = x + y * 0.5 - shine;
-                if (k >= 0 && k < 4) c = mix(c, 0xFFFFFF, k < 1 || k >= 3 ? 0.35 : 0.7);
-            }
-            set(x, y, c);
-        }
-    }
-
-    // ================================================================== the tablet (logo + panel, one tall canvas)
-    /** canvas row of panel y 0 */
-    static final int TOP = LOGO_H;
+    // ================================================================== the tablet (its top edge + panel, one tall canvas)
     static boolean[] tablet;
     static int[] depth;
 
@@ -334,7 +176,7 @@ public class BoardGen {
         double t;
         int base;
         if (Y < 0) {
-            t = (Y + LOGO_H) / (double) LOGO_H;
+            t = (Y + TOP) / (double) TOP;
             base = mix(0x3B2472, 0x221445, Math.pow(t, 0.9));
         } else {
             t = Y / (double) (PANEL_H - 1);
@@ -460,57 +302,8 @@ public class BoardGen {
         }
     }
 
-    // ------------------------------------------------------------------ the logo's static parts
-    static void logoDecor() {
-        // jade beads strung along the top
-        for (int x = 14; x <= LW - 14; x += 9) pearl(x + 0.5, CREST_TOP + 2.5, 1.3);
-        // gold medallions with a celestial gem in the top corners
-        for (double cx : new double[]{7.5, LW - 7.5}) {
-            P(circ(cx, CREST_TOP + 7.5, 5.2), GOLD);
-            P(circ(cx, CREST_TOP + 7.5, 2.6), CELESTIAL);
-            set((int) cx - 1, CREST_TOP + 6, 0xE9DEFF);
-        }
-        // cherry-blossom twigs reaching up both sides behind the letters
-        for (int side = 0; side < 2; side++) {
-            double sx = side == 0 ? 9 : LW - 10, dir = side == 0 ? 1 : -1;
-            Shape twig = stroke(new QuadCurve2D.Double(sx, 41, sx + dir * 5, 28, sx + dir * 1, 15), 1.3);
-            P(twig, 0x5A3A2E, false);
-            P(line(sx + dir * 3, 31, sx + dir * 7, 26, 1.0), 0x5A3A2E, false);
-            blossom(sx + dir * 1.5, 16, 2.6);
-            blossom(sx + dir * 7.5, 25.5, 2.3);
-            blossom(sx + dir * 3.5, 35, 2.0);
-        }
-    }
-
-    // ------------------------------------------------------------------ the jian swords beside GENS
-    static void tridents(int gensLeft, int gensRight, int y) {
-        for (int side = 0; side < 2; side++) {
-            AffineTransform flip = side == 0 ? new AffineTransform()
-                    : new AffineTransform(-1, 0, 0, 1, gensRight + gensLeft, 0);
-            P(flip.createTransformedShape(blade(gensLeft - 4, y)), 0xDCE6EE);
-            P(flip.createTransformedShape(hilt(gensLeft - 4, y)), GOLD);
-            // a jade tassel hanging from the pommel
-            P(flip.createTransformedShape(add(line(gensLeft - 3.5, y + 1.5, gensLeft - 3.5, y + 5.5, 1.0),
-                    poly(gensLeft - 5, y + 5, gensLeft - 2, y + 5, gensLeft - 3.5, y + 8.5))), JADE);
-        }
-    }
-
-    /** a horizontal jian blade pointing left; the grip ends at x end */
-    static Shape blade(double end, double y) {
-        double tip = 18, guard = end - 8;
-        return add(poly(tip, y + 0.5, tip + 4, y - 1, guard, y - 1, guard, y + 2, tip + 4, y + 2));
-    }
-    static Shape hilt(double end, double y) {
-        double guard = end - 8;
-        return add(rect(guard, y - 3, 2, 7),                 // guard
-                rect(guard + 2, y - 0.5, end - guard - 3.5, 2.2),   // grip
-                circ(end - 1, y + 0.6, 1.7));                // pommel
-    }
-
     // ================================================================== the pieces
     static int[] base;                  // tablet with frame, water and static decor (phase 0)
-    static Word abyssal, gens;
-    static int gensLeft, gensRight;
 
     static void build() {
         canvas(LW, TOP + PANEL_H);
@@ -518,47 +311,6 @@ public class BoardGen {
         tabletBase(0);
         panelDecor();
         base = px.clone();
-        // the words (fixed for every frame)
-        abyssal = word("ASCENDING", new double[]{15, 13, 13, 12, 14, 14, 5, 14, 14}, 5, 19, 4.6, 1.4);
-        gens = word("GENS", new double[]{13, 11, 13, 12}, 27, 12, 3, 2);
-        gensLeft = W; gensRight = 0;
-        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (gens.body()[y * W + x]) { gensLeft = Math.min(gensLeft, x); gensRight = Math.max(gensRight, x); }
-    }
-
-    /** one animation frame of the logo (the top LOGO_H rows of the tablet) */
-    static int[] logoFrame(int f) {
-        canvas(LW, TOP + PANEL_H);
-        silhouette();
-        tabletBase(f);
-        // keep the panel part identical to the slices (phase 0)
-        for (int i = TOP * W; i < px.length; i++) px[i] = base[i];
-        logoDecor();
-        // qi motes rising at the sides (behind the letters)
-        double[][] bubbles = {{11, 0.0, 1.6}, {14.5, 0.37, 1.1}, {LW - 11, 0.55, 1.6}, {LW - 15, 0.12, 1.1},
-                {35, 0.7, 1.0}, {118, 0.25, 1.0}, {58, 0.85, 0.9}, {96, 0.45, 0.9}};
-        for (double[] bb : bubbles) {
-            double prog = (f / (double) FRAMES + bb[1]) % 1.0;
-            double y = 34 - prog * 30;
-            double x = bb[0] + Math.sin(prog * Math.PI * 4 + bb[0]) * 1.0;
-            if (y > CREST_TOP + 4) bubble(x, y, bb[2], prog < 0.1 ? prog * 10 : 1);
-        }
-        // ASCENDING: the shine crosses in the first 14 frames
-        double shine = f < 14 ? -14 + f * (LW + 28) / 13.0 : Double.NaN;
-        paintWord(abyssal, JADE_LETTER, GOLD, 0x3FCB8E, 0.42, shine);
-        // GENS and its tridents
-        tridents(gensLeft, gensRight, 32);
-        double gShine = f >= 15 && f < 23 ? gensLeft - 12 + (f - 15) * (gensRight - gensLeft + 30) / 7.0 : Double.NaN;
-        paintWord(gens, GOLD_LETTER, CELESTIAL_DEEP, 0xFFD54F, 0.18, gShine);
-        // twinkles
-        int[][] spots = {{17, 4, 0}, {136, 7, 5}, {52, 2, 10}, {101, 3, 15}, {30, 27, 20}, {124, 27, 25}, {77, 1, 8}};
-        for (int[] s : spots) {
-            int k = Math.floorMod(f - s[2], FRAMES);
-            int size = k < 6 ? new int[]{1, 2, 3, 3, 2, 1}[k] : 0;
-            sparkle(s[0], s[1], size);
-        }
-        int[] out = new int[LW * LOGO_H];
-        System.arraycopy(px, 0, out, 0, out.length);
-        return out;
     }
 
     /** panel row i: row 0 is 10 tall (it also covers the line above the first text line) */
@@ -698,10 +450,8 @@ public class BoardGen {
         List<String> logo = new ArrayList<>();
         for (int f = 0; f < FRAMES; f++) {
             String name = String.format("logo_%02d", f);
-            int[] img = logoFrame(f);
-            add(tex, providers, name, img, LOGO_H, LOGO_H - 1, code);
+            provider(providers, name, LOGO_H, LOGO_H - 1, code);
             logo.add(String.format("%04X", code++));
-            made.put(name, img);
         }
         code = 0xE240;
         List<String> rows = new ArrayList<>();
@@ -728,11 +478,10 @@ public class BoardGen {
 
         if (preview != null) {
             Files.createDirectories(preview);
-            // the whole board with no text: logo frame 0, every row, the cap
-            int full = LOGO_H + PANEL_H + CAP_H - CAP_UP;
+            // the whole tablet with no text: every row and the cap
+            int full = PANEL_H + CAP_H - CAP_UP;
             BufferedImage all = new BufferedImage(LW, full, BufferedImage.TYPE_INT_ARGB);
-            all.setRGB(0, 0, LW, LOGO_H, made.get("logo_00"), 0, LW);
-            int y = LOGO_H;
+            int y = 0;
             for (int i = 0; i < ROWS; i++) {
                 int h = i == 0 ? ROW0_H : ROW_H;
                 all.setRGB(0, y, LW, h, made.get(String.format("row_%02d", i)), 0, LW);
@@ -743,21 +492,16 @@ public class BoardGen {
             gr.drawImage(capImg, 0, y - CAP_UP, null);
             gr.dispose();
             ImageIO.write(zoom(all, 4), "png", preview.resolve("board_bare.png").toFile());
-            // a strip of logo frames
-            BufferedImage strip = new BufferedImage(LW * 2 + 4, (LOGO_H + 2) * 4, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D sg = strip.createGraphics();
-            int[] pick = {0, 5, 9, 18};
-            for (int k = 0; k < pick.length; k++) {
-                sg.drawImage(image(made.get(String.format("logo_%02d", pick[k])), LW, LOGO_H), (k % 2) * (LW + 4), (k / 2) * (LOGO_H + 2), null);
-            }
-            sg.dispose();
-            ImageIO.write(zoom(strip, 3), "png", preview.resolve("logo_frames.png").toFile());
         }
     }
 
     static void add(Path tex, StringBuilder providers, String name, int[] img, int h, int ascent, int code) throws Exception {
         checkWidth(name, img, LW, h);
         ImageIO.write(image(img, LW, h), "png", tex.resolve(name + ".png").toFile());
+        provider(providers, name, h, ascent, code);
+    }
+
+    static void provider(StringBuilder providers, String name, int h, int ascent, int code) {
         providers.append(String.format(",{\"type\":\"bitmap\",\"file\":\"abyssal:font/board/%s.png\",\"ascent\":%d,\"height\":%d,\"chars\":[\"\\u%04x\"]}",
                 name, ascent, h, code));
     }
