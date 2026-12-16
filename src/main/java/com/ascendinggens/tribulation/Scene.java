@@ -50,6 +50,12 @@ public final class Scene {
         this.back = (float) Math.atan2(-fx, -fz);
     }
 
+    /** Below this share of free view a set piece would only show in pieces through walls and ceilings. */
+    private static final double CRAMPED = 0.3;
+
+    /** True in a cave, a shaft or a low room: no place for a set piece. */
+    public boolean cramped;
+
     /**
      * Sets the stage around a place. {@code who} tells where the cultivator is at any moment. The direction is the one the cultivator looks in unless it is walled off.
      *
@@ -69,8 +75,11 @@ public final class Scene {
         double a = Math.toRadians(p.yaw());
         Location ahead = feet.clone().add(-Math.sin(a) * distance, 0, Math.cos(a) * distance);
         // everything is blocked (a shaft, a cave): play it close and around them instead
-        if (p.openness() < 0.2) ahead = feet.clone().add(-Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5);
-        return new Scene(who, realm, glyph, waves, density, feet, floor(ahead, feet), p.yaw());
+        boolean cramped = p.openness() < CRAMPED;
+        if (cramped) ahead = feet.clone().add(-Math.sin(a) * 2.5, 0, Math.cos(a) * 2.5);
+        Scene s = new Scene(who, realm, glyph, waves, density, feet, floor(ahead, feet), p.yaw());
+        s.cramped = cramped;
+        return s;
     }
 
     /** A bare stage with nothing in the way and no world: lets tests compose the sequences without a server. */

@@ -131,6 +131,11 @@ public final class Ceremonies {
 
     private Score play(Running r, Supplier<Location> who, Location at, Realm realm, int waves, Sequence seq, Once once) {
         Scene scene = Scene.plan(who, realm, Sequences.glyph(realm.key()), waves, density, at, seq.distance(), seq.height());
+        if (scene.cramped && seq != Sequences.flourish()) {
+            // no room for it here: the short version works at arm's length
+            seq = Sequences.flourish();
+            scene = Scene.plan(who, realm, scene.glyph, waves, density, at, seq.distance(), seq.height());
+        }
         Score score = seq.compose(scene);
         score.at(0, (ctx, t) -> ctx.onCleanup(() -> ended(r, once)));
         score.at(score.revealTick(), (ctx, t) -> revealed(r, once));
@@ -142,7 +147,7 @@ public final class Ceremonies {
             r.watching.add(viewer.getUniqueId());
             return standard.ordinal() > spectatorQuality.ordinal() ? spectatorQuality : standard;
         };
-        r.fx = plugin.fx().play(score.build(), r.player, scene.focus, 95, false, audience);
+        r.fx = plugin.fx().play(score.build(), r.player, scene.focus.clone(), 95, false, audience);
         return r.fx == null ? null : score;
     }
 
@@ -208,7 +213,7 @@ public final class Ceremonies {
             if (!stage) return;
             Light.of(fx, "vfx.trib.sigil_inner").follow(() -> p.getLocation().add(0, 0.07, 0)).flat().color(rgb).spin(2.5f, 0).life(24)
                     .size(Curve.from(0.4).to(8, 2.8, Ease.OUT_BACK).hold(16).to(24, 3.6).build()).alpha(Stagecraft.fade(0.85, 4, 24, 10)).show();
-            Stagecraft.motes(fx, at, rgb, 9, 1.3, 2.4, 24, Quality.REDUCED, new Random());
+            Stagecraft.motes(fx, at, rgb, 9, 1.9, 1.1, 24, Quality.REDUCED, new Random());
         });
         // for themselves only: a busy mine must not fill with other people's rings
         plugin.fx().play(score.build(), p, p.getLocation(), 30, false, (viewer, prefs, mine, d, q) -> mine ? q : null);

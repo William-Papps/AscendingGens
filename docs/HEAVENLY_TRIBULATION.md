@@ -74,6 +74,8 @@ All in `com.ascendinggens.tribulation`:
 * **Draw order.** The client sorts translucent quads by the distance of their *centre* and they hide what is drawn later
   behind them. Where two big lights overlap, the one behind must also have the more distant centre: lightning and columns
   stand 2 to 3 blocks behind the wheel, the storm's centre is well beyond the set piece.
+* Light at less than 5% is not drawn (shader): it could not be seen, but it would cut holes in clouds and in lights behind.
+* A sky column goes behind *everything* (`GoldenPill`: 9 blocks), lightning in front of it.
 * Flat lights need at least 0.05 blocks between them.
 * `Serpent` paths are world coordinates, everything else is relative to its anchor.
 * Bright art on a bright sky is invisible. Ink behind the character and dusk solve that.
@@ -104,6 +106,9 @@ hand), `tribulation.py` (sprites), `tribulation_models.py` (seal, pillar, shards
 It ends early, with full cleanup and the reveal still delivered, when the player quits, dies, changes world, walks more
 than `leash` blocks away, or breaks through again.
 
+Where there is no room (a cave, a shaft, a low room: less than 30% of the view is free) the short version plays at arm's
+length instead.
+
 ## Settings
 
 Players: `/fx breakthrough full|short|off`, plus the general `/fx own|others <quality>`, `/fx flash off`, `/fx volume`.
@@ -126,3 +131,50 @@ Bystanders see a ceremony at reduced quality within `spectators.radius`, never d
 `. dev/tribenv.sh`, then `py dev/vfx_cycle.py [--art]` builds and restarts an isolated server and client, and
 `py dev/fx_review.py <name> "showroom tribulation play <realm>" --cam 600.5 102 36.5 180 -14 --ticks 330 --every 4` films
 it frame by frame into `run/review/<name>/`.
+
+`/tick freeze` (which the filming tool uses) stops the effects but not the Bukkit scheduler, so in a film the blessing's
+chat line comes too early. In real time it comes 1.5 s after the reveal.
+
+## State on 2026-12-16
+
+Checked in a real 1.21.11 client on an isolated server, unless it says otherwise:
+
+| Check | Result |
+|---|---|
+| `gradlew build` | 179 tests pass |
+| Three authored sequences, the interim one, the short one, the small lights | filmed in the mine; also farm (Qi), lake (Core), a closed 9 × 6 × 9 room (short version) |
+| A real prestige into a realm | title, chat and announcement once, at the reveal; blessing 1.5 s later |
+| Broken off by walking away (teleport), world change, quitting, a second breakthrough | nothing left behind; the announcement still comes once, when quitting too |
+| Death | in the code, not seen: `/kill` did nothing on the test server |
+| Lowest quality with flashes off | same story, fewer pieces |
+| Bystander | sees it at reduced quality, keeps their own sky |
+| 12 bots entering Core Formation together | entity cap reached (900; 41 small pieces skipped), effects 7 ms per tick at the peak, server tick about 14 ms, all cleaned up |
+| One ceremony alone | at most 169 entities |
+| `devenv.py e2e loop` (mining, farming, fishing, generators, prestige, realms, saving) | 28 of 28 steps pass, no exceptions in the log |
+
+**Not checked:** nobody has listened to the sound mix, only the timing is known to be right. No client below 1.21.11 and no
+Bedrock client was tried. Frame rate on a weak computer was not measured.
+
+**Known limits.** Nascent Soul and above share one interim sequence. Where two lights overlap from an unusual angle (a
+bystander behind the set piece), one can cut a hole in the other. A player who looks away during the ceremony misses part
+of it: the stage does not follow the camera.
+
+## Merging
+
+Dry-run merges on 2026-12-16: none with `visual-overhaul` or `main`.
+
+| Branch | What to do |
+|---|---|
+| `feature/story-ui`, `feature/sect-wars`, `feature/arc-trials` | This branch carries an early copy of the shared story UI contract (commit be4cdc2f). In `present/`, `storyui/`, `STORY_UI_API.md`, `ui-palette.yml` and `StageQueueTest` take **their** version. The calls used here (`StoryUi.breakthrough`, `Presentation.hold/release`, `Priority.TRIBULATION`) exist there |
+| `feature/arc-trials` | `FxPrefs`, `FxCommand`: both add a setting; keep both |
+| `feature/chronicle-engine`, `feature/shattered-heaven-story` | `Realms`: keep this branch's version and add their two events. `PrestigeChange` goes at the top of `onPrestige`. `RealmBreakthrough` goes in `breakthrough`, with `Math.max(90, ticks + 90)` as its length, `ticks` being what `tribulations().breakthrough(...)` returns. `trialTicks` is no longer needed |
+
+After merging: `py resourcepack/zip-pack.py` (the zip and its SHA-1 are not committed here, so without it players see no
+ceremony art), then `gradlew build`.
+
+A server that already has its own `tribulations.yml` needs no change: the new `presentation` section has defaults in the
+code. `waves.ticks-between` is no longer read. The old `BreakthroughFx` is gone.
+
+Shared files touched: `Leveling` (the prestige title and sound are left out when a ceremony plays), `Realms`,
+`RealmShowroom`, `FxDriver`, `FxPrefs`, `FxCommand`, `Actor`, `SpiritDragon` (now public), `assets.yml`,
+`ASSET_SPECIFICATION.md`, `art/vfx/kit.py`, `art/vfx/build.py`, and the pack's item shader.
